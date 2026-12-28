@@ -1,0 +1,87 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant la réconciliation.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 3,
+          pos: [-18, 0.05, 2.6],
+          timi: true,
+        })),
+    );
+    const start = async () => {
+      await page.reload();
+      await page.tap("#start");
+    };
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 8);
+        berteKey(i, false, 8);
+      }, i);
+    await start();
+    await page.tap("#prompt");
+    await tap("Et Timi le tee-shirt ?");
+    await tap("Il habille Nounours…");
+    await tap("Je lui dirai.");
+    assert.equal((await read()).apology, "message");
+    await key(0);
+    assert.equal((await read()).step, 4);
+    await start();
+    await page.evaluate(() => berteAxes([1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 8));
+    await page.waitForFunction(() => {
+      const prompt = document.querySelector("#prompt");
+      if (prompt.hidden || !prompt.textContent.includes("Timi")) return false;
+      berteAxes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 8);
+      return true;
+    });
+    await key(2);
+    await tap("Plus tard");
+    assert.equal((await read()).apology, "message");
+    await page.tap("#prompt");
+    await tap("Elle est désolée.");
+    await tap("Ajouter au carnet");
+    assert.equal((await read()).apology, "delivered");
+    await start();
+    await page.tap("#book");
+    await tap("Le petit mot de Timi");
+    assert.match(await page.innerText("#panel"), /fait la paix/);
+    assert.equal((await read()).step, 4);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Excuses transmises à Timi, trajet au stick et relecture validés",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

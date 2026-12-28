@@ -97,3 +97,11 @@ for (const pendingGift of ["chemise", "lunettes"]) {
 }
 for (const pendingGift of ["autre", null, 0, {}])
   assert.equal(read({ step: 9, pendingGift }).pendingGift, undefined);
+
+for (const apology of ["message", "delivered"]) {
+  assert.equal(read({ step: 3, timi: true, apology }).apology, apology);
+  assert.equal(read({ step: 12, timi: true, apology }).apology, apology);
+  assert.equal(read({ step: 3, apology }).apology, undefined);
+  assert.equal(read({ step: 2, timi: true, apology }).apology, undefined);
+}
+assert.equal(read({ step: 4, timi: true, apology: true }).apology, undefined);

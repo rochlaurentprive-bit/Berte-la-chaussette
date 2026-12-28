@@ -375,3 +375,9 @@ La prise en main à la manette libère la course, la frappe et la caméra tactil
 ## 28 décembre · Cadrage des interrogatoires
 
 Les conversations proches utilisent l’espace au-dessus des réponses. Le plan de Bernadette reste devant le fil à linge. Projection des visages vérifiée à 533 × 300 et 800 × 380 avec Albert, Timi et Bernadette, puis contrôle du retour au zoom et à l’inclinaison de jeu. Les 1 944 positions de caméra restent validées.
+
+## 28 décembre · Du caddie à la réconciliation
+
+Deux branches facultatives développent l’amitié d’Albert et de Berte et le souvenir du rétrécissement de Timi. Si Micheline a lu le mot de Timi, elle peut transmettre les excuses de Bernadette. Le carnet conserve la réponse. Les détails du sauvetage dans le caddie et de la réconciliation sont des ajouts au récit.
+
+Parcours des 12 étapes au stick simulé, sauvegarde et restauration testés. Test Android hors ligne à 533 × 300 réussi avec trajet vers Timi, report du message, remise, deux reprises et vérification du carnet sans changer l’étape principale.

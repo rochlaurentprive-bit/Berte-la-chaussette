@@ -41,6 +41,12 @@ export function restoreProgress(raw) {
     if (medals.length === 5 && data.costume === 4) state.costume = 4;
   }
   if (data.timi === true) state.timi = true;
+  if (
+    step >= 3 &&
+    state.timi &&
+    ["message", "delivered"].includes(data.apology)
+  )
+    state.apology = data.apology;
   if (step === 9 && ["lunettes", "chemise"].includes(data.pendingGift))
     state.pendingGift = data.pendingGift;
   if (step >= 10 && ["lunettes", "chemise"].includes(data.gift))

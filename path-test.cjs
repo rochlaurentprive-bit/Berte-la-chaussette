@@ -23,7 +23,9 @@ window.testRun=()=>{
  press(0);press(0);press(0);check(mode==='play','start')
  press(9);check(mode==='menu','pause');press(1)
  fake.axes[1]=-1;for(let i=0;i<45;i++){move(1/60);hud()}fake.axes[1]=0
- check(focus==='main','stick');press(2);press(0);press(0)
+ check(focus==='main','stick');press(2);press(13);press(0);
+ press(13);press(0);check($('panel').textContent.includes('ceinture'),'caddie');
+ press(0);check($('panel').textContent.includes('repêché'),'sauvetage');press(0);press(0)
  check(s.step===1,'first')
  press(0);check(vy>0,'jump');press(6);check(spell>0,'spell')
  const routes=[
@@ -62,6 +64,10 @@ window.testRun=()=>{
  if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}
  else press(2)
  if(j===1){press(13);press(0);check($('panel').textContent.includes('chaussure'),'retort')}
+ if(j===3){
+   press(13);press(0);press(1);check(s.step===3 && $('panel').textContent.includes('innocente'),'retour interrogatoire')
+   press(13);press(0);press(13);press(0);check($('panel').textContent.includes('hublot'),'Timi')
+ }
  if(j===6){
    press(0);check($('panel').textContent.includes('lavande'),'wrong answer');press(0)
    press(13);press(13);press(0);check($('panel').textContent.includes('La preuve'),'review notes')

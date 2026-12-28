@@ -1307,12 +1307,41 @@ function littleShirt() {
 function timiNote() {
   panel(
     "Le petit mot de Timi",
-    "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>",
+    "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>" +
+      (s.apology === "message"
+        ? "<p>Transmets les excuses de Bernadette à Timi, près de la machine.</p>"
+        : s.apology === "delivered"
+          ? "<p>« P.-S. Avec Bernadette, on a fait la paix. Programme délicat, promis ! »</p>"
+          : ""),
     [["Retour au carnet", book]],
     book,
   );
 }
 function askTimi() {
+  if (s.apology === "message")
+    return panel(
+      "Timi le tee-shirt",
+      "<p>Alors, elle a dit quoi, la grande essoreuse ?</p>",
+      [
+        [
+          "Elle est désolée.",
+          () =>
+            say(
+              "Timi",
+              "Trois ans que j’attendais ces mots… Bon, je lui pardonne. Mais si elle veut laver Nounours, je surveille le bouton !",
+              () => {
+                s.apology = "delivered";
+                saveCheckpoint();
+                play();
+              },
+              "Ajouter au carnet",
+            ),
+        ],
+        ["Plus tard", play],
+      ],
+      play,
+      "talk",
+    );
   panel(
     "Timi le tee-shirt",
     "<p>Hé ! Plus bas ! Voilà. J’étais à ta hauteur, il y a trois ans…</p>",
@@ -2824,10 +2853,30 @@ function interact() {
         [
           "Je soupçonne Bernadette",
           () =>
-            say(
+            panel(
               "Albert",
-              "Une machine à laver qui blanchit les preuves ? C’est plausible…",
-              reply,
+              "<p>Une machine qui blanchit les preuves ? C’est plausible… Mais Berte, je la connais depuis le caddie.</p>",
+              [
+                ["Tu as vu quelque chose ?", reply],
+                [
+                  "Le caddie ?",
+                  () =>
+                    say(
+                      "Albert",
+                      "Chez Zeeman, Timéo m’a posé tout au bord. Je glissais entre les barreaux. Devine qui m’a retenu par la ceinture ?",
+                      () =>
+                        say(
+                          "Albert",
+                          "Ta sœur. Elle était grande comme une poche et elle m’a repêché, moi, un pantalon entier !",
+                          reply,
+                          "Qui peut nous aider ?",
+                        ),
+                      "Berte ?",
+                    ),
+                ],
+              ],
+              interact,
+              "talk",
             ),
         ],
       ],
@@ -2843,10 +2892,34 @@ function interact() {
         [
           "Et Timi le tee-shirt ?",
           () =>
-            say(
+            panel(
               "Bernadette",
-              "Il a rétréci il y a trois ans et on en parle encore !",
-              reply,
+              "<p>Il a rétréci il y a trois ans et on en parle encore ! Personne ne m’a demandé ce que j’ai vu, moi.</p>",
+              [
+                ["Montrer le fil rose", reply],
+                [
+                  s.timi ? "Il habille Nounours…" : "Qu’as-tu vu ?",
+                  () =>
+                    say(
+                      "Bernadette",
+                      s.apology === "delivered"
+                        ? "On a fait la paix. Timi m’a même confié le bonnet de Nounours. Lavage à froid !"
+                        : s.timi
+                          ? "Alors il a trouvé quelqu’un à sa taille… J’avais peur qu’on le jette. Tu lui diras que je suis désolée ?"
+                          : "Timi, tout petit, qui frappait à mon hublot. Depuis, je vérifie chaque étiquette. Même celles qui grattent !",
+                      () => {
+                        if (s.timi && !s.apology) {
+                          s.apology = "message";
+                          saveCheckpoint();
+                        }
+                        reply();
+                      },
+                      s.timi && !s.apology ? "Je lui dirai." : "Et ma sœur ?",
+                    ),
+                ],
+              ],
+              interact,
+              "talk",
             ),
         ],
       ],
