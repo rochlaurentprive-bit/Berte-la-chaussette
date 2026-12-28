@@ -54,6 +54,7 @@ Pour la suite complète de la branche, lancer npm test. Les deux scripts indépe
 - node route.test.mjs vérifie les détours du fil rose autour des obstacles.
 - node collection.test.cjs suit le fil rose au stick simulé pour ramasser les 24 boutons après les retrouvailles et obtenir les tenues de José.
 - node twins.test.cjs vérifie les détours de Berte, les tyroliennes et les points de reprise.
+- node android/guardians.test.cjs enchaîne les quatre gardiens facultatifs et recharge la page après chaque victoire.
 - node combat.test.cjs --galerie vérifie les cinq gardiens puis produit leur portrait de groupe dans /tmp/gardiens-berte.jpg.
 
 Les licences des polices et du moteur figurent dans credits.txt.

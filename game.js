@@ -67,6 +67,11 @@ let saveStatus = { progress: true, settings: true };
 function save() {
   saveStatus = storeGame(storage, s, cfg);
 }
+// Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
+function saveCheckpoint() {
+  if (P && !riding && !drum) s.pos = P.toArray();
+  save();
+}
 function returnHome() {
   save();
   if (saveStatus.progress) return location.reload();
@@ -1123,7 +1128,7 @@ function askTimi() {
             "Deux tailles d’un coup ! Maintenant, j’habille le nounours de Timéo. Tiens, je te laisse un petit mot pour ton carnet.",
             () => {
               s.timi = true;
-              save();
+              saveCheckpoint();
               play();
             },
           ),
@@ -2072,7 +2077,7 @@ function interact() {
         : "Comme promis ! J’ai glissé les nouvelles couleurs dans ton carnet.",
       () => {
         if (s.coins.length >= 6) s.side = true;
-        save();
+        saveCheckpoint();
         play();
       },
     );
@@ -2214,7 +2219,7 @@ function skills() {
         () => {
           if (s.coins.length >= i * 2) {
             s.power = i;
-            save();
+            saveCheckpoint();
             skills();
           }
         },
@@ -2328,7 +2333,7 @@ function book() {
               () => {
                 s.costume = (s.costume + 1) % 4;
                 costume();
-                save();
+                saveCheckpoint();
                 book();
               },
             ],
@@ -2348,8 +2353,7 @@ function pause() {
       play,
     );
   if (mode === "play") {
-    if (!riding) s.pos = P.toArray();
-    save();
+    saveCheckpoint();
   }
   panel(
     "Pause",
@@ -2531,7 +2535,7 @@ function act(k) {
         s.won.push(f.id);
         stageBoss = null;
         health = 5;
-        save();
+        saveCheckpoint();
         sound("magic");
         if (!f.id) say("Bernadette", missions[4][4], next);
         else say(f.name, guardians[f.id].victory);
@@ -2947,8 +2951,7 @@ function combat(dt) {
       P.set(0, 0.05, 19);
       hero.position.copy(P);
       if (buddy.visible) positionTwin();
-      s.pos = P.toArray();
-      save();
+      saveCheckpoint();
       vy = jumps = 0;
       health = 5;
       f.hp = f.max;
@@ -3061,7 +3064,7 @@ function move(dt) {
         a.visible = false;
         burst(a.position);
         sound("magic", stereoPan(P, a.position, angle));
-        save();
+        saveCheckpoint();
       }
     });
 }
@@ -3433,8 +3436,7 @@ function draw(dt) {
 }
 window.addEventListener("pagehide", () => {
   if (mode === "play" && P && !riding) {
-    s.pos = P.toArray();
-    save();
+    saveCheckpoint();
   }
 });
 let last = performance.now(),
@@ -3456,8 +3458,7 @@ function frame(t) {
       hud();
       if (!riding && time > checkpoint) {
         checkpoint = time + 4;
-        s.pos = P.toArray();
-        save();
+        saveCheckpoint();
       }
     }
     draw(dt);
@@ -3667,8 +3668,7 @@ function followTwin(dt) {
 }
 function boardRail(rail) {
   if (!rail || riding) return;
-  s.pos = P.toArray();
-  save();
+  saveCheckpoint();
   riding = { ...rail, t: 0, start: P.clone(), twin: buddy.position.clone() };
   vy = jumps = attack = dash = spell = inv = gait = twinGait = 0;
   hero.visible = true;
@@ -3709,8 +3709,7 @@ function travel(dt) {
       trolley.visible = twinTrolley.visible = false;
       landing = 1;
       sound("land", 0, 0.55);
-      s.pos = P.toArray();
-      save();
+      saveCheckpoint();
     }
     return true;
   }

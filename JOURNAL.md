@@ -141,3 +141,9 @@ Albert a des poches cousues, Jean-Patrique-Michel un col et un motif fleuri, le 
 Vérifications réussies sous Chromium avec les 17 scripts de npm test. Après le dernier ajustement du fil, nouveau contrôle des dialogues, de l’inspection des deux indices, de la sauvegarde, de la compilation hors ligne et des 18 configurations tactiles. Empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
 
 Prochaine priorité proposée : parcourir les quatre combats facultatifs avec les commandes de jeu et tester une reprise Android entre les victoires, puis ajuster la difficulté selon les résultats.
+
+## 28 décembre · Reprise entre les gardiens
+
+Le test Android sous Chromium reproduisait une victoire enregistrée avec la position du départ. Les récompenses, combats et choix d’équipement enregistrent désormais la position en même temps que le progrès. Les exceptions pour le tambour et la tyrolienne sont conservées.
+
+android/guardians.test.cjs parcourt les quatre combats facultatifs au stick simulé avec gâchette ou frappe tactile, puis recharge la page après chaque victoire. Les quatre positions, les boutons et les souvenirs sont conservés. De un à deux cœurs perdus par combat sans bouclier. Tests des commandes, combats, jumelles et collecte également réussis.
