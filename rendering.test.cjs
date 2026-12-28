@@ -25,6 +25,27 @@ window.sample=()=>{
  init();play();time=1;move(1/60);hud();draw(1/60)
  const frame=()=>({calls:r.info.render.calls,triangles:r.info.render.triangles})
  const calm=frame()
+ const initial=P.clone();
+ const render=r.render;
+ r.render=()=>{};
+ for(const t of [0,Math.PI/.029,Math.PI/.058]){
+   time=t;
+   draw(1/60);
+   const expected=new T.Object3D(),actual=new T.Matrix4();
+   for(let i=0;i<42;i++){
+     bubbles.getMatrixAt(i,actual);
+     expected.position.set(Math.sin(i*123)*24,(i*1.6+t*.49)%10,Math.cos(i*3)*24);
+     expected.scale.setScalar(.09+.31*(i%7)/7);
+     expected.updateMatrix();
+     if(actual.elements.some((v,k)=>v!==Math.fround(expected.matrix.elements[k])))throw Error("Bulle "+i+" à "+t);
+   }
+   const day=.5+.5*Math.cos(t*.029);
+   const fog=new T.Color(0x504877).lerp(new T.Color(0xffe4cf),day);
+   const skyLight=new T.Color(0x9898ff).lerp(new T.Color(0xfff0db),day);
+   if(!scene.fog.color.equals(fog)||!sky.color.equals(skyLight))throw Error("Éclairage jour/nuit");
+   if(!P.equals(initial)||!sun.position.equals(P.clone().add(new V(-9,15,7))))throw Error("Décalage du personnage");
+ }
+ r.render=render;time=1;
  const canvas=$("view"),button=$("stick");
  const original=canvas.width,stickSize=button.getBoundingClientRect().width;
  for(let i=0;i<90;i++)if(quality.sample(.05))resize();
@@ -39,6 +60,7 @@ window.sample=()=>{
  for(const particle of spark)particle.visible=false;
  s.step=9;s.pos=[0,.05,15];place();move(1/60);hud();draw(1/60);
  const lagoon=frame();
+ if(scene.fog.color.getHex()!==0x9fe5ff)throw Error("Couleur du lagon");
  s.step=12;s.won=[0,1];place();startDuel(foes[1]);move(1/60);hud();draw(1/60);
  const battle=frame();
  return {calm,action,trailCalls,lagoon,battle}

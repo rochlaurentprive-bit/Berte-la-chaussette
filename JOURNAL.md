@@ -745,3 +745,7 @@ Les réflexions s’atténuent sur quatre mètres à l’entrée du jardin. Le r
 ## 28 décembre · Saut et caméra au doigt
 
 Deux pastilles sur Saut indiquent les impulsions restantes en exploration et dans le tambour. Le dernier point du balayage est pris en compte même sans événement intermédiaire. Le redimensionnement annule le geste de caméra. Tests réussis des commandes, de la reprise en plein double saut, du sprint, de 150 configurations et du retour au sol. Aucune mutation de l’interface au repos sur 120 images.
+
+## 28 décembre · Rendu mobile
+
+La caméra et l’éclairage réutilisent leurs vecteurs et couleurs. Les 42 bulles ne recalculent que leur hauteur. Comparaison des 126 matrices à trois instants, du ciel, du brouillard et du soleil réussie. 92 appels de rendu à la maison, 48 au lagon, 40 en duel. Les 1 944 vues et le parcours de 20 à 90 Hz jusqu’au retour de Tahiti passent dans Chromium. Aucun gain de fréquence mesuré sur appareil.

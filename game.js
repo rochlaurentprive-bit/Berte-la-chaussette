@@ -1302,6 +1302,13 @@ function scenery() {
     depthWrite: false,
   });
   bubbles = effectBatch(42, new T.SphereGeometry(1, 10, 7), soap);
+  transform.rotation.set(0, 0, 0);
+  for (let i = 0; i < bubbles.count; i++) {
+    transform.position.set(Math.sin(i * 123) * 24, 0, Math.cos(i * 3) * 24);
+    transform.scale.setScalar(0.09 + (0.31 * (i % 7)) / 7);
+    transform.updateMatrix();
+    bubbles.setMatrixAt(i, transform.matrix);
+  }
 }
 const transform = new T.Object3D();
 function effectBatch(count, geometry, material) {
@@ -1313,17 +1320,11 @@ function effectBatch(count, geometry, material) {
   return instances;
 }
 function drawBubbles() {
-  transform.rotation.set(0, 0, 0);
-  for (let i = 0; i < bubbles.count; i++) {
-    transform.position.set(
-      Math.sin(i * 123) * 24,
-      (i * 1.6 + time * 0.49) % 10,
-      Math.cos(i * 3) * 24,
-    );
-    transform.scale.setScalar(0.09 + (0.31 * (i % 7)) / 7);
-    transform.updateMatrix();
-    bubbles.setMatrixAt(i, transform.matrix);
-  }
+  // Seule la translation Y (case 13 des matrices Three.js) varie.
+  const matrices = bubbles.instanceMatrix.array;
+  const rise = time * 0.49;
+  for (let i = 0; i < bubbles.count; i++)
+    matrices[i * 16 + 13] = (i * 1.6 + rise) % 10;
   bubbles.instanceMatrix.needsUpdate = true;
 }
 function drawSparks() {
@@ -6416,6 +6417,11 @@ function cameraPartner() {
       ? buddy
       : null;
 }
+function wallLimit(origin, axis) {
+  return Math.abs(axis) < 1e-8
+    ? Infinity
+    : (Math.sign(axis) * 29.25 - origin) / axis;
+}
 function positionCamera(aim, yaw, distance, elevation) {
   const dx = Math.sin(yaw),
     dz = Math.cos(yaw);
@@ -6423,11 +6429,7 @@ function positionCamera(aim, yaw, distance, elevation) {
   let horizontal = reach;
   if (world.visible) {
     // Raccourcir le rayon sans modifier la direction du stick près d'un mur.
-    const limit = (origin, axis) =>
-      Math.abs(axis) < 1e-8
-        ? Infinity
-        : (Math.sign(axis) * 29.25 - origin) / axis;
-    horizontal = Math.min(reach, limit(aim.x, dx), limit(aim.z, dz));
+    horizontal = Math.min(reach, wallLimit(aim.x, dx), wallLimit(aim.z, dz));
   }
   const lift = Math.hypot(
     distance * Math.sin(elevation),
@@ -6556,6 +6558,12 @@ function trioYaw(x, z, heading) {
   }
   return best;
 }
+// Réutiliser les vecteurs et les couleurs pendant le rendu sur mobile.
+const frameAim = new V(),
+  sunOffset = new V(-9, 15, 7),
+  daylight = new T.Color(0xfff0db),
+  lagoonFog = new T.Color(0x9fe5ff),
+  homeFog = new T.Color(0xffe4cf);
 function draw(dt) {
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
@@ -6570,7 +6578,7 @@ function draw(dt) {
       : Array.isArray(focus?.at)
         ? focus.at
         : missions[focus?.mission ?? s.step];
-  let aim = P.clone();
+  const aim = frameAim.copy(P);
   aim.y += talk ? 1 : 1.04;
   if (riding) {
     const fly = railBlend();
@@ -6733,16 +6741,16 @@ function draw(dt) {
   drawBubbles();
   if (inspecting) sparkleMesh.visible = false;
   else drawSparks();
-  sun.position.copy(P).add(new V(-9, 15, 7));
+  sun.position.copy(P).add(sunOffset);
   sun.target.position.copy(P);
   let day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);
   sun.intensity = 0.48 + 1.67 * day;
   sky.intensity = 1.08 + 0.82 * day;
-  sky.color.set(0x9898ff).lerp(new T.Color(0xfff0db), day);
+  sky.color.set(0x9898ff).lerp(daylight, day);
   scene.fog.density = ocean.visible ? 0.016 : 0.022;
   scene.fog.color
     .set(0x504877)
-    .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
+    .lerp(ocean.visible ? lagoonFog : homeFog, day);
 
   marker.visible =
     mode === "play" &&
