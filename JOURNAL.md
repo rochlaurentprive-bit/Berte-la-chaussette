@@ -741,3 +741,7 @@ Le bouclier renvoie le bouton et bloque le tuyau pendant 0,95 seconde avant le c
 ## 28 décembre · Acoustique du jardin
 
 Les réflexions s’atténuent sur quatre mètres à l’entrée du jardin. Le retournement de l’étiquette change de côté en stéréo et le bouton qui bouche le tuyau produit un choc plus grave. Effets tirés des pistes locales. Neuf fichiers décodés, enveloppes et panoramiques contrôlés, sept suites Node, combats, rendu et affichage réussis. Migration depuis la page de l’APK 1.0 vérifiée dans Chromium. Aucune écoute sur haut-parleurs de téléphone.
+
+## 28 décembre · Saut et caméra au doigt
+
+Deux pastilles sur Saut indiquent les impulsions restantes en exploration et dans le tambour. Le dernier point du balayage est pris en compte même sans événement intermédiaire. Le redimensionnement annule le geste de caméra. Tests réussis des commandes, de la reprise en plein double saut, du sprint, de 150 configurations et du retour au sol. Aucune mutation de l’interface au repos sur 120 images.

@@ -99,6 +99,15 @@ window.checkInputs=()=>{
  if(Math.abs(angle-beforeDrag+12*(cfg.speed+15)*.0001)>1e-8)throw Error("Rotation incomplète");
  view.onpointerup(finger(8,12));
  if(attack>0)throw Error("Frappe pendant un glissement lent");
+ const startAngle=angle, startPitch=pitch;
+ const rate=(cfg.speed+15)*.0001;
+ view.onpointerdown(finger(10));view.onpointerup({...finger(10,50),clientY:finger(10).clientY+12});
+ if(Math.abs(angle-startAngle+50*rate)>1e-8||Math.abs(pitch-startPitch-.048)>1e-8||attack)throw Error("Balayage rapide perdu");
+ view.onpointerdown(finger(10));view.onpointermove(finger(10,-34));view.onpointerup(finger(10,-50));
+ if(Math.abs(angle-startAngle)>1e-8||attack)throw Error("Fin du balayage incomplète");
+ view.onpointerdown(finger(10));window.dispatchEvent(new Event("resize"));view.onpointerup(finger(10,-60));
+ if(drag||Math.abs(angle-startAngle)>1e-8||attack)throw Error("Rotation parasite après redimensionnement");
+ pitch=startPitch;
  view.onpointerdown(finger(9));view.onpointermove(finger(9,3));view.onpointerup(finger(9,3));
  if(attack<=0)throw Error("Frappe sans glissement");
  const device=controller(17);

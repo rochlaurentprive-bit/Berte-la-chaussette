@@ -37,6 +37,19 @@ window.checkHud=()=>{
  P.z=20;health=3;hud()
  const far=$('prompt').hidden&&$('guide').textContent.includes('6 m')&&$('life').textContent.startsWith('♥♥♥　')
  window.sounds={};
+ const jump=touchActions.jump;
+ const pips=()=>{
+   const filled=side=>getComputedStyle(jump,side).backgroundColor==="rgb(255, 206, 114)";
+   return Number(filled("::before"))+Number(filled("::after"));
+ };
+ for(const n of [2,1,0,0]){
+   if(n!==2)act("jump");
+   hud();
+   if(pips()!==n || Number(jump.dataset.jumps)!==n)throw Error("Repères de saut "+n);
+ }
+ for(let n=0;n<60;n++)move(1/30);
+ hud();
+ if(pips()!==2 || !jump.getAttribute("aria-description").includes("Deux"))throw Error("Sauts après réception");
  for(const power of [0,1]){
    s.power=power;
    act("spell");act("hit");act("dash");hud();

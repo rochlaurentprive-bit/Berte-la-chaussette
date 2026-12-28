@@ -4939,7 +4939,18 @@ function actionMeter(key, remaining, duration, active = false) {
   if (button.style.getPropertyValue("--level") !== progress)
     button.style.setProperty("--level", progress);
 }
+function jumpFeedback() {
+  const button = touchActions.jump;
+  const remaining = String(2 - jumps);
+  if (button.dataset.jumps === remaining) return;
+  button.dataset.jumps = remaining;
+  button.setAttribute(
+    "aria-description",
+    ["Deux sauts disponibles", "Un saut disponible", "Attends l’atterrissage"][jumps],
+  );
+}
 function touchFeedback() {
+  jumpFeedback();
   const protection = shieldTime();
   const text =
     protection > 0
@@ -5373,6 +5384,9 @@ $("view").onpointerdown = (e) => {
 $("view").onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
   if (drum) return swipeDrum(e);
+  dragCamera(e);
+};
+function dragCamera(e) {
   if (!drag.moved) {
     // Un léger tremblement pendant une frappe ne libère pas la caméra du câble.
     if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4)
@@ -5387,9 +5401,9 @@ $("view").onpointermove = (e) => {
   }
   angle -= dx * (cfg.speed + 15) * 0.0001;
   pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
-  drag.x += dx;
-  drag.y += dy;
-};
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+}
 $("view").onlostpointercapture = $("view").onpointercancel = (e) => {
   if (drag?.id === e.pointerId) drag = null;
 };
@@ -5400,11 +5414,9 @@ $("view").onpointerup = (e) => {
     drag = null;
     return;
   }
-  if (
-    !drag.ignoreTap &&
-    !drag.moved &&
-    Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4
-  )
+  // La WebView peut regrouper les déplacements et ne livrer que le point final.
+  dragCamera(e);
+  if (!drag.ignoreTap && !drag.moved)
     act(drag.button === 2 ? "spell" : "hit");
   drag = null;
 };
@@ -5435,6 +5447,8 @@ function touchSprint(active) {
 // Une seule mesure par geste, renouvelée si la WebView change de taille.
 window.addEventListener("resize", () => {
   stickBounds = null;
+  // Les coordonnées avant et après rotation ne sont pas comparables.
+  drag = null;
 });
 stick.onpointerdown = (e) => {
   if (stickPointer !== null) return;
@@ -7587,6 +7601,7 @@ function spinFrame(dt) {
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
   d.y = Math.max(0, jumpHeight(d.y, dt));
   if (!waiting && d.y === 0) jumps = vy = 0;
+  if (touch && !lastPad) jumpFeedback();
   d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
   const stride = d.t * 12;
   const airborne = d.y > 0;

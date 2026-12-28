@@ -50,6 +50,7 @@ window.verifyRace=()=>{
  const swipe=(dx,dy=0)=>{
    const point=(x,y)=>({pointerId:20,pointerType:"touch",clientX:200+x,clientY:160+y});
    view.onpointerdown(point(0,0));
+   window.dispatchEvent(new PointerEvent("pointerdown",point(0,0)));
    view.onpointermove(point(dx*.6,dy*.6));
    view.onpointermove(point(dx,dy));
    view.onpointerup(point(dx,dy));
@@ -100,6 +101,8 @@ window.verifyRace=()=>{
  swipe(12,5);swipe(0,90);swipe(-75,-74);
  check(drum.target===null&&jumps===0,"geste ambigu");
  swipe(3,-100);check(jumps===1,"saut tactile");
+ spinFrame(1/20);
+ check(touchActions.jump.dataset.jumps==="1","saut disponible en sprint");
  check(angle===homeYaw&&pitch===homePitch,"caméra modifiée");
  stickPointer=42;axis=[1,0];
  steer(-1,true);spinFrame(.05);
