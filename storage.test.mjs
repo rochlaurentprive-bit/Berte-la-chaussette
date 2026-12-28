@@ -35,6 +35,15 @@ entries.set(
 assert.deepEqual(readOptions(storage).keys, { jump: "KeyE", use: "Space" });
 entries.set("berteOptions", JSON.stringify({ keys: { jump: "KeyE" } }));
 assert.deepEqual(readOptions(storage).keys, {});
+entries.set(
+  "berteOptions",
+  JSON.stringify({ keys: { jump: "KeyC", use: "Space" } }),
+);
+assert.deepEqual(readOptions(storage).keys, {
+  jump: "KeyC",
+  use: "Space",
+  center: "KeyE",
+});
 assert.equal(assignable("Escape"), false);
 assert.equal(assignable("Numpad1"), true);
 entries.set("berteSave", "{");

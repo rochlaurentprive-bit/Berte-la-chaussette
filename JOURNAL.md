@@ -163,3 +163,9 @@ Le bouton Bouclier affiche les deux secondes de protection puis la recharge. Les
 Deux défauts reproduits puis corrigés. Un appui simultané ne traverse plus deux menus et une gâchette analogique reste activée entre 35 et 20 % après pression. Le stick règle les curseurs horizontalement, avec un seuil de relâchement distinct pour limiter les rebonds.
 
 Tests du pont Android, des entrées et des quatre gardiens réussis, y compris frappe et bouclier simultanés. La suite de 19 tests de la reprise a également terminé avec succès, dont le parcours jusqu’aux retrouvailles, les neuf pistes décodées et la page Android hors ligne.
+
+## 28 décembre · Caméra guidée
+
+Un appui sur R3, C, la flèche de distance ou l’encart du gardien tourne la caméra vers le prochain segment du trajet ou l’adversaire. Rotation de 360 ms par le chemin le plus court. La caméra manuelle et la pause ont priorité. Une ancienne affectation de C est conservée.
+
+Tests réussis des entrées, du chargement des touches, des 1 944 cadrages près des murs et des 18 mises en page Android.

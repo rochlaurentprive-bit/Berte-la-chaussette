@@ -7,6 +7,7 @@ export const defaults = {
   spell: "KeyR",
   dash: "ControlLeft",
   book: "KeyI",
+  center: "KeyC",
 };
 const fixedKeys = new Set([
   "Escape",
@@ -45,7 +46,10 @@ export function readOptions(storage) {
   const codes = new Set();
   for (const [name, base] of Object.entries(defaults)) {
     const code = saved?.keys?.[name];
-    const key = assignable(code) ? code : base;
+    let key = assignable(code) ? code : base;
+    // Une ancienne partie peut avoir déjà attribué C à une autre action.
+    if (name === "center" && code === undefined && codes.has(base))
+      key = Object.values(defaults).find((candidate) => !codes.has(candidate));
     if (codes.has(key)) {
       cfg.keys = {};
       break;

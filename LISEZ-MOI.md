@@ -13,16 +13,17 @@ La sauvegarde automatique utilise le stockage local du navigateur. Conserver le 
 | Marcher | ZQSD, WASD ou flèches | Stick gauche ou croix directionnelle |
 | Courir | Maj | L3 maintenu |
 | Caméra | Faire glisser | Stick droit |
+| Recentrer sur le trajet ou le gardien | C | R3 |
 | Saut et double saut | Espace | A / Croix |
 | Parler ou examiner | E | X / Carré |
-| Frapper à moins de 4 m | F ou clic | RT / R2 |
+| Frapper à moins de 4,4 m | F ou clic | RT / R2 |
 | Bouclier | R ou clic droit | LT / L2 |
 | Esquiver | Ctrl gauche | B / Rond |
 | Carnet | M ou I | Y / Triangle |
 | Pause | Échap | Menu / Options |
 | Choisir dans un menu | Flèches et Entrée | Croix directionnelle et A / Croix |
 
-Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra.
+Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra. Touche la flèche de distance ou le nom du gardien pour recentrer la vue. Un glissement interrompt aussitôt la rotation.
 
 ## Quelques pistes
 

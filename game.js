@@ -1817,6 +1817,7 @@ let keys = {},
   menuBack,
   remap = null;
 function ui() {
+  cameraTurn = null;
   $("overlay").hidden = ["play", "home"].includes(mode);
   $("hud").hidden = mode !== "play";
   $("mobile").hidden = mode !== "play" || !touch || lastPad;
@@ -2600,11 +2601,12 @@ const actions = {
   spell: "Bouclier",
   dash: "Esquive",
   book: "Carnet",
+  center: "Recentrer",
 };
 function help() {
   panel(
     "Commandes",
-    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
@@ -2729,6 +2731,7 @@ function act(k) {
   if (riding) return;
   if (drum && k !== "jump") return;
   if (k === "book") book();
+  if (k === "center") centerCamera();
   if (k === "jump" && jumps < 2) {
     vy = s.power === 2 ? 10 : 8.6;
     jumps++;
@@ -2898,6 +2901,8 @@ function gamepad() {
             "hit",
             "book",
             "pause",
+            null,
+            "center",
           ][i],
         );
       else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
@@ -2939,6 +2944,7 @@ $("view").onpointermove = (e) => {
     dy = e.clientY - drag.y;
   if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4)
     drag.moved = true;
+  if (dx || dy) cameraTurn = null;
   angle -= dx * (cfg.speed + 15) * 0.0001;
   pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
   drag.x += dx;
@@ -3204,7 +3210,36 @@ function combat(dt) {
     }
   }
 }
+let cameraTurn = null;
+function centerCamera() {
+  if (mode !== "play" || riding || drum) return;
+  const target = stageBoss ? null : objective();
+  const point = stageBoss || (target && directions(target[0], target[1])[0]);
+  const yaw =
+    point && dist(point.x, point.z) > 0.1
+      ? Math.atan2(P.x - point.x, P.z - point.z)
+      : hero.rotation.y + pi;
+  const delta = yaw - angle;
+  cameraTurn = {
+    from: angle,
+    tilt: pitch,
+    delta: Math.atan2(Math.sin(delta), Math.cos(delta)),
+    t: 0,
+  };
+}
+$("guide").onclick = $("boss").onclick = centerCamera;
+function turnCamera(dt) {
+  if (riding || padAxis(2) || padAxis(3)) cameraTurn = null;
+  const turn = cameraTurn;
+  if (!turn) return;
+  turn.t = Math.min(1, turn.t + dt / 0.36);
+  const ease = turn.t * turn.t * (3 - 2 * turn.t);
+  angle = turn.from + turn.delta * ease;
+  pitch = turn.tilt + (0.38 - turn.tilt) * ease;
+  if (turn.t === 1) cameraTurn = null;
+}
 function move(dt) {
+  turnCamera(dt);
   angle -= padAxis(2) * dt * (1 + cfg.speed * 0.04);
   pitch = clamp(pitch + padAxis(3) * dt, 0.12, 1.15);
   if (travel(dt)) return;
