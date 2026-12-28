@@ -40,6 +40,7 @@ const { readFileSync } = require("node:fs");
         "rail",
         "prompt",
         "boss",
+        "bonus",
         "spin",
         "sprint",
         "Vers Chambre de Timéo",
@@ -50,6 +51,10 @@ const { readFileSync } = require("node:fs");
         count++;
         const problems = await p.evaluate((mode) => {
           const el = (id) => document.getElementById(id);
+          const hit = document.querySelector("[data-a=hit]");
+          hit.dataset.state = "ready";
+          hit.dataset.reach = mode === "bonus" ? "bonus" : "free";
+          const boss = mode === "boss" || mode === "bonus";
           document.querySelector("[data-a=spell]").textContent =
             mode === "boss"
               ? "Actif 2 s"
@@ -66,13 +71,13 @@ const { readFileSync } = require("node:fs");
           ))
             b.hidden = spin;
           el("boss").innerHTML =
-            mode === "boss"
+            boss
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
               : "";
           const station = mode.startsWith("Vers ");
           el("prompt").hidden = mode !== "prompt" && !station;
           el("prompt").textContent = station ? mode : "Jean-Patrique-Michel";
-          el("quest").hidden = mode === "boss";
+          el("quest").hidden = boss;
           el("quest").innerHTML =
             "<b>✦ Royaume de la mousse</b><br>Défie Seigneur des orphelines";
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
@@ -96,6 +101,13 @@ const { readFileSync } = require("node:fs");
             ),
           ).filter((n) => n.offsetWidth);
           const issues = [];
+          if (mode === "bonus") {
+            const badge = getComputedStyle(hit, "::after");
+            const top = hit.getBoundingClientRect().top + parseFloat(badge.top);
+            const dash = document.querySelector("[data-a=dash]").getBoundingClientRect();
+            if (top <= dash.bottom || !badge.content.includes("+1"))
+              issues.push("bonus de frappe");
+          }
           for (const [i, a] of boxes.entries()) {
             const r = a.getBoundingClientRect();
             const id = a.id || a.dataset.a || a.getAttribute("aria-label");

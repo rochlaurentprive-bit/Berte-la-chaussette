@@ -5023,6 +5023,20 @@ function touchFeedback() {
     protectedTime > 0,
   );
   actionMeter("hit", attack, 0.46);
+  const hit = touchActions.hit;
+  const reach = !stageBoss ? "free" :
+    dist(stageBoss.x, stageBoss.z) >= meleeRange ? "far" :
+    foamStrike ? "bonus" : "near";
+  if (hit.dataset.reach !== reach) {
+    hit.dataset.reach = reach;
+    const hint = {
+      far: "Approche-toi du gardien",
+      near: "Gardien à portée",
+      bonus: "À portée, un cœur de dégâts supplémentaire",
+    }[reach];
+    if (hint) hit.setAttribute("aria-description", hint);
+    else hit.removeAttribute("aria-description");
+  }
 }
 const meleeRange = 4.4;
 function act(k) {
@@ -6176,6 +6190,12 @@ function move(dt) {
     );
   }
   if (x || z) hero.rotation.y = Math.atan2(dx, dz);
+  else if (stageBoss && dist(stageBoss.x, stageBoss.z) > 0.15) {
+    // À l’arrêt, suivre le gardien par le plus court chemin sans tourner la caméra.
+    const delta = Math.atan2(stageBoss.x - P.x, stageBoss.z - P.z) - hero.rotation.y;
+    hero.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) *
+      (1 - Math.exp(-12 * dt));
+  }
   hero.position.copy(P);
   hero.position.y += gait * 0.105 * Math.abs(Math.sin(stride));
   hero.children[0].rotation.y =

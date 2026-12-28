@@ -66,6 +66,16 @@ window.checkHud=()=>{
    spell=0;hud();
    if(b.textContent!=="Bouclier"||b.dataset.state!=="ready")throw Error("Bouclier prêt");
  }
+ const hit=touchActions.hit;
+ stageBoss=foes[0];
+ for(const [gap,bonus,reach] of [[4.5,false,"far"],[4.3,false,"near"],[3,true,"bonus"]]){
+   P.set(stageBoss.x,.05,stageBoss.z+gap);foamStrike=bonus;hud();
+   if(hit.dataset.reach!==reach || !hit.getAttribute("aria-description"))throw Error("Portée "+reach);
+   const plus=getComputedStyle(hit,"::after").content.includes("+1");
+   if(plus!==bonus)throw Error("Indicateur de bonus");
+ }
+ stageBoss=null;foamStrike=false;hud();
+ if(hit.dataset.reach!=="free" || hit.hasAttribute("aria-description"))throw Error("Portée après combat");
  Object.assign(s,{step:3,timi:true,apology:"message",followTimi:true});
  P.set(-18,.05,2.6);hud();
  if(focus!=="main" || !$("prompt").textContent.includes("Bernadette") || marker.position.x!==timi.at[0])throw Error("Témoin déplacé par le guidage");

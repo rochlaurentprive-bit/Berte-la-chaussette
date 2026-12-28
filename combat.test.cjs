@@ -337,6 +337,16 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01);rememberPosition();
    check(!s.fight,"sortie de zone "+f.id);
  }
+ // Hors déplacement, pivoter sans modifier l’angle de vue ni la position.
+ for(const hz of [20,30,60,120]){
+   const f=foes[1];
+   s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+4]};place();play();
+   hero.rotation.y=-Math.PI+.36;angle=.73;axis=[0,0];dash=attack=0;combat(0);
+   for(let i=0;i<hz/2;i++)move(1/hz);
+   if(Math.abs(hero.rotation.y+Math.PI-.36*Math.exp(-6))>1e-6 || angle!==.73)throw Error("Pivot "+hz);
+   axis=[1,0];move(1/hz);axis=[0,0];
+   check(Math.cos(hero.rotation.y-angle-Math.PI/2)>.9999,"Priorité du mouvement");
+ }
  // Les salves conservent la même horloge, même quand la cadence
  // ne divise ni la période de tir ni les 1,15 s de préparation.
  for(const f of foes){

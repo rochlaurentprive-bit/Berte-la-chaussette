@@ -773,3 +773,7 @@ Hors combat, un gardien situé entre la caméra et l’une des sœurs peut s’e
 ## 28 décembre · Bobine de la Reine des mites
 
 Pendant la recharge du bouclier, la salve de quatre mites offre une bobine bleue au centre. La ramasser sans impact rétablit immédiatement le bouclier disponible et enregistre ce gain en campagne. Huit scénarios à 20, 30, 60 et 120 Hz, cinq revanches et quatre combats facultatifs avec rechargement validés. Capture tactile à 860 × 404, un maillage pour la bobine.
+
+## 28 décembre · Portée de frappe
+
+Micheline pivote à l’arrêt face à son adversaire sans déplacer la caméra. Le bouton Frappe prêt s’éclaire à portée et montre « +1 » après la vague. Le contrôle à 960 pixels a révélé un chevauchement corrigé en replaçant le bonus dans le bouton. 165 configurations tactiles, quatre cadences de rotation et de campagne, sept suites Node et compilation DEX API 35 validées.
