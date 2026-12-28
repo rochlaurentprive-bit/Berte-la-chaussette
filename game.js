@@ -2306,9 +2306,9 @@ function opening(done) {
   }
   question();
 }
-function callGerard(resume) {
+function callGerard(resume, reviewDone = null) {
   function mark(part) {
-    if (s.call === part) return;
+    if (reviewDone || s.call === part) return;
     if (part) s.call = part;
     else delete s.call;
     saveCheckpoint();
@@ -2320,7 +2320,12 @@ function callGerard(resume) {
   }
   function reaction() {
     mark("reaction");
-    say("Micheline", "QUOI ?! BERTE EST À TAHITI ?!", next, "Jouer avec Berte");
+    say(
+      "Micheline",
+      "QUOI ?! BERTE EST À TAHITI ?!",
+      reviewDone || next,
+      reviewDone ? "Retour aux indices" : "Jouer avec Berte",
+    );
     frameInterview(true, true);
   }
   function describe() {
@@ -2346,10 +2351,11 @@ function callGerard(resume) {
         ["Écouter Gérard", reveal],
         ["Préciser le motif", describe],
       ],
-      () => {
-        mark(null);
-        play();
-      },
+      reviewDone ||
+        (() => {
+          mark(null);
+          play();
+        }),
       "talk",
     );
     frameInterview(false, true);
@@ -2661,6 +2667,11 @@ function readNotes(index = s.step - 1, back = book) {
     buttons.push([
       "Revoir le chaton",
       () => showProof(() => readNotes(index, back), true),
+    ]);
+  if (index === 8)
+    buttons.push([
+      "Revoir l’appel",
+      () => callGerard(null, () => readNotes(index, back)),
     ]);
   if (index === 9)
     buttons.push([

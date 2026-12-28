@@ -73,9 +73,19 @@ const { chromium } = require("playwright"),
     assert.equal(end.timi, true);
     assert.deepEqual(end.coins, [0, 1]);
     assert.deepEqual(end.pos, [0, 0.05, 20]);
+    await page.tap("#book");
+    await tap("Mes indices · 9");
+    const before = await read();
+    await tap("Revoir l’appel");
+    await tap("Préciser le motif");
+    await tap("Écouter Gérard");
+    await tap("Retour au placard");
+    await tap("Retour aux indices");
+    assert.equal(await page.innerText("h2"), "Le coup de téléphone");
+    assert.deepEqual(await read(), before);
     assert.deepEqual(errors, []);
     console.log(
-      "Appel hors ligne, 3 reprises et arrivée de Berte à Tahiti validés",
+      "Appel hors ligne, 3 reprises, arrivée à Tahiti et relecture sans modification validés",
     );
   } finally {
     await browser.close();
