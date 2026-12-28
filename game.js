@@ -214,7 +214,7 @@ function mix() {
     // La carte se relit aussi au placard, loin de la plage.
     step: viewingCard ? 9 : s.step,
     position: viewingCard ? null : P,
-    yaw: angle,
+    yaw: railYaw(),
     combat: !!stageBoss,
     incoming: !!pendingVolley,
     spin: !!drum,
@@ -4926,10 +4926,13 @@ $("guide").onclick = $("boss").onclick = centerCamera;
 function railBlend() {
   return Math.sin(pi * riding.t) ** 2;
 }
+function railYaw() {
+  return riding && !riding.manual ? angle + riding.arc * railBlend() : angle;
+}
 function releaseRailCamera() {
   if (!riding || riding.manual) return;
   // Le premier geste part de la vue affichée, sans saut vers la vue du départ.
-  angle += riding.arc * railBlend();
+  angle = railYaw();
   pitch = T.MathUtils.lerp(pitch, 0.17, railBlend());
   riding.manual = true;
 }
@@ -5230,8 +5233,9 @@ function hud() {
         const [x, z] = at ?? missions[mission];
         return dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15;
       }) ?? null;
-  if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
-    focus = "rail";
+  const station =
+    !focus && world.visible && rails.find((a) => dist(a.x, a.z) < 1.9);
+  if (station) focus = "rail";
 
   if (duel) focus = null;
   if (!radarHidden.matches) radar(target);
@@ -5245,7 +5249,7 @@ function hud() {
         : (cfg.keys.use || "KeyE").replace("Key", "") + "　") +
       (focus?.label ??
         (focus === "rail"
-          ? "Tyrolienne"
+          ? "Vers " + zones[zoneIndex(station.u, station.v)]
           : focus === "jose"
             ? "José"
             : s.step === 2 || s.step === 7
@@ -5426,7 +5430,7 @@ function draw(dt) {
   aim.y += talk ? 1 : 1.04;
   if (riding) {
     const fly = railBlend();
-    if (!riding.manual) a += riding.arc * fly;
+    a = railYaw();
     distance *= 1 - 0.34 * fly;
     if (buddy.visible) {
       aim.x += 0.5 * (buddy.position.x - P.x) * fly;
@@ -5658,9 +5662,27 @@ function extras() {
       [x, z],
       [u, v],
     ]) {
-      box(decor, wood, a, 1.18, b, 0.18, 2.36, 0.18);
-      ball(decor, teal, a, 2.43, b, 0.19);
-      ring(decor, gold, a, 1.18, b, 0.38, 0.085);
+      // Le mât reste sur le côté pour dégager la réception des deux chariots.
+      const dock = group(decor, a, ground(a, b), b);
+      dock.rotation.y =
+        Math.atan2(u - x, v - z) + (a === x && b === z ? 0 : pi);
+      box(dock, wood, -1.33, 1.3, 0, 0.18, 2.6, 0.18);
+      box(dock, teal, -0.66, 2.58, 0, 1.62, 0.16, 0.23);
+      ball(dock, gold, -1.33, 2.73, 0, 0.18);
+      ring(dock, gold, 0, 0.012, 0, 1.08, 0.04).rotation.x = pi / 2;
+      for (const sign of [-1, 1]) {
+        box(
+          dock,
+          cream,
+          sign * 0.215,
+          0.022,
+          1.46,
+          0.58,
+          0.038,
+          0.14,
+          0.01,
+        ).rotation.y = sign * 0.65;
+      }
     }
   }
   for (let [x, z] of [
@@ -5822,8 +5844,10 @@ function boardRail(rail, t = 0) {
   hero.rotation.z = hero.children[0].rotation.y = 0;
   shield.visible = halo.visible = false;
   twinPath = null;
-  sound("swish", 0, 0.66);
-  sound("slide", 0, 0.74);
+  if (!t) {
+    sound("swish", 0, 0.66);
+    sound("slide", 0, 0.74);
+  }
 }
 function railHeight(rail, t) {
   // sin(π) laisse sinon une hauteur résiduelle interprétée comme un saut.

@@ -447,3 +447,7 @@ Le plan compare la marche de part et d’autre du câble et la durée de travers
 ## 28 décembre · Caméra des jumelles
 
 À mi-trajet, la caméra se rapproche de profil et cadre les deux sœurs. Un glissement ou le stick droit reprend la vue affichée et ce choix survit à la veille. Projection des visages vérifiée sur les quatre trajets à 20, 30 et 60 images/s simulées. Tests de restauration et de caméra réussis.
+
+## 28 décembre · Départs et son en mouvement
+
+Poteaux décalés, cercles et chevrons au sol, destination visible avant le départ. Le son de la buanderie suit la caméra et les bruitages de départ ne se répètent plus en reprise. Vérifications sur la page Android hors ligne avec Chromium, 80 configurations tactiles sans chevauchement, veille et retour à la manette simulés, glissement tactile sans saut de vue, 9 fichiers audio décodés. Le décor reste à 92 appels de rendu au repos.

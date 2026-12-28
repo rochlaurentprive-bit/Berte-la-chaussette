@@ -43,7 +43,13 @@ const { chromium } = require("playwright"),
     };
     const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
     await start();
-    await page.tap("#prompt");
+    const prompt = page.locator("#prompt");
+    assert.match(await prompt.innerText(), /Vers Placard royal/);
+    const bounds = await prompt.boundingBox();
+    assert.ok(
+      bounds.x > 0 && bounds.x + bounds.width < 533 && bounds.height >= 40,
+    );
+    await prompt.tap();
     await page.waitForFunction(() => {
       const percent = document.getElementById("guide").textContent;
       if (!percent.includes("%") || parseInt(percent) < 30) return false;

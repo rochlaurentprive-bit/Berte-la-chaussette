@@ -30,7 +30,16 @@ const { readFileSync } = require("node:fs");
       [1024, 768],
     ]) {
       await p.setViewportSize({ width, height });
-      for (const mode of ["guide", "prompt", "boss", "spin"]) {
+      for (const mode of [
+        "guide",
+        "prompt",
+        "boss",
+        "spin",
+        "Vers Chambre de Timéo",
+        "Vers Placard royal",
+        "Vers Valise mystérieuse",
+        "Vers Salon oublié",
+      ]) {
         count++;
         const problems = await p.evaluate((mode) => {
           const el = (id) => document.getElementById(id);
@@ -51,8 +60,11 @@ const { readFileSync } = require("node:fs");
             mode === "boss"
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
               : "";
-          el("prompt").hidden = mode !== "prompt";
-          el("prompt").textContent = "Jean-Patrique-Michel";
+          const station = mode.startsWith("Vers ");
+          el("prompt").hidden = mode !== "prompt" && !station;
+          el("prompt").textContent = station
+            ? mode
+            : "Jean-Patrique-Michel";
           el("quest").hidden = mode === "boss";
           el("quest").innerHTML =
             "<b>✦ Royaume de la mousse</b><br>Défie Seigneur des orphelines";

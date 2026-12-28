@@ -46,6 +46,7 @@ window.checkTwins=()=>{
    for(const rail of rails){
      s.pos=[rail.x+.75,.05,rail.z];place();hud();
      check(focus==="rail","Départ inaccessible");
+     check($("prompt").textContent.includes("Vers "+zones[zoneIndex(rail.u,rail.v)]),"Destination manquante");
      act("use");
      const saved=s.pos.slice();
      let peak=0,steps=0;
@@ -69,7 +70,15 @@ window.checkTwins=()=>{
          const faces=[P,buddy.position].map(p=>p.clone().add(new V(0,1.25,0)).project(cam));
          check(faces.every(f=>Math.abs(f.x)<.88&&Math.abs(f.y)<.75 && Math.abs(f.z)<1),"Hors cadre");
          check(Math.abs(faces[0].x-faces[1].x)>.18,"Visages superposés");
-         check(original[0]===angle&&original[1]===pitch,"Orientation du joueur modifiée");
+         const axisYaw=Math.atan2(cam.position.x-(P.x+buddy.position.x)/2,cam.position.z-(P.z+buddy.position.z)/2);
+         check(Math.cos(axisYaw-railYaw())>.999,"Orientation du son");
+         if(hz===30){
+           const view=railYaw();
+           drag={id:7,x:40,y:60,startX:40,startY:60};
+           $("view").onpointermove({pointerId:7,clientX:49,clientY:60});
+           drag=null;
+           check(riding.manual && angle<view && angle>view-.2,"Saut de vue tactile");
+         }else check(original[0]===angle&&original[1]===pitch,"Orientation du joueur modifiée");
        }
        if(steps===hz){
          act("jump");act("dash");act("pause");
