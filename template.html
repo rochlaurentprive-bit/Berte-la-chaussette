@@ -99,6 +99,35 @@ article.tripMap{display:grid;grid-template-columns:min(40vw,74vh,295px) 1fr;grid
  #front nav div button{padding-inline:5px}
  #front .main{padding-inline:1.05em}
 }
+article.note{
+  width:min(94vw,680px);color:#1e365d;text-align:left;
+  padding:28px 24px 26px 46px;border-radius:8px 20px 18px 7px;outline:none;
+  background:linear-gradient(90deg,transparent 28px,#df8299 28px 30px,transparent 30px),
+    repeating-linear-gradient(#799bbb24 0 1px,transparent 1px 19px),
+    repeating-linear-gradient(90deg,#799bbb20 0 1px,transparent 1px 19px),#fffaf0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.note h2,.note p,.note small{grid-column:1/-1}
+.note small{color:#805029;font-weight:bold;font-size:14px}
+.note h2{color:#163865;line-height:1.1}
+.note p{margin:.4em 0 .7em;font-size:1.14em;line-height:1.5}
+.note button{min-height:48px;margin:0;padding:.35em .55em;background:#1f355a}
+.note button:nth-of-type(2):nth-last-of-type(3){background:#a32d59}
+.note button:last-child:nth-of-type(odd){grid-column:1/-1}
+@media(orientation:landscape) and (max-height:375px){
+ article.note{width:min(96vw,660px);max-height:96vh;padding:12px 14px 12px 39px;gap:5px 8px}
+ .note h2{font-size:1.45em}
+ .note p{margin:0 0 .3em;font-size:14px;line-height:1.32}
+ .note small{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:255px){
+ article.note{max-height:98vh;padding:8px 8px 8px 25px;gap:3px 6px;background-position:-12px 0,0 0,0 0}
+ .note h2{grid-row:1;font-size:17px;padding-right:87px}
+ .note small{grid-row:1;justify-self:end;align-self:center}
+ .note small span{display:none}
+ .note p{font-size:13px;line-height:1.24;margin:0}
+ .note button{font-size:13px;padding-inline:3px}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause">❚❚</button></div><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

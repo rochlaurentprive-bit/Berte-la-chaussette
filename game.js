@@ -2264,9 +2264,11 @@ let keys = {},
   remap = null;
 let watchingProof = false,
   dialogueSpace = 0;
-let flipNote = null;
+let flipNote = null,
+  noteGesture = null;
 function ui() {
   flipNote = null;
+  noteGesture = null;
   heldSlider = null;
   dialogueSpace = 0;
   watchingProof = false;
@@ -2842,12 +2844,21 @@ function readNotes(index = s.step - 1, back = book) {
       (index + 1) +
       " / " +
       pages.length +
-      "</small><p>" +
+      "<span>" +
+      (pages.length > 1
+        ? lastPad
+          ? "　·　L1 / R1 pour feuilleter"
+          : touch
+            ? "　·　Glisse pour feuilleter"
+            : ""
+        : "") +
+      "</span></small><p>" +
       description +
       "</p>",
     buttons,
     back,
   );
+  $("panel").className = "note";
   flipNote = (delta) => {
     const nextPage = index + delta;
     if (nextPage < 0 || nextPage >= pages.length) return;
@@ -2855,6 +2866,26 @@ function readNotes(index = s.step - 1, back = book) {
     readNotes(nextPage, back);
   };
 }
+// Laisser au navigateur le défilement vertical et les pressions sur les boutons.
+$("panel").addEventListener("pointerdown", (e) => {
+  if (!flipNote || e.pointerType !== "touch") return;
+  noteGesture = null;
+  if (!e.isPrimary || e.target.closest("button")) return;
+  noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  $("panel").setPointerCapture(e.pointerId);
+});
+$("panel").addEventListener("pointerup", (e) => {
+  if (noteGesture?.id !== e.pointerId) return;
+  const dx = e.clientX - noteGesture.x,
+    dy = e.clientY - noteGesture.y;
+  noteGesture = null;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * Math.abs(dy))
+    flipNote?.(dx < 0 ? 1 : -1);
+});
+for (const type of ["pointercancel", "lostpointercapture"])
+  $("panel").addEventListener(type, (e) => {
+    if (noteGesture?.id === e.pointerId) noteGesture = null;
+  });
 function broadcast() {
   panel(
     "Téléplacard en direct",

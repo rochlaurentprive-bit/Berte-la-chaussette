@@ -565,3 +565,7 @@ En campagne, les points de vie des deux adversaires sont enregistrés dès chaqu
 ## 28 décembre · Boutons de tranche
 
 L1 et R1 orientent la caméra par pas de 45° en gardant son inclinaison, changent de piste dans le tambour et feuillettent les indices découverts. Tests à 20, 30 et 60 Hz, double appui, priorité du stick droit, limites du carnet, campagne et sprint 12/12 réussis.
+
+## 28 décembre · Feuilles quadrillées
+
+Le carnet reprend la marge rose et les carreaux du manuscrit. Le glissement horizontal tourne une page, les gestes courts, verticaux et annulés ne changent rien. Essais de la page Android hors ligne dans Chromium, 12 indices sur cinq formats de 360 × 203 à 960 × 540 sans défilement, commandes de 48 pixels au minimum et sauvegarde inchangée.

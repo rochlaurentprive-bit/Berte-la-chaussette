@@ -1,0 +1,136 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const b = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+    ],
+  });
+  try {
+    const page = await b.newPage({
+      isMobile: true,
+      hasTouch: true,
+      viewport: { width: 568, height: 320 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html";
+    const body = fs.readFileSync(process.argv[2]);
+    await page.route("**/*", (route) =>
+      route.request().url() === url
+        ? route.fulfill({ contentType: "text/html", body })
+        : route.abort(),
+    );
+    await page.goto(url);
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 12,
+          won: [0],
+          coins: [1],
+          gift: "chemise",
+        })),
+    );
+    await page.reload();
+    await page.tap("#start");
+    await page.tap("#book");
+    await page.getByRole("button", { name: "Mes indices · 12" }).tap();
+    const read = () => page.evaluate(() => localStorage.berteSave);
+    const before = await read();
+    const session = await page.context().newCDPSession(page);
+    const send = (type, x, y) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x == null ? [] : [{ x, y }],
+      });
+    const swipe = async (dx, dy = 0, abort = false) => {
+      const rect = await page.locator(".note p").boundingBox();
+      const x = rect.x + rect.width / 2,
+        y = rect.y + rect.height / 2;
+      await send("touchStart", x, y);
+      for (let i = 1; i <= 4; i++)
+        await send("touchMove", x + (dx * i) / 4, y + (dy * i) / 4);
+      await send(abort ? "touchCancel" : "touchEnd");
+    };
+    const check = async (i) =>
+      assert.ok(
+        (await page.innerText(".note small")).startsWith(
+          "Indice " + i + " / 12",
+        ),
+      );
+    await swipe(-96);
+    await check(12);
+    await swipe(20);
+    await check(12);
+    await swipe(110, 0, true);
+    await check(12);
+    await swipe(80, 75);
+    await check(12);
+    await swipe(115);
+    await check(11);
+    await swipe(-100);
+    await check(12);
+    const turn = (key) =>
+      page.evaluate((k) => {
+        berteKey(k, true, 8);
+        berteKey(k, false, 8);
+      }, key);
+    for (let i = 11; i >= 1; i--) {
+      await turn(4);
+      await check(i);
+      if (i === 9 && process.argv.includes("--galerie"))
+        await page.screenshot({ path: "/tmp/Berte-Carnet.jpg", quality: 95 });
+    }
+    await turn(4);
+    await check(1);
+    for (const [width, height] of [
+      [360, 203],
+      [432, 243],
+      [533, 300],
+      [640, 360],
+      [960, 540],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const result = await page.evaluate(() => {
+        const sizes = [];
+        for (let i = 1; i <= 12; i++) {
+          const panel = document.getElementById("panel");
+          if (
+            panel.scrollWidth > panel.clientWidth + 1 ||
+            [...panel.querySelectorAll("button")].some(
+              (btn) =>
+                btn.offsetHeight < 48 || btn.scrollWidth > btn.clientWidth + 1,
+            )
+          )
+            throw Error("Largeur ou cible " + i);
+          sizes.push(panel.scrollHeight - panel.clientHeight);
+          berteKey(5, true, 8);
+          berteKey(5, false, 8);
+        }
+        return Math.max(...sizes);
+      });
+      console.log(width, "défilement maximal", result);
+      assert.ok(result <= 1);
+      await check(12);
+      await page.evaluate(() => {
+        for (let i = 0; i < 11; i++) {
+          berteKey(4, true, 8);
+          berteKey(4, false, 8);
+        }
+      });
+    }
+    await page.evaluate(() => berteBack());
+    assert.match(await page.innerText("h2"), /Carnet/);
+    assert.equal(await read(), before);
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
