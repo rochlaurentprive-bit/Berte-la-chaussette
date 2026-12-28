@@ -625,3 +625,7 @@ La baisse de la musique et des ambiances commence avant la demande de lecture, a
 ## 28 décembre · Diagonales natives Android
 
 Quatre touches diagonales dédiées sont reconnues et transmises en une seule fois. Un relâchement conserve les directions encore tenues par un autre bouton. Correspondances Java, compilation DEX API 35, entrées simultanées et vitesse de déplacement simulée validées. Pas de manette physique dans cette session.
+
+## 28 décembre · Arrivée tardive de la voix locale
+
+La page des réglages réagit à la disponibilité de la voix française sans exiger de toucher le curseur à nouveau. Lecture différée unique, notifications répétées et annulation en quittant vérifiées en simulation. Migration de la page extraite de l’APK 1.0 réussie. Parcours jusqu’au retour à la maison validé à 20, 30, 60 et 90 Hz et sprint à 12/12. Rendu dans les limites des tests avec 92 appels dans la maison, 48 au lagon et 40 en duel. Aucun APK intermédiaire généré.

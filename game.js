@@ -2268,9 +2268,14 @@ let watchingProof = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
-let voiceSample;
+let voiceSample, voiceNotice;
+// La liste des voix arrive parfois après l’ouverture des réglages Android.
+window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
+  voiceNotice?.(),
+);
 function ui() {
   clearTimeout(voiceSample);
+  voiceNotice = null;
   flipNote = null;
   noteGesture = null;
   heldMenu = null;
@@ -4631,6 +4636,7 @@ function options() {
           : "Aucune voix française hors ligne détectée.";
     if (notice.textContent !== message) notice.textContent = message;
   };
+  voiceNotice = syncNotice;
   syncNotice();
   $("panel")
     .querySelectorAll("input")
@@ -4649,8 +4655,7 @@ function options() {
             voiceSample = setTimeout(() => {
               if (sleeping || document.hidden || !el.isConnected) return;
               syncNotice();
-              if (narrator.available)
-                narrator.read("Micheline", "Berte, tu m’entends ?", cfg.voice);
+              narrator.read("Micheline", "Berte, tu m’entends ?", cfg.voice);
             }, 350);
         }
       };

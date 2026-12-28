@@ -16,12 +16,25 @@ const fs = require("node:fs");
     await p.addInitScript(() => {
       window.samples = [];
       window.localVoice = false;
+      window.voiceListeners = new Set();
       Object.defineProperty(window, "speechSynthesis", {
-        value: {
+        value: Object.assign(new EventTarget(), {
+          addEventListener(type, listener) {
+            if (type === "voiceschanged") voiceListeners.add(listener);
+            EventTarget.prototype.addEventListener.call(this, type, listener);
+          },
+          removeEventListener(type, listener) {
+            voiceListeners.delete(listener);
+            EventTarget.prototype.removeEventListener.call(
+              this,
+              type,
+              listener,
+            );
+          },
           getVoices: () => [{ lang: "fr-FR", localService: window.localVoice }],
           speak: (u) => samples.push([u.text, u.volume, u.voice.localService]),
           cancel: () => (window.stopped = true),
-        },
+        }),
       });
       Object.defineProperty(window, "SpeechSynthesisUtterance", {
         value: class {
@@ -160,7 +173,11 @@ const fs = require("node:fs");
       }, v);
     await volume(20);
     assert.match(await p.innerText("#settingsNotice"), /Aucune voix/);
-    await p.evaluate(() => (window.localVoice = true));
+    await p.evaluate(() => {
+      window.localVoice = true;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    });
+    assert.match(await p.innerText("#settingsNotice"), /est disponible/);
     await volume(35);
     await volume(60);
     await p.waitForFunction(() => window.samples.length > 0);
@@ -169,6 +186,37 @@ const fs = require("node:fs");
     ]);
     await volume(0);
     assert.ok(await p.evaluate(() => window.stopped));
+    await p.evaluate(() => {
+      window.localVoice = false;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    });
+    // Attendre la demande de lecture avant de fournir la voix locale.
+    await volume(45);
+    await p.waitForFunction(() => voiceListeners.size === 2);
+    await p.evaluate(() => {
+      window.localVoice = true;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    });
+    assert.deepEqual(await p.evaluate(() => samples[1]), [
+      "Berte, tu m’entends ?",
+      0.45,
+      true,
+    ]);
+    await p.evaluate(() => {
+      window.localVoice = false;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    });
+    await volume(30);
+    await p.waitForFunction(() => voiceListeners.size === 2);
+    assert.match(await p.innerText("#settingsNotice"), /Aucune voix/);
+    await p.evaluate(() => berteBack());
+    await p.evaluate(() => {
+      window.localVoice = true;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    });
+    assert.equal(await p.evaluate(() => samples.length), 2);
+    assert.equal(await p.evaluate(() => voiceListeners.size), 1);
     assert.deepEqual(errors, []);
     console.log(
       "Accueil et réglages accessibles sur treize écrans, défilement manette validé",
