@@ -33,6 +33,8 @@ export function restoreProgress(raw) {
   )
     state.spin = { passed: spin.passed, miss: spin.miss, x: spin.x };
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
+  if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
+    state.program = data.program;
   const medals = ids(data.medals, 4).filter((i) => won.includes(i));
   if (step === 12 && medals.length) {
     state.medals = medals;

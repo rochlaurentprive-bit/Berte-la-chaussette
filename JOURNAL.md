@@ -297,3 +297,9 @@ Tests de combat réussis pour les cinq signaux, le blocage des huit rayons et la
 Les sauvegardes conservent l’orientation de la caméra, la vitesse verticale et les sauts déjà utilisés. L’atterrissage efface le mouvement enregistré. Le départ vers Tahiti et le retour en chambre rétablissent le cadrage initial. Les données invalides sont ignorées et le personnage réapparaît au moins à la hauteur du sol.
 
 Suite complète réussie avant les dernières modifications de combat et de reprise. Tests ciblés réussis après celles-ci pour la progression, le stockage, la caméra, les duels, les six trajets en tyrolienne, le parcours au stick et la récupération Android. Sur la page Android hors ligne sous Chromium, les trois rechargements successifs donnent 1, 2 puis 2 sauts consommés, sans réinitialiser la caméra. Le test rejoint la suite. Empreinte de l’APK 1.0 inchangée.
+
+## 28 décembre · Les programmes de Bernadette
+
+Les trois programmes validés sont enregistrés un par un. Une erreur conserve les bonnes réponses et Bernadette donne un indice. Les étapes cochées restent visibles après une reprise. L’entrée dans le tambour transfère la progression à la sauvegarde de l’essorage.
+
+Tests réussis pour les données invalides, le parcours au stick et la page Android hors ligne à 533 × 300 avec erreur, retour, rechargements, tactile et manette simulée. Cadrage contrôlé sur capture.

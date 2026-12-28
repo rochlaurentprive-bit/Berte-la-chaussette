@@ -2073,6 +2073,7 @@ function start() {
       );
     }
   if (s.step === 5 && s.spin) return resumeSpin();
+  if (s.step === 5 && s.program) return puzzle();
   if (s.step || s.pos) return play();
   say(
     "Téléplacard • 06 h 30",
@@ -2090,6 +2091,7 @@ function next() {
   sound("magic");
   burst(P);
   delete s.spin;
+  delete s.program;
   s.step++;
   rememberPosition();
   if (s.step === 12) {
@@ -2481,7 +2483,7 @@ function interact() {
       "talk",
     );
   if (s.step === 1) return witness();
-  if (s.step === 5) return puzzle([]);
+  if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
   if (s.step === 9) return postcard();
   if (s.step === 8)
@@ -2716,31 +2718,57 @@ function ending() {
     play,
   );
 }
-function puzzle(q) {
-  let names = ["Lav­age", "Rinçage", "Essorage"];
+function puzzle() {
+  const count = s.program || 0;
+  if (count === 3)
+    return say(
+      "Bernadette",
+      "Vise les anneaux ou saute par-dessus les blocs roses ! Au tactile, appuie sur la piste dorée. À la manette, utilise le stick ou la croix.",
+      beginSpin,
+      "Entrer dans le tambour",
+    );
+  const names = ["Lavage", "Rinçage", "Essorage"];
+  function choose(i) {
+    if (i !== count)
+      return say(
+        "Bernadette",
+        count === 0
+          ? "Le savon d’abord ! On ne va tout de même pas essorer des chaussettes sales."
+          : "Il reste de la mousse dans mes moustaches ! Un peu d’eau claire avant de tourner, s’il te plaît.",
+        puzzle,
+      );
+    s.program = count + 1;
+    saveCheckpoint();
+    puzzle();
+  }
+  const steps = names
+    .map((name, i) => (i < count ? "✓ " + name : "" + (i + 1) + " · ?"))
+    .map(
+      (text, i) =>
+        '<span class="' +
+        (i < count ? "done" : i === count ? "current" : "") +
+        '">' +
+        text +
+        "</span>",
+    )
+    .join("");
   panel(
     "La mémoire de Bernadette",
-    "<p>Savon, eau claire, puis tambour à toute allure. Choisis les trois programmes dans l’ordre.</p><b>" +
-      q.map((i) => names[i]).join(" → ") +
-      "</b><br>",
-    [2, 0, 1]
-      .filter((i) => !q.includes(i))
-      .map((i) => [
-        names[i],
-        () =>
-          i !== q.length
-            ? say("Bernadette", "Oups ! On recommence avec le savon.", () =>
-                puzzle([]),
-              )
-            : i === 2
-              ? say(
-                  "Bernadette",
-                  "Vise les anneaux ou saute par-dessus les blocs roses ! Au tactile, appuie sur la piste dorée. À la manette, utilise le stick ou la croix.",
-                  beginSpin,
-                  "Entrer dans le tambour",
-                )
-              : puzzle([...q, i]),
-      ]),
+    "<p>Savon, eau claire, puis tambour à toute allure. Choisis les trois programmes dans l’ordre.</p>" +
+      '<div class="washSteps" aria-label="' +
+      count +
+      ' sur 3">' +
+      steps +
+      "</div>" +
+      (count && !saveStatus.progress
+        ? "<small role='alert'>Progression non enregistrée.</small><br>"
+        : ""),
+    [
+      ...[2, 0, 1]
+        .filter((i) => i >= count)
+        .map((i) => [names[i], () => choose(i)]),
+      ["Retour", play],
+    ],
     play,
   );
 }
@@ -5015,6 +5043,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
     obstacle.announced = obstacle.passed;
   }
   const t = state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0;
+  delete s.program;
   s.spin = { ...state };
   saveCheckpoint();
   drum = { ...spinSet, t, x: state.x, y: 0, miss: state.miss, target: null };

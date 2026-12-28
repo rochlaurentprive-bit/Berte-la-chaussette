@@ -83,3 +83,10 @@ for (const flight of [
 for (const view of [{ yaw: 42, pitch: 0.38 }, { yaw: 1, pitch: 0 }, null])
   assert.equal(read({ ...air, view }).view, undefined);
 assert.equal(read({ ...air, pos: null }).flight, undefined);
+
+for (const program of [1, 2, 3])
+  assert.equal(read({ step: 5, program }).program, program);
+for (const program of [0, 4, -1, "2", null, 1.5])
+  assert.equal(read({ step: 5, program }).program, undefined);
+assert.equal(read({ step: 6, program: 3 }).program, undefined);
+assert.equal(read({ step: 5, program: 2, spin }).program, undefined);
