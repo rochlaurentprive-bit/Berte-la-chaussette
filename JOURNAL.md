@@ -321,3 +321,9 @@ Entrées simulées, six formats de menus et 24 configurations tactiles validés 
 Micheline et le Bac à linge ouvrent l’enquête devant le village au lever du jour. Une question facultative revient sur la lessive de la veille et le sort de Timi. Le premier indice permet de revoir l’entretien, y compris après les retrouvailles.
 
 Ouverture et relecture hors ligne testées sur la page Android préparée avec commandes tactiles et manette simulée. Cadrage contrôlé de 533 × 300 à 800 × 380. Le retour au premier indice conserve la sauvegarde. Parcours au stick jusqu’aux retrouvailles et reprise Android réussis.
+
+## 28 décembre · Plans du carnet
+
+« Voir le plan » montre la position, la direction de la caméra et le trajet du fil rose. Le plan de la maison situe aussi les boutons et les gardiens. Celui de Tahiti indique les palmiers et les valises. « Me guider » reprend la marche face au prochain détour.
+
+Test sur la page Android hors ligne à 533 × 300, 800 × 380 et 1024 × 768. Guidage tactile et manette simulée, retour au carnet et absence de cible après la collection complète vérifiés. La consultation seule ne modifie pas la sauvegarde.

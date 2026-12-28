@@ -1,0 +1,118 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pour consulter le plan.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 4);
+        berteKey(i, false, 4);
+      }, i);
+    for (const step of [1, 9, 12]) {
+      await page.evaluate((step) => {
+        berteSleep();
+        localStorage.berteSave = JSON.stringify({
+          step,
+          pos: [0, 0.05, 20],
+          view: { yaw: Math.PI / 2, pitch: 0.4 },
+          ...(step === 12
+            ? {
+                side: true,
+                won: [0, 1, 2, 3, 4],
+                coins: Array.from({ length: 24 }, (_, i) => i),
+              }
+            : {}),
+        });
+      }, step);
+      await page.reload();
+      await page.tap("#start");
+      await page.tap("#book");
+      const snapshot = await page.evaluate(() => localStorage.berteSave);
+      await tap("Voir le plan");
+      assert.match(
+        await page.innerText("h2"),
+        step === 9 ? /Tahiti/ : /maison/,
+      );
+      assert.equal(await page.evaluate(() => localStorage.berteSave), snapshot);
+      for (const [width, height] of [
+        [533, 300],
+        [800, 380],
+        [1024, 768],
+      ]) {
+        await page.setViewportSize({ width, height });
+        const bounds = await page.locator("#trip").boundingBox();
+        assert.ok(
+          bounds.width >= 200 && Math.abs(bounds.width - bounds.height) < 1,
+        );
+        for (const b of await page.locator("#panel button").all()) {
+          const r = await b.boundingBox();
+          assert.ok(
+            r.height >= 48 &&
+              r.y + r.height <= height &&
+              r.x >= bounds.x + bounds.width,
+            "Commandes du plan " + width,
+          );
+        }
+        if (width === 800 && process.argv.includes("--galerie"))
+          await page.screenshot({
+            path: "/tmp/Berte-Plan-" + step + ".jpg",
+            quality: 95,
+          });
+      }
+      if (step === 12) {
+        assert.doesNotMatch(
+          await page.innerText("#panel"),
+          /Destination|Me guider/,
+        );
+        await key(1);
+        assert.match(await page.innerText("h2"), /Carnet/);
+      } else {
+        assert.match(
+          await page.innerText("#panel"),
+          step === 1 ? /Chambre de Timéo/ : /valise/,
+        );
+        if (step === 1) await tap("Me guider");
+        else {
+          await key(13);
+          await key(13);
+          await key(0);
+        }
+        assert.ok(await page.isVisible("#hud"));
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "Plans maison et Tahiti, guidage et collection complète validés",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -3151,6 +3151,162 @@ function endDuel(outcome) {
     play,
   );
 }
+// Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
+function tripMap() {
+  const home = world.visible;
+  const target = stageBoss
+    ? [stageBoss.x, stageBoss.z, stageBoss.name]
+    : objective();
+  const path = target ? directions(target[0], target[1]) : [];
+  const length = pathLength(path);
+  const destination = target
+    ? home
+      ? zones[zoneIndex(...target)]
+      : "Tahiti"
+    : "";
+  panel(
+    home ? "Plan de la maison" : "Plan de Tahiti",
+    '<canvas id="trip" width="640" height="640" role="img" aria-label="Plan orienté au nord"></canvas>' +
+      '<div class="tripInfo"><b>' +
+      (target ? target[2] : completeTitle) +
+      "</b>" +
+      (target
+        ? "<p>" + destination + " · " + Math.ceil(length) + " m</p>"
+        : "") +
+      "<small>Nord en haut<br>▲ Position" +
+      (target ? "　<span>★ Destination</span>" : "") +
+      "<br>" +
+      (home
+        ? target
+          ? "● Bouton　◆ Gardien"
+          : "Collection complète"
+        : "Palmiers et valises") +
+      "</small></div>",
+    [
+      ["Retour", book],
+      ...(target
+        ? [
+            [
+              "Me guider",
+              () => {
+                play();
+                centerCamera();
+              },
+            ],
+          ]
+        : []),
+    ],
+    book,
+  );
+  $("panel").className = "tripMap";
+  const ctx = $("trip").getContext("2d");
+  ctx.translate(320, 320);
+  const scale = home ? 10 : 12;
+  ctx.scale(scale, scale);
+  function rect(x, z, w, h, c, r = 0.6) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, z, w, h, r);
+    else ctx.rect(x, z, w, h);
+    ctx.fill();
+  }
+  function disk(x, z, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, z, r, 0, tau);
+    ctx.fill();
+  }
+  function line(points, color, width) {
+    ctx.beginPath();
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    points.forEach(({ x, z }, i) => (i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)));
+    ctx.stroke();
+  }
+  rect(-32, -32, 64, 64, home ? "#463254" : "#248a9b", 3);
+  if (home) {
+    for (let i = 0; i < 9; i++) {
+      const x = ((i % 3) - 1) * 18,
+        z = (Math.floor(i / 3) - 1) * 18;
+      rect(
+        x - 8.8,
+        z - 8.8,
+        17.6,
+        17.6,
+        i === zoneIndex(P.x, P.z) ? "#ffdea1" : "#f1dfc8",
+        1.5,
+      );
+    }
+    for (const w of twinWalls)
+      rect(w.left, w.top, w.right - w.left, w.bottom - w.top, "#8c6e74");
+  } else {
+    rect(-24, -24, 48, 48, "#91e1d5", 8);
+    rect(-23, -23, 46, 46, "#ffdc9e", 7);
+    for (const [x, z] of beachPalms) {
+      for (let i = 0; i < 5; i++)
+        disk(
+          x + 0.7 * Math.sin((i * tau) / 5),
+          z + 0.7 * Math.cos((i * tau) / 5),
+          0.74,
+          "#287661",
+        );
+      disk(x, z, 0.51, "#96d980");
+    }
+    for (const id of [9, 10]) {
+      const { x, z } = actors[id].position;
+      rect(x - 1.45, z - 1.1, 2.9, 2.2, "#9e492d");
+      rect(x - 0.25, z - 1.1, 0.5, 2.2, "#ffe58f");
+    }
+  }
+  for (const f of floor)
+    if (f.p.visible) rect(f.x - f.w, f.z - f.d, 2 * f.w, 2 * f.d, "#b4a6ba");
+  if (home) {
+    for (const a of stars)
+      if (a.visible) {
+        const { x, z } = a.position;
+        disk(x, z, 1.06, "#825218");
+        disk(x, z, 0.74, "#ffce32");
+      }
+    for (const f of foes)
+      if (f.a.visible) {
+        ctx.save();
+        ctx.translate(f.x, f.z);
+        ctx.rotate(pi / 4);
+        rect(-1.2, -1.2, 2.4, 2.4, "#7c255e", 0.1);
+        ctx.restore();
+      }
+  }
+  if (target) {
+    line([P, ...path], "#fffaf0", 1.45);
+    line([P, ...path], "#ce1859", 0.78);
+    const [x, z] = target;
+    disk(x, z, 2.52, "#bd174b");
+    ctx.fillStyle = "#fff7d8";
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const radius = i % 2 ? 0.89 : 2.06;
+      ctx.lineTo(
+        x + Math.sin((i * pi) / 5) * radius,
+        z - Math.cos((i * pi) / 5) * radius,
+      );
+    }
+    ctx.fill();
+  }
+  ctx.translate(P.x, P.z);
+  ctx.rotate(-angle);
+  ctx.fillStyle = "#212045";
+  ctx.strokeStyle = "#fffefa";
+  ctx.lineWidth = 0.45;
+  ctx.beginPath();
+  ctx.moveTo(0, -2.55);
+  ctx.lineTo(1.72, 1.74);
+  ctx.lineTo(0, 1.15);
+  ctx.lineTo(-1.72, 1.74);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
 function book() {
   if (duel) return pause();
   const target = objective();
@@ -3206,6 +3362,7 @@ function book() {
     [
       ["Retour", play],
       ["Mes indices · " + s.step, () => readNotes()],
+      ["Voir le plan", tripMap],
       ["Pouvoirs", skills],
       ...(s.step === 12 && !riding && !drum && !stageBoss
         ? [
@@ -4355,6 +4512,15 @@ function directions(x, z) {
   while (path.length > 1 && dist(path[0].x, path[0].z) < 0.18) path.shift();
   return path;
 }
+function pathLength(path) {
+  let length = 0,
+    previous = P;
+  for (const node of path) {
+    length += Math.hypot(node.x - previous.x, node.z - previous.z);
+    previous = node;
+  }
+  return length;
+}
 function hud() {
   if (riding) {
     focus = null;
@@ -4389,12 +4555,7 @@ function hud() {
   const path = target ? directions(x, z) : [];
   const heading = target ? Math.atan2(path[0].x - P.x, path[0].z - P.z) : 0;
   let rel = pi - heading + angle;
-  let length = 0,
-    previous = P;
-  for (const node of path) {
-    length += Math.hypot(node.x - previous.x, node.z - previous.z);
-    previous = node;
-  }
+  const length = pathLength(path);
   label("quest", "<b>✦ " + region + "</b><br>" + title, "innerHTML");
   label(
     "life",

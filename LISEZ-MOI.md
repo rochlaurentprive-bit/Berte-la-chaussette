@@ -35,6 +35,12 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 
 ## Nouveautés de la branche Android 1.1
 
+- Ouvre le carnet puis « Voir le plan ». Le triangle indique la direction de la caméra. Le fil rose contourne les obstacles jusqu’à l’étoile. « Me guider » reprend la partie face au prochain détour.
+- Pour revoir le flash de 6 h 30, ouvre le premier indice. « Et hier soir ? » donne la parole à Micheline sur la lessive de la veille.
+- Chez Bernadette, chaque programme validé reste coché même si tu te trompes ou si tu fermes le jeu.
+- Après les retrouvailles, « En direct sur Téléplacard » propose trois questions du Bac à linge. Le score est propre à chaque émission.
+- Pour régler le volume à la manette, maintiens la croix ou le stick vers la gauche ou la droite. Les curseurs avancent de 5 en 5.
+
 - Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
 - Dans « Mes indices », la page 6 « La preuve » permet de revoir la sortie de Berte et son chaton brodé.
 - Les flèches au sol annoncent les tirs des gardiens. Décale-toi dès leur apparition. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
@@ -71,6 +77,8 @@ Les trois captures se trouvent dans `/tmp/Berte-Vol-533.jpg`, `/tmp/Berte-Vol-64
 Les licences des polices et du moteur figurent dans credits.txt.
 
 ## Sauvegarde sur la branche Android 1.1
+
+Le point de reprise conserve la caméra et les sauts déjà utilisés. Si une autre fenêtre modifie la partie, le jeu empêche l’ancienne fenêtre de la remplacer. Recharger abandonne les changements locaux non enregistrés.
 
 La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde la partie ouverte, libère de l’espace et réessaie depuis le menu. Si seule la sauvegarde des réglages échoue, la progression reste enregistrée. En cas de données illisibles, le jeu cherche une copie précédente sur le même appareil.
 
