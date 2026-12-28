@@ -315,3 +315,9 @@ Simulations à 20, 30, 35, 60 et 120 Hz et contrôle du tampon WebGL sous Chromi
 Les réglages s’ouvrent sur le premier curseur à la manette. Maintenir le stick ou la croix ajuste sa valeur par pas de 5 après 430 ms. La répétition s’arrête au relâchement ou au changement de curseur.
 
 Entrées simulées, six formats de menus et 24 configurations tactiles validés sous Chromium.
+
+## 28 décembre · Flash info de 6 h 30
+
+Micheline et le Bac à linge ouvrent l’enquête devant le village au lever du jour. Une question facultative revient sur la lessive de la veille et le sort de Timi. Le premier indice permet de revoir l’entretien, y compris après les retrouvailles.
+
+Ouverture et relecture hors ligne testées sur la page Android préparée avec commandes tactiles et manette simulée. Cadrage contrôlé de 533 × 300 à 800 × 380. Le retour au premier indice conserve la sauvegarde. Parcours au stick jusqu’aux retrouvailles et reprise Android réussis.

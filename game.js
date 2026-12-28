@@ -1991,6 +1991,7 @@ let watchingProof = false;
 function ui() {
   heldSlider = null;
   watchingProof = false;
+  interviewing = false;
   onAir = false;
   if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
   cameraTurn = null;
@@ -2081,17 +2082,173 @@ function start() {
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
   if (s.step || s.pos) return play();
-  say(
-    "Téléplacard • 06 h 30",
-    "En direct de Plouf-les-Bains ! Après un terrible attentat à la lessive senteur lavande, Berte la chaussette a disparu.",
-    () =>
-      say(
-        "Micheline",
-        "BERTE ?! Si je ne la retrouve pas, je vais devoir faire la paire avec José, la chaussette à imprimé mouche !",
-        play,
-        "Mener l’enquête",
-      ),
+  opening(play);
+}
+let morning = null,
+  interviewing = false;
+function opening(done) {
+  function question() {
+    panel(
+      "Téléplacard • 06 h 30",
+      "<p>En direct de Plouf-les-Bains ! Berte a disparu après un attentat à la lessive senteur lavande. Micheline, que craignez-vous ?</p>",
+      [
+        ["Écouter Micheline", reply],
+        ["Et hier soir ?", evening],
+      ],
+      reply,
+      "talk",
+    );
+    frameInterview(false);
+  }
+  function evening() {
+    say(
+      "Micheline",
+      "Hier soir, la maman de Timéo nous a mises dans la machine. Depuis que Timi le tee-shirt a rétréci, on se méfie du programme coton !",
+      reply,
+    );
+    frameInterview(true);
+  }
+  function reply() {
+    say(
+      "Micheline",
+      "Si je ne retrouve pas ma jumelle, je vais devoir faire la paire avec José, la chaussette à imprimé mouche ! Ou finir à la poubelle…",
+      done,
+      s.step ? "Retour aux indices" : "Mener l’enquête",
+    );
+    frameInterview(true);
+  }
+  question();
+}
+function frameInterview(answer) {
+  morning ??= buildMorning();
+  morning.width = 0;
+  morning.answer = answer;
+  morning.t = 0;
+  interviewing = true;
+  $("panel").className = "studio";
+}
+function buildMorning() {
+  const room = new T.Scene(),
+    eye = new T.PerspectiveCamera(38, 1, 0.05, 80);
+  room.background = new T.Color(0xffc38b);
+  room.add(new T.HemisphereLight(0xffecd1, 0xa679a5, 1.64));
+  for (const [x, y, z, color, intensity] of [
+    [-3, 4, 4, 0xffe0bc, 1.82],
+    [4, 2, -3, 0xffa45d, 3.1],
+  ]) {
+    const light = new T.DirectionalLight(color, intensity);
+    light.position.set(x, y, z);
+    room.add(light);
+  }
+  const set = group(room);
+  box(set, "#4d9b9c", 0, -0.14, 0, 18, 0.28, 9);
+  for (let i = -10; i <= 10; i++)
+    box(
+      set,
+      i % 2 ? 0xfbc680 : 0xfdd194,
+      i * 0.8,
+      0.01,
+      1.07,
+      0.75,
+      0.024,
+      0.068,
+      0.01,
+    );
+  // Le village se découpe dans la fenêtre derrière les deux témoins.
+  ball(set, 0xffefac, -0.2, 2.14, -6, 0.86, 0.86, 0.15);
+  for (let i = -7; i <= 7; i++) {
+    const x = i * 1.24,
+      h = 0.77 + 0.35 * Math.cos(i * 2.4);
+    box(set, i % 2 ? 0xb97d8e : 0x9988a8, x, h / 2, -5, 1.19, h, 0.6);
+    box(set, 0x715481, x, h, -5, 1.29, 0.14, 0.73);
+    box(set, 0x715481, x + 0.31, h + 0.18, -5, 0.14, 0.41, 0.3);
+    for (const k of [-1, 1])
+      box(
+        set,
+        0xffcf88,
+        x + k * 0.29,
+        h - 0.29,
+        -4.68,
+        0.19,
+        0.23,
+        0.045,
+        0.01,
+      );
+  }
+  for (const x of [-5, -2.85, 2.85, 5])
+    box(set, 0xffe6bc, x, 2, -3.38, 0.17, 7, 0.26);
+  box(set, 0xf3b179, 0, 0.16, -3.26, 18, 0.32, 0.72);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 12; i++)
+      box(
+        set,
+        i % 2 ? "#3f7e91" : "#488e9f",
+        side * (3.46 + i * 0.48),
+        2.3,
+        -2.86,
+        0.74,
+        5.2,
+        0.66,
+        0.33,
+      );
+    const pot = group(set, side * 3.12, 0.32, -2.88);
+    box(pot, 0xb8554b, 0, 0.28, 0, 0.8, 0.65, 0.74, 0.16);
+    box(pot, 0xed9565, 0, 0.59, 0, 0.9, 0.17, 0.82);
+    for (let i = -3; i <= 3; i++) {
+      const sprig = group(pot, i * 0.055, 0.56, 0);
+      sprig.rotation.z = i * 0.204;
+      const h = 1.12 + 0.12 * Math.cos(i * 3);
+      box(sprig, 0x427958, 0, h / 2, 0, 0.035, h, 0.03, 0.01);
+      for (let k = 0; k < 5; k++)
+        ball(
+          sprig,
+          k % 2 ? 0x9860ae : 0xc17fce,
+          0.042 * (k % 2),
+          h + k * 0.105,
+          0,
+          0.088,
+          0.123,
+          0.087,
+        );
+    }
+  }
+  batch(set);
+  const reporter = actors[6].clone();
+  reporter.visible = true;
+  reporter.scale.setScalar(0.83);
+  reporter.position.set(-1.27, 0.02, 0);
+  room.add(reporter);
+  const guest = sock(room, "#ff5287", true);
+  guest.position.set(1.1, 0.025, 0.04);
+  for (const actor of [reporter, guest]) {
+    const shade = shadow.clone();
+    shade.visible = true;
+    shade.position.set(actor.position.x, 0.018, 0.23);
+    shade.scale.set(actor === reporter ? 2.48 : 1.76, 1, 1.52);
+    room.add(shade);
+  }
+  return { room, eye, reporter, guest };
+}
+function drawInterview(dt) {
+  const { eye, room, reporter, guest, answer } = morning;
+  const t = (morning.t += dt);
+  frameSet(morning, 2.82, 5.9, 1.16);
+  const ease = T.MathUtils.smootherstep(t, 0, 2.5);
+  eye.position.x = (answer ? 0.32 : -0.34) * ease;
+  eye.lookAt(answer ? 0.23 * ease : -0.16 * ease, 1.16, 0);
+  reporter.rotation.set(
+    0,
+    0.32 + 0.075 * Math.sin(t * 2),
+    answer ? -0.036 : 0.04 * Math.sin(t * 5),
   );
+  guest.rotation.set(0, -0.46 + 0.14 * ease, 0.04 * Math.sin(t * 4));
+  guest.userData.eyes.scale.y =
+    1 - 0.95 * Math.max(0, 1 - Math.abs((t % 3.5) - 0.8) / 0.1);
+  guest.userData.arms[1].rotation.z = answer
+    ? 1.24 + 0.28 * Math.sin(6 * t)
+    : 0.13;
+  guest.userData.arms[0].rotation.z = -0.16;
+  r.render(room, eye);
 }
 function next() {
   sound("magic");
@@ -2221,6 +2378,11 @@ function readNotes(index = s.step - 1, back = book) {
     );
   const [heading, description] = pages[index];
   const buttons = [["Retour", back]];
+  if (index === 0)
+    buttons.push([
+      "Revoir le flash info",
+      () => opening(() => readNotes(0, back)),
+    ]);
   if (index === 5)
     buttons.push([
       "Revoir le chaton",
@@ -2586,21 +2748,20 @@ function buildStudio() {
   }
   return { room, eye, twins, reporter, t: 0 };
 }
-function drawStudio(dt) {
-  const { room, eye, twins, reporter, speaker } = studio;
-  const t = (studio.t += dt);
-  if (studio.width !== innerWidth || studio.height !== innerHeight) {
-    studio.width = innerWidth;
-    studio.height = innerHeight;
+function frameSet(set, minHeight, minWidth, center) {
+  const { eye } = set;
+  if (set.width !== innerWidth || set.height !== innerHeight) {
+    set.width = innerWidth;
+    set.height = innerHeight;
     // Centrer le plateau dans la zone qui reste au-dessus du dialogue.
     const space = Math.max(60, $("panel").getBoundingClientRect().top);
     const height = Math.max(
-      (2.98 * innerHeight) / space,
-      (7.3 * innerHeight) / innerWidth,
+      (minHeight * innerHeight) / space,
+      (minWidth * innerHeight) / innerWidth,
     );
     const distance = height / (2 * Math.tan((eye.fov * pi) / 360));
-    eye.position.set(0, 1.98, distance + 0.72);
-    eye.lookAt(0, 1.43, 0);
+    eye.position.set(0, center + 0.55, distance + 0.72);
+    eye.lookAt(0, center, 0);
     eye.setViewOffset(
       innerWidth,
       innerHeight,
@@ -2610,6 +2771,11 @@ function drawStudio(dt) {
       innerHeight,
     );
   }
+}
+function drawStudio(dt) {
+  const { room, eye, twins, reporter, speaker } = studio;
+  const t = (studio.t += dt);
+  frameSet(studio, 2.98, 7.3, 1.43);
   reporter.rotation.y = 0.12 * Math.sin(t * 1.7);
   reporter.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
   twins.forEach((a, i) => {
@@ -4447,6 +4613,7 @@ function updateCombatView(dt, aim) {
   return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
 }
 function draw(dt) {
+  if (interviewing) return drawInterview(dt);
   if (onAir) return drawStudio(dt);
   if (watchingProof) return drawProof(dt);
   let talk = mode === "talk",
