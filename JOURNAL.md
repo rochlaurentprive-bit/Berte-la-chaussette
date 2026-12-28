@@ -737,3 +737,7 @@ L’étiquette PPT se retourne pour dévoiler deux chatons et des fleurs en reli
 ## 28 décembre · Le tuyau d’Aspirator
 
 Le bouclier renvoie le bouton et bloque le tuyau pendant 0,95 seconde avant le cycle normal. Le retour ne blesse plus et le blocage est enregistré dès la parade en campagne. Trajet, impact unique et durée testés à 20/30/60/120 Hz, cinq revanches, reprise de combat, rejet des durées invalides et récupération sur copie validés. Sept suites Node et compilation DEX API 35 réussies.
+
+## 28 décembre · Acoustique du jardin
+
+Les réflexions s’atténuent sur quatre mètres à l’entrée du jardin. Le retournement de l’étiquette change de côté en stéréo et le bouton qui bouche le tuyau produit un choc plus grave. Effets tirés des pistes locales. Neuf fichiers décodés, enveloppes et panoramiques contrôlés, sept suites Node, combats, rendu et affichage réussis. Migration depuis la page de l’APK 1.0 vérifiée dans Chromium. Aucune écoute sur haut-parleurs de téléphone.

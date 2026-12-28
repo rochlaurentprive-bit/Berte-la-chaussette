@@ -275,7 +275,7 @@ function mix() {
     washerFilter.gain.setTargetAtTime(washTreble, now, 0.105);
     washerFilter.last = washTreble;
   }
-  if (wet.last !== room) {
+  if (Math.abs((wet.last ?? 2) - room) > 0.001) {
     wet.gain.setTargetAtTime(room, now, 0.16);
     wet.last = room;
   }
@@ -3631,6 +3631,10 @@ function interact() {
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
   if (s.step === 7) {
+    const flip = () => {
+      sound("turnTag", tagBack ? -0.32 : 0.32, 0.36);
+      inspect(!tagBack);
+    };
     const inspect = (back) => {
       panel(
         who,
@@ -3639,9 +3643,9 @@ function interact() {
           : "<p>" + line + "</p>",
         [
           ["Au téléphone !", next],
-          [back ? "Relire le code" : "Retourner l’étiquette", () => inspect(!back)],
+          [back ? "Relire le code" : "Retourner l’étiquette", flip],
         ],
-        back ? () => inspect(false) : play,
+        back ? flip : play,
         "talk",
       );
       tagBack = back;
@@ -5807,7 +5811,7 @@ function combat(dt) {
       if (!a.elapsed) {
         scene.remove(a);
         shots.splice(i, 1);
-        sound("button", stereoPan(P, f, angle), 0.42);
+        sound("clog", stereoPan(P, f, angle), 0.52);
       }
       continue;
     }

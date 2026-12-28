@@ -146,3 +146,17 @@ assert.equal(mix({ flight: 0.5 }).washTreble, -4);
 assert.equal(mix({ flight: 1 }).washTreble, -8);
 assert.equal(mix({ flight: 1, combat: true }).washTreble, 0);
 assert.deepEqual(mix({ closeUp: true }), mix());
+
+const outdoors = { position: { x: 18, z: -16 } };
+for (let n = 0; n <= 40; n++) {
+  const edge = 7 + n / 10;
+  const expected = 0.145 - 0.075 * n / 40;
+  for (const [x, z] of [[edge, -16], [18, -edge], [edge, -edge]]) {
+    const levels = mix({ position: { x, z } });
+    assert.ok(Math.abs(levels.wet - expected) < 1e-8);
+    assert.equal(levels.targets.theme, mix().targets.theme);
+  }
+}
+for (const scene of [{ studio: true }, { spin: true }, { step: 9 }])
+  assert.equal(mix({ ...outdoors, ...scene }).wet, mix(scene).wet);
+assert.ok(cues.clog[3] < cues.button[3]);

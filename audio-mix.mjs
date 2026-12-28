@@ -57,6 +57,11 @@ export function levels({
           (position.x * Math.cos(yaw) - position.z * Math.sin(yaw))) /
         Math.max(23, Math.hypot(position.x, position.z))
       : 0;
+  // Le jardin commence à x = 9, z = -9. Sur quatre mètres, les réflexions
+  // intérieures s’effacent progressivement, y compris en approche diagonale.
+  const garden = position
+    ? Math.max(0, Math.min(1, (Math.min(position.x, -position.z) - 7) / 4))
+    : 0;
   const targets = {
     theme: 0,
     battle: 0,
@@ -75,7 +80,7 @@ export function levels({
     washPan,
     washTreble: detail ? -14 : altitude ? -8 * altitude : 0,
     wavePan,
-    wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145,
+    wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };
 }
 // Fondre la fin des ambiances dans leur début, sans créer de nouveau son.
@@ -119,6 +124,8 @@ export const cues = {
   // Un seul départ sonore par salve, même pour huit rayons simultanés.
   foam: ["pop", 0, 0.36, 0.74],
   button: ["foley", 0.492, 0.28, 1.18],
+  clog: ["foley", 0.492, 0.45, 0.62],
+  turnTag: ["swish", 0.024, 0.18, 1.24],
   wings: ["swish", 0.024, 0.28, 1.32],
   spokes: ["magic", 0, 0.34, 0.8],
   curl: ["swish", 0.024, 0.32, 0.68],

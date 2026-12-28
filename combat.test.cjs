@@ -182,7 +182,7 @@ window.checkCombat=(gallery)=>{
    hud();
    check(!shots.length && !button.parent && health===hearts,"nettoyage après parade");
    check(!$("boss").textContent.includes("Tuyau bouché") && Math.abs(f.timer-1.8)<1e-6,"délai "+f.timer);
-   check(cues.filter(c=>c.name==="button" && c.volume===.42).length===1,"choc unique");
+   check(cues.filter(c=>c.name==="clog" && c.volume===.52).length===1,"choc unique");
    P.set(0,.05,19);combat(dt);
  }
  // Deux rayons passent à la même distance, une seule réponse sonore.

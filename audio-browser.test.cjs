@@ -49,6 +49,8 @@ window.audioCheck=()=>{
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
  window.detailMix=active=>{comparingThread=active;mix()};
+ window.gardenAt=(x,z)=>{P.set(x,0,z);mix()};
+ window.roomLevel=()=>wet.gain.value;
  window.treble=()=>washerFilter.gain.value;
  window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
  window.shorePosition=()=>shorePan.pan.value;
@@ -109,7 +111,12 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => inspectAudio().theme.level > 0.3);
     assert.equal(initial.battle.running, false);
     assert.ok(initial.wave.seam > 0.4 && initial.wash.seam > 0.4);
+    await p.evaluate(() => gardenAt(18,-16));
+    await p.waitForFunction(() => roomLevel()<.074 && roomLevel()>.068);
+    await p.evaluate(() => gardenAt(9,-16));
+    await p.waitForFunction(() => Math.abs(roomLevel()-.1075)<.003);
     await p.evaluate(() => setScene(2, false, false, true));
+    await p.waitForFunction(() => roomLevel()>.141);
     await p.evaluate(() => detailMix(true));
     await p.waitForFunction(() => treble() < -13 && inspectAudio().wash.level < 0.12);
     assert.ok(await p.evaluate(() => inspectAudio().theme.level > 0.22));
