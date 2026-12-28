@@ -273,3 +273,9 @@ Essais réussis à 20, 30, 60 et 120 Hz, avec 1 944 orientations de caméra, pas
 Après les retrouvailles, le carnet et l’écran final donnent accès à trois questions du Bac à linge. Les jumelles répondent sur un plateau 3D animé. L’émission laisse la progression intacte. Le mixage coupe le lavage sur le plateau et réduit la réverbération. Les réponses utilisent les effets existants, placés du côté de la jumelle qui parle.
 
 La suite précédente a réussi. Nouveau test hors ligne sur la page Android préparée à 533 × 300, 640 × 360 et 800 × 380, scores 3/3 au tactile et 0/3 à la manette simulée, retour au carnet sans modification de la sauvegarde. Contrôle visuel des trois formats, mixage et décodage des neuf pistes réussis.
+
+## 28 décembre · Adaptateur de manette Android
+
+Correction de l’inversion accélérateur/frein sur les gâchettes de secours. Ajout du stick droit RX/RY quand la paire Z/RZ est absente, de la croix dédiée et de l’annulation des mouvements. Le clavier ordinaire reste séparé.
+
+Le script android/tests/check-pad.sh vérifie le câblage des 16 boutons et des axes puis compile le DEX avec API 35 et minimum 26. Réussi avec ECJ et D8, ainsi que les tests du pont et des entrées. L’avertissement sur l’ancien appel plein écran subsiste. Aucun APK produit.

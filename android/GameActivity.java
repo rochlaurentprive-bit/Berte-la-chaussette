@@ -53,22 +53,73 @@ public final class GameActivity extends Activity implements InputManager.InputDe
  @Override public void onInputDeviceRemoved(int id){js("window.berteReset?.("+id+")");}
  @Override public void onInputDeviceAdded(int id){}
  @Override public void onInputDeviceChanged(int id){}
- private static final int[] BUTTONS={96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
- @Override public boolean dispatchKeyEvent(KeyEvent e){
-  if(e.isFromSource(InputDevice.SOURCE_GAMEPAD)||e.isFromSource(InputDevice.SOURCE_JOYSTICK)){
-   for(int i=0;i<BUTTONS.length;i++)if(e.getKeyCode()==BUTTONS[i]){
-    if(e.getRepeatCount()==0)js("window.berteKey?.("+i+","+(e.getAction()==KeyEvent.ACTION_DOWN)+","+e.getDeviceId()+")");
-    return true;
-   }
-  }
-  return super.dispatchKeyEvent(e);
+ @Override public boolean dispatchKeyEvent(KeyEvent e) {
+  int index = PadMapping.button(e.getSource(), e.getKeyCode());
+  if (index < 0) return super.dispatchKeyEvent(e);
+  boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+  if ((down && e.getRepeatCount() == 0) || e.getAction() == KeyEvent.ACTION_UP)
+   js("window.berteKey?.(" + index + "," + down + "," + e.getDeviceId() + ")");
+  return true;
  }
- @Override public boolean dispatchGenericMotionEvent(MotionEvent e){
-  if(e.isFromSource(InputDevice.SOURCE_JOYSTICK)&&e.getAction()==MotionEvent.ACTION_MOVE){
-   StringBuilder b=new StringBuilder("window.berteAxes?.([");
-   for(int axis:new int[]{0,1,11,14,15,16,17,18,23,22})b.append(e.getAxisValue(axis)).append(",");
-   js(b.append("],").append(e.getDeviceId()).append(")").toString());return true;
+
+ @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+  if (!e.isFromSource(InputDevice.SOURCE_JOYSTICK))
+   return super.dispatchGenericMotionEvent(e);
+  if (e.getAction() == MotionEvent.ACTION_CANCEL) {
+   onInputDeviceRemoved(e.getDeviceId());
+   return true;
   }
-  return super.dispatchGenericMotionEvent(e);
+  if (e.getAction() != MotionEvent.ACTION_MOVE)
+   return super.dispatchGenericMotionEvent(e);
+  InputDevice device = e.getDevice();
+  // Les capacités déclarées distinguent un stick au repos d'un axe absent.
+  int[] axes = device == null ? PadMapping.STANDARD : PadMapping.axes(
+    hasAxis(device, MotionEvent.AXIS_Z), hasAxis(device, MotionEvent.AXIS_RZ),
+    hasAxis(device, MotionEvent.AXIS_RX), hasAxis(device, MotionEvent.AXIS_RY));
+  StringBuilder b = new StringBuilder("window.berteAxes?.([");
+  for (int axis : axes) b.append(PadMapping.value(e.getAxisValue(axis))).append(",");
+  js(b.append("],").append(e.getDeviceId()).append(")").toString());
+  return true;
+ }
+
+ private static boolean hasAxis(InputDevice device, int axis) {
+  return device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK) != null;
+ }
+}
+
+// Les indices correspondent aux boutons et axes lus par bridge.js.
+final class PadMapping {
+ private static final int[] BUTTONS = {
+  KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B,
+  KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y,
+  KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
+  KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2,
+  KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_START,
+  KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR,
+  KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+  KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT
+ };
+ static int button(int source, int code) {
+  boolean controller = (source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+    || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+  if (!controller && (source & InputDevice.SOURCE_DPAD) != InputDevice.SOURCE_DPAD)
+   return -1;
+  if (code == KeyEvent.KEYCODE_DPAD_CENTER) return 0;
+  for (int i = controller ? 0 : 12; i < BUTTONS.length; i++)
+   if (code == BUTTONS[i]) return i;
+  return -1;
+ }
+ private static int[] layout(int x, int y) {
+  return new int[] {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, x, y,
+   MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_LTRIGGER,
+   MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS, MotionEvent.AXIS_BRAKE};
+ }
+ static final int[] STANDARD = layout(MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ);
+ private static final int[] ROTATION = layout(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY);
+ static int[] axes(boolean z, boolean rz, boolean rx, boolean ry) {
+  return !(z && rz) && rx && ry ? ROTATION : STANDARD;
+ }
+ static float value(float raw) {
+  return Float.isFinite(raw) ? Math.max(-1f, Math.min(1f, raw)) : 0f;
  }
 }

@@ -1,0 +1,30 @@
+package fr.plouflesbains.berte;
+
+import java.util.Arrays;
+
+// Aucun appareil requis. Les valeurs numériques représentent le contrat Android / JS.
+public final class PadMappingTest {
+ private static void check(boolean ok) {
+  if (!ok) throw new AssertionError();
+ }
+ public static void main(String[] args) {
+  int[] buttons = {96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
+  for (int i = 0; i < buttons.length; i++) {
+   check(PadMapping.button(0x401, buttons[i]) == i);
+   check(PadMapping.button(0x1000010, buttons[i]) == i);
+   check(PadMapping.button(0x201, buttons[i]) == (i >= 12 ? i : -1));
+   check(PadMapping.button(0x101, buttons[i]) == -1);
+  }
+  check(PadMapping.button(0x201,23) == 0);
+  check(PadMapping.button(0x201,4) == -1);
+  int[] classic = {0,1,11,14,15,16,17,18,22,23};
+  int[] alternate = {0,1,12,13,15,16,17,18,22,23};
+  check(Arrays.equals(PadMapping.axes(true,true,true,true), classic));
+  check(Arrays.equals(PadMapping.axes(false,false,true,true), alternate));
+  check(Arrays.equals(PadMapping.axes(true,false,true,true), alternate));
+  check(Arrays.equals(PadMapping.axes(false,false,true,false), classic));
+  check(PadMapping.value(Float.NaN) == 0 && PadMapping.value(Float.POSITIVE_INFINITY) == 0);
+  check(PadMapping.value(-1.6f) == -1 && PadMapping.value(.33f) == .33f);
+  System.out.println("16 boutons, croix dédiée, 2 dispositions et bornes validés");
+ }
+}
