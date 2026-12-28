@@ -403,3 +403,7 @@ Le carnet peut suivre les excuses sur le plan et avec le fil rose. Le détour es
 ## 28 décembre · Carnet compact
 
 En paysage à partir de 520 px de largeur et jusqu’à 520 px de hauteur, le carnet étendu place le résumé à gauche. Les neuf actions sont accessibles à 533 × 300, sans couper le dernier bouton. La croix reste sur la même ligne horizontalement et retrouve la bonne colonne après la dernière rangée. Test des trois étapes du carnet et des plans réussi sur la page Android.
+
+## 28 décembre · Aspiration d’Aspirator 3000
+
+Avant le tir, 24 particules convergent dans le cône annoncé. L’aspiration tire sur 1,35 m au maximum et utilise les collisions habituelles. Le bouclier, le saut et la sortie du cône protègent le joueur. Contrôles à 20, 30 et 60 Hz, cinq duels et parcours des gardiens validés. La protection en saut couvre désormais aussi la descente.

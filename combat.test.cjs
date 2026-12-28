@@ -109,6 +109,25 @@ window.checkCombat=(gallery)=>{
    check(health===initialHp&&P.x>f.x+1.5,"esquive "+hz);
    P.set(0,.05,19);combat(.01);
  }
+ // L’aspiration ne traverse ni le bouclier ni l’esquive et s’arrête au tir.
+ for(const hz of [20,30,60]){
+   const f=foes[1];
+   for(const defense of ["none","shield","jump","side"]){
+     P.set(f.x,.05,f.z+4);vy=jumps=spell=dash=0;
+     combat(.01);f.timer=.75;combat(.001);
+     check(dustFlow.visible&&dustFlow.count===24,"poussière");
+     if(defense==="shield")act("spell");
+     if(defense==="jump")act("jump");
+     if(defense==="side")P.x+=2.5;
+     const start=P.clone();
+     for(let i=0;i<Math.ceil(hz*.75);i++)move(1/hz);
+     check(!dustFlow.visible,"aspiration persistante");
+     const drift=Math.hypot(P.x-start.x,P.z-start.z);
+     check(Math.abs(drift-(defense==="none"?1.35:0))<.025,"aspiration "+defense+" "+hz+" "+drift);
+     P.set(0,.05,19);combat(.01);
+   }
+ }
+ vy=jumps=spell=0;
  const kraken=foes[0]
  P.set(kraken.x,.05,kraken.z-3)
  combat(.01)

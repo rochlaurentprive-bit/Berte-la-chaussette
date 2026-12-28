@@ -2,7 +2,7 @@
 export const guardians = [
   { warning: "Saute la vague !", period: 2.3, color: 0x83efff, victory: "" },
   {
-    warning: "Esquive sur le côté !",
+    warning: "Aspiration ! Décale-toi !",
     period: 1.85,
     color: 0xff9549,
     victory:

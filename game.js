@@ -4469,7 +4469,67 @@ function prepareWarning(f) {
   warningMarks.instanceMatrix.needsUpdate = true;
   warningMarks.visible = true;
 }
+// La poussière convergente indique le cône verrouillé avant le tir du bouton.
+let dustFlow;
+function showSuction(f, charge) {
+  dustFlow ??= effectBatch(
+    24,
+    new T.OctahedronGeometry(1),
+    new T.MeshBasicMaterial({
+      color: 0xffdf91,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  dustFlow.visible = true;
+  dustFlow.material.opacity = 0.45 + 0.5 * charge;
+  for (let i = 0; i < dustFlow.count; i++) {
+    const t = (i * 0.618034 + charge * 1.45) % 1;
+    const a = pendingVolley.direction + ((i % 6) - 2.5) * 0.153;
+    const distance = 6.1 - t * 5;
+    const x = f.x + Math.sin(a) * distance,
+      z = f.z + Math.cos(a) * distance;
+    const size = Math.sin(pi * t);
+    transform.position.set(
+      x,
+      0.28 + 0.56 * t + 0.1 * Math.sin(i * 4 + t * 8),
+      z,
+    );
+    transform.rotation.set(0.12, a, 0);
+    transform.scale.set(0.049 * size, 0.044 * size, 0.235 * size);
+    transform.updateMatrix();
+    dustFlow.setMatrixAt(i, transform.matrix);
+  }
+  dustFlow.instanceMatrix.needsUpdate = true;
+}
+function suction(dt) {
+  const f = stageBoss;
+  if (
+    f?.id !== 1 ||
+    !pendingVolley ||
+    shieldTime() > 0 ||
+    dash > 0.69 ||
+    P.y > 0.57 ||
+    jumps > 0
+  )
+    return 0;
+  const x = P.x - f.x,
+    z = P.z - f.z;
+  const d = Math.hypot(x, z);
+  if (
+    d <= 1.55 ||
+    x * Math.sin(pendingVolley.direction) +
+      z * Math.cos(pendingVolley.direction) <
+      0.91 * d
+  )
+    return 0;
+  // Intégrale de la montée linéaire pour conserver la même force à 20 et 60 Hz.
+  const t = clamp(0.75 - f.timer, 0, 0.75),
+    end = Math.min(0.75, t + dt);
+  return Math.min(d - 1.55, 2.4 * (end * end - t * t)) / d;
+}
 function endWarning() {
+  if (dustFlow) dustFlow.visible = false;
   pendingVolley = null;
   if (warningMarks) warningMarks.visible = false;
 }
@@ -4594,6 +4654,7 @@ function combat(dt) {
     warningMarks.material.opacity = 0.85 + 0.15 * charge;
     warningMarks.material.color.setHex(charge > 0.74 ? 0xff8a62 : 0xffec79);
     f.a.rotation.y = pendingVolley.direction;
+    if (f.id === 1) showSuction(f, charge);
   }
   if (f.timer <= 0) {
     fireVolley(f);
@@ -4717,6 +4778,11 @@ function move(dt) {
     b = world.visible ? 28 : 23;
   let nx = clamp(P.x + dx * dt * speed, -b, b),
     nz = clamp(P.z + dz * dt * speed, -b, b);
+  const pull = suction(dt);
+  if (pull) {
+    nx += (stageBoss.x - P.x) * pull;
+    nz += (stageBoss.z - P.z) * pull;
+  }
   function free(x, z) {
     if (
       duel &&
@@ -4754,7 +4820,7 @@ function move(dt) {
     vy = 0;
   }
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
-  const moving = walked > 0.001 && P.y === h;
+  const moving = walked > 0.001 && P.y === h && (!pull || !!x || !!z);
   const previousStep = Math.floor(stride / pi);
   if (moving) stride += walked * 1.78;
   gait = T.MathUtils.damp(gait, moving ? 1 : 0, 14, dt);
