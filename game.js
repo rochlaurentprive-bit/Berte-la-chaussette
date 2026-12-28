@@ -3612,7 +3612,9 @@ touchActions.hit.onpointerup =
     };
 import { guardians, volley, trajectory } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
-let warningMarks, pendingVolley;
+let warningMarks,
+  pendingVolley,
+  shieldPulse = 0;
 const cuePoint = { x: 0, z: 0 };
 function prepareWarning(f) {
   if (!warningMarks) {
@@ -3652,7 +3654,12 @@ function prepareWarning(f) {
   }
   const direction = Math.atan2(P.x - f.x, P.z - f.z);
   const specs = volley(f.id, f.turn);
-  pendingVolley = { direction, specs };
+  pendingVolley = { direction, specs, parried: false };
+  sound(
+    ["swish", "slide", "beacon", "ring", "leap"][f.id],
+    stereoPan(P, f, angle),
+    0.33,
+  );
   if (f.id) projectileShape(f.id);
   let count = 0;
   function mark(x, z, heading) {
@@ -3701,6 +3708,7 @@ function endWarning() {
   if (warningMarks) warningMarks.visible = false;
 }
 function clearAttacks() {
+  shieldPulse = 0;
   endWarning();
   for (const a of shots) scene.remove(a);
   shots.length = 0;
@@ -3764,7 +3772,8 @@ function projectileShape(id) {
 }
 function fireVolley(f) {
   if (!pendingVolley) prepareWarning(f);
-  const { direction, specs } = pendingVolley;
+  const volleyState = pendingVolley;
+  const { direction, specs } = volleyState;
   f.turn++;
   endWarning();
   for (const spec of specs) {
@@ -3781,6 +3790,7 @@ function fireVolley(f) {
       shot.heading = direction + spec.angle;
     }
     shot.castShadow = false;
+    shot.volley = volleyState;
     shot.spec = spec;
     shot.elapsed = 0;
     shot.life = 7 / spec.speed;
@@ -3789,6 +3799,7 @@ function fireVolley(f) {
   sound("pop", stereoPan(P, f, angle), 0.82);
 }
 function combat(dt) {
+  shieldPulse = Math.max(0, shieldPulse - dt * 4);
   const last = stageBoss;
   stageBoss = null;
   if (world.visible)
@@ -3852,7 +3863,17 @@ function combat(dt) {
       scene.remove(a);
       shots.splice(i, 1);
     }
-    if (!hit || inv > 0 || shieldTime() > 0) continue;
+    if (!hit) continue;
+    if (shieldTime() > 0) {
+      // Un seul retour pour toute la salve, même à bout portant.
+      if (!a.volley.parried) {
+        a.volley.parried = true;
+        shieldPulse = 1;
+        sound("ring", stereoPan(P, f, angle), 0.58);
+      }
+      continue;
+    }
+    if (inv > 0) continue;
     inv = 1;
     health--;
     vibrate();
@@ -3991,6 +4012,8 @@ function move(dt) {
   const size = 1.85 + Math.min(P.y - h, 4) * 0.18;
   shadow.scale.set(size, 1, size);
   shield.visible = shieldTime() > 0;
+  shield.scale.setScalar(1.38 + 0.18 * shieldPulse);
+  shield.material.opacity = 0.28 + 0.2 * shieldPulse;
   shield.position.copy(P);
   shield.position.y += 1;
   halo.visible = attack > 0.15;

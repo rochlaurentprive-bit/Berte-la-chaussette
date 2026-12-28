@@ -29,6 +29,7 @@ window.checkCombat=(gallery)=>{
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
  const counts=[];const projectiles=new Set()
+ const cues=[];sound=(name,pan,volume)=>cues.push({name,pan,volume})
  let triangles=0;
  const silhouettes=new Set();
  for(const {a} of foes){
@@ -56,11 +57,12 @@ window.checkCombat=(gallery)=>{
    P.z=f.z+Math.sign(dz)*5;hud()
    check($('boss').textContent.includes("Approche-toi"),'far')
    P.z=f.z+dz
-   f.timer=.7;combat(.01);hud()
+   cues.length=0;f.timer=.7;combat(.01);hud()
    check(warningMarks.visible&&warningMarks.count>0&&warningMarks.count<=80,"trajectoire visible")
    const locked=pendingVolley.direction;
    P.x+=1.5;combat(.01);
    check(pendingVolley.direction===locked,"cible verrouillée")
+   check(cues.length===1&&cues[0].name===["swish","slide","beacon","ring","leap"][f.id]&&Number.isFinite(cues[0].pan),"alerte sonore unique")
    P.x=f.x;
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
@@ -83,6 +85,17 @@ window.checkCombat=(gallery)=>{
    check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent,'quest restored')
  }
  check(projectiles.size===4,"silhouettes des tirs");
+ // Les huit rayons simultanés ne doivent pas saturer le son du bouclier.
+ const royal=foes[3];
+ P.set(royal.x,.05,royal.z);combat(.01);royal.timer=.001;
+ act("spell");cues.length=0;combat(.01);
+ check(shieldPulse===1&&shots.length===0&&health===5,"parade de proximité");
+ check(cues.filter(c=>c.name==="ring"&&c.volume===.58).length===1,"doublon parade");
+ move(.01);
+ check(shield.scale.x>1.5&&shield.material.opacity>.4,"réaction visuelle");
+ for(let i=0;i<18;i++)move(1/60);
+ check(shield.scale.x===1.38&&shield.material.opacity===.28,"fin de parade");
+ spell=0;P.set(0,.05,19);combat(.01);
  // Une esquive commencée après l’annonce doit laisser passer le tir.
  for(const hz of [20,30,60]){
    const f=foes[1];

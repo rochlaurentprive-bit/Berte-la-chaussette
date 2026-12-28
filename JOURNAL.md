@@ -285,3 +285,9 @@ Le script android/tests/check-pad.sh vérifie le câblage des 16 boutons et des 
 Aspirator lance des boutons, la Reine des mites un éventail de mites roses, le Seigneur des orphelines des étoiles et le Mouton des peluches en spirale. Le Kraken conserve sa vague. Chaque tir utilise un seul maillage partagé par type. Galerie 3D vérifiée avec quatre appels de rendu pour quatre modèles.
 
 Tests des combats, des cinq duels, des budgets de rendu et des parcours Android à 30 et 60 Hz réussis. Les sauvegardes après victoire et interruption en arène ont été relues.
+
+## 28 décembre · Signaux de combat
+
+Chaque gardien annonce sa salve avec un effet existant placé en stéréo. Le bouclier gonfle et s’éclaire pendant un quart de seconde quand il absorbe une attaque. Les huit rayons du Seigneur ne produisent qu’un seul son de parade.
+
+Tests de combat réussis pour les cinq signaux, le blocage des huit rayons et la fin de l’impulsion. Les duels, le parcours de l’histoire et le décodage des neuf pistes passent également.
