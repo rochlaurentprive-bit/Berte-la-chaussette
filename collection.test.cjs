@@ -73,6 +73,11 @@ window.checkCollection=()=>{
      pitch=.38;
    }
    for(const [speaker,line] of neighbour.lines()){
+     if(neighbour.mission===8){
+       draw(dt);
+       const recorded=speaker==="Gérard"||line.includes("vagues");
+       if(!onAir || studio.guest!==studio.phone || studio.waves.some(w=>w.visible)!==recorded)throw Error("Répondeur "+speaker);
+     }
      if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
      menuBack();
    }

@@ -761,3 +761,7 @@ Au clic sur « Reprendre la copie », le jeu relit les deux emplacements. Une pr
 ## 28 décembre · Direction de l’esquive et vue sur câble
 
 L’esquive conserve ses 3,36 m avec un stick peu incliné. La marche qui suit reste proportionnelle et une serviette arrête toujours le mouvement sur son axe. L1 et R1 tournent aussi la vue de 45° en tyrolienne depuis l’angle effectivement affiché. Tests des commandes, combats à six cadences et douze traversées réussis.
+
+## 28 décembre · Le répondeur de Timéo
+
+Après les retrouvailles, le téléphone rejoue sur le plateau un message inédit de Gérard et Berte suivi de la réaction des jumelles. Le ressac accompagne seulement l’enregistrement. Deux profils supplémentaires pour la voix française locale. Trois formats d’écran contrôlés, tactile et manette simulés hors ligne, progression inchangée. Téléplacard, neuf pistes, sept suites Node et 52 départs de Berte autour des témoins validés.

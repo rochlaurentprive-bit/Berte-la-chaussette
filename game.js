@@ -262,9 +262,10 @@ function mix() {
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
     cue: drum && drum.quietFor > 0,
-    studio: onAir || interviewing,
+    studio: (onAir && !voicemail) || interviewing,
     speaking: narrator.speaking,
     closeUp: comparingThread,
+    voicemail,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
@@ -2384,7 +2385,8 @@ let keys = {},
   old = [],
   menuBack,
   remap = null;
-let comparingThread = false,
+let voicemail = false,
+  comparingThread = false,
   tagBack = false,
   watchingProof = false,
   dialogueSpace = 0;
@@ -2402,6 +2404,7 @@ function ui() {
   noteGesture = null;
   heldMenu = null;
   dialogueSpace = 0;
+  voicemail = false;
   comparingThread = false;
   tagBack = false;
   watchingProof = false;
@@ -2719,6 +2722,23 @@ function callGerard(resume, reviewDone = null) {
   if (!resume) sound("ring", -0.28, 0.42);
   question();
 }
+function phoneWaves(phone) {
+  const waves = [];
+  for (const side of [-1, 1])
+    for (let i = 0; i < 2; i++) {
+      const wave = mesh(
+        phone,
+        new T.TorusGeometry(0.42 + i * 0.18, 0.037, 6, 18, 1.45),
+        i ? cream : gold,
+        side * 0.42,
+        1.35,
+        0,
+      );
+      wave.rotation.z = (side < 0 ? pi : 0) - 0.725;
+      waves.push(wave);
+    }
+  return waves;
+}
 function frameInterview(answer, call = false, withAlbert = false) {
   morning ??= buildMorning();
   morning.reporter.visible = !call && !withAlbert;
@@ -2836,20 +2856,7 @@ function buildMorning() {
   phone.visible = false;
   phone.position.copy(reporter.position);
   room.add(phone);
-  const waves = [];
-  for (const side of [-1, 1])
-    for (let i = 0; i < 2; i++) {
-      const wave = mesh(
-        phone,
-        new T.TorusGeometry(0.42 + i * 0.18, 0.037, 6, 18, 1.45),
-        i ? cream : gold,
-        side * 0.42,
-        1.35,
-        0,
-      );
-      wave.rotation.z = (side < 0 ? pi : 0) - 0.725;
-      waves.push(wave);
-    }
+  const waves = phoneWaves(phone);
   const albert = actors[0].clone();
   albert.visible = false;
   albert.position.copy(reporter.position);
@@ -3420,6 +3427,16 @@ const neighbours = [
     ],
   },
   {
+    mission: 8,
+    label: "Répondeur",
+    lines: () => [
+      ["Gérard", "Message de Tahiti pour Timéo. Écoute bien, ta chaussette a quelque chose à te dire."],
+      ["Berte", "Chut… Tu entends les vagues ? J’ai laissé ma valise ouverte pour en rapporter une à Micheline."],
+      ["Micheline", "C’était donc ça, la flaque au fond de la valise ?"],
+      ["Berte", "Non. Ça, c’est le maillot de bain de Gérard."],
+    ],
+  },
+  {
     mission: 6,
     label: "Téléplacard",
     lines: () => [
@@ -3463,11 +3480,23 @@ const neighbours = [
 ];
 function interview(lines, index = 0) {
   const [speaker, line] = lines[index];
-  say(
-    speaker,
-    line,
-    index + 1 === lines.length ? play : () => interview(lines, index + 1),
-  );
+  const advance = index + 1 === lines.length ? play : () => interview(lines, index + 1);
+  if (focus?.mission !== 8) return say(speaker, line, advance);
+  // Rejouer le message sur le plateau, hors de portée du gardien voisin.
+  livePanel(index < 2 ? 0 : index - 1, speaker, line,
+    [[index === 3 ? "Raccrocher" : "Suite  ›", advance]], advance);
+  $("panel").className = "studio call";
+  if (!studio.phone) {
+    studio.phone = actors[8].clone();
+    studio.phone.position.copy(studio.reporter.position);
+    studio.waves = phoneWaves(studio.phone);
+    studio.room.add(studio.phone);
+  }
+  studio.reporter.visible = false;
+  studio.guest = studio.phone;
+  studio.phone.visible = true;
+  voicemail = index < 2;
+  if (index === 0) sound("beacon", 0, 0.4);
 }
 function visitJose() {
   const glasses = s.gift === "lunettes";
@@ -3772,6 +3801,10 @@ function drawStudio(dt) {
   const t = (studio.t += dt);
   frameSet(studio, 2.98, 7.3, 1.43);
   const host = studio.guest || reporter;
+  if (host === studio.phone)
+    studio.waves.forEach((wave, i) => {
+      wave.visible = voicemail && (i % 2 === 0 || Math.sin(t * 10) > 0);
+    });
   host.rotation.y = 0.12 * Math.sin(t * 1.7);
   host.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
   twins.forEach((a, i) => {
@@ -6625,8 +6658,9 @@ function draw(dt) {
     distance = buddy.visible ? 6.8 : 6.1;
   }
   const atJose = talk && focus === "jose";
-  const speaking = atJose ? $("panel").firstElementChild?.textContent : null;
-  animateHero(dt, talk && (!atJose || speaking === "Micheline"));
+  const visiting = atJose || (talk && focus?.lines);
+  const speaking = visiting ? $("panel").firstElementChild?.textContent : null;
+  animateHero(dt, talk && (!visiting || speaking === "Micheline"));
   twinShadow.visible = buddy.visible;
   if (buddy.visible) {
     animateTwin(dt);
@@ -6745,9 +6779,9 @@ function draw(dt) {
     const toward = Math.atan2(cam.position.x, cam.position.z);
     const turn = toward - companion.rotation.y;
     companion.rotation.y += 0.6 * Math.atan2(Math.sin(turn), Math.cos(turn));
-    if (speaking === "Berte" && buddy.visible)
-      buddy.userData.arms[1].rotation.z = 1.08 + 0.2 * Math.sin(time * 5);
   }
+  if (speaking === "Berte" && buddy.visible)
+    buddy.userData.arms[1].rotation.z = 1.08 + 0.2 * Math.sin(time * 5);
   companion.rotation.z = speaking === "José" ? 0.075 * Math.sin(time * 5) : 0;
   timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
   drawBubbles();

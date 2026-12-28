@@ -12,6 +12,7 @@ export function levels({
   studio = false,
   speaking = false,
   closeUp = false,
+  voicemail = false,
   talk,
   menu,
   hidden,
@@ -71,6 +72,9 @@ export function levels({
       (spin ? (drumCue ? 152 : 95) : 70),
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
+  // Le répondeur restitue le ressac de Tahiti tout en gardant le thème du placard.
+  if (voicemail && talk && !beach && !studio && !action)
+    targets.wave = volume / 135;
   if (detail) targets.wash *= 0.32;
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;

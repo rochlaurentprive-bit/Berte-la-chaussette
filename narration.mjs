@@ -19,6 +19,8 @@ const cast = [
   ["Timi", 1.31, 1.07],
   ["Jean-Patrique-Michel", 1.08, 1.1],
   ["Bernadette", 0.82, 0.91],
+  ["Gérard", 0.86, 1.01],
+  ["Marie-Jeanne-Marguerite", 1.12, 1.03],
   ["Monsieur le Bac à linge", 0.95, 1.02],
 ];
 export function narration(host, beforeSpeech = () => {}) {

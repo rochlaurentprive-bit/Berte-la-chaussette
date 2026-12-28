@@ -68,6 +68,8 @@ for (const title of [
   "Timi",
   "Jean-Patrique-Michel · Exact !",
   "Bernadette",
+  "Gérard",
+  "Marie-Jeanne-Marguerite",
   "Monsieur le Bac à linge",
 ]) {
   voice.read(title, "Bonjour", 60);
@@ -81,7 +83,7 @@ for (const title of [
   profiles.add(line.pitch);
   line.onend();
 }
-assert.equal(profiles.size, 8);
+assert.equal(profiles.size, 10);
 synth.speak = () => {
   throw Error("indisponible");
 };

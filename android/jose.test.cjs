@@ -98,9 +98,38 @@ const { chromium } = require("playwright"),
     }
     await page.locator("#hud").waitFor({ state: "visible" });
     assert.deepEqual(await read(), before);
+    // Après le retour des jumelles, la messagerie ne doit pas relancer
+    // la mission de l’appel ni modifier le souvenir de Tahiti.
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.berteSave);
+      state.pos = [18, 0.05, 19.65];
+      localStorage.berteSave = JSON.stringify(state);
+    });
+    await page.reload();
+    await page.tap("#start");
+    await page.tap("#prompt");
+    const message = await read();
+    for (const [width, height] of [[360,203], [533,300], [800,360]]) {
+      await page.setViewportSize({ width, height });
+      await layout();
+      assert.equal(await page.innerText("h2"), "Gérard");
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({ path: "/tmp/message-" + width + ".jpg", quality: 95 });
+    }
+    await page.tap("#panel button");
+    for (const line of [/vagues/, /flaque/, /maillot/]) {
+      await layout();
+      assert.match(await page.innerText("#panel"), line);
+      await key(0);
+    }
+    await page.locator("#hud").waitFor({ state: "visible" });
+    assert.deepEqual(await read(), message);
+    assert.equal(message.step, 12);
+    assert.equal(message.call, undefined);
+    assert.equal(message.gift, "lunettes");
     assert.deepEqual(errors, []);
     console.log(
-      "Visite chez José hors ligne, carte et cinq répliques au tactile et à la manette",
+      "José, carte et répondeur hors ligne au tactile et à la manette",
     );
   } finally {
     await browser.close();

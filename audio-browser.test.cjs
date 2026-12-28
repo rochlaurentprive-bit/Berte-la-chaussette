@@ -48,6 +48,7 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.playMessage=active=>{voicemail=active;mix()};
  window.detailMix=active=>{comparingThread=active;mix()};
  window.gardenAt=(x,z)=>{P.set(x,0,z);mix()};
  window.roomLevel=()=>wet.gain.value;
@@ -161,6 +162,16 @@ window.audioCheck=()=>{
 
     const final = await p.evaluate(() => inspectAudio());
     assert.ok(final.theme.offset > 0);
+    await p.evaluate(() => {
+      setScene(12, false, false, true);
+      playMessage(true);
+    });
+    await p.waitForFunction(() => {
+      const t=inspectAudio();
+      return t.wave.level>.2 && t.theme.level>.15 && !t.island.running;
+    });
+    await p.evaluate(() => playMessage(false));
+    await p.waitForFunction(() => !inspectAudio().wave.running);
     await p.evaluate(() => setScene(12, false, false, true, true));
     await p.waitForFunction(() => !inspectAudio().wash.running);
     assert.equal(await p.evaluate(() => inspectAudio().theme.running), true);

@@ -160,3 +160,10 @@ for (let n = 0; n <= 40; n++) {
 for (const scene of [{ studio: true }, { spin: true }, { step: 9 }])
   assert.equal(mix({ ...outdoors, ...scene }).wet, mix(scene).wet);
 assert.ok(cues.clog[3] < cues.button[3]);
+const message = { step: 12, talk: true, voicemail: true };
+assert.ok(mix(message).targets.wave > 0);
+assert.equal(mix(message).targets.theme, mix({ step: 12, talk: true }).targets.theme);
+assert.equal(mix(message).wavePan, 0);
+for (const change of [{ hidden: true }, { talk: false }, { studio: true }, { combat: true }])
+  assert.equal(mix({ ...message, ...change }).targets.wave, 0);
+assert.ok(mix({ ...message, speaking: true }).targets.wave < mix(message).targets.wave);

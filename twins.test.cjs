@@ -235,7 +235,7 @@ window.checkTwins=()=>{
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => window.checkTwins());
     console.log(result);
-    assert.deepEqual(result, { crossings: 15, rides: 12, starts: 47 });
+    assert.deepEqual(result, { crossings: 15, rides: 12, starts: 52 });
   } finally {
     await browser.close();
   }
