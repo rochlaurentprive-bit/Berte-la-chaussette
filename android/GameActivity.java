@@ -50,14 +50,14 @@ public final class GameActivity extends Activity implements InputManager.InputDe
  @Override public void onBackPressed(){
   game.evaluateJavascript("window.berteBack?.()",new ValueCallback<String>(){ public void onReceiveValue(String value){if(!"true".equals(value))finish();}});
  }
- @Override public void onInputDeviceRemoved(int id){js("window.berteReset?.()");}
+ @Override public void onInputDeviceRemoved(int id){js("window.berteReset?.("+id+")");}
  @Override public void onInputDeviceAdded(int id){}
  @Override public void onInputDeviceChanged(int id){}
  private static final int[] BUTTONS={96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
  @Override public boolean dispatchKeyEvent(KeyEvent e){
   if(e.isFromSource(InputDevice.SOURCE_GAMEPAD)||e.isFromSource(InputDevice.SOURCE_JOYSTICK)){
    for(int i=0;i<BUTTONS.length;i++)if(e.getKeyCode()==BUTTONS[i]){
-    if(e.getRepeatCount()==0)js("window.berteKey?.("+i+","+(e.getAction()==KeyEvent.ACTION_DOWN)+")");
+    if(e.getRepeatCount()==0)js("window.berteKey?.("+i+","+(e.getAction()==KeyEvent.ACTION_DOWN)+","+e.getDeviceId()+")");
     return true;
    }
   }
@@ -67,7 +67,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
   if(e.isFromSource(InputDevice.SOURCE_JOYSTICK)&&e.getAction()==MotionEvent.ACTION_MOVE){
    StringBuilder b=new StringBuilder("window.berteAxes?.([");
    for(int axis:new int[]{0,1,11,14,15,16,17,18,23,22})b.append(e.getAxisValue(axis)).append(",");
-   js(b.append("])").toString());return true;
+   js(b.append("],").append(e.getDeviceId()).append(")").toString());return true;
   }
   return super.dispatchGenericMotionEvent(e);
  }

@@ -2268,6 +2268,7 @@ function beginSpin() {
     .forEach((b) => (b.hidden = true));
 }
 function spinFrame(dt) {
+  hideControl("mobile", !touch || lastPad);
   let d = drum;
   d.t += dt;
   d.roller.rotation.z = d.t * 1.35;

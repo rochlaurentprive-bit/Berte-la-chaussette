@@ -17,3 +17,11 @@ Test Chromium tactile (640 × 360) sur 120 images à l’arrêt avec hud.test.cj
 Tests réussis : progress.test.mjs, compilation web et préparation Android, path-test.cjs jusqu’à l’épilogue, puis simulation sur la page Android préparée (800 × 360, dimensions des commandes, saut, manette, pause et sauvegarde). Aucun nouvel APK publié.
 
 Prochaine priorité : manette, en particulier les entrées simultanées des gâchettes et des axes et la déconnexion en jeu.
+
+## Manette Android et retour au tactile
+
+Défaut reproduit puis corrigé : un mouvement de stick libérait une gâchette maintenue. Les touches et les axes de la croix et des gâchettes sont désormais combinés. Débrancher la manette utilisée met la partie en pause. Le retrait d’un autre périphérique est ignoré. Les commandes tactiles suivent aussi les changements de périphérique dans le tambour.
+
+Vérifications réussies : compilation Java et DEX (API 35, minimum 26), bridge.test.cjs, progress.test.mjs, compilation web, page Android préparée puis testée via android/test.cjs avec le chemin HTML en argument (déconnexion, reprise tactile, reconnexion et sauvegarde), path-test.cjs jusqu’à l’épilogue. Événements simulés, aucune manette physique testée. Aucun APK publié.
+
+Prochaine priorité : caméra et collisions, en particulier près des murs et des grands meubles.
