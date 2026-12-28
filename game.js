@@ -5288,7 +5288,7 @@ function gamepad() {
         if (drum && (i === 14 || i === 15) && now[14] !== now[15]) {
           shiftLane(i === 14 ? -1 : 1);
         }
-        if ((i === 4 || i === 5) && !drum && !riding && now[4] !== now[5])
+        if ((i === 4 || i === 5) && !drum && now[4] !== now[5])
           stepCamera(i === 4 ? 1 : -1);
         if (i === 7) held.trigger = true;
         act(
@@ -5943,6 +5943,7 @@ function combat(dt) {
 }
 let cameraTurn = null;
 function stepCamera(direction) {
+  releaseRailCamera();
   // Deux pressions rapides gardent leur amplitude sans saut de caméra.
   const target = cameraTurn?.side ? cameraTurn.from + cameraTurn.delta : angle;
   cameraTurn = {
@@ -6026,10 +6027,13 @@ function move(dt) {
       ? 9
       : walkSpeed;
   const evading = dashSlice(dt);
-  // Après l’impulsion, ne reprendre la marche que si une direction est tenue.
-  const travelDistance = 16 * evading + (x || z ? (dt - evading) * speed : 0);
-  if (evading && !x && !z) z = -1;
-  let l = Math.max(1, Math.hypot(x, z)),
+  // Le stick indique la direction de l’esquive, pas sa portée. Seule la
+  // marche qui suit l’impulsion dépend de la pression du pouce.
+  const magnitude = Math.hypot(x, z);
+  const travelDistance =
+    16 * evading + (dt - evading) * speed * Math.min(1, magnitude);
+  if (evading && !magnitude) z = -1;
+  const l = magnitude || 1,
     dx = (Math.cos(angle) * x + Math.sin(angle) * z) / l,
     dz = (-Math.sin(angle) * x + Math.cos(angle) * z) / l,
     b = world.visible ? 28 : 23;

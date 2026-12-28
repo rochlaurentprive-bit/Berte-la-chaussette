@@ -202,6 +202,27 @@ window.checkInputs=()=>{
  shoulder(5);window.berteAxes([0,0,.8,0,0,0,0,0,0,0],17);turnCamera(dt);
  if(cameraTurn)throw Error("Interruption au stick droit");
  window.berteReset();
+ // Une pression légère sur une diagonale garde la portée de l’esquive.
+ for(const hz of [20,30,60,120])for(const startZ of [19,21]){
+   P.set(0,.05,startZ);angle=0;dash=inv=0;
+   send(.24,-.18,0,0);window.berteKey(1,true,17);window.berteKey(1,false,17);
+   for(let i=0;i<hz/2;i++)move(1/hz);
+   const length=16*.21+.29*walkSpeed*.3;
+   if(Math.abs(P.x-.8*length)>1e-6||Math.abs(P.z-Math.max(17.35,startZ-.6*length))>.006)throw Error("Esquive diagonale "+[hz,P.x,P.z,length,angle,dash,padAxis(0),padAxis(1),axis[0],axis[1],mode]);
+   send(0,0,0,0);
+ }
+ window.berteReset();dash=inv=0;P.copy(origin);
+ for(const side of [-1,1]){
+   riding={t:.5,manual:false,arc:side*1.2};
+   angle=.4;pitch=.51;
+   const visible=railYaw();
+   shoulder(side>0?4:5);
+   if(!riding.manual || angle!==visible || Math.abs(pitch-.17)>1e-6)throw Error("Raccord de vue sur câble");
+   for(let i=0;i<12;i++)turnCamera(dt);
+   if(Math.abs(angle-visible-side*pi/4)>1e-6)throw Error("Tranche sur câble");
+   riding=null;
+ }
+ window.berteReset();
  const chapter=s.step;s.step=3;readNotes();
  const atPage=n=>$("panel").textContent.includes("Indice "+n+" / 3");
  shoulder(5);if(!atPage(3))throw Error("Spoiler");

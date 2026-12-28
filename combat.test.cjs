@@ -33,12 +33,12 @@ window.checkCombat=(gallery)=>{
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
  // Une esquive sans direction s’arrête à 3,36 m, même entre deux images.
- for(const hz of [20,24,30,60,90,120])for(const heldAxis of [0,1]){
+ for(const hz of [20,24,30,60,90,120])for(const heldAxis of [0,.08,.24,.6,1]){
    P.set(0,.05,19);angle=0;axis=[heldAxis,0];dash=0;inv=.83;
    act("dash");
    check(inv===.83,"protection raccourcie");
    for(let n=0;n<hz/2;n++)move(1/hz);
-   const expected=16*.21+(heldAxis ? .29*walkSpeed : 0);
+   const expected=16*.21+.29*walkSpeed*heldAxis;
    check(Math.abs(dist(0,19)-expected)<1e-6,"distance esquive "+[hz,heldAxis,dist(0,19),expected]);
  }
  axis=[0,0];dash=inv=0;P.set(0,.05,19);

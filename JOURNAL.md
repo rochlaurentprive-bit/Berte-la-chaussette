@@ -757,3 +757,7 @@ Un test reproduit un score local de 9/12 en attente puis un 12/12 enregistré ai
 ## 28 décembre · Vérification à la reprise
 
 Au clic sur « Reprendre la copie », le jeu relit les deux emplacements. Une principale redevenue accessible est prioritaire. Un changement de copie entraîne une nouvelle confirmation et un effacement est signalé. Scénarios de lecture temporairement impossible, remplacement et suppression entre deux écrans, quota et conservation des souvenirs validés sur la page Android dans Chromium.
+
+## 28 décembre · Direction de l’esquive et vue sur câble
+
+L’esquive conserve ses 3,36 m avec un stick peu incliné. La marche qui suit reste proportionnelle et une serviette arrête toujours le mouvement sur son axe. L1 et R1 tournent aussi la vue de 45° en tyrolienne depuis l’angle effectivement affiché. Tests des commandes, combats à six cadences et douze traversées réussis.
