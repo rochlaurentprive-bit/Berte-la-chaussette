@@ -178,6 +178,7 @@ function mix() {
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     cue: drum && drum.t < drum.quietUntil,
+    studio: onAir,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
@@ -1972,6 +1973,7 @@ let keys = {},
 let watchingProof = false;
 function ui() {
   watchingProof = false;
+  onAir = false;
   if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
   cameraTurn = null;
   $("overlay").hidden = ["play", "home"].includes(mode);
@@ -2498,6 +2500,192 @@ function interact() {
     );
   reply();
 }
+// Le plateau n'est construit qu'après les retrouvailles, à la première émission.
+let studio = null,
+  onAir = false;
+function buildStudio() {
+  const room = new T.Scene(),
+    eye = new T.PerspectiveCamera(38, 1, 0.1, 80);
+  room.background = new T.Color(0x281745);
+  room.add(new T.HemisphereLight(0xfff6ff, 0xb788ba, 1.6));
+  for (const [x, z, color] of [
+    [-4, 5, 0xffdfad],
+    [3, -3, 0x87efff],
+  ]) {
+    const lamp = new T.DirectionalLight(color, 2.15);
+    lamp.position.set(x, 4, z);
+    room.add(lamp);
+  }
+  const set = group(room);
+  for (let i = -16; i <= 16; i++) {
+    const x = i * 0.58;
+    box(set, i % 2 ? 0x533780 : 0x69479a, x, 1, -2.75, 0.8, 10, 0.84, 0.36);
+    ball(set, gold, x, 3.44 - 0.86 * Math.cos(0.65 * x), -2.17, 0.09);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const x = side * (4.15 + i * 0.48);
+      box(set, i % 2 ? 0xb7275d : 0xeb4772, x, 1, -1.85, 0.69, 10, 0.82, 0.33);
+      box(set, gold, x, 0.67, -1.85, 0.73, 0.24, 0.88, 0.11);
+    }
+    for (const [x, y] of [
+      [3, 2.46],
+      [3.53, 1.93],
+      [2.36, 3.06],
+    ]) {
+      for (let k = 0; k < 3; k++)
+        box(set, 0xffc662, x * side, y, -2, 0.063, 0.44, 0.1, 0.03).rotation.z =
+          (k * pi) / 3;
+    }
+  }
+  box(set, 0x1f7c93, 0, -0.15, 0, 17, 0.3, 7, 0.14);
+  box(set, 0x347486, 0, 0.14, 0, 6.25, 0.32, 2.32, 0.15);
+  box(set, gold, 0, 0.24, 0, 6.29, 0.08, 2.36, 0.04);
+  box(set, 0x17576c, 0, 0.34, 0, 6.34, 0.14, 2.42, 0.06);
+  for (let i = -9; i <= 9; i++) ball(set, cream, i * 0.31, 0.11, 1.16, 0.041);
+  batch(set);
+  const reporter = actors[6].clone();
+  reporter.visible = true;
+  reporter.scale.setScalar(0.84);
+  reporter.position.set(0, 0.41, -0.16);
+  reporter.rotation.set(0, 0, 0);
+  room.add(reporter);
+  const twins = [sock(room, "#ff5287", true), sock(room, "#ff88bb", true)];
+  twins.forEach((a, i) => {
+    a.position.set(i ? 2.19 : -2.19, 0.41, 0.04);
+    a.rotation.y = i ? -0.42 : 0.42;
+  });
+  for (const actor of [reporter, ...twins]) {
+    const shade = shadow.clone();
+    shade.visible = true;
+    shade.position.set(actor.position.x, 0.415, 0.2);
+    shade.scale.set(actor === reporter ? 2.4 : 1.65, 1, 1.55);
+    room.add(shade);
+  }
+  return { room, eye, twins, reporter, t: 0 };
+}
+function drawStudio(dt) {
+  const { room, eye, twins, reporter, speaker } = studio;
+  const t = (studio.t += dt);
+  if (studio.width !== innerWidth || studio.height !== innerHeight) {
+    studio.width = innerWidth;
+    studio.height = innerHeight;
+    // Centrer le plateau dans la zone qui reste au-dessus du dialogue.
+    const space = Math.max(60, $("panel").getBoundingClientRect().top);
+    const height = Math.max(
+      (2.98 * innerHeight) / space,
+      (7.3 * innerHeight) / innerWidth,
+    );
+    const distance = height / (2 * Math.tan((eye.fov * pi) / 360));
+    eye.position.set(0, 1.98, distance + 0.72);
+    eye.lookAt(0, 1.43, 0);
+    eye.setViewOffset(
+      innerWidth,
+      innerHeight,
+      0,
+      (innerHeight - space) / 2,
+      innerWidth,
+      innerHeight,
+    );
+  }
+  reporter.rotation.y = 0.12 * Math.sin(t * 1.7);
+  reporter.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
+  twins.forEach((a, i) => {
+    const live = speaker === i + 1;
+    a.userData.eyes.scale.y =
+      1 - 0.95 * Math.max(0, 1 - Math.abs(((t + i * 1.3) % 3.3) - 0.7) / 0.095);
+    a.rotation.z = (i ? 1 : -1) * (0.052 + 0.028 * Math.cos(t * 3 + i));
+    a.position.y = 0.41 + (live ? 0.09 : 0.018) * (1 + Math.sin(t * 5 + i));
+    a.userData.arms[i].rotation.z =
+      (i ? 1 : -1) * (live ? 1.5 + 0.34 * Math.sin(7 * t) : 0.22);
+  });
+  r.render(room, eye);
+}
+const reportQuestions = [
+  [
+    "À 6 h 30, quelle odeur planait sur Plouf-les-Bains ?",
+    "La lavande",
+    "La noix de coco",
+    0,
+    "La noix de coco, c’était à Tahiti. Ici, même le crime sentait le propre !",
+  ],
+  [
+    "Quel détail a innocenté Bernadette ?",
+    "Le fil rose",
+    "Le chaton brodé",
+    1,
+    "Le fil prouve que je suis entrée. Le chaton, lui, prouve que je suis ressortie !",
+  ],
+  [
+    "Comment Berte a-t-elle traversé le Pacifique ?",
+    "Dans la valise de Gérard",
+    "À dos de mouche",
+    0,
+    "José a bien proposé ses mouches. Aucune n’avait de passeport !",
+  ],
+];
+function teleplacard(back, round = 0, score = 0) {
+  const question = reportQuestions[round];
+  if (!question) {
+    const gift =
+      s.gift === "lunettes" ? "tes lunettes sont" : "ta chemise à fleurs est";
+    return livePanel(
+      2,
+      score + " / 3 · Fin du direct",
+      score === 3
+        ? "Sans faute ! José propose de vous payer en boutons. Il vous en manque combien ?"
+        : "Merci, Plouf-les-Bains ! José, " +
+            gift +
+            " dans ma valise. Ne ferme pas le couvercle !",
+      [
+        ["Retour", back],
+        ["Rejouer", () => teleplacard(back)],
+      ],
+      back,
+    );
+  }
+  const [prompt, a, b, correct, reply] = question;
+  function answer(choice) {
+    const right = choice === correct;
+    sound(
+      right ? "magic" : "bump",
+      round === 0 ? -0.34 : 0.34,
+      right ? 0.48 : 0.28,
+    );
+    livePanel(
+      round === 0 ? 1 : 2,
+      (round === 0 ? "Micheline" : "Berte") +
+        (right ? " · Exact !" : " · Rectificatif"),
+      right
+        ? [
+            "Et dire qu’on a failli me mettre en paire avec José !",
+            "Bernadette est blanchie. Et moi, je suis toujours rose !",
+            "Gérard m’a emmenée par erreur. Le billet retour, c’était sa poche !",
+          ][round]
+        : reply,
+      [["Suite", () => teleplacard(back, round + 1, score + Number(right))]],
+      back,
+    );
+  }
+  livePanel(
+    0,
+    "Téléplacard · " + (round + 1) + " / 3",
+    prompt,
+    [
+      [a, () => answer(0)],
+      [b, () => answer(1)],
+    ],
+    back,
+  );
+}
+function livePanel(speaker, title, line, buttons, back) {
+  panel(title, "<p>" + line + "</p>", buttons, back, "talk");
+  $("panel").className = "studio";
+  studio ??= buildStudio();
+  studio.width = 0;
+  studio.speaker = speaker;
+  onAir = true;
+}
 function ending() {
   panel(
     "Affaire classée !",
@@ -2508,6 +2696,7 @@ function ending() {
       " / 5 gardiens</p><p>D’après « L’Affaire Berte la chaussette »</p>",
     [
       ["Explorer librement", play],
+      ["En direct sur Téléplacard", () => teleplacard(ending)],
       ["Carnet", book],
     ],
     play,
@@ -2830,7 +3019,12 @@ function book() {
             ],
           ]
         : []),
-      ...(s.step === 12 ? [["Épilogue", ending]] : []),
+      ...(s.step === 12
+        ? [
+            ["Épilogue", ending],
+            ["En direct sur Téléplacard", () => teleplacard(book)],
+          ]
+        : []),
     ],
     play,
   );
@@ -4092,6 +4286,7 @@ function updateCombatView(dt, aim) {
   return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
 }
 function draw(dt) {
+  if (onAir) return drawStudio(dt);
   if (watchingProof) return drawProof(dt);
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),

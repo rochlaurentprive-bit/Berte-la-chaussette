@@ -41,7 +41,8 @@ window.renderCues=async()=>{
 window.audioCheck=()=>{
  audioStart()
  window.ready=()=>Object.keys(buf).length===9
- window.setScene=(step,spin,combat,talk)=>{
+ window.setScene=(step,spin,combat,talk,live=false)=>{
+   onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
@@ -89,6 +90,11 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => inspectAudio().theme.level > 0.2);
     const final = await p.evaluate(() => inspectAudio());
     assert.ok(final.theme.offset > 0);
+    await p.evaluate(() => setScene(12, false, false, true, true));
+    await p.waitForFunction(() => !inspectAudio().wash.running);
+    assert.equal(await p.evaluate(() => inspectAudio().theme.running), true);
+    await p.evaluate(() => setScene(12, false, false, false));
+    await p.waitForFunction(() => inspectAudio().wash.level > 0.15);
     assert.deepEqual(errors, []);
     console.log("9 fichiers décodés, transitions et reprise audio validées");
   } finally {

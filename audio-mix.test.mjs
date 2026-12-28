@@ -66,3 +66,8 @@ assert.equal(hint.washPan, -0.15);
 assert.ok(hint.targets.wash < drumRoom.targets.wash);
 assert.equal(hint.targets.battle, drumRoom.targets.battle);
 assert.equal(mix({ spin: true, cue: true, hidden: true }).targets.wash, 0);
+const live = mix({ step: 12, studio: true, talk: true, combat: true });
+assert.equal(live.targets.wash, 0);
+assert.equal(live.targets.battle, 0);
+assert.equal(live.targets.theme, mix({ step: 12, talk: true }).targets.theme);
+assert.ok(live.wet < mix().wet);

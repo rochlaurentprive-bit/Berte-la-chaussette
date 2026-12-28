@@ -7,16 +7,17 @@ export function levels({
   spin,
   roll = 0,
   cue = false,
+  studio = false,
   talk,
   menu,
   hidden,
   settings,
 }) {
   const beach = step === 9 || step === 10;
-  const action = combat || spin;
+  const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
   const gain = hidden ? 0 : talk ? 0.46 : menu ? 0.65 : 1;
-  const volume = settings.ambient * gain;
+  const volume = studio ? 0 : settings.ambient * gain;
   const x = -18 - (position?.x ?? 0),
     z = -3.3 - (position?.z ?? 0);
   const distance = Math.hypot(x, z);
@@ -39,7 +40,11 @@ export function levels({
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
-  return { targets, washPan, wet: spin ? 0.34 : beach ? 0.065 : 0.145 };
+  return {
+    targets,
+    washPan,
+    wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145,
+  };
 }
 // Fondre la fin des ambiances dans leur début, sans créer de nouveau son.
 export function blendSeam(buffer, seconds = 0.45) {

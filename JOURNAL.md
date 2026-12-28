@@ -267,3 +267,9 @@ Tests du pont Android et des entrées simulées réussis, y compris le deuxième
 Une esquive à 20 Hz pouvait laisser un écart de 0,31 unité devant l’étagère. Le déplacement s’approche désormais du bord à moins de 0,006 unité tout en glissant sur l’autre axe. Les meubles qui masquent Micheline réapparaissent quand la vue est suffisamment dégagée.
 
 Essais réussis à 20, 30, 60 et 120 Hz, avec 1 944 orientations de caméra, passage près de Bernadette, parcours au stick jusqu’aux retrouvailles et cinq duels.
+
+## 28 décembre · Téléplacard en direct
+
+Après les retrouvailles, le carnet et l’écran final donnent accès à trois questions du Bac à linge. Les jumelles répondent sur un plateau 3D animé. L’émission laisse la progression intacte. Le mixage coupe le lavage sur le plateau et réduit la réverbération. Les réponses utilisent les effets existants, placés du côté de la jumelle qui parle.
+
+La suite précédente a réussi. Nouveau test hors ligne sur la page Android préparée à 533 × 300, 640 × 360 et 800 × 380, scores 3/3 au tactile et 0/3 à la manette simulée, retour au carnet sans modification de la sauvegarde. Contrôle visuel des trois formats, mixage et décodage des neuf pistes réussis.
