@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { inside, planRoute } from "./route.mjs";
+import { inside, planRoute, crosses } from "./route.mjs";
 const obstacles = [
   { left: -4, right: 4, top: -3, bottom: 3 },
   { left: 4, right: 8, top: -6, bottom: 1 },
@@ -26,3 +26,24 @@ for (let i = 0; i < 36; i++) {
 assert.deepEqual(planRoute({ x: 0, z: 0 }, { x: 0, z: -8 }, obstacles, 12), [
   { x: 0, z: -8 },
 ]);
+
+// Une tangente ne doit pas imposer de détour au fil ou à Berte.
+for (const [x, z, u, v, hit] of [
+  [-4, -6, -4, 6, false],
+  [4, 6, 4, -6, false],
+  [-6, -3, 6, -3, false],
+  [6, 3, -6, 3, false],
+  [-6, 1, -2, 5, false],
+  [-6, 1, -2, 4.99, true],
+  [0, 0, 0, 0, true],
+  [7, 0, 7, 0, false],
+  [-4, 0, 0, 0, true],
+  [-5, 0, 5, 0, true],
+  [0, 4, 0, -4, true],
+  [-6, -5, 6, 5, true],
+]) {
+  const a = { x, z },
+    b = { x: u, z: v };
+  assert.equal(crosses(a, b, obstacles[0]), hit);
+  assert.equal(crosses(b, a, obstacles[0]), hit);
+}

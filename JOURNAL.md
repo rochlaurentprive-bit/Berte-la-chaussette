@@ -327,3 +327,9 @@ Ouverture et relecture hors ligne testées sur la page Android préparée avec c
 « Voir le plan » montre la position, la direction de la caméra et le trajet du fil rose. Le plan de la maison situe aussi les boutons et les gardiens. Celui de Tahiti indique les palmiers et les valises. « Me guider » reprend la marche face au prochain détour.
 
 Test sur la page Android hors ligne à 533 × 300, 800 × 380 et 1024 × 768. Guidage tactile et manette simulée, retour au carnet et absence de cible après la collection complète vérifiés. La consultation seule ne modifie pas la sauvegarde.
+
+## 28 décembre · Calcul du fil rose
+
+Les segments entièrement du même côté d’un obstacle sont écartés avant les divisions. La boucle ne crée plus de tableaux temporaires pour chaque rectangle. Comparaison locale avec la version précédente sur 60 000 segments et 160 itinéraires identiques. Les trois mesures sur les 160 parcours passent de 134–189 ms à 40–51 ms sous Node, sans extrapolation aux téléphones.
+
+Tests des tangentes dans les deux sens, des 24 boutons, des déplacements des jumelles, des six trajets de tyrolienne et du scénario au stick réussis.

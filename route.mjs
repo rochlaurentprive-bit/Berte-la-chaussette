@@ -3,24 +3,32 @@ export function inside(p, b) {
   return p.x > b.left && p.x < b.right && p.z > b.top && p.z < b.bottom;
 }
 export function crosses(a, b, r) {
+  // Exclure les segments du même côté avant les divisions. Les contacts
+  // tangents au bord sont permis. Aucun tableau temporaire dans la boucle A*.
+  if (
+    (a.x <= r.left && b.x <= r.left) ||
+    (a.x >= r.right && b.x >= r.right) ||
+    (a.z <= r.top && b.z <= r.top) ||
+    (a.z >= r.bottom && b.z >= r.bottom)
+  )
+    return false;
+  const dx = b.x - a.x,
+    dz = b.z - a.z;
   let start = 0,
     end = 1;
-  for (const [key, min, max] of [
-    ["x", r.left, r.right],
-    ["z", r.top, r.bottom],
-  ]) {
-    const delta = b[key] - a[key];
-    if (Math.abs(delta) < 1e-8) {
-      if (a[key] <= min || a[key] >= max) return false;
-      continue;
-    }
-    const u = (min - a[key]) / delta,
-      v = (max - a[key]) / delta;
+  if (Math.abs(dx) < 1e-8) {
+    if (a.x <= r.left || a.x >= r.right) return false;
+  } else {
+    const u = (r.left - a.x) / dx,
+      v = (r.right - a.x) / dx;
     start = Math.max(start, Math.min(u, v));
     end = Math.min(end, Math.max(u, v));
     if (start >= end) return false;
   }
-  return true;
+  if (Math.abs(dz) < 1e-8) return a.z > r.top && a.z < r.bottom;
+  const u = (r.top - a.z) / dz,
+    v = (r.bottom - a.z) / dz;
+  return Math.max(start, Math.min(u, v)) < Math.min(end, Math.max(u, v));
 }
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function planRoute(from, to, obstacles, limit) {
