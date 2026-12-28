@@ -181,6 +181,7 @@ assert.equal(read({ ...via, pos: null }).detour, undefined);
 
 const phone = { step: 8, pos: [18, 0.05, 19], call: "reveal" };
 assert.equal(read(phone).call, "reveal");
+assert.equal(read({ ...phone, call: "albert" }).call, "albert");
 for (const change of [
   { step: 9 },
   { pos: null },

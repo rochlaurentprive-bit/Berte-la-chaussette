@@ -180,7 +180,7 @@ export function restoreProgress(raw) {
     state.pos &&
     !state.fight &&
     !state.ride &&
-    ["question", "describe", "reveal", "reaction"].includes(data.call)
+    ["question", "describe", "reveal", "reaction", "albert"].includes(data.call)
   )
     state.call = data.call;
   const route = data.detour;

@@ -66,6 +66,27 @@ const { chromium } = require("playwright"),
       });
     await press();
     await resume("reaction", "Micheline");
+    await page.setViewportSize({width:360,height:203});
+    const fits = async () => {
+      const space = await page.locator("#panel").boundingBox();
+      assert.ok(space.y >= 60, JSON.stringify(space));
+      for (const b of await page.locator("#panel button").all()) {
+        const box = await b.boundingBox();
+        assert.ok(box.height>=48 && box.y+box.height<=203 && box.x>=0 && box.x+box.width<=360);
+      }
+    };
+    await fits();
+    await tap("Écouter Albert");
+    await fits();
+    await resume("albert", "Albert");
+    assert.match(await page.innerText("#panel"), /en sécurité avec Gérard/);
+    await fits();
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-albert-petit.jpg",quality:95});
+    if (process.argv.includes("--galerie")) {
+      await page.setViewportSize({ width: 800, height: 420 });
+      await page.screenshot({path:"/tmp/berte-albert-appel.jpg",quality:95});
+    }
     await press();
     const end = await read();
     assert.equal(end.call, undefined);
@@ -80,12 +101,14 @@ const { chromium } = require("playwright"),
     await tap("Préciser le motif");
     await tap("Écouter Gérard");
     await tap("Retour au placard");
+    await tap("Écouter Albert");
+    assert.equal(await page.innerText("h2"), "Albert");
     await tap("Retour aux indices");
     assert.equal(await page.innerText("h2"), "Le coup de téléphone");
     assert.deepEqual(await read(), before);
     assert.deepEqual(errors, []);
     console.log(
-      "Appel hors ligne, 3 reprises, arrivée à Tahiti et relecture sans modification validés",
+      "Appel hors ligne, 4 reprises, arrivée à Tahiti et relecture sans modification validés",
     );
   } finally {
     await browser.close();

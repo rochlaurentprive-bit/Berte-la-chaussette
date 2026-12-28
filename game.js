@@ -2633,13 +2633,26 @@ function callGerard(resume, reviewDone = null) {
     say("Gérard", missions[8][4], reaction, "Retour au placard");
     showCard("appel");
   }
+  const finish = reviewDone || next;
+  const finishLabel = reviewDone ? "Retour aux indices" : "Jouer avec Berte";
+  function albert() {
+    mark("albert");
+    say(
+      "Albert",
+      "Tu vois, Micheline, elle est en sécurité avec Gérard. Heureusement que Marie-Jeanne-Marguerite l’a appelé !",
+      finish,
+      finishLabel,
+    );
+    frameInterview(false, false, true);
+  }
   function reaction() {
     mark("reaction");
-    say(
+    panel(
       "Micheline",
-      "QUOI ?! BERTE EST À TAHITI ?!",
-      reviewDone || next,
-      reviewDone ? "Retour aux indices" : "Jouer avec Berte",
+      "<p>QUOI ?! BERTE EST À TAHITI ?!</p>",
+      [[finishLabel, finish], ["Écouter Albert", albert]],
+      finish,
+      "talk",
     );
     frameInterview(true, true);
   }
@@ -2677,19 +2690,23 @@ function callGerard(resume, reviewDone = null) {
   }
   if (resume === "reveal") return reveal();
   if (resume === "reaction") return reaction();
+  if (resume === "albert") return albert();
   if (resume === "describe") return describe();
   if (!resume) sound("ring", -0.28, 0.42);
   question();
 }
-function frameInterview(answer, call = false) {
+function frameInterview(answer, call = false, withAlbert = false) {
   morning ??= buildMorning();
-  morning.reporter.visible = !call;
+  morning.reporter.visible = !call && !withAlbert;
+  morning.albert.visible = withAlbert;
   morning.phone.visible = call;
   morning.width = 0;
   morning.answer = answer;
   morning.t = 0;
   interviewing = true;
-  $("panel").className = "studio";
+  $("panel").className = withAlbert
+    ? "studio call reassurance"
+    : call ? "studio call" : "studio";
 }
 function buildMorning() {
   const room = new T.Scene(),
@@ -2809,10 +2826,14 @@ function buildMorning() {
       wave.rotation.z = (side < 0 ? pi : 0) - 0.725;
       waves.push(wave);
     }
-  return { room, eye, reporter, guest, phone, waves };
+  const albert = actors[0].clone();
+  albert.visible = false;
+  albert.position.copy(reporter.position);
+  room.add(albert);
+  return { room, eye, reporter, guest, phone, waves, albert };
 }
 function drawInterview(dt) {
-  const { eye, room, reporter, guest, answer, phone, waves } = morning;
+  const { eye, room, reporter, guest, answer, phone, waves, albert } = morning;
   const t = (morning.t += dt);
   frameSet(morning, 2.82, 5.9, 1.16);
   const ease = T.MathUtils.smootherstep(t, 0, 2.5);
@@ -2831,6 +2852,14 @@ function drawInterview(dt) {
     : 0.13;
   guest.userData.arms[0].rotation.z = -0.16;
   guest.position.y = 0.025;
+  if (albert.visible) {
+    // Albert se penche vers Micheline, qui baisse doucement les bras.
+    const calm = T.MathUtils.smootherstep(t, 0, 1.35);
+    albert.rotation.set(0.07 * Math.sin(t * 5), 0.49, -0.085 * calm);
+    guest.userData.arms[1].rotation.z = 1.24 - 1.11 * calm;
+    guest.userData.arms[0].rotation.z = -1.24 + 1.08 * calm;
+    guest.rotation.y -= 0.27 * calm;
+  }
   if (phone.visible) {
     phone.rotation.set(0, 0.28, answer ? 0 : 0.042 * Math.sin(20 * t));
     waves.forEach((wave, i) => {

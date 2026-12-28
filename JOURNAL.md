@@ -709,3 +709,7 @@ Berte anticipe les marches, lève les bras et franchit les piles avec la même g
 ## 28 décembre · Riposte du Kraken
 
 Un saut au-dessus de toute la vague donne un anneau bleu et un point de dégâts supplémentaire au prochain coup réussi. Le bonus est unique, propre au Kraken et sauvegardé en campagne. Tests à cinq cadences, cinq revanches, campagne complète à quatre cadences et scénario Android hors ligne avec saut à la manette, fermeture, reprise puis frappe tactile réussis.
+
+## 28 décembre · Albert après l’appel
+
+« Écouter Albert » reprend la dernière réplique du manuscrit avec le pantalon animé et Micheline qui baisse les bras. Le choix direct et la relecture restent disponibles. Sur 360 × 203, le cadre des personnages passe de 24 à 76 px de haut. Appel hors ligne testé avec quatre reprises, entrée à Tahiti, relecture sans écriture et campagne directe à quatre cadences.
