@@ -10,7 +10,7 @@ La sauvegarde automatique utilise le stockage local du navigateur. Conserver le 
 
 | Action | Clavier et souris | Manette standard |
 |---|---|---|
-| Marcher | ZQSD, WASD ou flèches | Stick gauche |
+| Marcher | ZQSD, WASD ou flèches | Stick gauche ou croix directionnelle |
 | Courir | Maj | L3 maintenu |
 | Caméra | Faire glisser | Stick droit |
 | Saut et double saut | Espace | A / Croix |

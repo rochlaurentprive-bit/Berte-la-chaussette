@@ -1,0 +1,88 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const js = require("esbuild").buildSync({
+      stdin: {
+        contents:
+          fs
+            .readFileSync("game.js", "utf8")
+            .replace(
+              "pad = Array.from(navigator.getGamepads",
+              "pad = nativePad || Array.from(navigator.getGamepads",
+            ) +
+          "\n" +
+          fs.readFileSync("android/bridge.js", "utf8") +
+          `
+window.checkInputs=()=>{
+ window.sounds={};init();play();hud();
+ const dt=1/30;
+ const origin=P.clone();
+ const send=(x,y,hatX,hatY)=>window.berteAxes([x,y,.19,0,hatX,hatY,0,0,0,0],17);
+ send(.19,-.18,0,0);move(dt);
+ if(dist(origin.x,origin.z)>0 || angle!==0)throw Error("Dérive");
+ send(-.8,0,1,0);move(dt);
+ if(P.x<=origin.x)throw Error("Priorité de la croix");
+ send(0,0,0,0);window.berteKey(12,true,17);move(dt);
+ if(P.z>=origin.z)throw Error("Croix verticale");
+ window.berteKey(12,false,17);window.berteReset();
+ if(mode!=="play")throw Error("Réinitialisation");
+ hud();
+ const view=$("view");
+ view.setPointerCapture=stick.setPointerCapture=()=>{};
+ stick.hasPointerCapture=()=>true;
+ const rect=stick.getBoundingClientRect();
+ const finger=(id,dx=0)=>({pointerId:id,clientX:rect.x+rect.width/2+dx,clientY:rect.y+rect.height/2});
+ stick.onpointerdown(finger(1,1));
+ if(axis[0]||axis[1])throw Error("Centre tactile");
+ stick.onpointermove(finger(1,40));stick.onpointerdown(finger(2,-40));
+ stick.onpointerup(finger(2));if(axis[0]!==1)throw Error("Second doigt");
+ view.onpointerdown(finger(3));view.onpointermove(finger(3,20));
+ if(angle===0||axis[0]!==1)throw Error("Déplacement et caméra");
+ view.onpointercancel(finger(3));stick.onpointercancel(finger(1));
+ if(drag||axis[0]||axis[1]||stickPointer!==null)throw Error("Annulation tactile");
+ stick.onpointerdown(finger(4,40));view.onpointerdown(finger(5));pause();play();
+ if(drag||axis[0]||stickPointer!==null)throw Error("Reprise tactile");
+view.onpointerdown(finger(8));
+ for(let i=1;i<=12;i++)view.onpointermove(finger(8,i));
+ view.onpointerup(finger(8,12));
+ if(attack>0)throw Error("Frappe pendant un glissement lent");
+ view.onpointerdown(finger(9));view.onpointerup(finger(9));
+ if(attack<=0)throw Error("Frappe sans glissement");
+ return true;
+
+}`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await p.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await p.addScriptTag({ content: js });
+    const result = await p.evaluate(() => window.checkInputs());
+    console.log(result);
+    assert.equal(result, true);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

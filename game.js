@@ -1466,8 +1466,8 @@ function ui() {
   $("start").innerText = "▶　" + (s.step || s.pos ? "Continuer" : "Jouer");
   keys = {};
   held = {};
-  axis = [0, 0];
-  $("nub").style.transform = "";
+  drag = null;
+  resetStick();
   window.speechSynthesis?.cancel();
 }
 function panel(title, body, buttons, back, type = "menu") {
@@ -2009,7 +2009,7 @@ const defaults = {
 function help() {
   panel(
     "Commandes",
-    "<p>Déplacement • ZQSD, WASD, flèches ou stick gauche<br>Caméra • Glisser ou stick droit<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
@@ -2222,8 +2222,20 @@ window.onkeyup = (e) => (keys[e.code] = false);
 window.onblur = () => {
   keys = {};
   held = {};
-  axis = [0, 0];
+  drag = null;
+  resetStick();
 };
+// La croix a priorité sur le stick pour éviter une addition des deux axes Android.
+function padAxis(i) {
+  if (!pad) return 0;
+  if (i < 2) {
+    const negative = pad.buttons[i === 0 ? 14 : 12]?.pressed;
+    const positive = pad.buttons[i === 0 ? 15 : 13]?.pressed;
+    if (negative || positive) return Number(!!positive) - Number(!!negative);
+  }
+  const value = pad.axes[i];
+  return Math.abs(value) > 0.2 ? value : 0;
+}
 function gamepad() {
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
@@ -2272,21 +2284,39 @@ function vibrate() {
 }
 let drag = null;
 $("view").onpointerdown = (e) => {
-  drag = [e.clientX, e.clientY, e.button];
+  if (drag) return;
+  drag = {
+    x: e.clientX,
+    y: e.clientY,
+    button: e.button,
+    id: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    moved: false,
+  };
   $("view").setPointerCapture(e.pointerId);
 };
 $("view").onpointermove = (e) => {
-  if (!drag) return;
-  let dx = e.clientX - drag[0],
-    dy = e.clientY - drag[1];
-  if (Math.abs(dx) + Math.abs(dy) > 2) drag[3] = true;
+  if (drag?.id !== e.pointerId) return;
+  let dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4)
+    drag.moved = true;
   angle -= dx * (cfg.speed + 15) * 0.0001;
   pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
-  drag[0] += dx;
-  drag[1] += dy;
+  drag.x += dx;
+  drag.y += dy;
 };
-$("view").onpointerup = () => {
-  if (drag && !drag[3]) act(drag[2] === 2 ? "spell" : "hit");
+$("view").onlostpointercapture = $("view").onpointercancel = (e) => {
+  if (drag?.id === e.pointerId) drag = null;
+};
+$("view").onpointerup = (e) => {
+  if (drag?.id !== e.pointerId) return;
+  if (
+    !drag.moved &&
+    Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4
+  )
+    act(drag.button === 2 ? "spell" : "hit");
   drag = null;
 };
 window.oncontextmenu = (e) => e.preventDefault();
@@ -2296,25 +2326,37 @@ window.addEventListener("pointerdown", (e) => {
     lastPad = false;
   }
 });
-let stick = $("stick");
+let stick = $("stick"),
+  stickPointer = null;
 stick.onpointerdown = (e) => {
+  if (stickPointer !== null) return;
+  stickPointer = e.pointerId;
   stick.setPointerCapture(e.pointerId);
   stick.onpointermove(e);
 };
 stick.onpointermove = (e) => {
-  if (!stick.hasPointerCapture(e.pointerId)) return;
+  if (stickPointer !== e.pointerId || !stick.hasPointerCapture(e.pointerId))
+    return;
   let b = stick.getBoundingClientRect(),
-    x = e.clientX - b.x - 57,
-    y = e.clientY - b.y - 57,
+    x = e.clientX - b.x - b.width / 2,
+    y = e.clientY - b.y - b.height / 2,
     l = Math.max(36, Math.hypot(x, y));
-  axis = [x / l, y / l];
+  axis = Math.hypot(x, y) < 4 ? [0, 0] : [x / l, y / l];
   $("nub").style.transform =
     "translate(" + (x / l) * 34 + "px," + (y / l) * 34 + "px)";
 };
-stick.onlostpointercapture = () => {
+stick.onlostpointercapture =
+  stick.onpointercancel =
+  stick.onpointerup =
+    (e) => {
+      if (stickPointer !== e.pointerId) return;
+      resetStick();
+    };
+function resetStick() {
+  stickPointer = null;
   axis = [0, 0];
   $("nub").style.transform = "";
-};
+}
 document
   .querySelectorAll("[data-a]")
   .forEach((b) => (b.onpointerdown = () => act(b.dataset.a)));
@@ -2430,7 +2472,7 @@ function combat(dt) {
 function move(dt) {
   if (travel(dt)) return;
   const key = (...codes) => +codes.some((c) => keys[c]),
-    stick = (i) => (Math.abs(pad?.axes[i]) > 0.15 ? pad.axes[i] : 0);
+    stick = padAxis;
   let x =
       key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + axis[0] + stick(0),
     z = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + axis[1] + stick(1);
@@ -3076,7 +3118,7 @@ function spinFrame(dt) {
     (keys.ArrowRight || keys.KeyD ? 1 : 0) -
     (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
     axis[0] +
-    (pad?.axes[0] || 0);
+    padAxis(0);
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
   vy -= 21 * dt;
   d.y = Math.max(0, d.y + vy * dt);
@@ -3109,7 +3151,7 @@ function spinFrame(dt) {
     touch && !lastPad
       ? ""
       : lastPad
-        ? "Stick gauche • Bouger　 A / ✕ • Saut"
+        ? "Stick ou croix • Bouger　 A / ✕ • Saut"
         : "← → • Bouger　 Espace • Saut",
   );
   cam.position.set(d.x * 0.51, 3.55, cam.aspect < 0.8 ? 8 : 6);

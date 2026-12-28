@@ -83,3 +83,9 @@ Prochaine priorité : vérifier le guidage après la réunion des jumelles, nota
 Le fil, la carte et le radar indiquent les boutons manquants, la tenue de José puis les derniers gardiens. Suppression de l’entretien fantôme et des marqueurs après la dernière récompense. La restauration rétablit la victoire obligatoire sur le Kraken à partir de l’étape 5.
 
 Les 13 tests de npm test passent sous Chromium. Nouveau parcours à 640 × 360 au stick simulé, avec les gardiens déjà vaincus, 24 boutons ramassés et tenue obtenue à 30 Hz. Le test contrôle aussi le retour du repère quand il reste un gardien. Aucun essai sur téléphone physique.
+
+## 28 décembre · Contrôles simultanés
+
+La croix directionnelle fonctionne en exploration et dans le tambour. Les petits écarts des sticks restent neutres. Chaque geste tactile garde son doigt de départ, se termine en pause ou sur annulation, et un glissement lent de caméra ne frappe plus.
+
+input.test.cjs et android/test.cjs réussis sur page préparée avec Chromium. Contrôle visuel à 568 × 320 pour José, les jumelles et le Kraken. Le bandeau du Kraken effleure l’objectif sur ce petit écran.
