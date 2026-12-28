@@ -8,6 +8,7 @@ export function levels({
   roll = 0,
   cue = false,
   studio = false,
+  speaking = false,
   talk,
   menu,
   hidden,
@@ -16,7 +17,7 @@ export function levels({
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
-  const gain = hidden ? 0 : talk ? 0.46 : menu ? 0.65 : 1;
+  const gain = hidden ? 0 : talk ? (speaking ? 0.25 : 0.46) : menu ? 0.65 : 1;
   const volume = studio ? 0 : settings.ambient * gain;
   const x = -18 - (position?.x ?? 0),
     z = -3.3 - (position?.z ?? 0);

@@ -112,6 +112,8 @@ function returnHome() {
   );
 }
 import { levels, blendSeam, playCue, stereoPan } from "./audio-mix.mjs";
+import { narration } from "./narration.mjs";
+const narrator = narration(window);
 let ac,
   wet,
   washerPan,
@@ -119,7 +121,18 @@ let ac,
   tracks = {},
   master,
   space;
+let audioUnavailable = false;
 function audioStart() {
+  if (audioUnavailable) return;
+  try {
+    openAudio();
+  } catch {
+    audioUnavailable = true;
+    ac?.close?.()?.catch?.(() => {});
+    ac = null;
+  }
+}
+function openAudio() {
   if (!ac) {
     ac = new AudioContext();
     master = ac.createDynamicsCompressor();
@@ -153,9 +166,12 @@ function audioStart() {
             } else g.connect(master);
             tracks[k] = g;
           }
+        })
+        .catch(() => {
+          /* Une piste absente ne bloque pas les autres. */
         });
   }
-  ac.resume();
+  ac.resume().catch(() => {});
 }
 function sound(k, pan = 0, volume = 1) {
   if (!ac || document.hidden) return;
@@ -184,7 +200,8 @@ function mix() {
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     cue: drum && drum.t < drum.quietUntil,
-    studio: onAir,
+    studio: onAir || interviewing,
+    speaking: narrator.speaking,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
@@ -238,6 +255,8 @@ function mix() {
   }
 }
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) narrator.sleep();
+  else narrator.wake();
   if (document.hidden && mode === "play") pause();
   mix();
 });
@@ -2005,7 +2024,7 @@ function ui() {
   held = {};
   drag = null;
   resetStick();
-  window.speechSynthesis?.cancel();
+  narrator.clear();
 }
 function panel(title, body, buttons, back, type = "menu") {
   mode = type;
@@ -2026,13 +2045,8 @@ function panel(title, body, buttons, back, type = "menu") {
   }
   p.scrollTop = 0;
   if (lastPad) p.querySelector("input,button")?.focus();
-  if (type === "talk" && cfg.voice && window.speechSynthesis) {
-    let u = new SpeechSynthesisUtterance(p.querySelector("p").textContent);
-    u.lang = "fr-FR";
-    u.volume = cfg.voice / 100;
-    u.pitch = title === "Micheline" ? 1.25 : title === "Bernadette" ? 0.82 : 1;
-    window.speechSynthesis.speak(u);
-  }
+  if (type === "talk" && !document.hidden)
+    narrator.read(title, p.querySelector("p")?.textContent, cfg.voice);
 }
 function say(title, line, cb = play, txt = "Suite  ›") {
   panel(title, "<p>" + line + "</p>", [[txt, cb]], cb, "talk");
@@ -3573,7 +3587,7 @@ function options() {
             '"></label>',
         )
         .join("") +
-      "</div><small>La lecture vocale utilise les voix françaises de ton appareil.</small><br>",
+      "</div><small>La lecture vocale nécessite une voix française hors ligne.</small><br>",
     [["Retour", back]],
     back,
   );

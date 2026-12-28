@@ -333,3 +333,9 @@ Test sur la page Android hors ligne à 533 × 300, 800 × 380 et 1024 × 768. Gu
 Les segments entièrement du même côté d’un obstacle sont écartés avant les divisions. La boucle ne crée plus de tableaux temporaires pour chaque rectangle. Comparaison locale avec la version précédente sur 60 000 segments et 160 itinéraires identiques. Les trois mesures sur les 160 parcours passent de 134–189 ms à 40–51 ms sous Node, sans extrapolation aux téléphones.
 
 Tests des tangentes dans les deux sens, des 24 boutons, des déplacements des jumelles, des six trajets de tyrolienne et du scénario au stick réussis.
+
+## 28 décembre · Lecture locale des dialogues
+
+La lecture vocale ne choisit que les voix françaises annoncées comme locales. Le fond musical baisse pendant une réplique et retrouve son niveau à la fin. La veille interrompt la voix et la reprise relit la phrase une fois. Sans Web Audio ou sans voix compatible, les dialogues à l’écran restent jouables.
+
+Tests réussis pour la sélection des voix simulées, la veille, les erreurs audio, le mixage, le décodage des neuf pistes et les commandes Android. Ouverture hors ligne testée avec Web Audio indisponible et une voix locale simulée. La suite complète lancée avant les derniers ajouts a réussi. L’écoute et la disponibilité des voix restent à contrôler sur appareil.

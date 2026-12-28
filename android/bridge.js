@@ -59,6 +59,10 @@ window.berteBack = () => {
 window.berteSleep = () => {
   window.berteReset();
   if (mode === "play") pause();
-  ac?.suspend();
+  narrator.sleep();
+  ac?.suspend().catch(() => {});
 };
-window.berteWake = () => ac?.resume();
+window.berteWake = () => {
+  if (!document.hidden) narrator.wake();
+  ac?.resume().catch(() => {});
+};

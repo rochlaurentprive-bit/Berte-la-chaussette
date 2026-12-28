@@ -26,6 +26,31 @@ const { chromium } = require("playwright"),
       errors.push("Requête externe inattendue");
       return route.abort();
     });
+    // Un lancement doit rester jouable même sans Web Audio.
+    await page.addInitScript(() => {
+      window.AudioContext = class {
+        constructor() {
+          throw Error("Audio indisponible");
+        }
+      };
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) {
+          this.text = text;
+        }
+      };
+      localStorage.berteOptions = JSON.stringify({ voice: 50 });
+      window.lines = [];
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          getVoices: () => [
+            { lang: "fr-FR", localService: false },
+            { lang: "fr-CA", localService: true },
+          ],
+          speak: (u) => window.lines.push([u.lang, u.text]),
+          cancel: () => window.lines.push("stop"),
+        },
+      });
+    });
     await page.goto(url);
     const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
     const key = (i) =>
@@ -35,6 +60,18 @@ const { chromium } = require("playwright"),
       }, i);
     const state = () => page.evaluate(() => localStorage.berteSave);
     await page.tap("#start");
+    const lines = await page.evaluate(() => {
+      berteSleep();
+      berteSleep();
+      berteWake();
+      berteWake();
+      return window.lines;
+    });
+    assert.equal(lines.length, 3);
+    assert.equal(lines[0][0], "fr-CA");
+    assert.match(lines[0][1], /lavande/);
+    assert.equal(lines[1], "stop");
+    assert.deepEqual(lines[2], lines[0]);
     for (const [width, height] of [
       [533, 300],
       [640, 360],

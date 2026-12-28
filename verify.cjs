@@ -17,6 +17,7 @@ for (const test of [
   "route.test.mjs",
   "resolution.test.mjs",
   "audio-mix.test.mjs",
+  "narration.test.mjs",
   "android/bridge.test.cjs",
 ])
   run(test);

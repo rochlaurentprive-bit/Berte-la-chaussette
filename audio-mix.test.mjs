@@ -71,3 +71,7 @@ assert.equal(live.targets.wash, 0);
 assert.equal(live.targets.battle, 0);
 assert.equal(live.targets.theme, mix({ step: 12, talk: true }).targets.theme);
 assert.ok(live.wet < mix().wet);
+assert.ok(
+  mix({ talk: true, speaking: true }).targets.theme <
+    mix({ talk: true }).targets.theme,
+);
