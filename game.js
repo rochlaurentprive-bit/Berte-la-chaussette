@@ -5533,9 +5533,14 @@ function padAxis(i) {
       pad.buttons[15]?.pressed
     )
       return Number(!!positive) - Number(!!negative);
-    // Une fois le stick engagé, conserver aussi les faibles composantes diagonales.
-    if (Math.max(Math.abs(pad.axes[0]), Math.abs(pad.axes[1])) > 0.2)
-      return pad.axes[i];
+    // Garder la zone morte carrée des manettes Android. Mesurer la course
+    // disponible dans la direction du pouce jusqu'au bord du disque.
+    const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+    const strength = Math.max(Math.abs(x), Math.abs(y));
+    if (strength <= 0.2) return 0;
+    const radius = Math.hypot(x, y);
+    const start = 0.2 * radius / strength;
+    return ((i ? y : x) / radius) * Math.min(1, (radius - start) / (1 - start));
   }
   const value = pad.axes[i] || 0;
   if (Math.abs(value) <= 0.2) return 0;

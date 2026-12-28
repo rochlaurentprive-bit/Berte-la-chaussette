@@ -873,3 +873,7 @@ Exploration, Téléplacard et carnet tiennent sans défilement sur cinq formats 
 ## 28 décembre · Réveil Android
 
 Une manette détectée via le navigateur pouvait quitter la pause au réveil. Le test reproduisait le défaut avec A. Le pont attend désormais le relâchement pour la manette Web. A et Menu maintenus puis relâchés et réappuyés, changement de manette native, saisie tactile et sept suites Node validés.
+
+## 28 décembre · Pas précis à la manette
+
+La marche démarre à vitesse nulle à la limite de la zone morte de chaque axe et atteint sa vitesse maximale au bord du stick. Un essai de zone circulaire a révélé une dérive diagonale, corrigée en gardant les seuils initiaux. Saisie validée sur 16 directions × 111 amplitudes, croix prioritaire, esquive de 20 à 120 Hz et caméra vérifiées.

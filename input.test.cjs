@@ -140,6 +140,14 @@ window.checkInputs=()=>{
      throw Error("Rotation au stick "+value);
  }
  device.axes[2]=device.axes[3]=0;
+ for(let i=0;i<16;i++)for(let n=0;n<=110;n++){
+   const a=i*Math.PI/8,edge=.2/Math.max(Math.abs(Math.sin(a)),Math.abs(Math.cos(a)));
+   const r=edge+(1-edge)*n/100,expected=Math.min(1,n/100);
+   device.axes[0]=r*Math.cos(a);device.axes[1]=r*Math.sin(a);
+   if(Math.hypot(padAxis(0)-expected*Math.cos(a),padAxis(1)-expected*Math.sin(a))>1e-8)
+     throw Error("Marche au stick "+[i,n]);
+ }
+ device.axes[0]=device.axes[1]=0;
  const chord=(...indexes)=>{for(const [i,b] of device.buttons.entries())b.pressed=indexes.includes(i);gamepad()};
  chord(3,9);
  if(mode!=="menu")throw Error("Carnet refermé par Menu au même instant");
@@ -236,7 +244,7 @@ window.checkInputs=()=>{
    P.set(0,.05,startZ);angle=0;dash=inv=0;
    send(.24,-.18,0,0);window.berteKey(1,true,17);window.berteKey(1,false,17);
    for(let i=0;i<hz/2;i++)move(1/hz);
-   const length=16*.21+.29*walkSpeed*.3;
+   const length=16*.21+.29*walkSpeed/15;
    if(Math.abs(P.x-.8*length)>1e-6||Math.abs(P.z-Math.max(17.35,startZ-.6*length))>.006)throw Error("Esquive diagonale "+[hz,P.x,P.z,length,angle,dash,padAxis(0),padAxis(1),axis[0],axis[1],mode]);
    send(0,0,0,0);
  }
@@ -284,7 +292,7 @@ window.checkInputs=()=>{
  send(-.7,0,0,0);
  if(lastPad||padAxis(0))throw Error("Reprise manette avant retour au centre");
  send(.15,0,0,0);send(.65,0,0,0);
- if(!lastPad||padAxis(0)!==.65)throw Error("Manette perdue après recentrage");
+ if(!lastPad||Math.abs(padAxis(0)-.5625)>1e-8)throw Error("Manette perdue après recentrage");
  window.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch"}));
  window.berteKey(3,true,26);
  if(mode!=="menu"||!lastPad)throw Error("Première commande de la deuxième manette perdue");
