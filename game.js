@@ -540,21 +540,24 @@ function tree(p, x, z) {
   for (let i = -1; i < 2; i++) ball(a, 0x834326, i * 0.43, 4.7, 0.34, 0.31);
   props.push(batch(a));
 }
-const furniture = [];
+const furniture = [],
+  twinWalls = [];
+const bodyMargin = 0.4;
 function registerFurniture(object) {
   batch(object);
   const box = new T.Box3().setFromObject(object);
   furniture.push({ object, box });
+  twinWalls.push({
+    left: box.min.x - bodyMargin,
+    right: box.max.x + bodyMargin,
+    top: box.min.z - bodyMargin,
+    bottom: box.max.z + bodyMargin,
+  });
 }
 function blocked(x, z) {
   if (!world.visible) return false;
-  const margin = 0.4;
-  return furniture.some(
-    ({ box: { min, max } }) =>
-      x > min.x - margin &&
-      x < max.x + margin &&
-      z > min.z - margin &&
-      z < max.z + margin,
+  return twinWalls.some(
+    (w) => x > w.left && x < w.right && z > w.top && z < w.bottom,
   );
 }
 // Sur les versions précédentes on pouvait sauvegarder dans une étagère.
@@ -1499,6 +1502,22 @@ function costume() {
   sock(hero, color, true);
   hero.userData.color = color;
 }
+function animateTwin(dt) {
+  const { eyes, arms } = buddy.userData;
+  const blink = (time + 1.65) % 4.15;
+  eyes.scale.y = 1 - 0.94 * Math.max(0, 1 - Math.abs(blink - 0.09) / 0.09);
+  arms.forEach((arm, i) => {
+    const side = i ? 1 : -1;
+    arm.rotation.z = T.MathUtils.damp(
+      arm.rotation.z,
+      side * (riding ? 1.94 : 0.05 * Math.cos(time * 3.3)),
+      16,
+      dt,
+    );
+    arm.rotation.x = side * twinGait * 0.68 * Math.sin(twinStride);
+  });
+  buddy.rotation.z = 0.09 * twinGait * Math.sin(twinStride);
+}
 function animateHero(dt, talk) {
   const body = hero.children[0],
     { eyes, arms } = body.userData;
@@ -1535,6 +1554,8 @@ window.onresize = resize;
 function place() {
   optionalTarget = null;
   riding = null;
+  trolley.visible = twinTrolley.visible = false;
+  twinPath = null;
   let island = [9, 10].includes(s.step);
   world.visible = !island;
   ocean.visible = island;
@@ -1851,9 +1872,7 @@ function interact() {
   if (stageBoss) return act("hit");
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
-    riding = { ...rails.find((a) => dist(a.x, a.z) < 1.9), t: 0 };
-    sound("swish");
-    return;
+    return boardRail(rails.find((a) => dist(a.x, a.z) < 1.9));
   }
   if (focus === "jose" && s.step === 12 && s.side)
     return say(
@@ -2294,6 +2313,7 @@ const meleeRange = 4.4;
 function act(k) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
+  if (riding) return;
   if (drum && k !== "jump") return;
   if (k === "book") book();
   if (k === "jump" && jumps < 2) {
@@ -2662,14 +2682,15 @@ function combat(dt) {
   }
 }
 function move(dt) {
+  angle -= padAxis(2) * dt * (1 + cfg.speed * 0.04);
+  pitch = clamp(pitch + padAxis(3) * dt, 0.12, 1.15);
   if (travel(dt)) return;
   const key = (...codes) => +codes.some((c) => keys[c]),
     stick = padAxis;
   let x =
       key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + axis[0] + stick(0),
     z = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + axis[1] + stick(1);
-  angle -= stick(2) * dt * (1 + cfg.speed * 0.04);
-  pitch = clamp(pitch + stick(3) * dt, 0.12, 1.15);
+
   let speed =
     dash > 0.69
       ? 16
@@ -2765,7 +2786,7 @@ function hideControl(id, hidden) {
   if (control.hidden !== hidden) control.hidden = hidden;
 }
 const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
-import { planRoute } from "./route.mjs";
+import { crosses, planRoute } from "./route.mjs";
 let guidance;
 function directions(x, z) {
   if (
@@ -2805,6 +2826,25 @@ function directions(x, z) {
   return path;
 }
 function hud() {
+  if (riding) {
+    focus = null;
+    thread.visible = false;
+    hideControl("mobile", true);
+    hideControl("book", true);
+    hideControl("prompt", true);
+    hideControl("quest", false);
+    label(
+      "quest",
+      "<b>Tyrolienne</b><br>" + zones[zoneIndex(riding.u, riding.v)],
+      "innerHTML",
+    );
+    label("guide", Math.round(100 * riding.t) + " %");
+    label("tip", "");
+    label("boss", "");
+    if (!radarHidden.matches) radar([riding.u, riding.v]);
+    return;
+  }
+  hideControl("book", false);
   const target = objective();
   const [x, z, caption, who] = target ?? [P.x, P.z, completeTitle, ""];
   const d = dist(x, z),
@@ -2858,7 +2898,7 @@ function hud() {
       }) ?? null;
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
     focus = "rail";
-  if (riding) focus = null;
+
   if (!radarHidden.matches) radar(target);
   hideControl("prompt", !focus || !!stageBoss);
   label(
@@ -2990,6 +3030,12 @@ function draw(dt) {
     focus === "jose" ? [0, 0] : missions[focus?.mission ?? s.step];
   let aim = P.clone();
   aim.y += talk ? 1 : 1.04;
+  if (riding) {
+    const fly = Math.sin(pi * riding.t);
+    distance += 2.1 * fly;
+    aim.x += (riding.u - riding.x) * 0.04 * fly;
+    aim.z += (riding.v - riding.z) * 0.04 * fly;
+  }
   if (talk && s.step === 0 && P.z > 17) {
     a = pi + 0.52;
     distance = 4.5;
@@ -3006,6 +3052,7 @@ function draw(dt) {
     distance = 6.1;
   }
   animateHero(dt, talk);
+  if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
   positionCamera(aim, a, distance, pitch);
   cam.lookAt(aim);
@@ -3037,7 +3084,7 @@ function draw(dt) {
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
 
-  marker.visible = mode === "play" && !!objective();
+  marker.visible = mode === "play" && !riding && !!objective();
   if (!marker.visible) thread.visible = false;
   r.render(scene, cam);
 }
@@ -3081,29 +3128,62 @@ let riding = null,
   rails = [],
   buddy,
   stepClock = 0;
+const cableHeight = 2.38;
+let trolley, twinTrolley;
+function createTrolley(scale) {
+  const rig = group(world);
+  const height = 1.46 * scale;
+  for (const side of [-1, 1]) {
+    const x = side * 0.78 * scale;
+    box(rig, wood, x, height + 0.14, 0, 0.11, 0.47, 0.11);
+    box(rig, teal, x, height, 0, 0.33, 0.112, 0.125);
+    cord(
+      rig,
+      gold,
+      [
+        [x, height + 0.33, 0],
+        [x * 0.94, 2.03, 0],
+        [0, 2.17, 0],
+      ],
+      0.057,
+    );
+  }
+  ring(rig, ink, 0, cableHeight, 0, 0.2, 0.077);
+  ring(rig, gold, 0, cableHeight, 0, 0.158, 0.04);
+  ball(rig, 0xff725d, 0, 2.16, 0.01, 0.125);
+  rig.visible = false;
+  return batch(rig);
+}
+function mountTrolley(trolley, rider) {
+  trolley.position.copy(rider.position);
+  trolley.rotation.y = rider.rotation.y;
+  trolley.visible = true;
+}
 function extras() {
+  trolley = createTrolley(1);
+  twinTrolley = createTrolley(0.85);
   let decor = group(world);
   for (let [x, z, u, v] of [
     [-8, 12, -14, -13],
     [9, -14, 9, 13],
   ]) {
-    let h = ground(x, z) + 1;
-    rails.push({ x, z, u, v, h });
-    cord(
-      decor,
-      0x904039,
-      [
-        [x, h, z],
-        [(x + u) / 2, 4.7, (z + v) / 2],
-        [u, 1, v],
-      ],
-      0.055,
-    );
+    const rail = { x, z, u, v };
+    rails.push(rail);
+    const points = Array.from({ length: 13 }, (_, index) => {
+      const t = index / 12;
+      return [
+        x + (u - x) * t,
+        railHeight(rail, t) + cableHeight,
+        z + (v - z) * t,
+      ];
+    });
+    cord(decor, 0x904039, points, 0.055);
     for (let [a, b] of [
       [x, z],
       [u, v],
     ]) {
-      box(decor, wood, a, 0.65, b, 0.18, 1.3, 0.18);
+      box(decor, wood, a, 1.18, b, 0.18, 2.36, 0.18);
+      ball(decor, teal, a, 2.43, b, 0.19);
       ring(decor, gold, a, 1.18, b, 0.38, 0.085);
     }
   }
@@ -3161,10 +3241,15 @@ function extras() {
     box(b, 0x643a80, 0, 3.28, 0, 1, 0.43, 1);
   }
   batch(decor);
-  buddy = batch(sock(world, "#ff88bb"));
+  buddy = sock(world, "#ff88bb", true);
   buddy.scale.setScalar(0.85);
 }
+let twinPath,
+  twinStride = 0,
+  twinGait = 0;
 function positionTwin() {
+  twinPath = null;
+  twinStride = twinGait = 0;
   for (let turn = 0; turn < 8; turn++) {
     const dir = angle + (turn * pi) / 4;
     const x = P.x + 1.7 * Math.cos(dir),
@@ -3176,38 +3261,110 @@ function positionTwin() {
   }
   buddy.position.copy(P);
 }
+// Le trajet est recalculé seulement si un meuble coupe la ligne entre les sœurs.
+function followTwin(dt) {
+  const p = buddy.position;
+  const gap = dist(p.x, p.z);
+  const detour = twinWalls.some((w) => crosses(p, P, w));
+  let target = P;
+  if (detour) {
+    if (!twinPath || dist(twinPath.x, twinPath.z) > 0.45) {
+      twinPath = {
+        x: P.x,
+        z: P.z,
+        nodes: planRoute(p, { x: P.x, z: P.z }, twinWalls, 28),
+      };
+    }
+    const nodes = twinPath.nodes;
+    while (
+      nodes.length > 1 &&
+      Math.hypot(nodes[0].x - p.x, nodes[0].z - p.z) < 0.035
+    )
+      nodes.shift();
+    target = nodes[0];
+  } else twinPath = null;
+  const dx = target.x - p.x,
+    dz = target.z - p.z;
+  const distance = Math.hypot(dx, dz);
+  const step = detour
+    ? Math.min(distance, 10 * dt)
+    : clamp((gap - 1.7) * (1 - Math.exp(-6 * dt)), -8 * dt, 12 * dt);
+  const direction = distance > 0.001 ? Math.atan2(dx, dz) : buddy.rotation.y;
+  const x = clamp(p.x + step * Math.sin(direction), -28, 28);
+  const z = clamp(p.z + step * Math.cos(direction), -28, 28);
+  const beforeX = p.x,
+    beforeZ = p.z;
+  if (!blocked(x, z)) {
+    p.x = x;
+    p.z = z;
+  } else twinPath = null;
+  const moved = Math.hypot(p.x - beforeX, p.z - beforeZ);
+  twinStride += moved * 1.95;
+  twinGait = T.MathUtils.damp(
+    twinGait,
+    Math.min(1, moved / (dt * 4 || 1)),
+    14,
+    dt,
+  );
+  p.y = T.MathUtils.damp(
+    p.y,
+    ground(p.x, p.z) + 0.13 * twinGait * Math.abs(Math.sin(twinStride)),
+    19,
+    dt,
+  );
+  const turn = direction - buddy.rotation.y;
+  buddy.rotation.y +=
+    Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt));
+}
+function boardRail(rail) {
+  if (!rail || riding) return;
+  s.pos = P.toArray();
+  save();
+  riding = { ...rail, t: 0, start: P.clone(), twin: buddy.position.clone() };
+  vy = jumps = attack = dash = spell = inv = gait = twinGait = 0;
+  hero.visible = true;
+  hero.rotation.z = hero.children[0].rotation.y = 0;
+  shield.visible = halo.visible = false;
+  twinPath = null;
+  sound("swish");
+}
+function railHeight(rail, t) {
+  return (
+    T.MathUtils.lerp(ground(rail.x, rail.z), ground(rail.u, rail.v), t) +
+    3.6 * Math.sin(pi * t)
+  );
+}
+function railPoint(out, rail, start, t) {
+  const blend = T.MathUtils.smoothstep(rail.t, 0, 0.23);
+  const x = rail.x + (rail.u - rail.x) * t,
+    z = rail.z + (rail.v - rail.z) * t;
+  out.set(x, railHeight(rail, t), z).lerp(start, 1 - blend);
+}
 function travel(dt) {
   if (riding) {
-    let a = riding;
+    const a = riding;
     a.t = Math.min(1, a.t + dt * 0.43);
-    let t = a.t;
-    P.set(
-      a.x + (a.u - a.x) * t,
-      ground(a.x, a.z) + 3.6 * Math.sin(pi * t),
-      a.z + (a.v - a.z) * t,
-    );
-    if (t >= 1) {
-      riding = null;
-      P.y = 0.05;
-    }
-    vy = 0;
+    railPoint(P, a, a.start, a.t);
     hero.position.copy(P);
-    shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
     hero.rotation.y = Math.atan2(a.u - a.x, a.v - a.z);
+    shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
+    mountTrolley(trolley, hero);
+    if (buddy.visible) {
+      railPoint(buddy.position, a, a.twin, Math.max(0, a.t - 0.07));
+      buddy.rotation.y = hero.rotation.y;
+      mountTrolley(twinTrolley, buddy);
+    }
+    if (a.t >= 1) {
+      riding = null;
+      trolley.visible = twinTrolley.visible = false;
+      landing = 1;
+      s.pos = P.toArray();
+      save();
+    }
     return true;
   }
-  if (s.step >= 12 && world.visible) {
-    const gap = dist(buddy.position.x, buddy.position.z);
-    if (gap > 2.4) buddy.position.lerp(P, dt * 2.7);
-    else if (gap < 0.92) positionTwin();
-    buddy.position.y =
-      ground(buddy.position.x, buddy.position.z) +
-      0.12 * Math.abs(Math.sin(time * 8));
-    buddy.rotation.y = Math.atan2(
-      P.x - buddy.position.x,
-      P.z - buddy.position.z,
-    );
-  } else buddy.visible = false;
+  if (s.step === 12 && world.visible) followTwin(dt);
+  else buddy.visible = false;
   return false;
 }
 function radar(target) {

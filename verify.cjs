@@ -28,6 +28,7 @@ for (const test of [
   "hud.test.cjs",
   "input.test.cjs",
   "collection.test.cjs",
+  "twins.test.cjs",
   "rendering.test.cjs",
   "path-test.cjs",
   "audio-browser.test.cjs",

@@ -2,7 +2,7 @@
 export function inside(p, b) {
   return p.x > b.left && p.x < b.right && p.z > b.top && p.z < b.bottom;
 }
-function crosses(a, b, r) {
+export function crosses(a, b, r) {
   let start = 0,
     end = 1;
   for (const [key, min, max] of [

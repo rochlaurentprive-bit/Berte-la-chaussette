@@ -115,3 +115,9 @@ Trois échanges facultatifs avec le témoin, Bernadette et le Bac à linge. La c
 Parcours au stick sur les 12 étapes, collecte des 24 boutons, trois échanges sans altération de la sauvegarde et deux variantes de cadeau vérifiés. Tests de combat avec et sans galerie et simulation de la page Android réussis. La galerie est reproductible avec node combat.test.cjs --galerie.
 
 Prochaine priorité proposée pour la branche Android 1.1 : vérifier les trajectoires de Berte près des meubles et à la descente des tyroliennes, puis la fluidité des déplacements à deux. Aucun APK intermédiaire publié.
+
+## 28 décembre · Les jumelles en mouvement
+
+Reproduction d’une traversée d’étagère par Berte. Elle contourne désormais les cinq meubles, marche et cligne des yeux. Les jumelles montent ensemble sur les deux tyroliennes. La caméra reste orientable, les poignées suivent les personnages et la reprise utilise le départ jusqu’à l’arrivée enregistrée.
+
+npm test réussi avec 17 scripts. Après ajustement de la hauteur du câble et des poignées, nouveaux contrôles de caméra, animations et collecte réussis. twins.test.cjs vérifie 15 contournements, 6 traversées à deux à 20, 30 et 60 Hz simulés et un départ solo. Captures latérales et arrière sous Chromium.
