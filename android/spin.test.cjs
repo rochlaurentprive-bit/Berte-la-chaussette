@@ -81,6 +81,27 @@ window.inspectProof=()=>{
  if(window.lastScene && window.lastScene!==room)throw Error("Décor recréé");
  window.lastScene=room;
 };
+window.jumpInDrum=()=>{
+ const render=r.render;r.render=()=>{};
+ drum.target=1;
+ act("jump");
+ for(let frame=0;frame<9;frame++)spinFrame(1/60);
+ r.render=render;
+ const {t,x,y,target}=drum;
+ return {t,x,y,vy,jumps,target};
+};
+window.resumeInDrum=()=>{
+ const render=r.render;r.render=()=>{};
+ const sample=()=>{const {t,x,y,target}=drum;return {t,x,y,vy,jumps,target}};
+ const start=sample();
+ for(let frame=0;frame<20;frame++)spinFrame(1/30);
+ const frozen=sample();
+ const cue=$("guide").textContent;
+ for(let frame=0;frame<30;frame++)spinFrame(1/30);
+ const moving=sample();
+ r.render=render;
+ return {start,frozen,cue,moving};
+};
 window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacles.filter(o=>o.passed).length,miss:drum?.miss,x:drum?.x});
 `;
     const js = require("esbuild").buildSync({
@@ -112,6 +133,26 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     };
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
+    await seed();
+    const airborne = await page.evaluate(() => jumpInDrum());
+    assert.ok(airborne.y > 0 && airborne.vy > 0 && airborne.target === 1);
+    await page.evaluate(() => berteSleep());
+    assert.deepEqual(
+      await page.evaluate(() => JSON.parse(localStorage.berteSave).spin.motion),
+      airborne,
+    );
+    await page.reload();
+    await page.tap("#start");
+    await button("Continuer l’essorage");
+    const snapshot = await page.evaluate(() => resumeInDrum());
+    assert.deepEqual(snapshot.start, airborne);
+    assert.deepEqual(snapshot.frozen, airborne);
+    assert.match(snapshot.cue, /Prêt/);
+    assert.ok(
+      snapshot.moving.t > airborne.t &&
+        snapshot.moving.y > airborne.y &&
+        snapshot.moving.x > airborne.x,
+    );
     await seed();
     console.log(
       "Appels de rendu du tambour",

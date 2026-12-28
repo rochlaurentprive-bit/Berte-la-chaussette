@@ -491,3 +491,7 @@ La page extraite de l’APK 1.0 a créé une partie que la page Android de déve
 ## 28 décembre · Échecs silencieux du stockage
 
 L’effacement vérifie chaque suppression et conserve la copie lisible pour la fin. Une suppression ignorée laisse la partie disponible et permet un nouvel essai. Les réglages sont relus après écriture. Tests unitaires et page Android simulée avec corruption, quota, refus d’effacement, nouvel essai et conservation des réglages réussis.
+
+## 28 décembre · Reprise entre deux anneaux
+
+La veille, la pause et la fermeture de la page enregistrent le mouvement dans le tambour, y compris le saut et la piste visée. Le jeu laisse 1,5 seconde pour reprendre ses repères. Si le mouvement est incohérent, la reprise utilise le dernier anneau validé. Essais hors ligne à 30 et 60 Hz, saut interrompu, croix, stick, tactile, victoire et mode histoire réussis.

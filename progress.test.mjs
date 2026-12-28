@@ -201,3 +201,20 @@ for (const phase of [1, 0, 2, "1", null]) {
     undefined,
   );
 }
+
+const motion = { t: 9, x: 1.4, y: 0.63, vy: 5.2, jumps: 1, target: 1 };
+const restoreSpin = (m) => read({ step: 5, spin: { ...spin, motion: m } }).spin;
+assert.deepEqual(restoreSpin(motion), { ...spin, motion });
+for (const bad of [
+  { t: 7 },
+  { t: 11 },
+  { x: -3 },
+  { y: 6 },
+  { vy: 11 },
+  { target: 2 },
+  { jumps: 0 },
+  { jumps: 3 },
+  { y: null },
+]) {
+  assert.deepEqual(restoreSpin({ ...motion, ...bad }), spin);
+}

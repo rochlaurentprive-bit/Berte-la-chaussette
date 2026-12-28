@@ -2,6 +2,32 @@ import { validRide, rails } from "./cables.mjs";
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
+function spinMotion(spin) {
+  const m = spin.motion;
+  if (!m || spin.miss === 5 || spin.passed === 12) return;
+  const { t, x, y, vy, jumps, target } = m;
+  if (
+    ![t, x, y, vy].every(Number.isFinite) ||
+    Math.abs(x) > 2.36 ||
+    y < 0 ||
+    y > 5 ||
+    vy < -16 ||
+    vy > 10 ||
+    !bounded(jumps, 2) ||
+    (!jumps && (vy !== 0 || y !== 0)) ||
+    !(target === null || [-1, 0, 1].includes(target))
+  )
+    return;
+  // La reprise ne peut ni franchir un anneau à l’avance, ni en rejouer un.
+  const distance = 7 * t;
+  const next = 12 + 10 * spin.passed;
+  if (
+    distance < (spin.passed ? next - 10 - 0.24 : 0) ||
+    distance >= next - 0.24
+  )
+    return;
+  return { t, x, y, vy, jumps, target };
+}
 export function restoreProgress(raw) {
   const data = JSON.parse(raw);
   if (!bounded(data?.step, 12)) throw new Error("Étape invalide");
@@ -33,6 +59,10 @@ export function restoreProgress(raw) {
     Math.abs(spin.x) <= 2.36
   )
     state.spin = { passed: spin.passed, miss: spin.miss, x: spin.x };
+  if (state.spin) {
+    const motion = spinMotion(spin);
+    if (motion) state.spin.motion = motion;
+  }
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;

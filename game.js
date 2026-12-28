@@ -103,7 +103,10 @@ function rememberPosition() {
 }
 function saveCheckpoint() {
   if (duel) return;
-  if (riding && riding.id != null && riding.t > 0) {
+  if (drum && s.spin) {
+    const { t, x, y, target } = drum;
+    s.spin.motion = { t, x, y, vy, jumps, target };
+  } else if (riding && riding.id != null && riding.t > 0) {
     s.ride = { id: riding.id, t: riding.t };
     if (riding.manual) s.ride.manual = true;
     s.view = { yaw: angle % tau, pitch };
@@ -4051,6 +4054,15 @@ function guardianHelp(f) {
       ),
   ];
 }
+function saveWarning() {
+  return !saveStatus.progress
+    ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
+    : loadReport.pendingBackup
+      ? "<p role='alert'>Partie enregistrée. Copie de secours non actualisée.</p>"
+      : !saveStatus.settings
+        ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
+        : "";
+}
 function pause() {
   if (duel)
     return panel(
@@ -4064,21 +4076,21 @@ function pause() {
       play,
     );
   if (drum) {
-    save();
+    saveCheckpoint();
     if (saveStatus.conflict) return saveConflict();
+    const warning = saveWarning();
+    const resume = () => {
+      drum.ready = 1.5;
+      play();
+    };
     return panel(
       "Pause",
-      "<p>Essorage · " +
-        s.spin.passed +
-        " / 12</p>" +
-        (saveStatus.progress
-          ? ""
-          : "<p role='alert'>Sauvegarde impossible. Garde la partie ouverte.</p>"),
+      "<p>Essorage · " + s.spin.passed + " / 12</p>" + warning,
       [
-        ["Reprendre", play],
-        ...(!saveStatus.progress ? [["Réessayer la sauvegarde", pause]] : []),
+        ["Reprendre", resume],
+        ...(warning ? [["Réessayer la sauvegarde", pause]] : []),
       ],
-      play,
+      resume,
     );
   }
   if (mode === "play") {
@@ -4087,16 +4099,7 @@ function pause() {
   if (saveStatus.conflict) return saveConflict();
   panel(
     "Pause",
-    "<p>" +
-      (objective()?.[2] ?? completeTitle) +
-      "</p>" +
-      (!saveStatus.progress
-        ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
-        : loadReport.pendingBackup
-          ? "<p role='alert'>Partie enregistrée. Copie de secours non actualisée.</p>"
-          : !saveStatus.settings
-            ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
-            : ""),
+    "<p>" + (objective()?.[2] ?? completeTitle) + "</p>" + saveWarning(),
     [
       ["Reprendre", play],
       ...(stageBoss ? [guardianHelp(stageBoss)] : []),
@@ -6321,14 +6324,25 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
     obstacle.passed = i < state.passed;
     obstacle.announced = obstacle.passed;
   }
-  const t = state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0;
+  const motion = state.motion;
+  const t =
+    motion?.t ?? (state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0);
   delete s.program;
   s.spin = { ...state };
   saveCheckpoint();
-  drum = { ...spinSet, t, x: state.x, y: 0, miss: state.miss, target: null };
+  drum = {
+    ...spinSet,
+    t,
+    x: motion?.x ?? state.x,
+    y: motion?.y ?? 0,
+    miss: state.miss,
+    target: motion?.target ?? null,
+    ready: motion ? 1.5 : 0,
+  };
   hideControl("lanes", false);
-  showLanes(Math.round(state.x / 2), drum.obstacles[state.passed]?.safe);
-  vy = jumps = 0;
+  showLanes(Math.round(drum.x / 2), drum.obstacles[state.passed]?.safe);
+  vy = motion?.vy ?? 0;
+  jumps = motion?.jumps ?? 0;
   $("radar").hidden = $("book").hidden = true;
   hideControl("prompt", true);
   label("boss", "");
@@ -6340,6 +6354,11 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
 function spinFrame(dt) {
   hideControl("mobile", !touch || lastPad);
   let d = drum;
+  const waiting = d.ready > 0;
+  if (waiting) {
+    d.ready = Math.max(0, d.ready - dt);
+    dt = 0;
+  }
   d.t += dt;
   d.roller.rotation.z = d.t * 1.35;
   let steer =
@@ -6353,7 +6372,7 @@ function spinFrame(dt) {
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
   vy -= 21 * dt;
   d.y = Math.max(0, d.y + vy * dt);
-  if (d.y === 0) jumps = vy = 0;
+  if (!waiting && d.y === 0) jumps = vy = 0;
   d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
   const stride = d.t * 12;
   const airborne = d.y > 0;
@@ -6374,7 +6393,7 @@ function spinFrame(dt) {
     let z = distance - 12 - i * 10;
     o.a.position.z = z;
     o.a.visible = z > -32 && z < 2;
-    if (!o.announced && z >= -6.4) {
+    if (!waiting && !o.announced && z >= -6.4) {
       o.announced = true;
       d.quietUntil = d.t + 0.38;
       sound("beacon", o.safe * 0.85, 0.57);
@@ -6403,7 +6422,12 @@ function spinFrame(dt) {
         : "Anneau · " + ["Gauche", "Centre", "Droite"][nextLane + 1]),
     "innerHTML",
   );
-  label("guide", Math.round(clamp(distance / 126, 0, 1) * 100) + " %");
+  label(
+    "guide",
+    waiting
+      ? "Prêt · " + Math.max(1, Math.ceil(d.ready * 2))
+      : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
+  );
   label("life", "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
   label(
     "tip",
