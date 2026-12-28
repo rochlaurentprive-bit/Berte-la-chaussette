@@ -40,7 +40,15 @@ window.checkCamera=()=>{
  P.set(4,.05,24);keys={KeyD:true}
  for(let i=0;i<30;i++)move(1/60)
  check(P.x>5 && P.x<=5.1,"shelf collision "+P.x)
- keys={}
+ const shelf=twinWalls.find(w=>w.left>4&&w.left<6&&w.top<24&&w.bottom>24);
+ for(const hz of [20,30,60,120]){
+   P.set(shelf.left-.31,.05,24);dash=1;keys={KeyD:true};
+   for(let i=0;i<hz/10;i++)move(1/hz);
+   check(!blocked(P.x,P.z)&&Math.abs(shelf.left-P.x)<.01,"écart au meuble à "+hz+" Hz : "+P.x);
+   const start=P.z;keys.KeyW=true;move(1/hz);
+   check(!blocked(P.x,P.z)&&P.z<start,"glissement bloqué "+hz);
+ }
+ dash=0;keys={}
  let count=0
  for(const x of [-28,0,28])for(const z of [-28,0,28]){
    P.set(x,.05,z)
@@ -62,6 +70,16 @@ window.checkCamera=()=>{
    positionCamera(aim,0,8,.2);check(!object.visible,"occlusion")
    positionCamera(aim,pi,8,.2);check(object.visible,"restore")
  }
+ const washer=furniture.find(f=>f.box.containsPoint(new V(-18,1,-3)));
+ const edge=washer.box.max.x;
+ function skim(offset){
+   P.set(edge+offset,.05,washer.box.min.z-1);
+   positionCamera(P.clone().add(new V(0,1,0)),0,8,.2);
+   return washer.object.visible;
+ }
+ check(!skim(.1),"épaule masquée au bord de Bernadette");
+ check(!skim(.31),"clignotement de Bernadette");
+ check(skim(.65)&&skim(.31),"retour de Bernadette");
  ocean.visible=true;world.visible=false
  check(!blocked(7,24),"island")
  check(!blocked(0,20)&&beachWalls.length===20,"arrivée sur la plage");

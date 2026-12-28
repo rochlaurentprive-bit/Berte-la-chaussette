@@ -261,3 +261,9 @@ Tests réussis pour le stockage, les commandes, les duels et les scénarios Andr
 La croix neutralise aussi la dérive sur l’axe perpendiculaire. Le menu conserve sa sélection quand le stick oscille autour d’une diagonale ou reste incliné à l’ouverture. Le premier contact sur la vue 3D après la manette réaffiche les commandes sans frapper.
 
 Tests du pont Android et des entrées simulées réussis, y compris le deuxième appui tactile, la course et le recentrage. Manette physique à vérifier.
+
+## 28 décembre · Arrêt et visibilité au bord des meubles
+
+Une esquive à 20 Hz pouvait laisser un écart de 0,31 unité devant l’étagère. Le déplacement s’approche désormais du bord à moins de 0,006 unité tout en glissant sur l’autre axe. Les meubles qui masquent Micheline réapparaissent quand la vue est suffisamment dégagée.
+
+Essais réussis à 20, 30, 60 et 120 Hz, avec 1 944 orientations de caméra, passage près de Bernadette, parcours au stick jusqu’aux retrouvailles et cinq duels.

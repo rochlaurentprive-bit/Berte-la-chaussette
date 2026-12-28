@@ -676,7 +676,13 @@ const bodyMargin = 0.4;
 function registerFurniture(object) {
   batch(object);
   const box = new T.Box3().setFromObject(object);
-  furniture.push({ object, box });
+  // Deux seuils pour ne pas faire clignoter le meuble à chaque petit mouvement.
+  furniture.push({
+    object,
+    box,
+    hide: box.clone().expandByScalar(0.23),
+    reveal: box.clone().expandByScalar(0.42),
+  });
   twinWalls.push({
     left: box.min.x - bodyMargin,
     right: box.max.x + bodyMargin,
@@ -3679,8 +3685,20 @@ function move(dt) {
   }
   const beforeX = P.x,
     beforeZ = P.z;
-  if (free(nx, P.z)) P.x = nx;
-  if (free(P.x, nz)) P.z = nz;
+  // Approcher le bord au lieu de perdre un pas entier en cas de collision.
+  // Traiter chaque axe séparément pour conserver le glissement le long du bord.
+  function slide(to, alongX) {
+    let from = alongX ? P.x : P.z;
+    if (from === to || (alongX ? free(to, P.z) : free(P.x, to))) return to;
+    while (Math.abs(to - from) > 0.006) {
+      const mid = (from + to) / 2;
+      if (alongX ? free(mid, P.z) : free(P.x, mid)) from = mid;
+      else to = mid;
+    }
+    return from;
+  }
+  P.x = slide(nx, true);
+  P.z = slide(nz, false);
   vy -= 21 * dt;
   P.y += vy * dt;
   let h = ground(P.x, P.z);
@@ -4019,7 +4037,8 @@ function positionCamera(aim, yaw, distance, elevation) {
   sight.origin.y += 0.95;
   sight.direction.subVectors(cam.position, sight.origin).normalize();
   const lengthSq = cam.position.distanceToSquared(sight.origin);
-  for (const { object, box } of furniture) {
+  for (const { object, hide, reveal } of furniture) {
+    const box = object.visible ? hide : reveal;
     object.visible = !(
       sight.intersectBox(box, hitPoint) &&
       hitPoint.distanceToSquared(sight.origin) <= lengthSq
