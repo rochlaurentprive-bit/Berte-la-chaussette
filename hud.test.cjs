@@ -34,7 +34,12 @@ window.checkHud=()=>{
  watch.disconnect()
  P.z=15;hud()
  const near=!$('prompt').hidden && $('guide').textContent===''
- P.z=20;health=3;hud()
+ lastPad=true;hud();
+ if(!$("mobile").hidden||!$("prompt").textContent.startsWith("X / □")||$("tip").textContent)
+   throw Error("Invite manette doublée");
+ P.z=20;hud();
+ if(!$("prompt").hidden||!$("tip").textContent.includes("Saut"))throw Error("Rappel manette absent");
+ lastPad=false;health=3;hud()
  const far=$('prompt').hidden&&$('guide').textContent.includes('6 m')&&$('life').textContent.startsWith('♥♥♥　')
  window.sounds={};
  const jump=touchActions.jump;

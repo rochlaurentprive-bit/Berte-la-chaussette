@@ -845,3 +845,7 @@ Après « Et hier soir ? », une question facultative revient sur Timi, trois an
 ## 28 décembre · Frôlements dans le casque
 
 Le souffle d’un tir suit sa trajectoire de part et d’autre du passage, courbes comprises. La position stéréo évolue pendant le même effet, sans doubler le son. Mesure des deux canaux par rendu audio hors ligne à 48 kHz dans les deux sens, huit passages de profil de 20 à 120 Hz, neuf fichiers décodés et sept suites Node validés. Migration 1.0 vérifiée sur la page précédente.
+
+## 28 décembre · Invite manette sur petit écran
+
+À 360 px, l’action manette occupait plusieurs lignes dans l’espace réservé entre les boutons tactiles. Elle est désormais centrée en bas sur la largeur disponible. Le rappel général disparaît devant l’action et revient quand on s’éloigne. Les 165 configurations tactiles et 60 configurations manette passent sans chevauchement, sans réécriture du HUD au repos.

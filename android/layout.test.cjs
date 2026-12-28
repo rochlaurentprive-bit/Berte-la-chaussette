@@ -47,6 +47,10 @@ const { readFileSync } = require("node:fs");
         "Vers Placard royal",
         "Vers Valise mystérieuse",
         "Vers Salon oublié",
+        "padAction",
+        "padTravel",
+        "padBoss",
+        "padSpin",
       ]) {
         count++;
         const problems = await p.evaluate((mode) => {
@@ -54,17 +58,19 @@ const { readFileSync } = require("node:fs");
           const hit = document.querySelector("[data-a=hit]");
           hit.dataset.state = "ready";
           hit.dataset.reach = mode === "bonus" ? "bonus" : "free";
-          const boss = mode === "boss" || mode === "bonus";
+          const pad = mode.startsWith("pad");
+          document.documentElement.classList.toggle("padFocus", pad);
+          const boss = mode === "boss" || mode === "bonus" || mode === "padBoss";
           document.querySelector("[data-a=spell]").textContent =
             mode === "boss"
               ? "Actif 2 s"
               : mode === "prompt"
                 ? "3 s"
                 : "Bouclier";
-          const spin = mode === "spin" || mode === "sprint";
+          const spin = mode === "spin" || mode === "sprint" || mode === "padSpin";
           el("lanes").hidden = !spin;
           el("book").hidden = spin || mode === "rail";
-          el("mobile").hidden = mode === "rail";
+          el("mobile").hidden = pad || mode === "rail";
           el("guide").classList.toggle("rail", mode === "rail");
           for (const b of document.querySelectorAll(
             "[data-a]:not([data-a=jump])",
@@ -95,12 +101,22 @@ const { readFileSync } = require("node:fs");
               el("guide").textContent = "Prêt · 3";
             }
           }
+          el("tip").textContent = "";
+          if (mode === "padAction") {
+            el("prompt").hidden = false;
+            el("prompt").textContent = "X / □　Vers Valise mystérieuse";
+          }
+          if (mode === "padTravel") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
+          if (mode === "padBoss") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
+          if (mode === "padSpin") el("tip").textContent = "Stick ou croix • Bouger　 A / ✕ • Saut";
           const boxes = Array.from(
             document.querySelectorAll(
-              "#guide,#quest,#prompt,#boss,#stats>*,#stick,#mobile button",
+              "#guide,#quest,#prompt,#tip,#boss,#stats>*,#stick,#mobile button",
             ),
           ).filter((n) => n.offsetWidth);
           const issues = [];
+          if (mode === "padAction" && el("prompt").offsetHeight > 55)
+            issues.push("Action manette sur plusieurs lignes");
           if (mode === "bonus") {
             const badge = getComputedStyle(hit, "::after");
             const top = hit.getBoundingClientRect().top + parseFloat(badge.top);
@@ -145,7 +161,7 @@ const { readFileSync } = require("node:fs");
         );
       }
     }
-    console.log(count, "configurations tactiles sans chevauchement");
+    console.log(count, "configurations tactiles et manette sans chevauchement");
   } finally {
     await browser.close();
   }

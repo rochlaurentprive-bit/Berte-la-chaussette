@@ -6699,7 +6699,7 @@ function hud() {
   if (touch && !lastPad) touchFeedback();
   label(
     "tip",
-    touch && !lastPad
+    (touch && !lastPad) || (focus && !stageBoss)
       ? ""
       : stageBoss
         ? (lastPad
