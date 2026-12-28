@@ -70,6 +70,9 @@ export function loadGame(storage, report = {}) {
   delete report.backup;
   for (const key of ["berteSave", "berteBackup"]) {
     try {
+      // Si getItem échoue, ne jamais considérer une copie réapparue
+      // comme un emplacement libre lors du premier enregistrement.
+      if (key === "berteBackup") report.backup = null;
       const raw = storage.getItem(key);
       if (key === "berteSave") report.primary = raw ?? null;
       else report.backup = raw ?? null;

@@ -48,8 +48,22 @@ const fs = require("node:fs");
         pos: [0, 0.05, 19],
       });
     });
+    await page.addInitScript(() => {
+      const get = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (key) {
+        if (key === "berteBackup" && this.failOnce === "yes") {
+          delete this.failOnce;
+          throw Error("Lecture indisponible");
+        }
+        return get.call(this, key);
+      };
+    });
+    await page.evaluate(() => (localStorage.failOnce = "yes"));
     await page.reload();
     await page.tap("#start");
+    assert.match(await page.innerText("h2"), /inaccessible/);
+    await page.getByText("Commencer quand même", { exact: true }).tap();
+    assert.equal(await page.evaluate(() => localStorage.berteSave), "!");
     assert.match(await page.innerText("h2"), /secours/);
     await page.getByText("Reprendre la copie", { exact: true }).tap();
     await page.tap("#pause");

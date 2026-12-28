@@ -234,3 +234,25 @@ for (const primary of ['{"step":8}', "!"]) {
     }
   }
 }
+
+// Si la lecture de la copie échoue avant même de renvoyer son texte,
+// sa réapparition doit bloquer toute écriture depuis une partie vide.
+for (const primary of [null, "!"]) {
+  entries.clear();
+  if (primary) entries.set("berteSave", primary);
+  entries.set("berteBackup", JSON.stringify({ step: 12, gift: "chemise" }));
+  const original = [...entries];
+  const interrupted = {
+    getItem(key) {
+      if (key === "berteBackup") throw Error("Lecture interrompue");
+      return storage.getItem(key);
+    },
+  };
+  const blank = loadGame(interrupted, report);
+  assert.equal(report.source, "unreadable");
+  assert.equal(storeGame(storage, blank, cfg, report).conflict, true);
+  assert.equal(eraseGame(storage, report), false);
+  assert.deepEqual([...entries], original);
+  assert.equal(loadGame(storage, report).gift, "chemise");
+  assert.equal(report.conflict, false);
+}

@@ -66,7 +66,7 @@ let storage;
 try {
   storage = window.localStorage;
 } catch {}
-const loadReport = {};
+let loadReport = {};
 let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
@@ -2339,6 +2339,16 @@ function start() {
         [
           recovered ? "Reprendre la copie" : "Commencer quand même",
           () => {
+            // Une panne de lecture au lancement peut déjà être terminée.
+            if (!recovered) {
+              const retry = {};
+              const restored = loadGame(storage, retry);
+              if (retry.source === "primary" || retry.source === "backup") {
+                s = restored;
+                loadReport = retry;
+                return start();
+              }
+            }
             loadReport.source = "accepted";
             start();
           },

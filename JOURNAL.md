@@ -593,3 +593,7 @@ Un glissement horizontal change de piste et un geste vers le haut fait sauter, s
 ## 28 décembre · Rappel sonore à la reprise
 
 Si l’anneau est déjà proche, son signal stéréo revient une seule fois à mi-décompte. Le volume des pistes remonte après 380 ms même quand le tambour est immobile. Rechargement en plein saut, pause manuelle, direction et durée de l’atténuation contrôlés en simulation. Les tests de sprint, caméra, animation, progression et mixage passent.
+
+## 28 décembre · Lecture interrompue au lancement
+
+Défaut reproduit avec un emplacement principal absent ou corrompu. Une copie de secours redevenue lisible bloque désormais l’écriture et l’effacement depuis la partie vide. Le bouton de démarrage refait une lecture et propose la récupération. Tests de stockage et de récupération dans Chromium réussis, avec souvenirs et médailles conservés.
