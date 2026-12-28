@@ -123,7 +123,7 @@ export function storeGame(storage, state, options, report) {
   try {
     const previous = storage.getItem("berteSave") ?? null;
     if (!currentSave(storage, report, previous))
-      return { progress: false, settings: false, conflict: true };
+      return { progress: false, settings: options === undefined, conflict: true };
     const updated = JSON.stringify(state);
     restoreProgress(updated);
     if (previous !== updated) {
@@ -157,7 +157,10 @@ export function storeGame(storage, state, options, report) {
     if (progress && report && !report.pendingBackup)
       report.pendingBackup = report.primary;
   }
-  return { progress, settings: storeOptions(storage, options) };
+  return {
+    progress,
+    settings: options === undefined || storeOptions(storage, options),
+  };
 }
 
 // Effacer la copie lisible en dernier, même après une récupération partielle.

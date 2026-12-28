@@ -665,3 +665,7 @@ Le bruit de la machine s’éloigne pendant la montée. À la descente, un extra
 ## 28 décembre · Timi au micro
 
 Après Tahiti, Timi propose une interview facultative en cinq répliques autour du hublot de l’avion et conseille les jumelles sur un gardien restant. Tests réussis pour la collection, la caméra et la scène hors ligne sur la page Android simulée, avec rechargement et contrôle de la sauvegarde. Migration depuis la 1.0 également vérifiée durant cette reprise.
+
+## 28 décembre · Réglages et points de contrôle
+
+La pause rétablissait le volume d’une ancienne fenêtre. Les points de contrôle ne réécrivent désormais les réglages qu’en cas d’échec à réessayer. Régression reproduite puis corrigée sur la page Android simulée. Tests de stockage, reprise après corruption, quota, effacement et menus sur treize écrans réussis.

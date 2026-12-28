@@ -66,7 +66,15 @@ const fs = require("node:fs");
     assert.equal(await page.evaluate(() => localStorage.berteSave), "!");
     assert.match(await page.innerText("h2"), /secours/);
     await page.getByText("Reprendre la copie", { exact: true }).tap();
+    // Une deuxième fenêtre a réglé le volume pendant la partie.
+    await page.evaluate(() => {
+      localStorage.berteOptions = JSON.stringify({ theme: 17, fx: 29 });
+    });
     await page.tap("#pause");
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.berteOptions)), {
+      theme: 17,
+      fx: 29,
+    });
     const state = await page.evaluate(() => JSON.parse(localStorage.berteSave));
     assert.equal(state.step, 12);
     assert.equal(state.gift, "lunettes");

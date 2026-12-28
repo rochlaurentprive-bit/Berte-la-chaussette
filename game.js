@@ -82,7 +82,10 @@ function save() {
     delete s.detour;
     shortcut = null;
   }
-  saveStatus = storeGame(storage, s, cfg, loadReport);
+  // Les réglages sont écrits dès leur modification. Seul un échec demande
+  // un nouvel essai, sinon une pause écraserait les réglages d’une autre fenêtre.
+  const pending = saveStatus.settings ? undefined : cfg;
+  saveStatus = storeGame(storage, s, pending, loadReport);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
