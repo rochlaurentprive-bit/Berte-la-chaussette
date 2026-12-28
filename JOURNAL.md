@@ -777,3 +777,7 @@ Pendant la recharge du bouclier, la salve de quatre mites offre une bobine bleue
 ## 28 décembre · Portée de frappe
 
 Micheline pivote à l’arrêt face à son adversaire sans déplacer la caméra. Le bouton Frappe prêt s’éclaire à portée et montre « +1 » après la vague. Le contrôle à 960 pixels a révélé un chevauchement corrigé en replaçant le bonus dans le bouton. 165 configurations tactiles, quatre cadences de rotation et de campagne, sept suites Node et compilation DEX API 35 validées.
+
+## 28 décembre · Réparation avant le premier dialogue
+
+Dès la confirmation d’une copie toujours identique, le jeu tente de rétablir la sauvegarde principale sans attendre le prochain déplacement. Test hors ligne à Tahiti sur une partie tronquée. La position et les lunettes en attente sont rétablies avant de répondre à la carte postale, la copie reste intacte. Migration de la page 1.0, neuf fichiers audio, commandes et sept suites Node validés dans cette reprise. APK 1.0 inchangé.

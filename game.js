@@ -2497,6 +2497,9 @@ function start() {
               s = restored;
               loadReport = retry;
               if (!sameCopy) return start();
+              // Une reprise dans un dialogue peut rester longtemps sans image
+              // de jeu. Réparer dès la confirmation, avec le contrôle de conflit.
+              save();
             } else if (recovered && retry.source === "empty") {
               return panel(
                 "Copie effacée",

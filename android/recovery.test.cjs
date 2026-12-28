@@ -168,6 +168,25 @@ const fs = require("node:fs");
     assert.match(await page.innerText("h2"), /Pause/);
     assert.equal(await page.locator("[role=alert]").count(), 0);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.berteSave).gift), "chemise");
+    // La carte postale suspend les sauvegardes périodiques dès le lancement.
+    // Vérifier les deux emplacements avant toute réponse au dialogue.
+    await page.reload();
+    const backup = await page.evaluate(() => {
+      localStorage.berteSave = "{";
+      return localStorage.berteBackup = JSON.stringify({
+        step: 9, pendingGift: "lunettes", pos: [-3, 1.59, -12],
+      });
+    });
+    await page.reload();
+    await page.tap("#start");
+    assert.equal(await page.evaluate(() => localStorage.berteSave), "{");
+    await tap("Reprendre la copie");
+    assert.match(await page.innerText("h2"), /lunettes/);
+    assert.equal(await page.evaluate(() => localStorage.berteBackup), backup);
+    const fixed = await page.evaluate(() => JSON.parse(localStorage.berteSave));
+    assert.equal(fixed.step, 9);
+    assert.equal(fixed.pendingGift, "lunettes");
+    assert.deepEqual(fixed.pos, [-3, 1.59, -12]);
     assert.deepEqual(errors, []);
     console.log(
       "Reprise Android après corruption et restauration des souvenirs validées",
