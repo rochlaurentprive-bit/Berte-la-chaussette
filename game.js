@@ -1117,31 +1117,156 @@ function npc(i) {
   if (i === 11) sock(a);
   actors[i] = batch(a);
 }
+// Les détails de costume restent dans le maillage du gardien, sans rendu séparé.
+function dressGuardian(a, id, c) {
+  const ice = 0xaff5ff,
+    coral = 0xff7158,
+    brass = 0xf5b744,
+    plum = 0x4d2c66;
+  if (id === 0) {
+    // Tentacules retroussés et ventouses de savon.
+    for (const k of [-1, 1]) {
+      cord(
+        a,
+        c,
+        [
+          [k * 0.79, 0.45, 0],
+          [k * 1.44, 0.5, 0.36],
+          [k * 1.96, 0.96, 0.42],
+          [k * 1.88, 1.34, 0.32],
+        ],
+        0.2,
+      );
+      for (const [x, y] of [
+        [1.47, 0.55],
+        [1.72, 0.7],
+        [1.91, 0.96],
+      ])
+        ball(a, ice, k * x, y, 0.61, 0.1, 0.105, 0.049);
+      ball(a, ice, k * 1.88, 1.38, 0.32, 0.218);
+    }
+    for (const [x, y, size] of [
+      [-0.45, 2.36, 0.32],
+      [0.04, 2.51, 0.4],
+      [0.45, 2.34, 0.23],
+      [0.43, 2.9, 0.12],
+    ]) {
+      ball(a, ice, x, y, 0, size);
+      ball(
+        a,
+        0xffffff,
+        x - size * 0.31,
+        y + size * 0.4,
+        size * 0.85,
+        size * 0.23,
+      );
+    }
+  } else if (id === 1) {
+    // Aspirateur traîneau, flexible, brosse et voyant de mise en marche.
+    ring(a, 0x9392a4, 0, 0.57, 0, 1.46, 0.17).rotation.x = pi / 2;
+    for (const k of [-1, 1]) {
+      ball(a, ink, k * 1.13, 0.5, 0, 0.32, 0.58, 0.6);
+      ball(a, coral, k * 1.39, 0.5, 0, 0.1, 0.29, 0.32);
+    }
+    box(a, ink, 0, 2.42, 0, 1.06, 0.32, 0.62, 0.16);
+    box(a, coral, 0, 2.62, 0.05, 0.64, 0.15, 0.44);
+    cord(
+      a,
+      ink,
+      [
+        [-1, 0.89, 0.27],
+        [-1.85, 0.84, 0.6],
+        [-1.84, 0.54, 1.3],
+        [-0.8, 0.4, 1.86],
+        [0.2, 0.31, 1.81],
+      ],
+      0.164,
+    );
+    box(a, 0x304566, 0.28, 0.23, 1.85, 1.82, 0.36, 0.62, 0.14);
+    box(a, ice, 0.28, 0.24, 2.15, 1.44, 0.08, 0.06);
+  } else if (id === 2) {
+    // Motifs en yeux de paon et antennes perlées.
+    for (const k of [-1, 1]) {
+      cord(
+        a,
+        plum,
+        [
+          [k * 0.27, 2.2, 0.1],
+          [k * 0.48, 2.82, 0.05],
+          [k * 0.98, 3.04, 0.1],
+        ],
+        0.055,
+      );
+      ball(a, gold, k * 0.98, 3.04, 0.1, 0.135);
+      for (const [x, y, w, h, tilt] of [
+        [1.62, 1.86, 0.81, 1.42, 0.58],
+        [1.52, 0.83, 0.61, 0.94, 1.12],
+      ]) {
+        ball(a, plum, k * x, y, -0.38, w, h, 0.18).rotation.z = -k * tilt;
+        ball(a, 0xffb1cf, k * x, y, -0.28, w * 0.88, h * 0.9, 0.17).rotation.z =
+          -k * tilt;
+      }
+      for (const [r, color, z] of [
+        [0.43, brass, -0.11],
+        [0.31, plum, -0.055],
+        [0.16, ice, 0],
+      ])
+        ball(a, color, k * 1.99, 2.32, z, r, r, 0.06);
+      ball(a, plum, k * 1.9, 0.64, -0.07, 0.19, 0.19, 0.07);
+    }
+  } else if (id === 3) {
+    // Couronne, manteau doublé et fermoir en bouton.
+    ball(a, 0xad204d, 0, 0.99, -0.51, 1.89, 1.07, 0.74);
+    for (const k of [-1, 1])
+      cord(
+        a,
+        cream,
+        [
+          [k * 1.39, 1.11, 0.36],
+          [k * 1.1, 0.74, 0.77],
+          [k * 0.12, 0.49, 1.05],
+        ],
+        0.14,
+      );
+    ball(a, brass, 0, 0.52, 1.11, 0.28, 0.28, 0.08);
+    for (const k of [-1, 1]) ball(a, ink, k * 0.094, 0.52, 1.19, 0.047);
+    ring(a, gold, 0, 2.36, 0, 0.91, 0.16).rotation.x = pi / 2;
+    for (let k = -1; k <= 1; k++) {
+      mesh(a, new T.ConeGeometry(0.38, 0.83, 6), gold, k * 0.54, 2.8, 0.42);
+      ball(a, k === 0 ? coral : ice, k * 0.54, 3.21, 0.42, 0.13);
+    }
+  } else {
+    // Cornes enroulées et pattes du mouton de poussière.
+    for (const k of [-1, 1]) {
+      ball(a, ink, k * 0.61, 0.14, 0.32, 0.34, 0.26, 0.35);
+      ball(a, cream, k * 1.21, 1.69, 0.34, 0.41, 0.28, 0.22).rotation.z =
+        k * 0.32;
+      ring(a, brass, k * 1.16, 2.05, 0.52, 0.37, 0.14);
+      ball(a, wood, k * 1.16, 2.05, 0.52, 0.23, 0.23, 0.12);
+    }
+    for (let k = -1; k <= 1; k++)
+      ball(a, cream, k * 0.47, 2.38 - 0.12 * Math.abs(k), 0.51, 0.39);
+  }
+}
 function monster(x, z, name, c, id) {
   let a = group(world, x, 0, z);
   ball(a, c, 0, 1.25, 0, 1.26, 1.18, 1.12);
-  for (let i = 0; i < 10; i++) {
-    let q = (i * tau) / 10;
-    ball(
-      a,
-      c,
-      1.19 * Math.sin(q),
-      id === 0 ? 0.36 : 1.26 + Math.cos(q),
-      id === 0 ? 1.19 * Math.cos(q) : 0,
-      0.46,
-      0.43,
-      0.48,
-    );
-  }
+  if (id !== 1)
+    for (let i = 0; i < 10; i++) {
+      let q = (i * tau) / 10;
+      ball(
+        a,
+        c,
+        1.19 * Math.sin(q),
+        id === 0 ? 0.36 : 1.26 + Math.cos(q),
+        id === 0 ? 1.19 * Math.cos(q) : 0,
+        0.46,
+        0.43,
+        0.48,
+      );
+    }
   face(a, 1.45, 1.01, 2.55);
-  if (id === 1) ring(a, 0x9392a4, 0, 1, 0, 1.46, 0.17).rotation.x = pi / 2;
-  if (id === 2)
-    for (let k of [-1, 1])
-      ball(a, 0xffb3d8, k * 1.49, 1.25, -0.2, 0.73, 1.45, 0.21).rotation.z =
-        -k * 0.6;
-  if (id === 3)
-    for (let k = -1; k <= 1; k++)
-      mesh(a, new T.ConeGeometry(0.38, 0.81, 6), gold, k * 0.52, 2.62, 0.12);
+  dressGuardian(a, id, c);
   foes.push({ x, z, name, id, a: batch(a), hp: 5 + id, max: 5 + id, timer: 1 });
 }
 // Une empreinte douce au sol sans calculer de carte d’ombres sur mobile.

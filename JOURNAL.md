@@ -101,3 +101,9 @@ Les 15 tests de npm test passent. Le contrôle de mise en page mesure 18 configu
 La partie courante est écrite avant la copie de secours. Un refus de stockage déclenche un avertissement en pause et une possibilité de réessayer avant de quitter. Les options sont validées indépendamment, les touches réservées ou en conflit écartées. Une pause sur la tyrolienne conserve le dernier point de reprise.
 
 Les 16 tests de npm test passent, dont les simulations de quota, sauvegarde illisible, réglages invalides, reprise du stockage, parcours complet et page Android.
+
+## 28 décembre · Apparence des gardiens
+
+Tentacules et mousse du Kraken, flexible et brosse d’Aspirator, ailes à motifs et antennes de la Reine, manteau et couronne du Seigneur, cornes et laine du Mouton. Rendu de contrôle des cinq modèles réunis sous Chromium, un maillage par gardien, 44 592 triangles au total.
+
+Tests de combat et parcours jusqu’aux retrouvailles réussis. Sur la scène de départ de rendering.test.cjs, 99 appels de dessin au repos et 100 en action, avec 409 722 triangles au repos contre 402 138 auparavant. Empreinte de l’APK 1.0 inchangée.

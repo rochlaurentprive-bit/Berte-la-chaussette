@@ -26,6 +26,18 @@ window.checkCombat=()=>{
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
  const counts=[]
+ let triangles=0;
+ const silhouettes=new Set();
+ for(const {a} of foes){
+   check(a.children.length===1,"un seul maillage par gardien");
+   const g=a.children[0].geometry;
+   triangles+=g.index.count/3;
+   g.computeBoundingBox();
+   const size=g.boundingBox.getSize(new V());
+   check(size.toArray().every(Number.isFinite),"géométrie gardien");
+   silhouettes.add(size.toArray().map(n=>n.toFixed(2)).join("/"));
+ }
+ check(triangles<50000 && silhouettes.size===5,"silhouettes distinctes et budget des cinq gardiens");
  for(const f of foes){
    const dz=f.id===3?-3:3
    P.set(f.x,.05,f.z+dz)
