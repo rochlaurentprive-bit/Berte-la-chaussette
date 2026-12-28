@@ -114,3 +114,19 @@ assert.equal(
   read({ step: 4, ...message, apology: "delivered" }).followTimi,
   undefined,
 );
+const fighting = {
+  step: 4,
+  pos: [-18, 0.05, 19],
+  fight: { id: 0, hp: 3, hearts: 2 },
+};
+assert.deepEqual(read(fighting).fight, fighting.fight);
+for (const change of [
+  { step: 3 },
+  { won: [0] },
+  { pos: null },
+  { fight: { id: 0, hp: 0, hearts: 2 } },
+  { fight: { id: 0, hp: 3, hearts: 6 } },
+  { fight: { id: 2, hp: 8, hearts: 1 } },
+  { step: 9, fight: { id: 1, hp: 2, hearts: 4 } },
+])
+  assert.equal(read({ ...fighting, ...change }).fight, undefined);

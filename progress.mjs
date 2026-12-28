@@ -70,6 +70,21 @@ export function restoreProgress(raw) {
     p[1] <= 8
   )
     state.pos = p;
+  // Les revanches de Téléplacard ne sont jamais des combats de campagne.
+  const fight = data.fight;
+  if (
+    state.pos &&
+    step !== 9 &&
+    step !== 10 &&
+    bounded(fight?.id, 4) &&
+    (fight.id !== 0 || step === 4) &&
+    !won.includes(fight.id) &&
+    bounded(fight.hp, 5 + fight.id) &&
+    fight.hp > 0 &&
+    bounded(fight.hearts, 5) &&
+    fight.hearts > 0
+  )
+    state.fight = { id: fight.id, hp: fight.hp, hearts: fight.hearts };
   const { view, flight } = data;
   if (
     state.pos &&

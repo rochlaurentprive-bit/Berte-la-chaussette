@@ -147,6 +147,20 @@ window.checkCombat=(gallery)=>{
  for(let frame=0;frame<45&&mode==="play";frame++)combat(1/60);
  check(mode==="talk"&&s.pos[0]===0&&s.pos[2]===19,"point de retour");
  check(dist(buddy.position.x,buddy.position.z)<2&&!warningMarks.visible,"retour des jumelles");
+ check(!s.fight,"défaite encore en mémoire");
+ for(const f of foes){
+   s={step:4,pos:[f.x,.05,f.z+(f.id===3?-3:3)],coins:[],won:[]};
+   place();play();combat(.01);
+   f.hp-=2;health=2;f.timer=.01;combat(.02);
+   rememberPosition();
+   check(s.fight?.id===f.id,"identité du gardien "+f.id);
+   place();resumeEncounter(f);
+   $("panel").querySelector("button").click();
+   check(health===2 && f.hp===f.max-2 && stageBoss===f,"reprise "+f.id);
+   check(!shots.length&&!pendingVolley&&f.timer>=1,"temps de réaction "+f.id);
+   P.set(0,.05,19);combat(.01);rememberPosition();
+   check(!s.fight,"sortie de zone "+f.id);
+ }
  if(!gallery)return {counts};
  const studio=new T.Scene();
  studio.background=new T.Color(0x96c1ce);

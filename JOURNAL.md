@@ -407,3 +407,7 @@ En paysage à partir de 520 px de largeur et jusqu’à 520 px de hauteur, le ca
 ## 28 décembre · Aspiration d’Aspirator 3000
 
 Avant le tir, 24 particules convergent dans le cône annoncé. L’aspiration tire sur 1,35 m au maximum et utilise les collisions habituelles. Le bouclier, le saut et la sortie du cône protègent le joueur. Contrôles à 20, 30 et 60 Hz, cinq duels et parcours des gardiens validés. La protection en saut couvre désormais aussi la descente.
+
+## 28 décembre · Interruption en combat
+
+Aux points de sauvegarde de campagne, le jeu mémorise les cœurs des deux adversaires. Au retour, le joueur peut reprendre avec une nouvelle annonce du tir ou revenir au placard en rétablissant les cœurs. Les défis temporaires restent exclus. Tests de données invalides, cinq gardiens, revanches, parcours complet et double interruption Android face au Kraken réussis.

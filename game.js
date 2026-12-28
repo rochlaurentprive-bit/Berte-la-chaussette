@@ -76,6 +76,15 @@ function save() {
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
   s.pos = P.toArray();
+  if (
+    !duel &&
+    stageBoss &&
+    health > 0 &&
+    stageBoss.hp > 0 &&
+    dist(stageBoss.x, stageBoss.z) <= 5.8
+  )
+    s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
+  else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
   if (P.y > ground(P.x, P.z) || vy > 0) s.flight = { vy, jumps };
   else delete s.flight;
@@ -2145,11 +2154,54 @@ function start() {
         [["Réessayer", () => location.reload()]],
       );
     }
+  if (s.fight) {
+    const f = foes[s.fight.id];
+    if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
+      return resumeEncounter(f);
+    delete s.fight;
+  }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
   if (s.step === 9 && s.pendingGift) return previewGift();
   if (s.step || s.pos) return play();
   opening(play);
+}
+function resumeEncounter(f) {
+  const { hearts, hp } = s.fight;
+  function resume() {
+    // Une nouvelle annonce laisse le temps de se repérer, sans tir en vol.
+    health = hearts;
+    f.hp = hp;
+    combat(0);
+    play();
+    hud();
+  }
+  function retreat() {
+    delete s.fight;
+    delete s.flight;
+    delete s.view;
+    s.pos = [0, 0.05, 19];
+    place();
+    saveCheckpoint();
+    play();
+  }
+  panel(
+    f.name,
+    "<p>Tes cœurs · " +
+      hearts +
+      " / 5　 Gardien · " +
+      hp +
+      " / " +
+      f.max +
+      "</p><p>" +
+      guardians[f.id].warning +
+      " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
+    [
+      ["Reprendre le combat", resume],
+      ["Se replier au placard", retreat],
+    ],
+    resume,
+  );
 }
 let morning = null,
   interviewing = false;

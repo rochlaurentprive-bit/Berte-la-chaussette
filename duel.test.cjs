@@ -44,6 +44,7 @@ window.checkDuel=()=>{
  axis=[0,1];for(let i=0;i<12;i++)tick();
  check(dist(stageBoss.x,stageBoss.z)<=arenaRadius,"Limite arène");
  saveCheckpoint();act("pause");
+ check(!loadGame(storage).fight,"Combat temporaire dans la sauvegarde");
  check(loadGame(storage).pos.join()===origin.toArray().join(),"Reprise hors du défi");
  click("Quitter le défi");backHome();
  startDuel(foes[0]);

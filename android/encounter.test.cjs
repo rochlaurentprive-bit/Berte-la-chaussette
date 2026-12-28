@@ -1,0 +1,86 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant la reprise du combat.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 4,
+          pos: [-18, 0.05, 19],
+          coins: [0, 1],
+          timi: true,
+        })),
+    );
+    const start = async () => {
+      await page.reload();
+      await page.tap("#start");
+    };
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    await start();
+    const stopAfterHit = () =>
+      page.waitForFunction(() => {
+        if (!document.querySelector("#boss").textContent.includes("portée"))
+          return false;
+        berteKey(7, true, 14);
+        berteKey(7, false, 14);
+        berteSleep();
+        return true;
+      });
+    await stopAfterHit();
+    const battle = (await read()).fight;
+    assert.equal(battle.id, 0);
+    assert.equal(battle.hp, 4);
+    await start();
+    assert.match(await page.innerText("h2"), /Kraken/);
+    assert.match(await page.innerText("#panel"), /4 \/ 5/);
+    await tap("Reprendre le combat");
+    await stopAfterHit();
+    assert.equal((await read()).fight.hp, 3);
+    await start();
+    await tap("Se replier au placard");
+    const saved = await read();
+    assert.equal(saved.step, 4);
+    assert.equal(saved.fight, undefined);
+    assert.equal(saved.timi, true);
+    assert.deepEqual(saved.coins, [0, 1]);
+    assert.equal(saved.pos[2], 19);
+    assert.equal(saved.pos[0], 0);
+    await start();
+    await page.locator("#hud").waitFor({ state: "visible" });
+    assert.deepEqual(errors, []);
+    console.log(
+      "Combat du Kraken repris deux fois et retour au placard vérifiés",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
