@@ -525,3 +525,7 @@ Une panne de lecture après suppression permet désormais une nouvelle tentative
 ## 28 décembre · Priorité à la croix
 
 Dans le tambour, une direction envoyée à la fois sur la croix et le stick déplace la chaussette d’une seule piste. Le stick reprend au recentrage. Le compte à rebours protège les deux sauts. Tests du sprint et de l’essorage de campagne réussis avec axe dupliqué, relâchement décalé et double appui.
+
+## 28 décembre · Petits écrans
+
+Correction des chevauchements entre la vie, les alertes de combat, le joystick et les pistes de 360 à 412 pixels. Le pouce reste dans le disque et le retour à la marche dépend du geste réel. Tests de saisie sur trois tailles de joystick et 135 configurations tactiles de 360 × 203 à 1024 × 768 réussis.

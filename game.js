@@ -4727,11 +4727,15 @@ stick.onpointermove = (e) => {
   let b = stick.getBoundingClientRect(),
     x = e.clientX - b.x - b.width / 2,
     y = e.clientY - b.y - b.height / 2,
-    l = Math.max(36, Math.hypot(x, y));
-  touchSprint(!drum && !riding && l >= b.width * (sprinting ? 0.4 : 0.49));
-  axis = Math.hypot(x, y) < 4 ? [0, 0] : [x / l, y / l];
+    distance = Math.hypot(x, y),
+    radius = Math.max(1, b.width * 0.31, distance),
+    travel = Math.max(0, b.width - 4) * 0.275;
+  touchSprint(
+    !drum && !riding && distance >= b.width * (sprinting ? 0.4 : 0.49),
+  );
+  axis = distance < 4 ? [0, 0] : [x / radius, y / radius];
   $("nub").style.transform =
-    "translate(" + (x / l) * 34 + "px," + (y / l) * 34 + "px)";
+    "translate(" + axis[0] * travel + "px," + axis[1] * travel + "px)";
 };
 stick.onlostpointercapture =
   stick.onpointercancel =

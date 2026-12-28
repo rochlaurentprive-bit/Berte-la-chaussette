@@ -57,6 +57,18 @@ window.checkInputs=()=>{
  if(angle===0||axis[0]!==1)throw Error("Déplacement et caméra");
  view.onpointercancel(finger(3));stick.onpointercancel(finger(1));
  if(drag||axis[0]||axis[1]||stickPointer!==null)throw Error("Annulation tactile");
+ const originalRect=stick.getBoundingClientRect;
+ for(const width of [84,102,115]){
+   stick.getBoundingClientRect=()=>({x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-width)/2,width,height:width});
+   stick.onpointerdown(finger(22,width*.5));
+   if(!sprinting||axis[0]!==1)throw Error("Bord "+width);
+   stick.onpointermove(finger(22,width*.35));
+   if(sprinting||axis[0]!==1)throw Error("Retour au pas "+width);
+   stick.onpointermove(finger(22,1));
+   if(axis[0]||sprinting)throw Error("Dérive "+width);
+   stick.onpointerup(finger(22));
+ }
+ stick.getBoundingClientRect=originalRect;
  const ox=P.x;
  angle=0;stick.onpointerdown(finger(11,61));move(dt);
  if(!sprinting||Math.abs(P.x-ox-9*dt)>.001)throw Error("Course au bord du joystick");

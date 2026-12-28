@@ -28,4 +28,11 @@ fs.writeFileSync(process.argv[2],head.replace('</style>',`@media(orientation:lan
    #mobile>button:nth-child(2),#mobile>button:nth-child(4){right:2%!important}
    #prompt{left:43%;max-width:calc(100vw - 307px);padding-inline:6px;overflow-wrap:anywhere}
  }
+ @media(max-width:431px){
+   #life{font-size:12px;line-height:1.15;text-align:center;max-width:68px;white-space:normal;padding-inline:3px}
+   #hud #boss{max-width:calc(96vw - 181px);padding:.35em .5em}
+   #stick{width:84px;height:84px}
+   #guide{left:38.5%}
+   #prompt{font-size:13px;left:40%;max-width:calc(100vw - 278px)}
+ }
 }</style>`)+bundle+tail)
