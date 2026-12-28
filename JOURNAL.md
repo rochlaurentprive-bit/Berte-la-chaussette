@@ -521,3 +521,7 @@ Contrôle complémentaire de 9 274 instants de reprise du tambour à huit cadenc
 ## 28 décembre · Confirmation d’effacement
 
 Une panne de lecture après suppression permet désormais une nouvelle tentative explicite. Une autre partie enregistrée entre les essais reste protégée. Huit cas de panne simulés sur les deux copies, tests de progression et restauration Android hors ligne réussis dans Chromium.
+
+## 28 décembre · Priorité à la croix
+
+Dans le tambour, une direction envoyée à la fois sur la croix et le stick déplace la chaussette d’une seule piste. Le stick reprend au recentrage. Le compte à rebours protège les deux sauts. Tests du sprint et de l’essorage de campagne réussis avec axe dupliqué, relâchement décalé et double appui.

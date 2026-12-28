@@ -4341,7 +4341,7 @@ function act(k) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
   if (riding) return;
-  if (drum && k !== "jump") return;
+  if (drum && (k !== "jump" || drum.ready > 0)) return;
   if (k === "book") book();
   if (k === "center") centerCamera();
   if (k === "jump" && jumps < 2) {
@@ -6517,11 +6517,17 @@ function spinFrame(dt) {
   }
   d.t += dt;
   d.roller.rotation.z = d.t * 1.35;
+  // Certaines manettes envoient la croix à la fois sur HAT et sur X.
+  // Un seul appui doit toujours déplacer Berte d’une seule piste.
+  const stickX = pad?.axes[0] ?? 0;
+  if (pad?.buttons[14]?.pressed || pad?.buttons[15]?.pressed)
+    d.ignoreStick = true;
+  else if (Math.abs(stickX) <= 0.2) d.ignoreStick = false;
   let steer =
     (keys.ArrowRight || keys.KeyD ? 1 : 0) -
     (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
     axis[0] +
-    (Math.abs(pad?.axes[0]) > 0.2 ? pad.axes[0] : 0);
+    (!d.ignoreStick && Math.abs(stickX) > 0.2 ? stickX : 0);
   if (steer) d.target = null;
   if (d.target != null && dt > 0) steer = (2 * d.target - d.x) / (dt * 6.7);
   steer = clamp(steer, -1, 1);
