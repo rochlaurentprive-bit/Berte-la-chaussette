@@ -18,7 +18,7 @@ export function levels({
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
-  const gain = hidden ? 0 : talk ? (speaking ? 0.25 : 0.46) : menu ? 0.65 : 1;
+  const gain = hidden ? 0 : speaking ? 0.25 : talk ? 0.46 : menu ? 0.65 : 1;
   // Conserver la dynamique de la musique si les bruitages sont coupés.
   const audible = !studio && !talk && !menu && !hidden && settings.fx > 0;
   const drumCue = spin && cue && audible;

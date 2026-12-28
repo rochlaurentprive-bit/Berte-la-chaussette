@@ -118,3 +118,10 @@ for (const step of [9, 10]) {
 assert.equal(mix({ step: 10, position: { x: 23, z: 0 } }).wavePan, 0.42);
 assert.equal(mix({ step: 9, talk: true }).wavePan, 0);
 assert.equal(mix({ step: 12 }).wavePan, 0);
+
+const preview = mix({ menu: true, speaking: true });
+assert.equal(
+  preview.targets.theme,
+  mix({ talk: true, speaking: true }).targets.theme,
+);
+assert.ok(preview.targets.wash < mix({ menu: true }).targets.wash);

@@ -75,6 +75,9 @@ export function narration(host) {
       paused = null;
       read(title, text, volume);
     },
+    get available() {
+      return !!host.SpeechSynthesisUtterance && !!localFrench(synth);
+    },
     get speaking() {
       return !!active;
     },

@@ -13,6 +13,24 @@ const fs = require("node:fs");
     const url = "https://appassets.androidplatform.net/index.html";
     const body = fs.readFileSync(process.argv[2]);
     await p.route(url, (r) => r.fulfill({ contentType: "text/html", body }));
+    await p.addInitScript(() => {
+      window.samples = [];
+      window.localVoice = false;
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          getVoices: () => [{ lang: "fr-FR", localService: window.localVoice }],
+          speak: (u) => samples.push([u.text, u.volume, u.voice.localService]),
+          cancel: () => (window.stopped = true),
+        },
+      });
+      Object.defineProperty(window, "SpeechSynthesisUtterance", {
+        value: class {
+          constructor(text) {
+            this.text = text;
+          }
+        },
+      });
+    });
     await p.goto(url);
     await p.evaluate(() => document.fonts.ready);
     const measure = () =>
@@ -113,6 +131,25 @@ const fs = require("node:fs");
       }),
       true,
     );
+    await p.evaluate(() => berteBack());
+    await p.tap("#options");
+    const volume = (v) =>
+      p.evaluate((value) => {
+        const slider = document.getElementById("voice");
+        slider.value = value;
+        slider.oninput();
+      }, v);
+    await volume(20);
+    assert.match(await p.innerText("#settingsNotice"), /Aucune voix/);
+    await p.evaluate(() => (window.localVoice = true));
+    await volume(35);
+    await volume(60);
+    await p.waitForFunction(() => window.samples.length > 0);
+    assert.deepEqual(await p.evaluate(() => window.samples), [
+      ["Berte, tu m’entends ?", 0.6, true],
+    ]);
+    await volume(0);
+    assert.ok(await p.evaluate(() => window.stopped));
     assert.deepEqual(errors, []);
     console.log(
       "Accueil et réglages accessibles sur treize écrans, défilement manette validé",

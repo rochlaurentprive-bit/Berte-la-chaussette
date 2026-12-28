@@ -22,6 +22,7 @@ const voice = narration({
     }
   },
 });
+assert.equal(voice.available, false);
 voice.read("Micheline", "Bonjour", 0);
 assert.equal(listeners.size, 0);
 voice.read("Albert", "Avant", 50);
@@ -32,6 +33,7 @@ voices.push(
   { lang: "fr-CA", localService: true },
   { lang: "fr-FR", localService: true },
 );
+assert.equal(voice.available, true);
 listeners.forEach((f) => f());
 assert.equal(listeners.size, 0);
 assert.equal(spoken[0].lang, "fr-FR");

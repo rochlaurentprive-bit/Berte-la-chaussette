@@ -2266,7 +2266,9 @@ let watchingProof = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
+let voiceSample;
 function ui() {
+  clearTimeout(voiceSample);
   flipNote = null;
   noteGesture = null;
   heldSlider = null;
@@ -4576,9 +4578,13 @@ function options() {
   $("panel").className = "controls";
   const syncNotice = () => {
     const notice = $("settingsNotice");
-    const message = saveStatus.settings
-      ? "La lecture vocale nécessite une voix française hors ligne."
-      : "Réglages non enregistrés. Vérifie le stockage.";
+    const message = !saveStatus.settings
+      ? "Réglages non enregistrés. Vérifie le stockage."
+      : !cfg.voice
+        ? "La lecture vocale nécessite une voix française hors ligne."
+        : narrator.available
+          ? "Une voix française hors ligne est disponible."
+          : "Aucune voix française hors ligne détectée.";
     if (notice.textContent !== message) notice.textContent = message;
   };
   syncNotice();
@@ -4592,6 +4598,17 @@ function options() {
         el.previousElementSibling.value = el.value + " %";
         saveStatus.settings = storeOptions(storage, cfg);
         syncNotice();
+        if (el.id === "voice") {
+          clearTimeout(voiceSample);
+          narrator.clear();
+          if (cfg.voice)
+            voiceSample = setTimeout(() => {
+              if (sleeping || document.hidden || !el.isConnected) return;
+              syncNotice();
+              if (narrator.available)
+                narrator.read("Micheline", "Berte, tu m’entends ?", cfg.voice);
+            }, 350);
+        }
       };
     });
 }

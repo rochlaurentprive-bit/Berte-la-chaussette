@@ -581,3 +581,7 @@ Le pont Android tient compte de la zone de repos des quatre axes déclarée par 
 ## 28 décembre · Sauts indépendants de la cadence
 
 La gravité utilise la vitesse moyenne de chaque image dans la maison et le tambour. Hauteurs des deux sauts vérifiées à 20, 30, 60, 90 et 120 Hz avec et sans pouvoir. Le parcours intégral à la manette simulée atteint l’étape 12 aux quatre premières cadences. Vérifications réussies pour les trois reprises aériennes, les combats, le sprint, l’essorage et les souvenirs de Tahiti.
+
+## 28 décembre · Écoute de la voix
+
+Un réglage de volume déclenche une seule phrase de Micheline une fois le curseur stabilisé, avec atténuation des autres pistes. Seules les voix françaises déclarées locales sont utilisées. Vérification avec synthèse simulée, volume à 60 %, arrêt à zéro, refus de la voix distante et décodage des neuf fichiers locaux réussis. La disponibilité de la voix dépend de la WebView et du téléphone.
