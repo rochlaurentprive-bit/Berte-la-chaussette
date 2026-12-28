@@ -1,0 +1,11 @@
+android/private/
+*.p12
+*.jks
+*.keystore
+*.idsig
+node_modules/
+attachments/
+generated_images/
+*.zip
+*.apk
+Berte.html

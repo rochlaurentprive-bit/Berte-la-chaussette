@@ -1,0 +1,2292 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+const $ = (s) => document.getElementById(s),
+  pi = Math.PI,
+  tau = pi * 2,
+  V = T.Vector3,
+  clamp = T.MathUtils.clamp;
+let scene,
+  cam,
+  r,
+  hero,
+  P,
+  world,
+  ocean,
+  sky,
+  sun,
+  halo,
+  shadow,
+  thread,
+  marker,
+  companion,
+  shield,
+  loop,
+  particles,
+  angle = 0,
+  pitch = 0.38,
+  time = 0,
+  vy = 0,
+  jumps = 0,
+  health = 5,
+  inv = 0,
+  attack = 0,
+  spell = 0,
+  dash = 0,
+  focus = null,
+  region = "",
+  pad = null,
+  touch = navigator.maxTouchPoints > 0,
+  mode = "home",
+  lastPad = false;
+let props = [],
+  floor = [],
+  actors = [],
+  foes = [],
+  stars = [],
+  shots = [],
+  spark = [],
+  items = [],
+  bubbles = [],
+  stageBoss = null;
+let s = { step: 0, coins: [], won: [], costume: 0, side: false },
+  cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
+try {
+  Object.assign(s, JSON.parse(localStorage.berteSave || "{}"));
+  Object.assign(cfg, JSON.parse(localStorage.berteOptions || "{}"));
+} catch {}
+if (s.step === 4 && s.won.includes(0)) s.step = 5;
+function save() {
+  try {
+    localStorage.berteSave = JSON.stringify(s);
+    localStorage.berteOptions = JSON.stringify(cfg);
+  } catch {}
+}
+let ac,
+  buf = {},
+  tracks = {},
+  master,
+  space;
+function audioStart() {
+  if (!ac) {
+    ac = new AudioContext();
+    master = ac.createDynamicsCompressor();
+    master.threshold.value = -12;
+    master.ratio.value = 5;
+    master.connect(ac.destination);
+    space = ac.createConvolver();
+    let ir = ac.createBuffer(2, ac.sampleRate * 1.1, ac.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      let samples = ir.getChannelData(channel);
+      for (let i = 0; i < samples.length; i++)
+        samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 3;
+    }
+    space.buffer = ir;
+    let wet = ac.createGain();
+    wet.gain.value = 0.18;
+    space.connect(wet).connect(master);
+    for (let [k, u] of Object.entries(sounds))
+      fetch(u)
+        .then((v) => v.arrayBuffer())
+        .then((a) => ac.decodeAudioData(a))
+        .then((b) => {
+          buf[k] = b;
+          if (["theme", "battle", "island", "wash", "wave"].includes(k)) {
+            let n = ac.createBufferSource(),
+              g = ac.createGain();
+            n.buffer = b;
+            n.loop = true;
+            g.gain.value = 0;
+            n.connect(g).connect(master);
+            n.start();
+            g.source = n;
+            tracks[k] = g;
+          }
+        });
+  }
+  ac.resume();
+}
+function sound(k, pan = 0, volume = 1) {
+  if (!buf[k]) return;
+  let a = ac.createBufferSource(),
+    g = ac.createGain(),
+    p = ac.createStereoPanner();
+  p.pan.value = clamp(pan, -1, 1);
+  a.buffer = buf[k];
+  a.playbackRate.value = 0.95 + Math.random() * 0.1;
+  g.gain.value = (volume * cfg.fx) / 65;
+  a.connect(p).connect(g).connect(master);
+  g.connect(space);
+  a.start(0, 0, k === "foley" ? 0.31 : 2);
+}
+function mix() {
+  let island = s.step === 9 || s.step === 10;
+  for (let [k, g] of Object.entries(tracks)) {
+    let v =
+      k === "wash"
+        ? ((!island && P
+            ? Math.max(0, 1 - Math.hypot(P.x + 18, P.z) / 24)
+            : 0) *
+            cfg.ambient) /
+          80
+        : k === "wave"
+          ? (island * cfg.ambient) / 52
+          : k ===
+              (stageBoss || drum
+                ? "battle"
+                : island || s.step >= 11
+                  ? "island"
+                  : "theme")
+            ? cfg.theme / (stageBoss || drum ? 180 : 125)
+            : 0;
+    let level = document.hidden ? 0 : v * (mode === "talk" ? 0.48 : 1);
+    if (g.last !== level) {
+      if (level > 0 && g.last === 0 && ["battle", "island"].includes(k)) {
+        g.source.stop();
+        let n = ac.createBufferSource();
+        n.buffer = buf[k];
+        n.loop = true;
+        n.connect(g);
+        n.start();
+        g.source = n;
+      }
+      g.last = level;
+      g.gain.setTargetAtTime(level, ac.currentTime, 0.32);
+    }
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "play") pause();
+  mix();
+});
+const ink = 0x291832,
+  cream = 0xffecc4,
+  pink = 0xf84a87,
+  gold = 0xffb232,
+  wood = 0xb56643,
+  teal = 0x3caca8;
+let mats = {},
+  geo = {},
+  fabric;
+function mat(c) {
+  if (c.isMaterial) return c;
+  return (mats[c] ??= new T.MeshStandardMaterial({
+    color: c,
+    roughness: 0.8,
+    map: typeof c === "string" && c.startsWith("#") ? fabric : null,
+  }));
+}
+function group(p, x = 0, y = 0, z = 0) {
+  let a = new T.Group();
+  p.add(a);
+  a.position.set(x, y, z);
+  return a;
+}
+function mesh(p, g, c, x, y, z) {
+  let a = new T.Mesh(g, mat(c));
+  p.add(a);
+  a.position.set(x, y, z);
+  a.castShadow = true;
+  a.receiveShadow = true;
+  return a;
+}
+function box(p, c, x, y, z, w, h, d, b = 0.08) {
+  let key = [w, h, d, b];
+  return mesh(
+    p,
+    (geo[key] ??= new RoundedBoxGeometry(w, h, d, 1, b)),
+    c,
+    x,
+    y,
+    z,
+  );
+}
+function ball(p, c, x, y, z, w, h = w, d = w) {
+  let a = mesh(p, (geo.ball ??= new T.SphereGeometry(1, 14, 10)), c, x, y, z);
+  a.scale.set(w, h, d);
+  return a;
+}
+function ring(p, c, x, y, z, r, b) {
+  return mesh(p, new T.TorusGeometry(r, b, 9, 40), c, x, y, z);
+}
+function cord(p, c, points, width) {
+  return mesh(
+    p,
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3(points.map((q) => new V(...q))),
+      22,
+      width,
+      7,
+    ),
+    c,
+    0,
+    0,
+    0,
+  );
+}
+function face(p, y, z, f) {
+  for (let i of [-1, 1]) {
+    let x = i * 0.193 * f;
+    ball(p, 0xfffcf6, x, y, z, 0.152 * f, 0.19 * f, 0.107 * f);
+    ball(p, ink, x, y, z + 0.08 * f, 0.106 * f, 0.143 * f, 0.068 * f);
+    ball(p, 0xffffff, x - 0.031 * f, y + 0.057 * f, z + 0.144 * f, 0.033 * f);
+    ball(
+      p,
+      0xff8598,
+      x * 1.52,
+      y - 0.16 * f,
+      z - 0.025 * f,
+      0.078 * f,
+      0.04 * f,
+      0.031 * f,
+    );
+    ball(
+      p,
+      ink,
+      x,
+      y + 0.237 * f,
+      z - 0.01 * f,
+      0.11 * f,
+      0.026 * f,
+      0.034 * f,
+    ).rotation.z = i * 0.22;
+  }
+  cord(
+    p,
+    ink,
+    [
+      [-0.093 * f, y - 0.162 * f, z + 0.06 * f],
+      [0, y - 0.21 * f, z + 0.08 * f],
+      [0.093 * f, y - 0.162 * f, z + 0.06 * f],
+    ],
+    0.019 * f,
+  );
+}
+function flower(p, x, y, z, f) {
+  for (let i = 0; i < 6; i++)
+    ball(
+      p,
+      cream,
+      x + Math.cos((i * pi) / 3) * f,
+      y + Math.sin((i * pi) / 3) * f,
+      z,
+      0.61 * f,
+      0.61 * f,
+      0.4 * f,
+    );
+  ball(p, gold, x, y, z + 0.04, f * 0.7);
+}
+function sock(p, color = "#ff5287") {
+  let a = group(p);
+  ball(a, color, 0, 0.33, 0.23, 0.439, 0.33, 0.72);
+  box(a, color, 0, 0.92, 0, 0.82, 1.58, 0.78, 0.34);
+  box(a, color, 0, 1.66, 0, 0.97, 0.45, 0.95, 0.18);
+  for (let i = 0; i < 26; i++)
+    ball(
+      a,
+      color,
+      Math.cos((i * tau) / 26) * 0.46,
+      1.66,
+      Math.sin((i * tau) / 26) * 0.46,
+      0.052,
+      0.21,
+      0.052,
+    );
+  face(a, 1.14, 0.36, 1);
+  flower(a, 0.32, 1.64, 0.45, 0.109);
+  flower(a, -0.21, 0.57, 0.6, 0.075);
+  for (let i of [-1, 1]) {
+    ball(a, color, i * 0.5, 0.76, 0, 0.12, 0.32, 0.12).rotation.z = i * 0.46;
+    ball(a, cream, i * 0.626, 0.505, 0.01, 0.115);
+    flower(a, -0.19 * i, 1.27, -0.404, 0.06);
+  }
+  cord(
+    a,
+    0x79391d,
+    [
+      [-0.35, 1.39, -0.28],
+      [0, 1, -0.421],
+      [0.414, 0.58, -0.26],
+    ],
+    0.054,
+  );
+  box(a, 0x914322, 0.26, 0.56, -0.39, 0.54, 0.42, 0.24, 0.085);
+  box(a, 0xca6533, 0.26, 0.64, -0.51, 0.56, 0.24, 0.1);
+  ball(a, gold, 0.26, 0.55, -0.58, 0.055);
+  flower(a, -0.24, 0.71, -0.396, 0.069);
+  ball(a, cream, 0, 0.33, 0.914, 0.19, 0.149, 0.046);
+  for (let k of [-1, 1]) {
+    mesh(a, new T.ConeGeometry(0.077, 0.134, 4), cream, k * 0.118, 0.46, 0.91);
+    ball(a, ink, k * 0.074, 0.348, 0.96, 0.019);
+  }
+  ball(a, pink, 0, 0.302, 0.96, 0.023);
+  for (let i = 0; i < 5; i++)
+    flower(
+      a,
+      Math.sin(i * 1.25) * 0.458,
+      1.66,
+      Math.cos(i * 1.25) * 0.46,
+      0.062,
+    );
+  ring(a, gold, -0.64, 0.87, 0.13, 0.177, 0.034);
+  box(a, wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
+  return a;
+}
+function texture() {
+  let a = document.createElement("canvas");
+  a.width = a.height = 512;
+  let c = a.getContext("2d");
+  c.fillStyle = "#ccc";
+  c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 512; i += 16)
+    for (let j = -16; j <= 512; j += 16)
+      for (let q of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(i + 8, j + 12);
+        c.lineTo(i + 8 + q * 5, j);
+        c.lineCap = "round";
+        for (let [w, v] of [
+          [6, "#aaa"],
+          [5, "#eee"],
+          [2, "white"],
+        ]) {
+          c.strokeStyle = v;
+          c.lineWidth = w;
+          c.stroke();
+        }
+      }
+  fabric = new T.CanvasTexture(a);
+  fabric.wrapS = fabric.wrapT = T.RepeatWrapping;
+  fabric.anisotropy = 4;
+  fabric.colorSpace = T.SRGBColorSpace;
+}
+function batch(root) {
+  root.updateWorldMatrix(true, true);
+  let inv = root.matrixWorld.clone().invert(),
+    m = new Map();
+  root.traverse((a) => {
+    if (!a.isMesh) return;
+    let g = a.geometry.index ? a.geometry.toNonIndexed() : a.geometry.clone();
+    g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, a.matrixWorld));
+    if (!m.has(a.material)) m.set(a.material, []);
+    m.get(a.material).push(g);
+  });
+  root.clear();
+  for (let [material, gs] of m)
+    mesh(root, mergeGeometries(gs), material, 0, 0, 0);
+  return root;
+}
+const colors = [
+  "#57c9bf",
+  "#eb88a6",
+  "#a18acc",
+  "#ffc469",
+  "#4394b4",
+  "#fc937a",
+];
+function stack(p, x, z, n = 3) {
+  let a = group(p, x, 0, z);
+  for (let i = 0; i < n; i++) {
+    let c = colors[Math.abs(Math.round(x + z + i)) % 6],
+      b = group(a, 0, i * 0.53 + 0.265, 0);
+    b.rotation.y = 0.075 * Math.sin(i * 3 + x);
+    box(b, c, 0, 0, 0, 3.8, 0.53, 2.7, 0.25);
+    box(b, cream, -1.34, 0.001, 0, 0.13, 0.54, 2.71);
+    box(b, cream, -1.12, 0.001, 0, 0.05, 0.54, 2.71);
+  }
+  floor.push({ p, x, z, h: n * 0.53, w: 1.9, d: 1.35 });
+  props.push(batch(a));
+}
+function tree(p, x, z) {
+  let a = group(p, x, 0, z);
+  cord(
+    a,
+    wood,
+    [
+      [0, 0, 0],
+      [0.4, 2, 0],
+      [0, 5, 0],
+    ],
+    0.25,
+  );
+  for (let i = 0; i < 9; i++) {
+    let b = group(a, 0, 5, 0);
+    b.rotation.y = i * 2.4;
+    ball(
+      b,
+      i % 2 ? 0x278571 : 0x78b948,
+      1.22,
+      0,
+      0,
+      1.94,
+      0.17,
+      0.56,
+    ).rotation.z = i % 2 ? 0.28 : -0.3;
+  }
+  for (let i = -1; i < 2; i++) ball(a, 0x834326, i * 0.43, 4.7, 0.34, 0.31);
+  props.push(batch(a));
+}
+function washer() {
+  let a = group(world, -18, 0, -3.3);
+  box(a, 0x7ad4c4, 0, 4, 0, 7.6, 8, 4, 0.48);
+  for (let [c, r, t, z] of [
+    [cream, 2.4, 0.33, 2],
+    [0x3f536b, 2.14, 0.22, 2.2],
+    [0x89b4c6, 1.99, 0.11, 2.4],
+  ])
+    ring(a, c, 0, 3.17, z, r, t);
+  ball(a, 0x3d385f, 0, 3.17, 2, 2.1, 2.1, 0.28);
+  for (let i = 0; i < 17; i++)
+    ball(
+      a,
+      i % 2 ? 0xb896ed : 0xf9cef3,
+      1.54 * Math.sin(i * 5),
+      2.52 + 0.54 * Math.cos(i * 3),
+      2.22,
+      0.42,
+    );
+  face(a, 6.83, 2, 3.7);
+  box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
+  props.push(batch(a));
+}
+function scenery() {
+  world = group(scene);
+  ocean = group(scene);
+  let base = group(world);
+  for (let i = -15; i <= 15; i++)
+    box(
+      base,
+      [0xd48661, 0xe29a68, 0xeaa676][(i + 15) % 3],
+      0,
+      -0.17,
+      i * 2,
+      62,
+      0.32,
+      1.99,
+      0.04,
+    );
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      let x = i * 18,
+        z = j * 18,
+        c = [
+          "#6282ad",
+          "#ba698d",
+          "#6bac74",
+          "#53bcb3",
+          "#ebac57",
+          "#8265ab",
+          "#c26d52",
+          "#68b8bb",
+          "#ba93ca",
+        ][i + 1 + (j + 1) * 3];
+      box(base, c, x, 0.003, z, 15, 0.07, 14, 0.04);
+      for (let k of [-1, 1])
+        box(base, cream, x, 0.04, z + k * 6.43, 14.4, 0.02, 0.08);
+    }
+  for (let i = 0; i < 4; i++) {
+    let b = group(base);
+    b.rotation.y = (i * pi) / 2;
+    box(b, 0x549297, 0, 7, -31, 63, 15, 0.4);
+    box(b, wood, 0, 0.7, -30.7, 62, 1.4, 0.36);
+    for (let x = -24; x <= 24; x += 12) {
+      box(b, cream, x, 7, -30.55, 7, 9, 0.5);
+      box(
+        b,
+        new T.MeshBasicMaterial({ color: 0xffe6bc }),
+        x,
+        7,
+        -30.2,
+        6.5,
+        8.5,
+        0.1,
+      );
+      box(b, cream, x, 7, -30, 0.25, 9, 0.26);
+      box(b, cream, x, 7, -30, 7, 0.25, 0.26);
+      box(b, wood, x, 2.4, -30, 7.6, 0.38, 1.5);
+    }
+  }
+  for (let x of [-7, 7]) {
+    box(base, wood, x, 4, 24, 0.7, 8, 9);
+    for (let y of [2, 5, 7.8]) box(base, wood, x, y, 24, 3, 0.29, 9);
+  }
+  for (let z of [11, -10]) {
+    cord(
+      base,
+      wood,
+      [
+        [-29, 9, z],
+        [0, 6.7, z],
+        [29, 9, z],
+      ],
+      0.055,
+    );
+    for (let i = -8; i <= 8; i++) {
+      let x = i * 3.4,
+        y = 6.7 + 2.3 * (x / 29) ** 2,
+        b = group(base, x, y, z);
+      b.rotation.z = Math.sin(i) * 0.14;
+      box(b, colors[(i + 8) % 6], 0, -1.04, 0, 1.54, 2.25, 0.25);
+      box(b, cream, 0, -1.83, 0, 1.55, 0.14, 0.27);
+      for (let t of [-1, 1])
+        box(b, 0xf5b978, t * 0.53, 0, 0.16, 0.17, 0.74, 0.18);
+    }
+  }
+  for (let i = -2; i <= 2; i++) {
+    let x = 18 + i * 2.5;
+    box(base, 0x87563f, x, 1.6, -25, 2.4, 3.2, 1);
+    tree(world, x, -24);
+  }
+  for (let [x, z] of [
+    [-25, 17],
+    [-12, 22],
+    [6, 14],
+    [12, 7],
+    [24, 4],
+    [-6, -15],
+    [-25, -8],
+    [11, -19],
+    [26, -12],
+    [-4, 4],
+    [22, 22],
+    [-13, -18],
+  ]) {
+    stack(world, x, z, 3);
+    stack(world, x - 3, z + 2, 1);
+  }
+  for (let i = 0; i < 6; i++) {
+    let b = group(base, -24 + i * 2, 0, -25);
+    box(b, colors[i], 0, 1.15, 0, 2.1, 2.3, 2.2, 0.27);
+    ring(b, cream, 0, 1.15, 1.1, 0.58, 0.09);
+  }
+  box(base, 0xffb755, 18, 0.75, 22, 10, 1.5, 5, 0.65);
+  box(base, 0xa55530, 18, 3.3, 24, 10, 6, 1, 0.65);
+  for (let i of [-1, 1])
+    box(base, 0xffbc53, 18 + i * 3, 3.3, 23.45, 0.62, 6, 0.22);
+  box(base, "#ce7495", 0, 1, -23, 10, 2, 5, 0.7);
+  box(base, "#98456d", 0, 2, -25, 10, 4, 1, 0.45);
+  for (let i of [-1, 1])
+    box(base, "#f78ca0", i * 5, 1.3, -23, 1.45, 2.6, 5, 0.5);
+  batch(base);
+  washer();
+  box(ocean, 0x31bfd3, 0, -0.47, 0, 170, 0.45, 170);
+  box(ocean, 0xffdc98, 0, -0.31, 0, 49, 0.68, 49);
+  for (let i = 0; i < 18; i++)
+    tree(ocean, 20 * Math.sin(i * 2.4), 20 * Math.cos(i * 2.4));
+  for (let i = 0; i < 5; i++) stack(ocean, -13 + i * 5, -12, (i % 3) + 1);
+  let soap = new T.MeshStandardMaterial({
+    color: 0xa2e9ff,
+    transparent: true,
+    opacity: 0.32,
+    roughness: 0.08,
+    depthWrite: false,
+  });
+  for (let i = 0; i < 42; i++) {
+    let a = ball(
+      scene,
+      soap,
+      Math.sin(i * 123) * 24,
+      0,
+      Math.cos(i * 3) * 24,
+      0.09 + (0.31 * (i % 7)) / 7,
+    );
+    a.castShadow = false;
+    bubbles.push(a);
+  }
+}
+const missions = [
+  [
+    0,
+    14,
+    "Interroge Albert",
+    "Albert",
+    "Micheline ! Depuis le caddie du magasin, Berte est ma meilleure amie. Jean-Patrique-Michel a vu quelque chose dans la chambre de Timéo.",
+  ],
+  [
+    -18,
+    -17,
+    "Retrouve le témoin",
+    "Jean-Patrique-Michel",
+    "Oui, c’est bien moi, le seul et l’unique ! J’ai vu briller un élastique rose sur la pile de serviettes. Saute deux fois pour grimper.",
+  ],
+  [
+    -4,
+    4,
+    "Examine la pince en hauteur",
+    "Micheline",
+    "Rose bonbon… exactement comme le fil de ma sœur. Et ça sent la lavande à plein nez ! Bernadette, on doit causer.",
+  ],
+  [
+    -18,
+    1,
+    "Questionne Bernadette",
+    "Bernadette",
+    "J’ai fait mon travail, moi ! Le linge sale, c’est la mer à boire. Chasse le Kraken de mousse et je te montrerai le dernier lavage.",
+  ],
+  [
+    -18,
+    16,
+    "Bats le Kraken de mousse",
+    "Bernadette",
+    "Merci ! Regarde ma mémoire de lavage. Les fleurs sont passées au savon, puis à l’eau claire, puis à l’essorage.",
+  ],
+  [
+    -18,
+    1,
+    "Reconstitue le lavage",
+    "Bernadette",
+    "Sur l’image, Berte sort du tambour avec le linge propre ! Demande au Bac à linge ce qu’il a vu au salon.",
+  ],
+  [
+    0,
+    -17,
+    "Retrouve Téléplacard",
+    "Monsieur le Bac à linge",
+    "Flash info ! Une chaussette aurait été emportée par une valise jaune. Notre envoyé spécial a retrouvé une étiquette au jardin.",
+  ],
+  [
+    18,
+    -16,
+    "Inspecte l’étiquette",
+    "Micheline",
+    "PPT… Papeete ? Vite, le téléphone de la chambre ! Il faut appeler Gérard, le papa de Timéo.",
+  ],
+  [
+    18,
+    18,
+    "Appelle le papa de Timéo",
+    "Gérard",
+    "La chaussette rose à fleurs et à chatons ? Je l’ai emmenée à Tahiti dans ma valise, sans faire exprès ! Je la ramène en rentrant.",
+  ],
+  [
+    -3,
+    -12,
+    "Rejoins la valise en hauteur",
+    "Berte",
+    "Le soleil, les palmiers… et pas une machine en vue ! Mais sans Micheline, même le paradis, c’est un peu dépareillé.",
+  ],
+  [
+    0,
+    15,
+    "Rejoins le vol de retour",
+    "Berte",
+    "Vol Papeete – Plouf-les-Bains. Embarquement immédiat dans la poche de Gérard !",
+  ],
+  [
+    0,
+    14,
+    "Retrouve ta jumelle",
+    "Micheline",
+    "BERTE ! Plus jamais je ne te perds de vue. Même au programme délicat !",
+  ],
+  [
+    0,
+    14,
+    "Explore et retrouve les boutons",
+    "Téléplacard",
+    "Les jumelles sont réunies ! Il reste des boutons dorés à chercher et des gardiens à défier.",
+  ],
+];
+const zones = [
+  "Chambre de Timéo",
+  "Salon oublié",
+  "Jardin géant",
+  "Buanderie",
+  "Place des bobines",
+  "Galerie des mites",
+  "Royaume de la mousse",
+  "Placard royal",
+  "Valise mystérieuse",
+];
+function npc(i) {
+  let [x, z] = missions[i],
+    a = group([9, 10].includes(i) ? ocean : world, x, 0, z);
+  if (i === 0) {
+    for (let k of [-1, 1])
+      box(a, "#386eb3", k * 0.38, 0.7, 0, 0.68, 1.4, 0.74, 0.19);
+    box(a, "#4279bb", 0, 1.61, 0, 1.54, 1.22, 0.84, 0.18);
+    box(a, wood, 0, 2.14, 0, 1.59, 0.23, 0.87);
+    box(a, gold, 0, 2.14, 0.45, 0.38, 0.28, 0.1);
+    face(a, 1.59, 0.43, 1.6);
+  }
+  if (i === 1) {
+    box(a, "#ffa852", 0, 1.2, 0, 1.5, 2, 0.75, 0.22);
+    for (let k of [-1, 1])
+      box(a, "#ffa852", k, 1.79, 0, 0.8, 0.83, 0.69).rotation.z = k * -0.48;
+    face(a, 1.49, 0.38, 1.6);
+  }
+  if (i === 2) {
+    a.position.y = 1.6;
+    for (let k of [-1, 1])
+      box(a, 0xffbb67, k * 0.14, 0.74, 0, 0.21, 1.48, 0.32).rotation.z =
+        k * 0.18;
+    ring(a, pink, 0, 0.65, 0.16, 0.29, 0.085);
+  }
+  if (i === 6) {
+    box(a, 0xc8834a, 0, 1, 0, 2, 2, 1.6, 0.38);
+    for (let j = 0; j < 6; j++)
+      box(a, 0xefaf66, 0, 0.22 + j * 0.33, 0, 2.08, 0.12, 1.68);
+    face(a, 1.17, 0.87, 2);
+    box(a, ink, 0, 2, 0, 2.6, 0.23, 1.95);
+    box(a, ink, 0, 2.35, 0, 1.8, 0.77, 1.45);
+  }
+  if (i === 7) {
+    box(a, cream, 0, 0.8, 0, 1, 1.56, 0.19);
+    ring(a, wood, 0, 1.47, 0, 0.23, 0.044);
+    for (let j = 0; j < 6; j++)
+      box(a, ink, -0.33 + j * 0.13, 0.54, 0.11, 0.063, 0.6, 0.03);
+  }
+  if (i === 8) {
+    box(a, ink, 0, 1, 0, 1.08, 2, 0.28, 0.14);
+    box(a, teal, 0, 1.08, 0.15, 0.94, 1.64, 0.04);
+    ball(a, cream, 0, 0.13, 0.15, 0.062);
+    face(a, 1.1, 0.19, 1.2);
+  }
+  if (i === 9 || i === 10) {
+    a.position.y = i === 9 ? 1.59 : 0;
+    box(a, 0xe68c32, 0, 0.68, 0, 2, 1.36, 1, 0.19);
+    ring(a, wood, 0, 1.39, 0, 0.3, 0.06);
+    for (let k of [-1, 1]) box(a, wood, k * 0.68, 0.69, 0, 0.18, 1.38, 1.03);
+  }
+  if (i === 11) sock(a);
+  actors[i] = batch(a);
+}
+function monster(x, z, name, c, id) {
+  let a = group(world, x, 0, z);
+  ball(a, c, 0, 1.25, 0, 1.26, 1.18, 1.12);
+  for (let i = 0; i < 10; i++) {
+    let q = (i * tau) / 10;
+    ball(
+      a,
+      c,
+      1.19 * Math.sin(q),
+      id === 0 ? 0.36 : 1.26 + Math.cos(q),
+      id === 0 ? 1.19 * Math.cos(q) : 0,
+      0.46,
+      0.43,
+      0.48,
+    );
+  }
+  face(a, 1.45, 1.01, 2.55);
+  if (id === 1) ring(a, 0x9392a4, 0, 1, 0, 1.46, 0.17).rotation.x = pi / 2;
+  if (id === 2)
+    for (let k of [-1, 1])
+      ball(a, 0xffb3d8, k * 1.49, 1.25, -0.2, 0.73, 1.45, 0.21).rotation.z =
+        -k * 0.6;
+  if (id === 3)
+    for (let k = -1; k <= 1; k++)
+      mesh(a, new T.ConeGeometry(0.38, 0.81, 6), gold, k * 0.52, 2.62, 0.12);
+  foes.push({ x, z, name, id, a: batch(a), hp: 5 + id, max: 5 + id, timer: 1 });
+}
+function init() {
+  scene = new T.Scene();
+  cam = new T.PerspectiveCamera(54, 1, 0.08, 130);
+  r = new T.WebGLRenderer({
+    canvas: $("view"),
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  r.shadowMap.enabled = !touch;
+  r.shadowMap.type = T.PCFSoftShadowMap;
+  resize();
+  texture();
+  scene.fog = new T.FogExp2(0xffe4cf, 0.022);
+  scene.background = scene.fog.color;
+  sky = new T.HemisphereLight(0xfff0db, 0xd4b2ef, 1.85);
+  scene.add(sky);
+  sun = new T.DirectionalLight(0xffdfac, 2.05);
+  scene.add(sun, sun.target);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {
+    left: -14,
+    right: 14,
+    top: 14,
+    bottom: -14,
+    near: 0.1,
+    far: 65,
+  });
+  sun.shadow.normalBias = 0.035;
+  sun.shadow.bias = -0.00045;
+  scenery();
+  extras();
+  [0, 1, 2, 6, 7, 8, 9, 10, 11].forEach(npc);
+  monster(-18, 16, "Kraken de mousse", 0x9075df, 0);
+  monster(18, 0, "Aspirator 3000", 0x53769d, 1);
+  monster(0, -24, "Reine des mites", 0xc269aa, 2);
+  monster(24, 18, "Seigneur des orphelines", 0x673771, 3);
+  monster(-24, -12, "Mouton de poussière", 0x997d89, 4);
+  for (let i = 0; i < 24; i++) {
+    let f = floor[i],
+      a = group(world, f.x, f.h + 0.54, f.z);
+    ball(a, gold, 0, 0, 0, 0.38, 0.38, 0.11);
+    ring(a, cream, 0, 0, 0.09, 0.309, 0.026);
+    for (let k of [-1, 1]) ball(a, wood, k * 0.1, 0, 0.107, 0.041);
+    stars.push(batch(a));
+  }
+  P = new V();
+  hero = group(scene);
+  companion = batch(sock(world, "#8ad6a1"));
+  companion.scale.setScalar(0.7);
+  shadow = ball(
+    scene,
+    new T.MeshBasicMaterial({
+      color: 0x31123a,
+      transparent: true,
+      opacity: 0.22,
+    }),
+    0,
+    0,
+    0,
+    0.51,
+    0.008,
+    0.55,
+  );
+  shadow.castShadow = false;
+  shield = ball(
+    scene,
+    new T.MeshBasicMaterial({
+      color: 0x80eaff,
+      transparent: true,
+      opacity: 0.28,
+    }),
+    0,
+    0,
+    0,
+    1.38,
+  );
+  shield.castShadow = false;
+  halo = ring(
+    scene,
+    new T.MeshBasicMaterial({ color: 0xffdd85 }),
+    0,
+    0,
+    0,
+    1,
+    0.052,
+  );
+  halo.rotation.x = pi / 2;
+  marker = group(scene);
+  mesh(
+    marker,
+    new T.OctahedronGeometry(0.34),
+    new T.MeshBasicMaterial({ color: 0xffba24 }),
+    0,
+    0,
+    0,
+  );
+  ring(marker, cream, 0, 0, 0, 0.48, 0.039);
+  thread = group(scene);
+  let light = new T.MeshBasicMaterial({ color: 0xff337d });
+  for (let i = 0; i < 55; i++)
+    ball(thread, light, 0, 0, 0, 0.059, 0.055, 0.123).castShadow = false;
+  for (let i = 0; i < 60; i++) {
+    let a = ball(
+      scene,
+      new T.MeshBasicMaterial({ color: i % 2 ? 0xffdc64 : 0xff72cf }),
+      0,
+      0,
+      0,
+      0.055,
+    );
+    a.castShadow = false;
+    a.visible = false;
+    spark.push(a);
+  }
+  costume();
+  place();
+}
+function costume() {
+  hero.clear();
+  hero.add(
+    batch(
+      sock(
+        hero,
+        s.step === 9 || s.step === 10
+          ? "#ff88bb"
+          : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35"][s.costume],
+      ),
+    ),
+  );
+}
+function resize() {
+  if (!r) return;
+  r.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.15 : 1.6));
+  r.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+}
+window.onresize = resize;
+function place() {
+  riding = null;
+  let island = [9, 10].includes(s.step);
+  world.visible = !island;
+  ocean.visible = island;
+  actors[0].visible = s.step < 11;
+  actors[11].visible = s.step >= 11;
+  P.set(...(s.pos || [0, 0.05, 20]));
+  hero.position.copy(P);
+  angle = 0;
+  vy = 0;
+  jumps = 0;
+  health = 5;
+  costume();
+  stageBoss = null;
+  shots.forEach((a) => scene.remove(a));
+  shots = [];
+  foes.forEach((f) => {
+    f.a.visible = !s.won.includes(f.id) && (f.id !== 0 || s.step === 4);
+    f.hp = f.max;
+  });
+}
+function ground(x, z) {
+  let y = 0.05;
+  for (let f of floor)
+    if (f.p.visible && Math.abs(f.x - x) < f.w && Math.abs(f.z - z) < f.d)
+      y = Math.max(y, f.h);
+  return y;
+}
+function dist(x, z) {
+  return Math.hypot(P.x - x, P.z - z);
+}
+function burst(pos) {
+  for (let a of spark) {
+    a.visible = true;
+    a.position.copy(pos);
+    a.v = new V(
+      Math.random() * 8 - 4,
+      Math.random() * 7,
+      Math.random() * 8 - 4,
+    );
+    a.life = 0.55 + Math.random() * 0.55;
+  }
+}
+let keys = {},
+  held = {},
+  axis = [0, 0],
+  old = [],
+  menuBack,
+  remap = null;
+function ui() {
+  $("overlay").hidden = ["play", "home"].includes(mode);
+  $("hud").hidden = mode !== "play";
+  $("mobile").hidden = mode !== "play" || !touch || lastPad;
+  $("overlay").className = mode === "talk" ? "talk" : "";
+  $("home").hidden = !!r;
+  $("start").innerText = "▶　" + (s.step || s.pos ? "Continuer" : "Jouer");
+  keys = {};
+  held = {};
+  axis = [0, 0];
+  $("nub").style.transform = "";
+  window.speechSynthesis?.cancel();
+}
+function panel(title, body, buttons, back, type = "menu") {
+  mode = type;
+  ui();
+  menuBack = back;
+  let p = $("panel");
+  p.innerHTML = "<h2>" + title + "</h2>" + body;
+  for (let [label, cb] of buttons) {
+    let b = document.createElement("button");
+    b.innerText = label;
+    b.onclick = () => {
+      audioStart();
+      sound("pop");
+      cb();
+    };
+    p.append(b);
+  }
+  p.scrollTop = 0;
+  if (lastPad) p.querySelector("button")?.focus();
+  if (type === "talk" && cfg.voice && window.speechSynthesis) {
+    let u = new SpeechSynthesisUtterance(p.querySelector("p").textContent);
+    u.lang = "fr-FR";
+    u.volume = cfg.voice / 100;
+    u.pitch = title === "Micheline" ? 1.25 : title === "Bernadette" ? 0.82 : 1;
+    window.speechSynthesis.speak(u);
+  }
+}
+function say(title, line, cb = play, txt = "Suite  ›") {
+  panel(title, "<p>" + line + "</p>", [[txt, cb]], cb, "talk");
+}
+function play() {
+  mode = "play";
+  ui();
+  document.activeElement?.blur();
+}
+function start() {
+  audioStart();
+  if (!r)
+    try {
+      init();
+    } catch (e) {
+      console.error(e);
+      return panel(
+        "Affichage 3D indisponible",
+        "<p>Active WebGL 2 et l’accélération graphique dans ton navigateur.</p>",
+        [["Réessayer", () => location.reload()]],
+      );
+    }
+  if (s.step || s.pos) return play();
+  say(
+    "Téléplacard • 06 h 30",
+    "En direct de Plouf-les-Bains ! Après un terrible attentat à la lessive senteur lavande, Berte la chaussette a disparu.",
+    () =>
+      say(
+        "Micheline",
+        "BERTE ?! Si je ne la retrouve pas, je vais devoir faire la paire avec José, la chaussette à imprimé mouche !",
+        play,
+        "Mener l’enquête",
+      ),
+  );
+}
+function next() {
+  sound("magic");
+  burst(P);
+  s.step++;
+  s.pos = P.toArray();
+  if (s.step === 4) foes[0].a.visible = true;
+  if (s.step === 9 || s.step === 11) {
+    s.pos = [0, 0.05, 20];
+    place();
+    burst(P);
+  }
+  save();
+  play();
+}
+function interact() {
+  if (stageBoss) return act("hit");
+  if (focus === "rail") {
+    riding = { ...rails.find((a) => dist(a.x, a.z) < 1.9), t: 0 };
+    sound("swish");
+    return;
+  }
+  if (focus === "jose")
+    return say(
+      "José",
+      s.coins.length < 6
+        ? "Trouve six boutons dorés sur les serviettes. Je te tricoterai une tenue. Sans motif mouche, promis !"
+        : "Comme promis ! J’ai glissé les nouvelles couleurs dans ton carnet.",
+      () => {
+        if (s.coins.length >= 6) s.side = true;
+        save();
+        play();
+      },
+    );
+  if (!focus) return;
+  let [x, z, title, who, line] = missions[s.step];
+  let done = s.step === 12 ? play : next,
+    reply = () => say(who, line, done);
+  if (s.step === 0)
+    return panel(
+      "Albert le pantalon",
+      "<p>Micheline ! Tu trembles comme une chaussette à l’essorage…</p>",
+      [
+        ["Tu as vu Berte ?", reply],
+        [
+          "Je soupçonne Bernadette",
+          () =>
+            say(
+              "Albert",
+              "Une machine à laver qui blanchit les preuves ? C’est plausible…",
+              reply,
+            ),
+        ],
+      ],
+      play,
+      "talk",
+    );
+  if (s.step === 3)
+    return panel(
+      "Bernadette",
+      "<p>Je suis présumée innocente jusqu’à preuve du linge contraire !</p>",
+      [
+        ["Montrer le fil rose", reply],
+        [
+          "Et Timi le tee-shirt ?",
+          () =>
+            say(
+              "Bernadette",
+              "Il a rétréci il y a trois ans et on en parle encore !",
+              reply,
+            ),
+        ],
+      ],
+      play,
+      "talk",
+    );
+  if (s.step === 5) return puzzle([]);
+  if (s.step === 8)
+    return say(
+      "La maman de Timéo",
+      "Chéri, tu n’aurais pas vu la deuxième chaussette rose de Timéo ?",
+      () =>
+        say(who, line, () =>
+          say(
+            "Micheline",
+            "QUOI ?! BERTE EST À TAHITI ?!",
+            next,
+            "Jouer avec Berte",
+          ),
+        ),
+    );
+  if (s.step === 10) return say(who, line, next, "Retour à la maison");
+  if (s.step === 11)
+    return say(who, line, () =>
+      say(
+        "Berte",
+        "J’ai rapporté un souvenir à José… une chemise à fleurs !",
+        () => {
+          next();
+          ending();
+        },
+      ),
+    );
+  reply();
+}
+function ending() {
+  panel(
+    "Affaire classée !",
+    "<p>Plouf-les-Bains retrouve enfin la paire. Bernadette est blanchie et José lance la mode des mouches tropicales.</p><p>✦ " +
+      s.coins.length +
+      " / 24 boutons　 •　" +
+      s.won.length +
+      " / 5 gardiens</p><p>D’après « L’Affaire Berte la chaussette »</p>",
+    [
+      ["Explorer librement", play],
+      ["Carnet", book],
+    ],
+    play,
+  );
+}
+function puzzle(q) {
+  let names = ["Lav­age", "Rinçage", "Essorage"];
+  panel(
+    "La mémoire de Bernadette",
+    "<p>Savon, eau claire, puis tambour à toute allure. Choisis les trois programmes dans l’ordre.</p><b>" +
+      q.map((i) => names[i]).join(" → ") +
+      "</b><br>",
+    [2, 0, 1]
+      .filter((i) => !q.includes(i))
+      .map((i) => [
+        names[i],
+        () =>
+          i !== q.length
+            ? say("Bernadette", "Oups ! On recommence avec le savon.", () =>
+                puzzle([]),
+              )
+            : i === 2
+              ? say(
+                  "Bernadette",
+                  "Accroche-toi ! Passe dans les anneaux ou saute par-dessus les blocs roses pour remonter le temps.",
+                  beginSpin,
+                  "Entrer dans le tambour",
+                )
+              : puzzle([...q, i]),
+      ]),
+    play,
+  );
+}
+function skills() {
+  let names = [
+    "Équilibre",
+    "Bulle rapide",
+    "Super élastique",
+    "Tornade double",
+  ];
+  panel(
+    "Atelier des pouvoirs",
+    "<p>Équipe un pouvoir à la fois. Collecte les boutons dorés pour débloquer de nouveaux talents.</p><p>Bulle rapide • recharge accélérée<br>Super élastique • sauts plus hauts<br>Tornade double • dégâts doublés</p>",
+    [
+      ["Retour", book],
+      ...names.map((n, i) => [
+        (i === (s.power || 0) ? "★ " : "") +
+          n +
+          (s.coins.length < i * 2 ? " (" + i * 2 + " boutons)" : ""),
+        () => {
+          if (s.coins.length >= i * 2) {
+            s.power = i;
+            save();
+            skills();
+          }
+        },
+      ]),
+    ],
+    book,
+  );
+}
+function book() {
+  let cells = zones
+    .map(
+      (z, i) =>
+        '<div style="padding:.45em;background:' +
+        (region === z ? "#ffd6ae" : "#eadfc9") +
+        '">' +
+        z +
+        (region === z ? " ●" : "") +
+        (Math.round(missions[s.step][0] / 18) +
+          1 +
+          3 * (Math.round(missions[s.step][1] / 18) + 1) ===
+        i
+          ? " ★"
+          : "") +
+        "</div>",
+    )
+    .join("");
+  panel(
+    "Carnet d’enquête",
+    "<p>" +
+      missions[s.step][2] +
+      "</p>" +
+      (world.visible
+        ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:.81em">' +
+          cells +
+          "</div><small>● Position　 ★ Objectif　 •　 Nord en haut</small>"
+        : "<p>Île de Tahiti • Suis le fil rose.</p>") +
+      "<p>✦ " +
+      s.coins.length +
+      "/24 boutons　 •　" +
+      s.won.length +
+      "/5 gardiens</p><p>" +
+      [
+        "",
+        "Témoin identifié",
+        "Témoignage du tee-shirt",
+        "Fil rose bonbon",
+        "Défi du Kraken",
+        "Mémoire du tambour",
+        "Bernadette innocentée",
+        "Valise jaune",
+        "Étiquette PPT",
+        "Berte retrouvée",
+        "Billet retour",
+        "De retour au placard",
+        "Jumelles réunies",
+      ][s.step] +
+      "</p><small>" +
+      (s.side
+        ? "Collection de José obtenue"
+        : "José attend six boutons au centre de la maison.") +
+      "</small><br>",
+    [
+      ["Retour", play],
+      ["Pouvoirs", skills],
+      ...(s.side
+        ? [
+            [
+              "Changer de tenue",
+              () => {
+                s.costume = (s.costume + 1) % 4;
+                costume();
+                save();
+                book();
+              },
+            ],
+          ]
+        : []),
+      ...(s.step === 12 ? [["Épilogue", ending]] : []),
+    ],
+    play,
+  );
+}
+function pause() {
+  if (drum)
+    return panel(
+      "Pause",
+      "<p>Essorage en cours</p>",
+      [["Reprendre", play]],
+      play,
+    );
+  if (mode === "play") {
+    s.pos = P.toArray();
+    save();
+  }
+  panel(
+    "Pause",
+    "<p>" + missions[s.step][2] + "</p>",
+    [
+      ["Reprendre", play],
+      ["Carnet", book],
+      ["Commandes", help],
+      ["Réglages", options],
+      ["Accueil", () => location.reload()],
+      [
+        "Recommencer",
+        () =>
+          panel(
+            "Nouvelle partie",
+            "<p>Effacer la progression de cette partie ?</p>",
+            [
+              ["Annuler", pause],
+              [
+                "Effacer",
+                () => {
+                  localStorage.removeItem("berteSave");
+                  location.reload();
+                },
+              ],
+            ],
+            pause,
+          ),
+      ],
+    ],
+    play,
+  );
+}
+function back() {
+  if (r) pause();
+  else {
+    mode = "home";
+    ui();
+  }
+}
+const actions = {
+  jump: "Saut",
+  use: "Interaction",
+  hit: "Frappe",
+  spell: "Bouclier",
+  dash: "Esquive",
+  book: "Carnet",
+};
+const defaults = {
+  jump: "Space",
+  use: "KeyE",
+  hit: "KeyF",
+  spell: "KeyR",
+  dash: "ControlLeft",
+  book: "KeyI",
+};
+function help() {
+  panel(
+    "Commandes",
+    "<p>Déplacement • ZQSD, WASD, flèches ou stick gauche<br>Caméra • Glisser ou stick droit<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    [
+      ["Retour", back],
+      ...Object.entries(actions).map(([k, v]) => [
+        v + " · " + (cfg.keys[k] || defaults[k]).replace("Key", ""),
+        () => {
+          remap = k;
+          $("panel").innerHTML =
+            "<p>Appuie sur une touche pour « " +
+            v +
+            ' » ou sur Échap pour annuler.</p><button id="cancel">Annuler</button>';
+          $("cancel").onclick = () => {
+            remap = null;
+            help();
+          };
+          menuBack = $("cancel").onclick;
+        },
+      ]),
+      [
+        "Par défaut",
+        () => {
+          cfg.keys = {};
+          save();
+          help();
+        },
+      ],
+    ],
+    back,
+  );
+}
+function options() {
+  panel(
+    "Réglages",
+    Object.entries({
+      theme: "Musique",
+      ambient: "Ambiances",
+      fx: "Effets sonores",
+      voice: "Lecture vocale",
+      speed: "Sensibilité",
+    })
+      .map(
+        ([k, v]) =>
+          "<label>" +
+          v +
+          '<input type="range" min="0" max="100" value="' +
+          cfg[k] +
+          '" id="' +
+          k +
+          '"></label>',
+      )
+      .join("") +
+      "<small>La lecture vocale utilise les voix françaises de ton appareil.</small><br>",
+    [["Retour", back]],
+    back,
+  );
+  document.querySelectorAll("input").forEach(
+    (el) =>
+      (el.oninput = () => {
+        cfg[el.id] = +el.value;
+        save();
+      }),
+  );
+}
+for (let [id, cb] of Object.entries({
+  start,
+  help,
+  options,
+  pause,
+  book,
+  prompt: interact,
+}))
+  $(id).onclick = () => {
+    audioStart();
+    cb();
+  };
+function act(k) {
+  if (mode !== "play") return;
+  if (k === "pause") return pause();
+  if (drum && k !== "jump") return;
+  if (k === "book") book();
+  if (k === "jump" && jumps < 2) {
+    vy = s.power === 2 ? 10 : 8.6;
+    jumps++;
+    sound("foley");
+  }
+  if (k === "dash" && dash <= 0) {
+    dash = 0.9;
+    inv = 0.32;
+    sound("swish");
+  }
+  if (k === "spell" && spell <= 0) {
+    spell = s.power === 1 ? 4 : 5;
+    sound("magic");
+    burst(P);
+  }
+  if (k === "use") interact();
+  if (k === "hit" && attack <= 0) {
+    attack = 0.46;
+    sound("swish");
+    let f = stageBoss;
+    if (f && dist(f.x, f.z) < 4.4) {
+      f.hp -= s.power === 3 ? 2 : 1;
+      burst(f.a.position);
+      vibrate();
+      if (f.hp <= 0) {
+        f.a.visible = false;
+        s.won.push(f.id);
+        stageBoss = null;
+        health = 5;
+        save();
+        sound("magic");
+        if (!f.id) say("Bernadette", missions[4][4], next);
+        else
+          say(
+            f.name,
+            "Bien joué, petite ! Tu as gagné mon respect et un cœur tout neuf.",
+          );
+      }
+    }
+  }
+}
+function menuKey(i) {
+  let list = [
+      ...(mode === "home" ? $("home") : $("panel")).querySelectorAll(
+        "button,input",
+      ),
+    ],
+    j = list.indexOf(document.activeElement);
+  if (i === 9 && mode === "home") {
+    start();
+    return;
+  }
+  if (i === 1 || i === 9) {
+    if (mode !== "home") menuBack?.();
+    return;
+  }
+  if (i === 0 || i === 2) {
+    (list[j] || list[0])?.click();
+    return;
+  }
+  if ((i === 14 || i === 15) && list[j]?.type === "range") {
+    let el = list[j];
+    el.value = +el.value + (i === 14 ? -5 : 5);
+    el.oninput();
+    return;
+  }
+  list[
+    j < 0
+      ? 0
+      : (j + list.length + ([12, 14].includes(i) ? -1 : 1)) % list.length
+  ]?.focus();
+}
+window.onkeydown = (e) => {
+  let c = e.code;
+  lastPad = false;
+  if (remap) {
+    if (
+      c !== "Escape" &&
+      ![
+        "KeyW",
+        "KeyS",
+        "KeyA",
+        "KeyD",
+        "KeyM",
+        "ShiftLeft",
+        "ShiftRight",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+      ].includes(c)
+    ) {
+      let other = Object.keys(actions).find(
+        (i) => (cfg.keys[i] || defaults[i]) === c,
+      );
+      if (other) cfg.keys[other] = cfg.keys[remap] || defaults[remap];
+      cfg.keys[remap] = c;
+    }
+    remap = null;
+    save();
+    help();
+    e.preventDefault();
+    return;
+  }
+  if (mode !== "play") {
+    let i = {
+      Enter: 0,
+      Space: 0,
+      KeyE: 0,
+      Escape: 1,
+      ArrowUp: 12,
+      ArrowDown: 13,
+      ArrowLeft: 14,
+      ArrowRight: 15,
+    }[c];
+    if (i != null) {
+      e.preventDefault();
+      if (!e.repeat) menuKey(i);
+    }
+    return;
+  }
+  keys[c] = true;
+  e.preventDefault();
+  if (e.repeat) return;
+  act(
+    c === "Escape"
+      ? "pause"
+      : c === "KeyM"
+        ? "book"
+        : Object.keys(actions).find((k) => (cfg.keys[k] || defaults[k]) === c),
+  );
+};
+window.onkeyup = (e) => (keys[e.code] = false);
+window.onblur = () => {
+  keys = {};
+  held = {};
+  axis = [0, 0];
+};
+function gamepad() {
+  pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  if (!pad) {
+    old = [];
+    lastPad = false;
+    return;
+  }
+  if (pad.axes.some((v) => Math.abs(v) > 0.2)) lastPad = true;
+  let now = pad.buttons.map((b) => b.pressed);
+  if (mode !== "play") {
+    now[12] ||= pad.axes[1] < -0.6;
+    now[13] ||= pad.axes[1] > 0.6;
+  }
+  now.forEach((v, i) => {
+    if (v && !old[i]) {
+      lastPad = true;
+      audioStart();
+      if (mode === "play")
+        act(
+          [
+            "jump",
+            "dash",
+            "use",
+            "book",
+            null,
+            null,
+            "spell",
+            "hit",
+            "book",
+            "pause",
+          ][i],
+        );
+      else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) menuKey(i);
+    }
+  });
+  old = now;
+}
+function vibrate() {
+  pad?.vibrationActuator
+    ?.playEffect?.("dual-rumble", {
+      duration: 100,
+      weakMagnitude: 0.6,
+      strongMagnitude: 0.35,
+    })
+    .catch(() => {});
+}
+let drag = null;
+$("view").onpointerdown = (e) => {
+  drag = [e.clientX, e.clientY, e.button];
+  $("view").setPointerCapture(e.pointerId);
+};
+$("view").onpointermove = (e) => {
+  if (!drag) return;
+  let dx = e.clientX - drag[0],
+    dy = e.clientY - drag[1];
+  if (Math.abs(dx) + Math.abs(dy) > 2) drag[3] = true;
+  angle -= dx * (cfg.speed + 15) * 0.0001;
+  pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
+  drag[0] += dx;
+  drag[1] += dy;
+};
+$("view").onpointerup = () => {
+  if (drag && !drag[3]) act(drag[2] === 2 ? "spell" : "hit");
+  drag = null;
+};
+window.oncontextmenu = (e) => e.preventDefault();
+window.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") {
+    touch = true;
+    lastPad = false;
+  }
+});
+let stick = $("stick");
+stick.onpointerdown = (e) => {
+  stick.setPointerCapture(e.pointerId);
+  stick.onpointermove(e);
+};
+stick.onpointermove = (e) => {
+  if (!stick.hasPointerCapture(e.pointerId)) return;
+  let b = stick.getBoundingClientRect(),
+    x = e.clientX - b.x - 57,
+    y = e.clientY - b.y - 57,
+    l = Math.max(36, Math.hypot(x, y));
+  axis = [x / l, y / l];
+  $("nub").style.transform =
+    "translate(" + (x / l) * 34 + "px," + (y / l) * 34 + "px)";
+};
+stick.onlostpointercapture = () => {
+  axis = [0, 0];
+  $("nub").style.transform = "";
+};
+document
+  .querySelectorAll("[data-a]")
+  .forEach((b) => (b.onpointerdown = () => act(b.dataset.a)));
+function combat(dt) {
+  stageBoss = null;
+  if (!world.visible) return;
+  for (let f of foes) {
+    if (!f.a.visible) continue;
+    let d = dist(f.x, f.z);
+    f.a.rotation.y = Math.atan2(P.x - f.x, P.z - f.z);
+    f.a.position.y = 0.23 + 0.17 * Math.sin(time * 3);
+    if (d > 5.8 || (s.step === 4 && f.id !== 0 && dist(-18, 16) < 6)) continue;
+    stageBoss = f;
+    f.timer -= dt;
+    if (f.timer <= 0) {
+      f.timer = 1.65 - f.id * 0.12;
+      let a = ball(scene, 0xe34983, f.x, 1, f.z, 0.31);
+      a.v = new V(P.x - f.x, 0, P.z - f.z).normalize().multiplyScalar(5.2);
+      a.life = 2;
+      shots.push(a);
+      if (f.id >= 2) {
+        for (let side of [-1, 1]) {
+          let extra = ball(scene, 0x765adc, f.x, 1, f.z, 0.26);
+          extra.life = 1.9;
+          extra.v = a.v.clone().applyAxisAngle(new V(0, 1, 0), side * 0.37);
+          shots.push(extra);
+        }
+      }
+      sound(
+        "pop",
+        ((f.x - P.x) * Math.cos(angle) - (f.z - P.z) * Math.sin(angle)) * 0.2,
+      );
+    }
+  }
+  for (let a of [...shots]) {
+    a.position.addScaledVector(a.v, dt);
+    a.life -= dt;
+    if (dist(a.position.x, a.position.z) < 0.86 && P.y < 1.38) {
+      a.life = 0;
+      if (inv <= 0 && spell < (s.power === 1 ? 2 : 3) && stageBoss) {
+        inv = 1;
+        health--;
+        vibrate();
+        sound("pop");
+        if (!health) {
+          P.set(0, 0.05, 19);
+          health = 5;
+          stageBoss.hp = stageBoss.max;
+          stageBoss = null;
+          say(
+            "Micheline",
+            "Ouf ! Essaie le bouclier et frappe à moins de quatre mètres.",
+          );
+        }
+      }
+    }
+    if (a.life <= 0) {
+      scene.remove(a);
+      shots.splice(shots.indexOf(a), 1);
+    }
+  }
+}
+function move(dt) {
+  if (travel(dt)) return;
+  const key = (...codes) => +codes.some((c) => keys[c]),
+    stick = (i) => (Math.abs(pad?.axes[i]) > 0.15 ? pad.axes[i] : 0);
+  let x =
+      key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + axis[0] + stick(0),
+    z = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + axis[1] + stick(1);
+  angle -= stick(2) * dt * (1 + cfg.speed * 0.04);
+  pitch = clamp(pitch + stick(3) * dt, 0.12, 1.15);
+  let speed =
+    dash > 0.69
+      ? 16
+      : key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
+        ? 9
+        : 5.7;
+  if (dash > 0.69 && !x && !z) z = -1;
+  let l = Math.max(1, Math.hypot(x, z)),
+    dx = (Math.cos(angle) * x + Math.sin(angle) * z) / l,
+    dz = (-Math.sin(angle) * x + Math.cos(angle) * z) / l,
+    b = world.visible ? 28 : 23;
+  let nx = clamp(P.x + dx * dt * speed, -b, b),
+    nz = clamp(P.z + dz * dt * speed, -b, b);
+  function free(x, z) {
+    return (
+      ground(x, z) <= P.y + 0.12 &&
+      (!world.visible ||
+        !(
+          (Math.abs(x + 18) < 4 && Math.abs(z + 3.3) < 2.4) ||
+          (Math.abs(x) < 5.4 && Math.abs(z + 23) < 2.8) ||
+          (Math.abs(x - 18) < 5.4 && Math.abs(z - 22) < 2.8)
+        ))
+    );
+  }
+  if (free(nx, P.z)) P.x = nx;
+  if (free(P.x, nz)) P.z = nz;
+  vy -= 21 * dt;
+  P.y += vy * dt;
+  let h = ground(P.x, P.z);
+  if (P.y <= h) {
+    P.y = h;
+    jumps = 0;
+    vy = 0;
+  }
+  if ((x || z) && jumps === 0 && (stepClock -= dt) < 0) {
+    stepClock = 0.34;
+    sound("foley", Math.sin(time * 10) * 0.24, 0.045);
+  }
+  if (x || z) hero.rotation.y = Math.atan2(dx, dz);
+  hero.position.copy(P);
+  hero.position.y += x || z ? 0.096 * Math.abs(Math.sin(time * 10)) : 0;
+  hero.children[0].rotation.y =
+    attack > 0.12 ? ((attack - 0.12) * tau) / 0.34 : 0;
+  hero.rotation.z = x || z ? 0.096 * Math.sin(time * 10) : 0;
+  hero.scale.y = 1 + 0.016 * Math.sin(time * 4) + vy * 0.012;
+  hero.visible = inv <= 0 || Math.sin(time * 31) > 0;
+  shadow.position.set(P.x, h + 0.019, P.z);
+  shield.visible = spell > (s.power === 1 ? 2 : 3);
+  shield.position.copy(P);
+  shield.position.y += 1;
+  halo.visible = attack > 0.15;
+  halo.scale.setScalar(1 + (0.46 - attack) * 10);
+  halo.position.copy(shield.position);
+  for (let a of spark)
+    if (a.visible) {
+      a.position.addScaledVector(a.v, dt);
+      a.v.y -= 12 * dt;
+      a.life -= dt;
+      a.visible = a.life > 0;
+    }
+  attack -= dt;
+  spell -= dt;
+  dash -= dt;
+  inv -= dt;
+  combat(dt);
+  if (world.visible)
+    stars.forEach((a, i) => {
+      a.visible = !s.coins.includes(i);
+      if (!a.visible) return;
+      a.rotation.y = time * 2;
+      if (
+        dist(a.position.x, a.position.z) < 0.9 &&
+        Math.abs(P.y + 0.54 - a.position.y) < 0.98
+      ) {
+        s.coins.push(i);
+        burst(a.position);
+        sound("magic");
+        save();
+      }
+    });
+}
+function hud() {
+  let [x, z, title, who] = missions[s.step],
+    d = dist(x, z),
+    h = ground(x, z);
+  region = world.visible
+    ? zones[
+        clamp(Math.round(P.x / 18), -1, 1) +
+          1 +
+          3 * (clamp(Math.round(P.z / 18), -1, 1) + 1)
+      ]
+    : "Tahiti";
+  let rel = Math.atan2(x - P.x, P.z - z) + angle;
+  $("quest").innerHTML = "<b>✦ " + region + "</b><br>" + title;
+  $("life").innerHTML =
+    '<span style="color:#ff83ac">' +
+    "♥".repeat(health) +
+    "</span>　✦ " +
+    s.coins.length;
+  $("guide").innerHTML =
+    d > 2.3
+      ? '<span style="display:inline-block;transform:rotate(' +
+        rel +
+        'rad)">➤</span> ' +
+        Math.ceil(d) +
+        " m"
+      : "";
+  $("guide").firstChild?.style &&
+    ($("guide").firstChild.style.transform =
+      "rotate(" + (rel - pi / 2) + "rad)");
+  focus =
+    world.visible && dist(0, 0) < 2
+      ? "jose"
+      : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4
+        ? "main"
+        : null;
+  if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
+    focus = "rail";
+  if (riding) focus = null;
+  radar();
+  $("prompt").hidden = !focus || !!stageBoss;
+  $("prompt").textContent =
+    (lastPad
+      ? "X / □　"
+      : touch
+        ? ""
+        : (cfg.keys.use || "KeyE").replace("Key", "") + "　") +
+    (focus === "rail"
+      ? "Tyrolienne"
+      : focus === "jose"
+        ? "José"
+        : s.step === 2 || s.step === 7
+          ? "Examiner"
+          : s.step === 8
+            ? "Appeler"
+            : s.step === 9 || s.step === 10
+              ? "Embarquer"
+              : who);
+  $("boss").textContent = stageBoss
+    ? stageBoss.name + "　" + "♥".repeat(stageBoss.hp)
+    : "";
+  $("mobile").hidden = !touch || lastPad;
+  $("tip").textContent =
+    touch && !lastPad
+      ? ""
+      : stageBoss
+        ? (lastPad
+            ? "RT • Frappe　 LT • Bouclier"
+            : "Clic • Frappe　 Clic droit • Bouclier") +
+          (spell > 0 ? "　" + Math.ceil(spell) + " s" : "")
+        : lastPad
+          ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
+          : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra";
+  marker.position.set(x, h + 3 + 0.13 * Math.cos(time * 3), z);
+  marker.rotation.y = angle;
+  thread.children.forEach((a, i) => {
+    let t = (i + ((time * 5) % 1)) / 55,
+      q = (t * Math.min(d, 11)) / Math.max(d, 0.01),
+      xx = P.x + (x - P.x) * q,
+      zz = P.z + (z - P.z) * q;
+    xx += Math.sin(t * 7) * Math.sin(t * pi) * 1.65;
+    a.position.set(
+      xx,
+      ground(xx, zz) + 0.135 + 0.056 * Math.sin(time * 5 + i * 0.3),
+      zz,
+    );
+    a.rotation.y = Math.atan2(x - P.x, z - P.z);
+    a.visible = d > 1;
+  });
+}
+function draw(dt) {
+  let talk = mode === "talk",
+    a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
+    distance = (talk ? 5.3 : 8.1) * (cam.aspect < 0.86 ? 1.27 : 1);
+  let aim = P.clone();
+  aim.y += talk ? 1 : 1.04;
+  if (talk && s.step === 0 && P.z > 17) {
+    a = pi + 0.52;
+    distance = 4.5;
+    hero.rotation.y = pi;
+    aim.y = 0.56;
+  } else if (talk && dist(...missions[s.step]) < 3) {
+    let [x, z] = missions[s.step];
+    aim.x = (aim.x + x) / 2;
+    aim.z = (aim.z + z) / 2;
+    a = Math.atan2(P.x - x, P.z - z) + 1.16;
+  }
+  if (talk && !(s.step === 0 && P.z > 17)) {
+    aim.y -= 0.53;
+    distance = 6.1;
+  }
+  cam.position.set(
+    aim.x + distance * Math.sin(a) * Math.cos(pitch),
+    aim.y + distance * Math.sin(pitch),
+    aim.z + distance * Math.cos(a) * Math.cos(pitch),
+  );
+  if (world.visible) {
+    cam.position.x = clamp(cam.position.x, -29, 29);
+    cam.position.z = clamp(cam.position.z, -29, 29);
+    if (cam.position.distanceTo(aim) < 5) cam.position.y += 3;
+  }
+  cam.lookAt(aim);
+  let vec = cam.position.clone().sub(aim);
+  for (let ob of props) {
+    let u = clamp(ob.position.clone().sub(aim).dot(vec) / vec.lengthSq(), 0, 1),
+      point = aim.clone().addScaledVector(vec, u);
+    ob.visible = !(
+      u > 0.1 &&
+      Math.hypot(point.x - ob.position.x, point.z - ob.position.z) <
+        (ob.position.x === -18 && ob.position.z === -3.3 ? 4 : 1.9) &&
+      point.y < (ob.position.z === -3.3 ? 8 : 2)
+    );
+  }
+  for (let i in actors) {
+    let ob = actors[i];
+    ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
+  }
+  companion.rotation.y = Math.atan2(P.x, P.z);
+  bubbles.forEach((a, i) => (a.position.y = (i * 1.6 + time * 0.49) % 10));
+  sun.position.copy(P).add(new V(-9, 15, 7));
+  sun.target.position.copy(P);
+  let day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);
+  sun.intensity = 0.48 + 1.67 * day;
+  sky.intensity = 1.08 + 0.82 * day;
+  sky.color.set(0x9898ff).lerp(new T.Color(0xfff0db), day);
+  scene.fog.color
+    .set(0x504877)
+    .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
+
+  marker.visible = thread.visible = mode === "play";
+  r.render(scene, cam);
+}
+window.addEventListener("pagehide", () => {
+  if (mode === "play" && P && !riding) {
+    s.pos = P.toArray();
+    save();
+  }
+});
+let last = performance.now(),
+  checkpoint = 0;
+function frame(t) {
+  let dt = Math.min(0.05, (t - last) / 1000);
+  last = t;
+  gamepad();
+  if (r && (mode === "play" || mode === "talk")) {
+    time += dt;
+    if (drum) {
+      spinFrame(dt);
+      mix();
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (mode === "play") {
+      move(dt);
+      hud();
+      if (!riding && time > checkpoint) {
+        checkpoint = time + 4;
+        s.pos = P.toArray();
+        save();
+      }
+    }
+    draw(dt);
+  }
+  mix();
+  requestAnimationFrame(frame);
+}
+ui();
+requestAnimationFrame(frame);
+let riding = null,
+  rails = [],
+  buddy,
+  stepClock = 0;
+function extras() {
+  let decor = group(world);
+  for (let [x, z, u, v] of [
+    [-8, 12, -14, -13],
+    [9, -14, 9, 13],
+  ]) {
+    let h = ground(x, z) + 1;
+    rails.push({ x, z, u, v, h });
+    cord(
+      decor,
+      0x904039,
+      [
+        [x, h, z],
+        [(x + u) / 2, 4.7, (z + v) / 2],
+        [u, 1, v],
+      ],
+      0.055,
+    );
+    for (let [a, b] of [
+      [x, z],
+      [u, v],
+    ]) {
+      box(decor, wood, a, 0.65, b, 0.18, 1.3, 0.18);
+      ring(decor, gold, a, 1.18, b, 0.38, 0.085);
+    }
+  }
+  for (let [x, z] of [
+    [-26, 3],
+    [7, 7],
+    [13, 21],
+    [-9, -22],
+    [23, -21],
+    [22, -6],
+    [-21, 24],
+    [4, -25],
+    [-15, -6],
+  ]) {
+    for (let j = 0; j < 2; j++) {
+      let a = group(decor, x + j * 1.49, 0, z + j * 0.54);
+      a.rotation.z = j * 0.23;
+      for (let k = 0; k < 8; k++) {
+        let b = ring(
+          a,
+          colors[Math.abs(x + j) % 6],
+          0,
+          0.43 + k * 0.153,
+          0,
+          0.49,
+          0.11,
+        );
+        b.rotation.x = pi / 2;
+      }
+      for (let k of [0.25, 1.67]) {
+        let b = mesh(
+          a,
+          new T.CylinderGeometry(0.76, 0.76, 0.19, 20),
+          0xe9a455,
+          0,
+          k,
+          0,
+        );
+      }
+    }
+  }
+  for (let i = 0; i < 42; i++) {
+    let x = 11 + ((i * 17.53) % 16),
+      z = -27 + ((i * 9.39) % 16);
+    let a = group(decor, x, 0, z);
+    a.rotation.z = Math.sin(i) * 0.27;
+    box(a, 0x38906a, 0, 0.48, 0, 0.061, 0.99, 0.061);
+    flower(a, 0, 1, 0, 0.19);
+  }
+  for (let i = 0; i < 3; i++) {
+    let b = group(decor, -25, 0, -1 + i * 3);
+    box(b, colors[i], 0, 1.6, 0, 1.72, 3.2, 1.6, 0.38);
+    box(b, cream, 0, 1.3, 0, 1.74, 1.25, 1.62, 0.24);
+    flower(b, 0, 1.29, 0.82, 0.29);
+    box(b, 0x643a80, 0, 3.28, 0, 1, 0.43, 1);
+  }
+  batch(decor);
+  buddy = batch(sock(world));
+  buddy.scale.setScalar(0.85);
+}
+function travel(dt) {
+  if (riding) {
+    let a = riding;
+    a.t = Math.min(1, a.t + dt * 0.43);
+    let t = a.t;
+    P.set(
+      a.x + (a.u - a.x) * t,
+      ground(a.x, a.z) + 3.6 * Math.sin(pi * t),
+      a.z + (a.v - a.z) * t,
+    );
+    if (t >= 1) {
+      riding = null;
+      P.y = 0.05;
+    }
+    vy = 0;
+    hero.position.copy(P);
+    hero.rotation.y = Math.atan2(a.u - a.x, a.v - a.z);
+    return true;
+  }
+  if (s.step >= 12 && world.visible) {
+    buddy.visible = true;
+    if (buddy.position.distanceTo(P) > 2.4) buddy.position.lerp(P, dt * 2.7);
+    buddy.position.y =
+      ground(buddy.position.x, buddy.position.z) +
+      0.12 * Math.abs(Math.sin(time * 8));
+    buddy.rotation.y = Math.atan2(
+      P.x - buddy.position.x,
+      P.z - buddy.position.z,
+    );
+  } else buddy.visible = false;
+  return false;
+}
+function radar() {
+  let el = $("radar"),
+    ctx = el.getContext("2d");
+  ctx.clearRect(0, 0, 180, 180);
+  ctx.save();
+  ctx.translate(90, 90);
+  ctx.rotate(angle);
+  function dot(x, z, c, r) {
+    ctx.beginPath();
+    ctx.arc((x - P.x) * 3.3, (z - P.z) * 3.3, r, 0, tau);
+    ctx.fillStyle = c;
+    ctx.fill();
+  }
+  if (world.visible) {
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) {
+        ctx.fillStyle = "#ffefd322";
+        ctx.fillRect(
+          (18 * i - P.x - 7) * 3.3,
+          (18 * j - P.z - 7) * 3.3,
+          46,
+          46,
+        );
+      }
+    for (let a of stars)
+      if (a.visible) dot(a.position.x, a.position.z, "#ffd262", 3.3);
+    for (let f of foes) if (f.a.visible) dot(f.x, f.z, "#fa5379", 6);
+    for (let a of rails) dot(a.x, a.z, "#68eacb", 5);
+  }
+  dot(...missions[s.step].slice(0, 2), "#ff94cb", 8);
+  ctx.restore();
+  ctx.beginPath();
+  ctx.moveTo(90, 77);
+  ctx.lineTo(99, 101);
+  ctx.lineTo(90, 97);
+  ctx.lineTo(81, 101);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+}
+let drum = null;
+function beginSpin() {
+  play();
+  let room = new T.Scene(),
+    roller = group(room, 0, 4, 0),
+    obstacles = [];
+  room.background = new T.Color(0x58418f);
+  room.fog = new T.Fog(0x9b85dd, 8, 36);
+  let light = new T.DirectionalLight(0xffefd8, 2.1);
+  light.position.set(-5, 9, 3);
+  room.add(light, new T.HemisphereLight(0xffe6ed, 0x8977ef, 2));
+  let shell = new T.CylinderGeometry(5, 5, 45, 36, 1, true);
+  mesh(
+    roller,
+    shell,
+    new T.MeshStandardMaterial({
+      color: 0x84b7c8,
+      side: T.DoubleSide,
+      metalness: 0.22,
+    }),
+    0,
+    0,
+    -13,
+  ).rotation.x = pi / 2;
+  for (let i = 0; i < 16; i++) {
+    let a = (i * tau) / 16;
+    box(
+      roller,
+      i % 4 ? 0x467c9e : 0xffe5a5,
+      4.9 * Math.sin(a),
+      4.9 * Math.cos(a),
+      -13,
+      0.26,
+      0.18,
+      43,
+    );
+  }
+  for (let i = 0; i < 14; i++)
+    ring(roller, 0xb6dfef, 0, 0, 6 - i * 3, 4.91, 0.094);
+  batch(roller);
+  box(room, 0x88befc, 0, -0.24, -13, 6.65, 0.43, 44);
+  for (let x of [-3, -1, 1, 3]) box(room, 0xffdbff, x, 0, -13, 0.07, 0.07, 44);
+  let body = batch(sock(room));
+  body.rotation.y = pi;
+  for (let i = 0; i < 12; i++) {
+    let a = group(room, 0, 0, -12 - i * 10);
+    let safe = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1][i];
+    for (let x = -1; x <= 1; x++) {
+      if (x === safe) {
+        ring(a, gold, x * 2, 1, 0, 0.49, 0.09);
+        continue;
+      }
+      box(a, "#dd4581", x * 2, 0.55, 0, 1.81, 1.12, 1.2, 0.27);
+      box(a, cream, x * 2, 0.59, 0, 1.83, 0.15, 1.23);
+    }
+    obstacles.push({ a: batch(a), safe, passed: false });
+  }
+  drum = { room, roller, obstacles, body, t: 0, x: 0, y: 0, miss: 0 };
+  vy = jumps = 0;
+  $("radar").hidden = $("book").hidden = $("prompt").hidden = true;
+  $("boss").textContent = "";
+  document
+    .querySelectorAll("[data-a]:not([data-a=jump])")
+    .forEach((b) => (b.hidden = true));
+}
+function spinFrame(dt) {
+  let d = drum;
+  d.t += dt;
+  d.roller.rotation.z = d.t * 1.35;
+  let steer =
+    (keys.ArrowRight || keys.KeyD ? 1 : 0) -
+    (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
+    axis[0] +
+    (pad?.axes[0] || 0);
+  d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
+  vy -= 21 * dt;
+  d.y = Math.max(0, d.y + vy * dt);
+  if (d.y === 0) jumps = vy = 0;
+  d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
+  d.body.rotation.z = steer * 0.12;
+  let distance = d.t * 7;
+  for (let [i, o] of d.obstacles.entries()) {
+    let z = distance - 12 - i * 10;
+    o.a.position.z = z;
+    o.a.visible = z > -32 && z < 2;
+    if (!o.passed && z >= -0.24) {
+      o.passed = true;
+      if (Math.abs(o.safe * 2 - d.x) > 0.95 && d.y < 1.07) {
+        d.miss++;
+        vibrate();
+        sound("swish");
+      } else sound("magic");
+    }
+  }
+  $("quest").innerHTML = "<b>Le tambour infernal</b><br>Évite les blocs roses";
+  $("guide").textContent = Math.round(clamp(distance / 126, 0, 1) * 100) + " %";
+  $("life").textContent = "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !";
+  $("tip").textContent =
+    touch && !lastPad
+      ? ""
+      : lastPad
+        ? "Stick gauche • Bouger　 A / ✕ • Saut"
+        : "← → • Bouger　 Espace • Saut";
+  cam.position.set(d.x * 0.51, 3.55, cam.aspect < 0.8 ? 8 : 6);
+  cam.lookAt(d.x * 0.4, 1, -2);
+  r.render(d.room, cam);
+  if (d.miss >= 5 || distance >= 126) {
+    drum = null;
+    vy = jumps = 0;
+    $("radar").hidden = $("book").hidden = false;
+    document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));
+    let finish = () => say("Bernadette", missions[5][4], next);
+    if (d.miss >= 5)
+      panel(
+        "Quel essorage !",
+        "<p>Aligne-toi avec les anneaux dorés ou saute par-dessus les blocs.</p>",
+        [
+          ["Réessayer", beginSpin],
+          ["Mode histoire", finish],
+        ],
+        finish,
+      );
+    else finish();
+  }
+}

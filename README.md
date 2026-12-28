@@ -1,0 +1,26 @@
+# L’Affaire Berte la chaussette
+
+[**Télécharger le jeu Android 1.0 (APK, 14 Mo)**](https://github.com/rochlaurentprive-bit/Berte-la-chaussette/releases/download/v1.0/Berte-1.0.apk)
+
+![Micheline mène l’enquête](assets/menu.png)
+
+Jeu d’enquête et de plateforme 3D en français. L’application Android affiche la version Three.js embarquée via Android System WebView. Le jeu et les pistes audio sont inclus dans le paquet. Aucune permission Internet n’est demandée.
+
+## Installation Android
+
+Ouvrir Berte-1.0.apk sur un appareil Android 8 ou plus récent avec prise en charge WebGL 2, OpenGL ES 3 et Android System WebView à jour. Le jeu utilise le mode paysage et les commandes tactiles. Les boutons d’une manette USB ou Bluetooth sont traduits en commandes du jeu. Les sauvegardes sont stockées dans l’application et disparaissent à sa désinstallation.
+
+## Compilation
+
+Prérequis : Node.js 22+, npm, JDK 17 ou 21, Android SDK Platform 35, Build Tools 35.0.0, Bash, zip et OpenSSL. Définir ANDROID_HOME sur le répertoire du SDK.
+
+    npm ci
+    bash android/build.sh
+
+La compilation crée Berte.html puis Berte-1.0.apk à la racine. Au premier lancement du script, une clé privée est générée dans android/private avec un mot de passe aléatoire. Conserver ces deux fichiers en sécurité, hors du dépôt. Les versions suivantes doivent utiliser la même clé et un versionCode supérieur pour pouvoir mettre à jour une installation existante. Une autre compilation à partir des sources seules génère sa propre signature.
+
+## Tests
+
+Le script node android/test.cjs extrait le jeu de l’APK et lance Chromium avec une fenêtre tactile en paysage. Il vérifie le démarrage, le saut, les événements de la manette simulée, la pause et la sauvegarde. Il nécessite Chromium dans /usr/bin/chromium et unzip. Il ne teste pas l’installation sur un appareil Android.
+
+Voir aussi [le guide du jeu](LISEZ-MOI.md) et [les crédits](credits.txt).

@@ -1,0 +1,45 @@
+# L’Affaire Berte la chaussette
+
+## Jouer
+
+Ouvrir Berte.html dans un navigateur récent avec WebGL 2 et accélération graphique. Les images, le moteur, les polices et les neuf pistes audio sont intégrés. Pour jouer sur téléphone, utiliser de préférence le mode paysage et un navigateur qui autorise les jeux HTML locaux, ou servir le fichier en HTTPS. Une visionneuse de pièces jointes peut bloquer le JavaScript.
+
+La sauvegarde automatique utilise le stockage local du navigateur. Conserver le même navigateur et le même emplacement pour la retrouver. Certains navigateurs restreignent ce stockage sur les fichiers locaux. La lecture vocale, désactivée par défaut, dépend des voix proposées par le système et peut nécessiter Internet. Les textes français restent toujours affichés.
+
+## Commandes
+
+| Action | Clavier et souris | Manette standard |
+|---|---|---|
+| Marcher | ZQSD, WASD ou flèches | Stick gauche |
+| Courir | Maj | L3 maintenu |
+| Caméra | Faire glisser | Stick droit |
+| Saut et double saut | Espace | A / Croix |
+| Parler ou examiner | E | X / Carré |
+| Frapper à moins de 4 m | F ou clic | RT / R2 |
+| Bouclier | R ou clic droit | LT / L2 |
+| Esquiver | Ctrl gauche | B / Rond |
+| Carnet | M ou I | Y / Triangle |
+| Pause | Échap | Menu / Options |
+| Choisir dans un menu | Flèches et Entrée | Croix directionnelle et A / Croix |
+
+Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra.
+
+## Quelques pistes
+
+- Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Sauter avant de franchir le bord d’une pile.
+- Sur la mini-carte, les points jaunes représentent les boutons, les rouges les gardiens et les verts les départs de tyrolienne.
+- Le carnet permet de choisir un pouvoir après deux, quatre et six boutons. Une visite à José au centre de la maison débloque des couleurs après six boutons.
+- Dans le tambour, viser les anneaux ou sauter. Après cinq chocs, le mode histoire permet de poursuivre.
+- Après les retrouvailles, l’exploration continue avec les deux sœurs.
+
+## Reconstruction et tests
+
+Avec Node.js 22 ou ultérieur, lancer npm ci puis node build.cjs. Le fichier Berte.html sera produit à la racine du dossier.
+
+Pour reproduire les tests, servir le dossier de travail sur le port local 8123. Les scripts Playwright utilisent Chromium à /usr/bin/chromium et écrivent leurs captures dans /tmp. Adapter ces chemins aux autres systèmes.
+
+- node check.cjs teste le démarrage et le clavier.
+- node mobile.cjs teste les interactions tactiles, le chargement des pistes et la reprise.
+- node path-test.cjs teste la succession des étapes avec une manette simulée. Il déplace directement le personnage entre les lieux, simule les interactions, le combat et la course dans le tambour. Ce test ne valide pas les trajets complets ni un modèle de manette physique.
+
+Les licences des polices et du moteur figurent dans credits.txt.

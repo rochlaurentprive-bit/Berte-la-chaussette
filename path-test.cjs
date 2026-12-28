@@ -1,0 +1,63 @@
+const fs = require("fs"),
+  { chromium } = require("playwright");
+(async () => {
+  let browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  let page = await browser.newPage({ viewport: { width: 720, height: 480 } });
+  let errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  let src =
+    fs.readFileSync("game.js", "utf8") +
+    `
+window.testRun=()=>{
+ let fake={axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
+ Object.defineProperty(navigator,'getGamepads',{value:()=>[fake]})
+ function press(i){fake.buttons[i].pressed=true;gamepad();fake.buttons[i].pressed=false;gamepad()}
+ function check(a,desc){if(!a)throw Error(desc+' '+mode+' '+s.step+' '+focus)}
+ press(0);press(0);press(0);check(mode==='play','start')
+ press(9);check(mode==='menu','pause');press(1)
+ fake.axes[1]=-1;for(let i=0;i<45;i++){move(1/60);hud()}fake.axes[1]=0
+ check(focus==='main','stick');press(2);press(0);press(0)
+ check(s.step===1,'first')
+ press(0);check(vy>0,'jump');press(6);check(spell>0,'spell')
+ for(let j=1;j<=11;j++){
+ let [x,z]=missions[j];P.set(x,ground(x,z),z+(j===4?3:.3));vy=0;move(.01);hud()
+ if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}
+ else press(2)
+ if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
+ for(let i=0;i<5&&mode==='talk';i++)press(0)
+ if(j===5){check(drum,'drum');let render=r.render;r.render=()=>{};for(let t=0;t<1200&&drum;t++){let o=drum.obstacles.find(o=>!o.passed);fake.axes[0]=o?clamp(o.safe*2-drum.x,-1,1):0;spinFrame(1/60)}fake.axes[0]=0;r.render=render;check(mode==='talk','spin finished');press(0)}
+ check(s.step===j+1,'mission '+j)
+ }
+ check(s.won.includes(0),'kraken');press(0);press(3);check(mode==='menu','book');press(1)
+ return [mode,JSON.parse(localStorage.berteSave),Object.keys(buf)]
+}`;
+  let js = require("esbuild").buildSync({
+    stdin: { contents: src, resolveDir: process.cwd() },
+    bundle: true,
+    write: false,
+    minify: true,
+  }).outputFiles[0].text;
+  await page.route("**/Berte.html", (route) => {
+    let body = fs.readFileSync("Berte.html", "utf8");
+    body =
+      body.slice(0, body.indexOf("};", body.indexOf("const sounds=")) + 2) +
+      js +
+      "</script></body></html>";
+    return route.fulfill({ contentType: "text/html", body });
+  });
+  await page.goto("http://127.0.0.1:8123/Berte.html");
+  console.log(await page.evaluate(() => window.testRun()), errors);
+  await page.waitForTimeout(1000);
+  console.log(errors);
+  await browser.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
