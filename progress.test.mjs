@@ -238,3 +238,22 @@ for (const hz of [20, 24, 30, 45, 60, 90, 120, 144]) {
     assert.deepEqual(restoreProgress(save).spin.motion, motion);
   }
 }
+
+for (const recharge of [2, 3]) {
+  for (const spell of [0.1, recharge, recharge + 1.75, recharge + 2]) {
+    const fight = { ...fighting.fight, recharge, spell, inv: 0.25 };
+    assert.deepEqual(read({ ...fighting, fight }).fight, fight);
+  }
+}
+for (const bad of [
+  { recharge: 1, spell: 3, inv: 2 },
+  { recharge: 2, spell: 5, inv: -1 },
+  { recharge: 3, spell: "4", inv: "1" },
+  { spell: 1 },
+  { recharge: 2, spell: -1 },
+]) {
+  assert.deepEqual(
+    read({ ...fighting, fight: { ...fighting.fight, ...bad } }).fight,
+    fighting.fight,
+  );
+}

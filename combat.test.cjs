@@ -24,6 +24,7 @@ const assert = require("node:assert/strict");
         contents:
           fs.readFileSync("game.js", "utf8") +
           `
+import {restoreProgress} from "./progress.mjs";
 window.checkCombat=(gallery)=>{
  const entries=new Map();
  storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
@@ -198,10 +199,15 @@ window.checkCombat=(gallery)=>{
    s={step:4,pos:[f.x,.05,f.z+(f.id===3?-3:3)],coins:[],won:[]};
    place();play();combat(.01);
    f.hp-=2;health=2;f.timer=.01;combat(.02);
+   recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;
    rememberPosition();
    check(s.fight?.id===f.id,"identité du gardien "+f.id);
+   s=restoreProgress(JSON.stringify(s));
+   spell=inv=0;recharge=3;
    place();resumeEncounter(f);
    $("panel").querySelector("button").click();
+   check(inv===.21&&spell===(f.id%2?1.5:4.25)&&shieldTime()===(f.id%2?0:1.25),"bouclier restauré "+f.id);
+   spell=inv=0;
    check(health===2 && f.hp===f.max-2 && stageBoss===f,"reprise "+f.id);
    check(!shots.length&&!pendingVolley&&f.timer>=1,"temps de réaction "+f.id);
    if(f.id>=2){

@@ -47,6 +47,13 @@ const { chromium } = require("playwright"),
       page.waitForFunction((openBook) => {
         if (!document.querySelector("#boss").textContent.includes("portée"))
           return false;
+        if (openBook) {
+          berteKey(6, true, 14);
+          berteKey(6, false, 14);
+          const defense = JSON.parse(localStorage.berteSave).fight;
+          if (defense?.spell !== 5 || defense.recharge !== 3)
+            throw Error("Bouclier non enregistré");
+        }
         berteKey(7, true, 14);
         berteKey(7, false, 14);
         // Contrôler l’écriture avant toute autre cause de sauvegarde.
@@ -68,9 +75,11 @@ const { chromium } = require("playwright"),
     await start();
     assert.match(await page.innerText("h2"), /Kraken/);
     assert.match(await page.innerText("#panel"), /4 \/ 5/);
+    assert.match(await page.innerText("#panel"), /Bouclier actif · 2 s/);
     await tap("Reprendre le combat");
     await stopAfterHit();
     assert.equal((await read()).fight.hp, 3);
+    assert.ok((await read()).fight.spell > 3);
     await start();
     await tap("Se replier au placard");
     const saved = await read();

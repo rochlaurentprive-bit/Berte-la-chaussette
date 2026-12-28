@@ -95,6 +95,8 @@ function rememberPosition() {
     dist(stageBoss.x, stageBoss.z) <= 5.8
   ) {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
+    if (spell > 0) Object.assign(s.fight, { spell, recharge });
+    if (inv > 0) s.fight.inv = inv;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
@@ -2412,10 +2414,24 @@ function start() {
   opening(play);
 }
 function resumeEncounter(f) {
-  const { hearts, hp, phase = 0 } = s.fight;
+  const {
+    hearts,
+    hp,
+    phase = 0,
+    spell: savedSpell,
+    recharge: savedRecharge,
+  } = s.fight;
+  const shieldInfo = !savedSpell
+    ? "Bouclier prêt"
+    : savedSpell > savedRecharge
+      ? "Bouclier actif · " + Math.ceil(savedSpell - savedRecharge) + " s"
+      : "Bouclier prêt dans " + Math.ceil(savedSpell) + " s";
   function resume() {
     // Une nouvelle annonce laisse le temps de se repérer, sans tir en vol.
     health = hearts;
+    spell = s.fight.spell ?? 0;
+    recharge = s.fight.recharge ?? 3;
+    inv = s.fight.inv ?? 0;
     f.hp = hp;
     combat(0);
     f.turn = phase;
@@ -2439,6 +2455,8 @@ function resumeEncounter(f) {
       hp +
       " / " +
       f.max +
+      "<br>" +
+      shieldInfo +
       "</p><p>" +
       warningFor(f.id, phase) +
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
@@ -4743,6 +4761,7 @@ function act(k) {
   if (k === "spell" && spell <= 0) {
     recharge = s.power === 1 ? 2 : 3;
     spell = recharge + 2;
+    if (stageBoss && !duel) saveCheckpoint();
     sound("magic");
     burst(P);
   }

@@ -629,3 +629,7 @@ Quatre touches diagonales dédiées sont reconnues et transmises en une seule fo
 ## 28 décembre · Arrivée tardive de la voix locale
 
 La page des réglages réagit à la disponibilité de la voix française sans exiger de toucher le curseur à nouveau. Lecture différée unique, notifications répétées et annulation en quittant vérifiées en simulation. Migration de la page extraite de l’APK 1.0 réussie. Parcours jusqu’au retour à la maison validé à 20, 30, 60 et 90 Hz et sprint à 12/12. Rendu dans les limites des tests avec 92 appels dans la maison, 48 au lagon et 40 en duel. Aucun APK intermédiaire généré.
+
+## 28 décembre · Protection à la reprise
+
+Le bouclier est enregistré dès son activation en campagne. Sa durée, son temps de recharge et la protection après un coup survivent à la fermeture. Le panneau de reprise indique le délai restant. Contrôle des valeurs corrompues, des cinq combats, des revanches et de deux reprises contre le Kraken en simulation hors ligne.
