@@ -769,3 +769,7 @@ Après les retrouvailles, le téléphone rejoue sur le plateau un message inédi
 ## 28 décembre · Gardiens au premier plan
 
 Hors combat, un gardien situé entre la caméra et l’une des sœurs peut s’effacer visuellement. Sa présence logique est conservée et le début du combat le réaffiche immédiatement. Vérifications de la couronne de face, de côté, en hauteur et devant Berte, des 1 944 orientations et des budgets de rendu réussies.
+
+## 28 décembre · Bobine de la Reine des mites
+
+Pendant la recharge du bouclier, la salve de quatre mites offre une bobine bleue au centre. La ramasser sans impact rétablit immédiatement le bouclier disponible et enregistre ce gain en campagne. Huit scénarios à 20, 30, 60 et 120 Hz, cinq revanches et quatre combats facultatifs avec rechargement validés. Capture tactile à 860 × 404, un maillage pour la bobine.

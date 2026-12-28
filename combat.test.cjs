@@ -185,6 +185,29 @@ window.checkCombat=(gallery)=>{
    check(cues.filter(c=>c.name==="clog" && c.volume===.52).length===1,"choc unique");
    P.set(0,.05,19);combat(dt);
  }
+ // La bobine ne récompense que le passage central sans impact.
+ for(const hz of [20,30,60,120])for(const test of ["centre","écart","impact","saut","protégé","presque prêt","sortie","trois"]){
+   const f=foes[2],dt=1/hz;
+   P.set(f.x,.05,f.z+4);combat(dt);f.turn=test==="trois"?0:1;
+   f.timer=.001;spell=test==="protégé"?5:test==="presque prêt"?.25:2;recharge=3;
+   inv=1;cues.length=0;combat(dt);
+   hud();
+   const offered=!["trois","protégé","presque prêt"].includes(test);
+   check($("boss").textContent.includes("Bobine")===offered,"signal bobine "+test);
+   if(offered)check(silk.children.length===1 && $("boss").textContent.includes("Recharge"),"bobine fusionnée");
+   if(test==="écart")P.x+=2.6;
+   if(test==="impact")P.x+=1.5;
+   if(test==="saut")P.y=2;
+   if(test==="sortie")P.set(0,.05,19);
+   for(let i=0;i<hz;i++)combat(dt);
+   const won=test==="centre";
+   check((spell===0)===won,"bobine "+[test,hz,spell]);
+   check(cues.filter(c=>c.name==="ring"&&c.volume===.62).length===Number(won),"son bobine");
+   if(won)check(!loadGame(storage).fight.spell,"recharge perdue");
+   if(test==="impact"||test==="sortie")check(!silk.visible,"bobine persistante");
+   P.set(0,.05,19);combat(dt);check(!silk.visible,"nettoyage bobine");
+ }
+ inv=spell=0;
  // Deux rayons passent à la même distance, une seule réponse sonore.
  for(const hz of [20,60,120]){
    P.set(royal.x,.05,royal.z-3);combat(.01);

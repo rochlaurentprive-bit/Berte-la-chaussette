@@ -17,7 +17,7 @@ export const guardians = [
   },
   {
     warning: "Évite l’éventail !",
-    tip: "La reine lance trois mites puis quatre. Décale-toi pour éviter celle du milieu. Au tour suivant, recule et passe au centre.",
+    tip: "Trois mites ? Décale-toi ! Quatre ? Recule et attrape la bobine bleue au centre pour recharger ton bouclier.",
     period: 1.9,
     color: 0xf783db,
     victory:

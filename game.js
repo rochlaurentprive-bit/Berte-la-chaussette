@@ -5714,7 +5714,46 @@ function endWarning() {
   pendingVolley = null;
   if (warningMarks) warningMarks.visible = false;
 }
+// Entre les deux mites centrales, la bobine suit la bissectrice de la salve.
+let silk;
+function launchSilk(volley) {
+  if (!silk) {
+    const model = group(scene);
+    for (const y of [-0.23, 0.23])
+      ball(model, cream, 0, y, 0, 0.24, 0.055, 0.24);
+    for (let i = -3; i <= 3; i++)
+      ball(model, i % 2 ? 0x00bfdf : 0x66fafa, 0, i * 0.058, 0, 0.193, 0.065, 0.193);
+    ring(model, 0x6cffff, 0, 0, 0, 0.42, 0.031);
+    silk = batch(model);
+  }
+  silk.volley = volley;
+  silk.visible = true;
+}
+function updateSilk(f) {
+  if (!silk?.visible) return;
+  const v = silk.volley;
+  const t = guardians[2].period - f.timer;
+  const reach = t * v.specs[0].speed;
+  const x = f.x + reach * Math.sin(v.direction);
+  const z = f.z + reach * Math.cos(v.direction);
+  if (v.touched || reach > 6.5 || blocked(x, z) || spell <= 0) {
+    silk.visible = false;
+    return;
+  }
+  silk.position.set(x, 0.84, z);
+  silk.quaternion.copy(cam.quaternion);
+  silk.rotateZ(4 * t);
+  silk.scale.setScalar(clamp(reach / 2.5, 0, 1));
+  if (reach < 2.5 || shieldTime() > 0 || P.y > 1.22 || dist(x, z) > 0.64)
+    return;
+  silk.visible = false;
+  spell = 0;
+  burst(silk.position);
+  sound("ring", stereoPan(P, silk.position, angle), 0.62);
+  if (!duel) saveCheckpoint();
+}
 function clearAttacks() {
+  if (silk) silk.visible = false;
   foamStrike = false;
   shieldPulse = 0;
   endWarning();
@@ -5782,6 +5821,8 @@ function fireVolley(f) {
   if (!pendingVolley) prepareWarning(f);
   const volleyState = pendingVolley;
   const { direction, specs } = volleyState;
+  if (f.id === 2 && specs.length === 4 && spell > 2.5 / specs[0].speed && !shieldTime())
+    launchSilk(volleyState);
   f.turn++;
   endWarning();
   for (const spec of specs) {
@@ -5914,7 +5955,7 @@ function combat(dt) {
         hit = range < radius && P.y < 1.22;
         // Attendre que le projectile s’éloigne. Un impact ou une parade
         // de la même salve garde la priorité sur le souffle.
-        if (hit) a.volley.resolved = true;
+        if (hit) a.volley.touched = a.volley.resolved = true;
         else if (!a.volley.resolved && flight > 0) {
           if (a.approaching && range > a.range) {
             const clearance = a.range - radius;
@@ -5975,6 +6016,7 @@ function combat(dt) {
       return;
     }
   }
+  if (f.id === 2) updateSilk(f);
   if (flyby && !flyby.shot.volley.resolved) {
     const { shot, clearance } = flyby;
     shot.volley.resolved = true;
@@ -6384,6 +6426,7 @@ function hud() {
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
     const warning = timer < 0.75;
+    const bonus = id === 2 && silk?.visible;
     // Le décompte suit la simulation. Une pause ou une image lente ne le décale pas.
     if (warning) {
       const level = String(Math.ceil(24 * clamp(timer / 0.75, 0, 1)) / 24);
@@ -6391,16 +6434,18 @@ function hud() {
       if (style.getPropertyValue("--warning") !== level)
         style.setProperty("--warning", level);
     }
-    const action = dist(x, z) >= meleeRange
-      ? "Approche-toi"
-      : foamStrike ? "Frappe +1" : "À portée";
+    const action = bonus
+      ? "Recharge"
+      : dist(x, z) >= meleeRange
+        ? "Approche-toi"
+        : foamStrike ? "Frappe +1" : "À portée";
     label(
       "boss",
       (warning
         ? "<strong>" + warningFor(id, stageBoss.turn) + "</strong>"
         : id === 1 && timer > guardians[id].period
           ? "Tuyau bouché !"
-          : name) +
+          : bonus ? "Bobine au centre !" : name) +
         "<br><span>" +
         "♥".repeat(hp) +
         "</span> · " +
