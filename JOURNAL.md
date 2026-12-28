@@ -533,3 +533,7 @@ Correction des chevauchements entre la vie, les alertes de combat, le joystick e
 ## 28 décembre · La couronne de Tahiti
 
 Douze anneaux débloquent une couronne de fleurs pour Berte et quatre répliques inédites sur Téléplacard. Un seul maillage partagé entre le sprint et la maison. Rendu inspecté et essais réussis pour la sauvegarde du record, la collection, les 15 contournements et les 12 trajets en duo.
+
+## 28 décembre · Trois personnages à l’image
+
+La caméra compare 26 angles par réplique et garde les sœurs visibles. Albert se tourne vers la caméra sans changer de place. Contrôle visuel et tests de 16 directions d’approche, de la stabilité entre deux répliques et de 1 944 positions de caméra réussis.

@@ -5643,10 +5643,13 @@ function positionCamera(aim, yaw, distance, elevation) {
     aim.z + dz * horizontal,
   );
   if (!world.visible) return;
-  // Protéger aussi la ligne de vue du partenaire ou du gardien, sans
-  // masquer le décor des entretiens qui ont leur propre mise en scène.
+  // Protéger aussi Berte pendant les entretiens à trois.
   const partner =
-    mode === "play" ? (stageBoss?.a ?? (buddy.visible ? buddy : null)) : null;
+    mode === "play"
+      ? (stageBoss?.a ?? (buddy.visible ? buddy : null))
+      : mode === "talk" && buddy.visible
+        ? buddy
+        : null;
   const primary = sightLength(sight, P);
   const secondary = partner ? sightLength(secondSight, partner.position) : 0;
   for (const { object, hide, reveal } of furniture) {
@@ -5717,6 +5720,39 @@ function updateCombatView(dt, aim) {
   aim.add(combatOffset);
   return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
 }
+// Choisir une vue de trois quarts où les trois silhouettes se détachent.
+// Le calcul se fait une fois par réplique, sans déplacer les personnages.
+let conversationYaw;
+function trioYaw(x, z, heading) {
+  let best = heading,
+    score = -Infinity;
+  const bx = buddy.position.x - x,
+    bz = buddy.position.z - z;
+  for (const side of [1, -1]) {
+    for (let i = 0; i <= 12; i++) {
+      const offset = 0.84 + i * 0.12;
+      const yaw = heading + side * offset;
+      const dx = Math.cos(yaw),
+        dz = -Math.sin(yaw);
+      const m = (P.x - x) * dx + (P.z - z) * dz;
+      const b = bx * dx + bz * dz;
+      const separation = Math.min(Math.abs(m), Math.abs(b), Math.abs(b - m));
+      // À écart comparable, mettre Berte au premier plan.
+      const depth =
+        (buddy.position.x - P.x) * Math.sin(yaw) +
+        (buddy.position.z - P.z) * Math.cos(yaw);
+      const quality =
+        Math.min(separation, 1.45) -
+        Math.abs(offset - 1.5) * 0.3 +
+        0.09 * clamp(depth, -1, 1);
+      if (quality > score) {
+        score = quality;
+        best = yaw;
+      }
+    }
+  }
+  return best;
+}
 function draw(dt) {
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
@@ -5753,15 +5789,9 @@ function draw(dt) {
     aim.x = (aim.x + x) / 2;
     aim.z = (aim.z + z) / 2;
     const heading = Math.atan2(P.x - x, P.z - z);
-    // Filmer depuis le côté opposé à Berte pour garder les trois visages à l’écran.
-    const side =
-      buddy.visible &&
-      (buddy.position.x - P.x) * Math.cos(heading) -
-        (buddy.position.z - P.z) * Math.sin(heading) >
-        0
-        ? -1
-        : 1;
-    a = heading + side * (buddy.visible ? 0.82 : 1.49);
+    if (buddy.visible && !dialogueSpace)
+      conversationYaw = trioYaw(x, z, heading);
+    a = buddy.visible ? conversationYaw : heading + 1.49;
     if (buddy.visible)
       buddy.rotation.y = Math.atan2(x - buddy.position.x, z - buddy.position.z);
     if (focus && dist(x, z) > 0.05)
@@ -5840,6 +5870,16 @@ function draw(dt) {
   for (let i in actors) {
     let ob = actors[i];
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
+  }
+  if (talk && buddy.visible && focus?.lines && focus.mission !== 3) {
+    // Le témoin se tourne légèrement vers la caméra de Téléplacard.
+    const witness = actors[focus.mission];
+    const toward = Math.atan2(
+      cam.position.x - witness.position.x,
+      cam.position.z - witness.position.z,
+    );
+    const delta = toward - witness.rotation.y;
+    witness.rotation.y += 0.55 * Math.atan2(Math.sin(delta), Math.cos(delta));
   }
   companion.rotation.y = Math.atan2(P.x, P.z);
   timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);

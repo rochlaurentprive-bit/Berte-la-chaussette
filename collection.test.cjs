@@ -79,6 +79,23 @@ window.checkCollection=()=>{
    if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée");
  }
  const albert=neighbours.find(n=>n.mission===0);
+ const drawScene=r.render;
+ r.render=()=>cam.updateMatrixWorld();
+ for(let i=0;i<16;i++){
+   const a=i*pi/8;
+   const [x,z]=albert.at;
+   P.set(x+2*Math.sin(a),.05,z+2*Math.cos(a));
+   hero.position.copy(P);
+   buddy.position.set(P.x+1.7*Math.cos(a),.05,P.z-1.7*Math.sin(a));
+   hud();act("use");draw(dt);
+   if(Math.cos(Math.atan2(cam.position.x-x,cam.position.z-z)-actors[0].rotation.y)<.3)throw Error("Albert de dos");
+   const screen=[actors[0],hero,buddy].map(person=>person.position.clone().add(new V(0,1.25,0)).project(cam).x).sort((a,b)=>a-b);
+   if(screen[0]<-.92 || screen[2]>.92 || screen[1]-screen[0]<.10 || screen[2]-screen[1]<.10)throw Error("Silhouettes "+i+" "+screen);
+   const view=cam.position.clone();menuBack();draw(dt);
+   if(Math.abs(Math.atan2(cam.position.x-(x+P.x)/2,cam.position.z-(z+P.z)/2)-Math.atan2(view.x-(x+P.x)/2,view.z-(z+P.z)/2))>.001)throw Error("Changement de côté");
+   play();
+ }
+ r.render=drawScene;
  if(!albert.lines()[0][1].includes("caddie"))throw Error("Souvenir du caddie");
  s.medals=[0,1,2,3,4];
  if(!albert.lines()[4][1].includes("cinq étoiles"))throw Error("Réaction aux étoiles");
