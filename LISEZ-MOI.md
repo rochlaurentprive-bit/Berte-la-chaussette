@@ -31,7 +31,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Sauter avant de franchir le bord d’une pile.
 - Sur la mini-carte, les points jaunes représentent les boutons, les rouges les gardiens et les verts les départs de tyrolienne.
 - Le carnet permet de choisir un pouvoir après deux, quatre et six boutons. Une visite à José au centre de la maison débloque des couleurs après six boutons.
-- Dans le tambour, touche la piste dorée ou utilise la croix pour changer de piste. Tu peux aussi diriger Micheline au joystick ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.
+- Dans le tambour, glisse horizontalement pour changer de piste ou vers le haut pour sauter. La piste dorée reste tactile. La croix et L1/R1 déplacent aussi Micheline d’une piste. Tu peux aussi diriger Micheline au joystick ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.
 - Après les retrouvailles, l’exploration continue avec les deux sœurs.
 
 ## Nouveautés de la branche Android 1.1
@@ -93,7 +93,7 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 
 ## Le sprint de Berte sur la branche Android 1.1
 
-Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée ou donne une impulsion sur la croix par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
+Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée, glisse horizontalement ou donne une impulsion sur la croix ou L1/R1 par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
 
 Un saut au-dessus d’un bloc évite le choc mais ne donne aucun point. Après cinq chocs, la tentative se termine. Seul le meilleur score d’une course terminée est conservé. Avec 12 anneaux sur 12, Berte porte sa couronne de fleurs dans la maison. Retrouve le Bac à linge pour une interview spéciale.
 

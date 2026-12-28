@@ -45,7 +45,22 @@ window.verifyRace=()=>{
  r.render=()=>{};
  const saved=()=>JSON.parse(localStorage.berteSave);
  const enter=()=>{book();choose("Défis de Téléplacard");choose("sprint de Berte");choose("Lancer le sprint")};
+ const view=$("view");
+ view.setPointerCapture=()=>{};
+ const swipe=(dx,dy=0)=>{
+   const point=(x,y)=>({pointerId:20,pointerType:"touch",clientX:200+x,clientY:160+y});
+   view.onpointerdown(point(0,0));
+   view.onpointermove(point(dx*.6,dy*.6));
+   view.onpointermove(point(dx,dy));
+   view.onpointerup(point(dx,dy));
+ };
+ const homeYaw=angle,homePitch=pitch;
  const steer=(lane,touch)=>{
+   if(touch==="swipe"){
+     const delta=lane-(drum.target??Math.round(drum.x/2));
+     for(let i=0;i<Math.abs(delta);i++)swipe(100*Math.sign(delta));
+     return;
+   }
    if(touch){
      laneButtons[lane+1].dispatchEvent(new PointerEvent("pointerdown",{pointerId:3,pointerType:"touch",bubbles:true}));
    }else{
@@ -64,6 +79,10 @@ window.verifyRace=()=>{
  act("jump");act("jump");
  check(jumps===0&&vy===0,"double saut consommé avant le départ");
  for(let n=0;n<31;n++)spinFrame(1/20);
+ swipe(12,5);swipe(0,90);swipe(-75,-74);
+ check(drum.target===null&&jumps===0,"geste ambigu");
+ swipe(3,-100);check(jumps===1,"saut tactile");
+ check(angle===homeYaw&&pitch===homePitch,"caméra modifiée");
  drum.x=-2;
  const send=(x,hat)=>berteAxes([x,0,0,0,hat,0,0,0,0,0],9);
  send(1,1);
@@ -109,7 +128,7 @@ window.verifyRace=()=>{
  check(saved().bestRings===undefined,"défaite récompensée");
  choose("Réessayer");
  const durations=[];
- for(const [hz,touch] of [[20,true],[30,false],[60,true],[60,null]]){
+ for(const [hz,touch] of [[20,true],[30,false],[60,true],[60,null],[30,"swipe"]]){
     durations.push(run(hz,touch,true));
     check($("panel").textContent.includes("12 / 12"),"score "+hz);
     check(loadGame(storage).bestRings===12,"record perdu");
@@ -126,9 +145,13 @@ window.verifyRace=()=>{
  choose("Retour à la maison");
  const head=buddy.userData.tiare;
  s=loadGame(storage);place();dressBerte(buddy);
+ check(angle===homeYaw && pitch===homePitch,"vue perdue au retour");
  check(head===buddy.userData.tiare && head.visible,"couronne perdue au retour");
  delete s.bestRings;place();
  check(!head.visible,"couronne conservée sur une autre partie");
+ delete view.setPointerCapture;
+ play();hud();startRace();drum.ready=0;spinFrame(.016);
+ window.readGesture=()=>[angle,pitch,drum.target,jumps];
  r.render=render;
  return {durations,bestRings};
 };
@@ -147,6 +170,27 @@ window.verifyRace=()=>{
     await page.route(url, (r) => r.fulfill({ contentType: "text/html", body }));
     await page.goto(url);
     console.log(await page.evaluate(() => verifyRace()));
+    const session = await page.context().newCDPSession(page);
+    const read = () => page.evaluate(() => readGesture());
+    const [yaw, pitch] = await read();
+    const contact = (type, x, y) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x == null ? [] : [{ x, y }],
+      });
+    await contact("touchStart", 280, 140);
+    await contact("touchMove", 296, 140);
+    await contact("touchCancel");
+    assert.deepEqual(await read(), [yaw, pitch, null, 0]);
+    await contact("touchStart", 280, 140);
+    await contact("touchMove", 338, 140);
+    await contact("touchMove", 396, 140);
+    await contact("touchEnd");
+    assert.deepEqual(await read(), [yaw, pitch, 1, 0]);
+    await contact("touchStart", 280, 140);
+    await contact("touchMove", 280, 60);
+    await contact("touchEnd");
+    assert.deepEqual(await read(), [yaw, pitch, 1, 1]);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

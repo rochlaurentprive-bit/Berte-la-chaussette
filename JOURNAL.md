@@ -585,3 +585,7 @@ La gravité utilise la vitesse moyenne de chaque image dans la maison et le tamb
 ## 28 décembre · Écoute de la voix
 
 Un réglage de volume déclenche une seule phrase de Micheline une fois le curseur stabilisé, avec atténuation des autres pistes. Seules les voix françaises déclarées locales sont utilisées. Vérification avec synthèse simulée, volume à 60 %, arrêt à zéro, refus de la voix distante et décodage des neuf fichiers locaux réussis. La disponibilité de la voix dépend de la WebView et du téléphone.
+
+## 28 décembre · Gestes dans le tambour
+
+Un glissement horizontal change de piste et un geste vers le haut fait sauter, sans tourner la caméra de la maison. Sprint terminé avec 12 anneaux par gestes, boutons tactiles, croix et boutons d’épaule. Annulation et glissements vérifiés via les événements tactiles de Chromium. Essorage, commandes mixtes, migration depuis la page 1.0, récupération, 135 configurations tactiles et 13 formats de menus validés en simulation.

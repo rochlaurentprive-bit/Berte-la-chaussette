@@ -3698,7 +3698,7 @@ function puzzle() {
   if (count === 3)
     return say(
       "Bernadette",
-      "Vise les anneaux ou saute par-dessus les blocs roses ! Au tactile, appuie sur la piste dorée. À la manette, utilise le stick ou la croix.",
+      "Vise les anneaux ou saute par-dessus les blocs roses ! Touche la piste dorée ou glisse sur l’écran. Glisse vers le haut pour sauter. À la manette, utilise le stick ou la croix.",
       beginSpin,
       "Entrer dans le tambour",
     );
@@ -4941,8 +4941,7 @@ function gamepad() {
       audioStart();
       if (mode === "play") {
         if (drum && (i === 14 || i === 15)) {
-          const from = drum.target ?? Math.round(drum.x / 2);
-          drum.target = clamp(from + (i === 14 ? -1 : 1), -1, 1);
+          shiftLane(i === 14 ? -1 : 1);
         }
         if ((i === 4 || i === 5) && !drum && !riding && now[4] !== now[5])
           stepCamera(i === 4 ? 1 : -1);
@@ -4992,6 +4991,23 @@ function vibrate() {
     })
     .catch(() => {});
 }
+function shiftLane(delta) {
+  const from = drum.target ?? Math.round(drum.x / 2);
+  drum.target = clamp(from + delta, -1, 1);
+}
+// Le tambour a une caméra fixe. Un geste y commande une seule action
+// sans modifier le point de vue que le joueur retrouvera dans la maison.
+function swipeDrum(e) {
+  if (drag.consumed || mode !== "play" || drag.kind !== "touch") return;
+  const dx = e.clientX - drag.startX,
+    dy = e.clientY - drag.startY;
+  const limit = clamp(innerHeight * 0.105, 28, 48);
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < limit) return;
+  if (Math.abs(dx) > Math.abs(dy) * 1.35) shiftLane(Math.sign(dx));
+  else if (-dy > Math.abs(dx) * 1.35) act("jump");
+  else return;
+  drag.consumed = true;
+}
 let drag = null;
 $("view").onpointerdown = (e) => {
   if (drag) return;
@@ -4999,6 +5015,7 @@ $("view").onpointerdown = (e) => {
     x: e.clientX,
     y: e.clientY,
     button: e.button,
+    kind: e.pointerType,
     id: e.pointerId,
     startX: e.clientX,
     startY: e.clientY,
@@ -5009,6 +5026,7 @@ $("view").onpointerdown = (e) => {
 };
 $("view").onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
+  if (drum) return swipeDrum(e);
   let dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4)
@@ -5027,6 +5045,11 @@ $("view").onlostpointercapture = $("view").onpointercancel = (e) => {
 };
 $("view").onpointerup = (e) => {
   if (drag?.id !== e.pointerId) return;
+  if (drum) {
+    swipeDrum(e);
+    drag = null;
+    return;
+  }
   if (
     !drag.moved &&
     Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4
@@ -6840,7 +6863,7 @@ function spinFeedback(d, distance) {
 function raceRules() {
   panel(
     "Le sprint de Berte",
-    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Saute pour éviter les blocs. Douze anneaux et Berte gagne une couronne de fleurs de Tahiti !</p>",
+    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Glisse à gauche ou à droite pour changer de piste, vers le haut pour sauter. Douze anneaux et Berte gagne une couronne de fleurs de Tahiti !</p>",
     [
       ["Lancer le sprint", startRace],
       ["Retour aux défis", rematches],
