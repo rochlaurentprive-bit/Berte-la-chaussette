@@ -749,3 +749,7 @@ Deux pastilles sur Saut indiquent les impulsions restantes en exploration et dan
 ## 28 décembre · Rendu mobile
 
 La caméra et l’éclairage réutilisent leurs vecteurs et couleurs. Les 42 bulles ne recalculent que leur hauteur. Comparaison des 126 matrices à trois instants, du ciel, du brouillard et du soleil réussie. 92 appels de rendu à la maison, 48 au lagon, 40 en duel. Les 1 944 vues et le parcours de 20 à 90 Hz jusqu’au retour de Tahiti passent dans Chromium. Aucun gain de fréquence mesuré sur appareil.
+
+## 28 décembre · Conflit pendant un nouvel essai
+
+Un test reproduit un score local de 9/12 en attente puis un 12/12 enregistré ailleurs. Le nouvel essai conserve le 12/12, avertit et retire le bouton d’écriture. Les cinq revanches, la collecte des 24 boutons, les quatre gardiens facultatifs avec rechargement et la sortie d’une revanche interrompue passent dans Chromium.

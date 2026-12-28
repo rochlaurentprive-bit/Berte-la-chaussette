@@ -77,6 +77,17 @@ window.checkDuel=()=>{
  check(resumed.gift==="chemise" && resumed.timi && resumed.power===3,"Souvenirs");
  s.side=false;book();click("Changer de tenue");check(s.costume===0,"Retour rose");
  click("Changer de tenue");check(s.costume===4,"Tenues de José encore verrouillées");
+ // Entre l’échec et le nouvel essai, une autre fenêtre a terminé un sprint.
+ const disk=storage;
+ storage=null;
+ raceResult(9,true);
+ check($("panel").querySelector("[role=alert]"),"alerte quota avant conflit");
+ const other=JSON.stringify({...resumed,bestRings:12});
+ entries.set("berteSave",other);
+ storage=disk;click("Réessayer la sauvegarde");
+ check(entries.get("berteSave")===other,"record externe remplacé");
+ check($("panel").querySelector("[role=alert]")?.textContent.includes("ailleurs"),"conflit masqué");
+ check(!$("panel").textContent.includes("Réessayer la sauvegarde"),"écriture encore proposée");
  return resumed.medals;
 
 }`,
