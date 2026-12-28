@@ -169,3 +169,9 @@ Tests du pont Android, des entrées et des quatre gardiens réussis, y compris f
 Un appui sur R3, C, la flèche de distance ou l’encart du gardien tourne la caméra vers le prochain segment du trajet ou l’adversaire. Rotation de 360 ms par le chemin le plus court. La caméra manuelle et la pause ont priorité. Une ancienne affectation de C est conservée.
 
 Tests réussis des entrées, du chargement des touches, des 1 944 cadrages près des murs et des 18 mises en page Android.
+
+## 28 décembre · Albert retrouve les jumelles
+
+Albert revient au placard après le retour de Tahiti. Il reparle du caddie de Timéo et de sa ceinture. La fin du dialogue change après les cinq étoiles. Pour les entretiens à trois, le cadrage tient compte de la position de Berte et elle regarde son interlocuteur.
+
+La suite de 19 tests a réussi après le recentrage. Pendant l’ajout d’Albert, le test d’animation a détecté une confusion entre les coordonnées des personnages et la méthode at des chaînes de texte. Corrigé. Parcours jusqu’à l’étape 12, collecte, entretiens, animations, rendu, tyroliennes et page Android vérifiés. Le nouveau test Android ouvre une revanche à la manette, simule la veille puis recharge la page. Position extérieure, 24 boutons, cinq victoires et souvenirs conservés sans étoile indue. Testé sous Chromium. Empreinte de l’APK 1.0 inchangée.

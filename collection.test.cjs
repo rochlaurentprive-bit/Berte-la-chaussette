@@ -55,16 +55,31 @@ window.checkCollection=()=>{
  play();
  const before=JSON.stringify(s);
  for(const neighbour of neighbours){
-   const [x,z]=missions[neighbour.mission];
+   const [x,z]=neighbour.at??missions[neighbour.mission];
+   const actor=actors[neighbour.mission];
+   if(neighbour.mission===0 && (!actor.visible||actor.position.x!==x||actor.position.z!==z||blocked(x,z)||ground(x,z)>.1))throw Error("Position Albert");
    P.set(x,ground(x,z+1.6),z+1.6);hud();
    if(focus!==neighbour||$("prompt").hidden)throw Error("Témoin hors de portée "+neighbour.label);
+   if(neighbour.mission===0){hero.position.copy(P);positionTwin();pitch=1.15;}
    act("use");
+   if(neighbour.mission===0){
+     draw(dt);
+     const faces=[actor,hero,buddy].map(person=>person.position.clone().add(new V(0,1.3,0)).project(cam));
+     if(faces.some(v=>Math.abs(v.x)>.92||v.y<-.12||v.y>.92))throw Error("Cadrage "+JSON.stringify(faces));
+     if(Math.cos(buddy.rotation.y-Math.atan2(x-buddy.position.x,z-buddy.position.z))<.99)throw Error("Regard de Berte");
+     pitch=.38;
+   }
    for(const [speaker,line] of neighbour.lines()){
      if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
      menuBack();
    }
    if(mode!=="play"||JSON.stringify(s)!==before)throw Error("Progression modifiée");
  }
+ const albert=neighbours.find(n=>n.mission===0);
+ if(!albert.lines()[0][1].includes("caddie"))throw Error("Souvenir du caddie");
+ s.medals=[0,1,2,3,4];
+ if(!albert.lines()[4][1].includes("cinq étoiles"))throw Error("Réaction aux étoiles");
+ delete s.medals;
  const reporter=neighbours.find(n=>n.mission===6);
  for(const gift of ["lunettes","chemise"]){
    s.gift=gift;

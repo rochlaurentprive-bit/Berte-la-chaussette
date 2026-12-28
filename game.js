@@ -1509,7 +1509,8 @@ function contactShadows() {
       for (let i = 0; i < 18; i++)
         patch(patches, 20 * Math.sin(i * 2.4), 20 * Math.cos(i * 2.4), 4, 3.1);
     else {
-      for (const i of [0, 1, 6, 7, 8]) {
+      for (const i of [0, 11]) patch(actors[i], 0, 0, 2.6, 1.8);
+      for (const i of [1, 6, 7, 8]) {
         const pos = actors[i].position;
         patch(patches, pos.x, pos.z, 2.6, 1.8);
       }
@@ -1768,7 +1769,7 @@ function place() {
   let island = [9, 10].includes(s.step);
   world.visible = !island;
   ocean.visible = island;
-  actors[0].visible = s.step < 11;
+  placeAlbert();
   showGift();
   actors[11].visible = s.step === 11;
   buddy.visible = s.step >= 12;
@@ -1899,6 +1900,7 @@ function next() {
     showGift();
     positionTwin();
     actors[11].visible = false;
+    placeAlbert();
     buddy.visible = true;
   }
   if (s.step === 4) foes[0].a.visible = true;
@@ -2011,7 +2013,45 @@ function witness() {
 }
 
 // Témoins encore présents dans la maison une fois les jumelles réunies.
+const albertAtHome = [-3.8, 14];
+function placeAlbert() {
+  actors[0].visible = s.step !== 11;
+  const [x, z] = s.step === 12 ? albertAtHome : missions[0];
+  actors[0].position.set(x, 0, z);
+}
 const neighbours = [
+  {
+    mission: 0,
+    at: albertAtHome,
+    label: "Albert",
+    lines: () => [
+      [
+        "Albert",
+        "Berte ! Tu te souviens de notre première rencontre dans le caddie ?",
+      ],
+      [
+        "Berte",
+        "Timéo nous avait choisis ensemble. Toi, tu avais déjà les deux jambes par-dessus bord !",
+      ],
+      [
+        "Micheline",
+        "Et pendant que je cherchais ma sœur, monsieur me disait de ne pas m’en faire…",
+      ],
+      ["Albert", "Tu m’as répondu « Parle dans la ceinture » !"],
+      [
+        "Berte",
+        s.medals?.length === 5
+          ? "Et maintenant, cinq étoiles ! Albert, tu as une poche pour les ranger ?"
+          : "Tu sais, Albert, moi aussi j’avais peur. Alors dans la valise, je me suis glissée dans une poche. Ça me rappelait le caddie.",
+      ],
+      [
+        "Albert",
+        s.medals?.length === 5
+          ? "Deux ! Mais cette fois, on vérifie les poches avant de partir."
+          : "La prochaine fois, on met nos trois noms sur l’étiquette.",
+      ],
+    ],
+  },
   {
     mission: 1,
     label: "Le témoin",
@@ -3473,8 +3513,8 @@ function hud() {
     focus = timi;
   if (!focus && s.step === 12 && world.visible && !stageBoss)
     focus =
-      neighbours.find(({ mission }) => {
-        const [x, z] = missions[mission];
+      neighbours.find(({ mission, at }) => {
+        const [x, z] = at ?? missions[mission];
         return dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15;
       }) ?? null;
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
@@ -3631,8 +3671,8 @@ function draw(dt) {
   const speaker =
     focus === "jose"
       ? [0, 0]
-      : focus === timi
-        ? timi.at
+      : Array.isArray(focus?.at)
+        ? focus.at
         : missions[focus?.mission ?? s.step];
   let aim = P.clone();
   aim.y += talk ? 1 : 1.04;
@@ -3651,18 +3691,30 @@ function draw(dt) {
     let [x, z] = speaker;
     aim.x = (aim.x + x) / 2;
     aim.z = (aim.z + z) / 2;
-    a = Math.atan2(P.x - x, P.z - z) + 1.16;
+    const heading = Math.atan2(P.x - x, P.z - z);
+    // Filmer depuis le côté opposé à Berte pour garder les trois visages à l’écran.
+    const side =
+      buddy.visible &&
+      (buddy.position.x - P.x) * Math.cos(heading) -
+        (buddy.position.z - P.z) * Math.sin(heading) >
+        0
+        ? -1
+        : 1;
+    a = heading + side * (buddy.visible ? 0.82 : 1.16);
+    if (buddy.visible)
+      buddy.rotation.y = Math.atan2(x - buddy.position.x, z - buddy.position.z);
     if (focus && dist(x, z) > 0.05)
       hero.rotation.y = Math.atan2(x - P.x, z - P.z);
   }
   if (talk && !(s.step === 0 && P.z > 17)) {
-    aim.y -= 0.53;
-    distance = 6.1;
+    aim.y -= buddy.visible ? 0.78 : 0.53;
+    distance = buddy.visible ? 6.8 : 6.1;
   }
   animateHero(dt, talk);
   if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
   let elevation = updateCombatView(dt, aim);
+  if (talk && buddy.visible) elevation = 0.32;
   const inspecting = talk && focus === "main" && (s.step === 2 || s.step === 7);
   if (inspecting) {
     const clue = actors[s.step];

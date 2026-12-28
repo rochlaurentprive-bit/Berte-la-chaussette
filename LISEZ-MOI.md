@@ -40,7 +40,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
 - À Tahiti, choisir un souvenir pour José puis aller le voir après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Après les 24 boutons, le fil indique les gardiens restants.
-- En exploration libre, retourne voir Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
+- En exploration libre, retourne voir Albert au placard, Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
 - Si la manette active est déconnectée, reprendre la partie au tactile dans le menu de pause.
 
 ## Reconstruction et tests
@@ -55,7 +55,7 @@ Pour la suite complète de la branche, lancer npm test. Les deux scripts indépe
 - node route.test.mjs vérifie les détours du fil rose autour des obstacles.
 - node collection.test.cjs suit le fil rose au stick simulé pour ramasser les 24 boutons après les retrouvailles et obtenir les tenues de José.
 - node twins.test.cjs vérifie les détours de Berte, les tyroliennes et les points de reprise.
-- node android/guardians.test.cjs enchaîne les quatre gardiens facultatifs et recharge la page après chaque victoire.
+- node android/guardians.test.cjs enchaîne les quatre gardiens facultatifs et recharge la page après chaque victoire. Il simule ensuite une mise en veille pendant une revanche suivie d’un rechargement.
 - node combat.test.cjs --galerie vérifie les cinq gardiens puis produit leur portrait de groupe dans /tmp/gardiens-berte.jpg.
 
 Les licences des polices et du moteur figurent dans credits.txt.
@@ -66,6 +66,6 @@ La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde l
 
 ## Défis de Téléplacard
 
-Après les retrouvailles à Tahiti, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.
+Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.
 
 Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les cinq victoires et la sauvegarde de la tenue.

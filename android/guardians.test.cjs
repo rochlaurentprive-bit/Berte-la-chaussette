@@ -30,6 +30,17 @@ const assert = require("node:assert/strict");
       fs.readFileSync("android/bridge.js", "utf8") +
       `
  window.sounds={};
+ window.interruptDuel=()=>{
+   const press=i=>{berteKey(i,true,3);berteKey(i,false,3)};
+   press(3);
+   const challenges=[...$("panel").querySelectorAll("button")].find(b=>b.textContent.includes("Défis"));
+   if(!challenges)throw Error("Défis absents");
+   challenges.focus();press(0);press(13);press(0);
+   if(!duel||health!==1||!arena.visible)throw Error("Défi à la manette");
+   berteSleep();
+   if(mode!=="menu"||!$("panel").textContent.includes("Quitter le défi"))throw Error("Veille en défi");
+   return JSON.parse(localStorage.berteSave);
+ };
  window.runBattle=(index)=>{
    init();play();hud();
    const hz=index%2?30:60,dt=1/hz;
@@ -103,6 +114,15 @@ const assert = require("node:assert/strict");
       assert.deepEqual(result.checkpoint, result.position);
       previous = result.position;
     }
+    const paused = await page.evaluate(() => window.interruptDuel());
+    assert.deepEqual(paused.pos, previous);
+    assert.equal(paused.won.length, 5);
+    assert.equal(paused.medals, undefined);
+    await page.reload();
+    const resumed = await page.evaluate(() => window.runBattle(4));
+    assert.deepEqual(resumed.initial, previous);
+    assert.match(resumed.complete, /Tout trouvé/);
+    console.log("Défi interrompu et reprise hors arène validés");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
