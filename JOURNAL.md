@@ -789,3 +789,7 @@ Trois essais de récupération de la carte après quota simulent une autre fenê
 ## 28 décembre · Déverrouillage du stockage et croix directionnelle
 
 Le jeu redemande le stockage Android après un refus au démarrage. Si la copie devient illisible à la confirmation, la reprise propose de recharger et préserve les deux emplacements. Le test de récupération hors ligne retrouve la carte postale et les lunettes après déverrouillage. Les directions opposées ne déplacent plus les menus et arrêtent la répétition du volume. Test manette simulée et sept suites Node réussis.
+
+## 28 décembre · Palmiers et bacs du jardin
+
+Les cinq troncs et les bacs bloquent les déplacements. Le guidage, la carte et Berte utilisent les mêmes obstacles. Dix reprises à l’intérieur des obstacles repositionnent Micheline à moins de deux mètres. Caméra, 52 départs des jumelles, 12 trajets sur câble et parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz validés sous Chromium.

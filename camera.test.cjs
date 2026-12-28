@@ -52,6 +52,15 @@ window.checkCamera=()=>{
    P.set(x,.05,z);safeSpawn()
    check(!blocked(P.x,P.z),"invalid corrected spawn")
  }
+ for(const x of [13,15.5,18,20.5,23]){
+   for(const z of [-24,-25]){
+     check(blocked(x,z),"tronc ou bac traversable");
+     P.set(x,.05,z);safeSpawn();
+     check(!blocked(P.x,P.z)&&dist(x,z)<2,"reprise au jardin");
+     check(routeObstacles().some(w=>x>w.left&&x<w.right&&z>w.top&&z<w.bottom),"guidage jardin");
+   }
+   check(!blocked(x,-27)&&!blocked(x,-23),"passages jardin");
+ }
  P.set(4,.05,24);keys={KeyD:true}
  for(let i=0;i<30;i++)move(1/60)
  check(P.x>5 && P.x<=5.1,"shelf collision "+P.x)

@@ -790,12 +790,15 @@ const beachPalms = Array.from({ length: 18 }, (_, i) => {
   const a = i === 0 ? 0.17 : i * 2.4;
   return [20 * Math.sin(a), 20 * Math.cos(a)];
 });
-const beachWalls = beachPalms.map(([x, z]) => ({
-  left: x - 0.7,
-  right: x + 1.03,
-  top: z - 0.7,
-  bottom: z + 0.7,
-}));
+function palmWall(x, z) {
+  return {
+    left: x - 0.7,
+    right: x + 1.03,
+    top: z - 0.7,
+    bottom: z + 0.7,
+  };
+}
+const beachWalls = beachPalms.map(([x, z]) => palmWall(x, z));
 const furniture = [],
   twinWalls = [];
 const bodyMargin = 0.4;
@@ -1251,10 +1254,13 @@ function scenery() {
         box(b, 0xf5b978, t * 0.53, 0, 0.16, 0.17, 0.74, 0.18);
     }
   }
+  // Les cinq bacs sont jointifs à l’échelle de Micheline.
+  twinWalls.push({ left: 11.4, right: 24.6, top: -25.9, bottom: -24.1 });
   for (let i = -2; i <= 2; i++) {
     let x = 18 + i * 2.5;
     box(base, 0x87563f, x, 1.6, -25, 2.4, 3.2, 1);
     tree(world, x, -24);
+    twinWalls.push(palmWall(x, -24));
   }
   for (let [x, z] of [
     [-25, 17],
@@ -6302,11 +6308,11 @@ const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
 import { crosses, planRoute } from "./route.mjs";
 function routeObstacles() {
   const obstacles = world.visible
-    ? furniture.map(({ box: { min, max } }) => ({
-        left: min.x - 0.52,
-        right: max.x + 0.52,
-        top: min.z - 0.52,
-        bottom: max.z + 0.52,
+    ? twinWalls.map((w) => ({
+        left: w.left - 0.12,
+        right: w.right + 0.12,
+        top: w.top - 0.12,
+        bottom: w.bottom + 0.12,
       }))
     : [...beachWalls];
   for (const f of floor)
