@@ -541,3 +541,7 @@ La caméra compare 26 angles par réplique et garde les sœurs visibles. Albert 
 ## 28 décembre · Retour près des témoins
 
 Berte cherche un emplacement libre près de Micheline au chargement et à la descente du câble. Vérification de 47 points de départ près des six témoins, de la collecte, des détours et des trajets en duo.
+
+## 28 décembre · Cadence des gardiens
+
+Les projectiles avancent uniquement du temps réellement écoulé depuis le tir. Chaque salve garde sa date prévue. Tests de 150 salves des cinq gardiens à 20, 24, 30, 60 et 90 Hz, duels, parcours des quatre combats facultatifs et retour après interruption réussis.

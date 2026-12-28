@@ -180,6 +180,29 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01);rememberPosition();
    check(!s.fight,"sortie de zone "+f.id);
  }
+ // Les salves conservent la même horloge, même quand la cadence
+ // ne divise ni la période de tir ni les 1,15 s de préparation.
+ for(const f of foes){
+   for(const hz of [20,24,30,60,90]){
+     s={step:4,coins:[],won:[]};place();play();
+     P.set(f.x,2,f.z+(f.id===3?-3:3));
+     const period=guardians[f.id].period;
+     let volleys=0;
+     for(let n=1;n<=Math.ceil((1.15+5*period)*hz);n++){
+       combat(1/hz);
+       if(f.turn===volleys)continue;
+       const elapsed=n/hz-1.15-volleys*period;
+       check(elapsed>=-1e-8 && elapsed<1/hz+1e-8,"dérive salve "+[f.id,hz,n,elapsed]);
+       check(shots.length>0,"salve absente");
+       for(const shot of shots){
+         const flight=f.id===0?(shot.radius-.7)/shot.spec.speed:shot.elapsed;
+         check(Math.abs(flight-elapsed)<1e-8,"avance du tir "+[f.id,hz,flight,elapsed]);
+       }
+       volleys++;
+     }
+     check(volleys===6,"six salves "+[f.id,hz,volleys]);
+   }
+ }
  if(!gallery)return {counts};
  const studio=new T.Scene();
  studio.background=new T.Color(0x96c1ce);

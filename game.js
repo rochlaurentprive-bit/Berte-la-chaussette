@@ -5121,21 +5121,26 @@ function combat(dt) {
     f.a.rotation.y = pendingVolley.direction;
     if (f.id === 1) showSuction(f, charge);
   }
-  if (f.timer <= 0) {
+  // Un tir émis entre deux images ne se déplace que pendant le temps
+  // restant. Reporter ce décalage sur la prochaine salve évite la dérive.
+  const existing = shots.length;
+  const elapsed = clamp(-f.timer, 0, dt);
+  if (f.timer <= 1e-9) {
     fireVolley(f);
-    f.timer = guardians[f.id].period;
+    f.timer = guardians[f.id].period - elapsed;
   }
   for (let i = shots.length - 1; i >= 0; i--) {
     const a = shots[i],
       spec = a.spec;
-    a.life -= dt;
+    const flight = i < existing ? dt : elapsed;
+    a.life -= flight;
     let hit = false;
     if (spec.kind === "wave") {
-      a.radius += spec.speed * dt;
+      a.radius += spec.speed * flight;
       a.scale.set(a.radius, a.radius, 1);
       hit = Math.abs(dist(f.x, f.z) - a.radius) < 0.46 && P.y < 0.57;
     } else {
-      a.elapsed += dt;
+      a.elapsed += flight;
       const tangent = trajectory(a.position, f, a.heading, spec, a.elapsed);
       const roll =
         f.id === 2
