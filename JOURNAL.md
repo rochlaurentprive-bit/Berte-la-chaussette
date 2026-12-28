@@ -841,3 +841,7 @@ Douze piles de serviettes et six tiroirs à poignées garnissent les deux étag�
 ## 28 décembre · Le flash de 6 h 30
 
 Après « Et hier soir ? », une question facultative revient sur Timi, trois ans avant la disparition. Les réponses de Micheline sont enregistrées avant affichage et l’accueil indique le flash en cours. Trois rechargements hors ligne ont retrouvé la bonne réplique. Le premier départ enregistre la position, la relecture dans le carnet laisse la partie intacte. Sept suites Node et parcours à quatre fréquences validés.
+
+## 28 décembre · Frôlements dans le casque
+
+Le souffle d’un tir suit sa trajectoire de part et d’autre du passage, courbes comprises. La position stéréo évolue pendant le même effet, sans doubler le son. Mesure des deux canaux par rendu audio hors ligne à 48 kHz dans les deux sens, huit passages de profil de 20 à 120 Hz, neuf fichiers décodés et sept suites Node validés. Migration 1.0 vérifiée sur la page précédente.

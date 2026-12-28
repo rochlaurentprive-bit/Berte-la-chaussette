@@ -242,7 +242,7 @@ function openAudio() {
   }
   ac.resume().catch(() => {});
 }
-function sound(k, pan = 0, volume = 1) {
+function sound(k, pan = 0, volume = 1, endPan = pan) {
   if (!ac || document.hidden) return;
   playCue(
     ac,
@@ -253,6 +253,7 @@ function sound(k, pan = 0, volume = 1) {
     pan,
     (volume * cfg.fx) / 65,
     0.96 + Math.random() * 0.08,
+    endPan,
   );
 }
 function mix() {
@@ -6246,7 +6247,13 @@ function combat(dt, dashMoved = false) {
   if (flyby && !flyby.shot.volley.resolved) {
     const { shot, clearance } = flyby;
     shot.volley.resolved = true;
-    sound("flyby", stereoPan(P, shot.position, angle), 0.32 - 0.25 * clearance);
+    // Échantillonner la trajectoire autour du passage, y compris les boucles.
+    // Web Audio interpole les deux positions sans dépendre du débit d’images.
+    const { heading, spec, elapsed } = shot;
+    trajectory(cuePoint, f, heading, spec, Math.max(0, elapsed - 0.12));
+    const entry = stereoPan(P, cuePoint, angle);
+    trajectory(cuePoint, f, heading, spec, elapsed + 0.09);
+    sound("flyby", entry, 0.32 - 0.25 * clearance, stereoPan(P, cuePoint, angle));
   }
 }
 let cameraTurn = null;

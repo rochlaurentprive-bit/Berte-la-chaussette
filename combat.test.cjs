@@ -45,7 +45,7 @@ window.checkCombat=(gallery)=>{
  act("dash");check(inv===.32,"protection de base");
  dash=inv=0;
  const counts=[];const projectiles=new Set()
- const cues=[];sound=(name,pan,volume)=>cues.push({name,pan,volume})
+ const cues=[];sound=(name,pan,volume,endPan)=>cues.push({name,pan,volume,endPan})
  let triangles=0;
  const silhouettes=new Set();
  for(const {a} of foes){
@@ -165,6 +165,18 @@ window.checkCombat=(gallery)=>{
    else check(!sounds.length,"frôlement parasite "+[hz,offset]);
    P.set(0,.05,19);combat(.01);
  }
+ // De profil, un bouton passe d’une oreille à l’autre sans second départ.
+ for(const hz of [20,30,60,120])for(const side of [-1,1]){
+   const f=foes[1];
+   angle=side*Math.PI/2;P.set(f.x,.05,f.z+4);combat(.01);
+   f.timer=.001;spell=5;recharge=3;combat(.01);
+   P.x+=1.1;cues.length=0;
+   for(let n=0;n<hz;n++)combat(1/hz);
+   const pass=cues.filter(c=>c.name==="flyby");
+   check(pass.length===1&&pass[0].pan*side>0&&pass[0].endPan*side<0,"stéréo "+[hz,side]);
+   P.set(0,.05,19);combat(.01);
+ }
+ angle=0;
  // Un bouton renvoyé repart dans le tuyau, même si le bouclier expire.
  for(const hz of [20,30,60,120]){
    const f=foes[1],dt=1/hz;

@@ -17,6 +17,13 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 import {cues} from "./audio-mix.mjs";
+window.crossing=async(direction)=>{
+ const ctx=new OfflineAudioContext(2,12000,48000);
+ playCue(ctx,buf,ctx.destination,null,"flyby",-direction,1,1,direction);
+ const audio=await ctx.startRendering();
+ const energy=(channel,a,b)=>audio.getChannelData(channel).slice(a,b).reduce((n,x)=>n+x*x,0);
+ return [energy(0,0,3200)-energy(1,0,3200),energy(0,6400,9400)-energy(1,6400,9400)];
+};
 window.renderCues=async()=>{
  const stats={};
  for(const [name,[track,start,length,rate]] of Object.entries(cues)){
@@ -92,6 +99,10 @@ window.audioCheck=()=>{
     await p.goto("https://appassets.androidplatform.net/index.html");
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
+    for (const direction of [-1, 1]) {
+      const [entry, exit] = await p.evaluate(d => window.crossing(d), direction);
+      assert.ok(entry * direction > 0 && exit * direction < 0, "Trajet stéréo " + [direction, entry, exit]);
+    }
     const effects = await p.evaluate(() => window.renderCues());
     for (const [name, { onset, peak, pan, tail }] of Object.entries(effects)) {
       assert.ok(onset >= 0 && onset < 120, name + " retard " + onset);

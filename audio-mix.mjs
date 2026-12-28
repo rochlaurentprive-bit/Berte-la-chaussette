@@ -157,6 +157,7 @@ export function playCue(
   pan,
   level,
   variation = 1,
+  endPan = pan,
 ) {
   const [track, start, length, speed] = cues[name];
   const buffer = buffers[track];
@@ -170,7 +171,9 @@ export function playCue(
   const end = now + span / rate;
   source.buffer = buffer;
   source.playbackRate.value = rate;
-  stereo.pan.value = Math.max(-1, Math.min(1, pan));
+  stereo.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
+  if (endPan !== pan)
+    stereo.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, endPan)), end);
   gain.gain.setValueAtTime(0, now);
   gain.gain.linearRampToValueAtTime(level, now + 0.002);
   gain.gain.setValueAtTime(level, end - 0.026);
