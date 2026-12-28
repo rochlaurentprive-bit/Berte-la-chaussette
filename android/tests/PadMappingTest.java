@@ -17,6 +17,11 @@ public final class PadMappingTest {
   }
   check(PadMapping.button(0x201,23) == 0);
   check(PadMapping.button(0x201,4) == -1);
+  for (int i=0;i<4;i++) {
+   check(PadMapping.button(0x201,268+i)==18+i);
+   check(PadMapping.button(0x401,268+i)==18+i);
+   check(PadMapping.button(0x101,268+i)==-1);
+  }
   int[] classic = {0,1,11,14,15,16,17,18,22,23};
   int[] alternate = {0,1,12,13,15,16,17,18,22,23};
   check(Arrays.equals(PadMapping.axes(true,true,true,true), classic));
@@ -34,6 +39,6 @@ public final class PadMappingTest {
     check(PadMapping.stick(sign * .31f, invalid) == sign * .31f);
   }
   check(PadMapping.stick(Float.NaN, .25f) == 0f);
-  System.out.println("16 boutons, croix dédiée, 2 dispositions, bornes et zones mortes validés");
+  System.out.println("16 boutons, 4 diagonales, croix dédiée, 2 dispositions, bornes et zones mortes validés");
  }
 }

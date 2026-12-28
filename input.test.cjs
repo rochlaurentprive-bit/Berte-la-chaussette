@@ -41,7 +41,11 @@ window.checkInputs=()=>{
  if(padAxis(0)!==1||padAxis(1)!==0)throw Error("Dérive perpendiculaire à la croix");
  send(0,0,0,0);window.berteKey(12,true,17);move(dt);
  if(P.z>=origin.z)throw Error("Croix verticale");
- window.berteKey(12,false,17);window.berteReset();
+ window.berteKey(12,false,17);
+ const diagonalStart=P.clone();
+ window.berteKey(20,true,17);move(dt);window.berteKey(20,false,17);
+ if(P.x<=diagonalStart.x||P.z>=diagonalStart.z||Math.abs(P.distanceTo(diagonalStart)-walkSpeed*dt)>1e-6)throw Error("Vitesse en diagonale");
+ window.berteReset();
  if(mode!=="play")throw Error("Réinitialisation");
  hud();
  const view=$("view");

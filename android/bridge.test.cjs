@@ -94,6 +94,25 @@ for (const [pressure, expected] of [
 }
 assert.equal(pressed(14), true);
 axes(neutral, 3);
+for (const [i, y, x] of [
+  [18, 12, 14],
+  [19, 13, 14],
+  [20, 12, 15],
+  [21, 13, 15],
+]) {
+  key(i, true, 3);
+  assert.deepEqual([12, 13, 14, 15].filter(pressed), [y, x]);
+  axes(neutral, 3);
+  key(x, true, 3);
+  key(i, false, 3);
+  assert.deepEqual([12, 13, 14, 15].filter(pressed), [x]);
+  key(x, false, 3);
+}
+key(18, true, 3);
+key(20, true, 3);
+key(18, false, 3);
+assert.deepEqual([12, 13, 14, 15].filter(pressed), [12, 15]);
+key(20, false, 3);
 key(7, true, 3);
 state.waitForRelease = true;
 reset(7);

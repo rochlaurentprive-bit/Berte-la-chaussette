@@ -132,6 +132,13 @@ final class PadMapping {
   if (!controller && (source & InputDevice.SOURCE_DPAD) != InputDevice.SOURCE_DPAD)
    return -1;
   if (code == KeyEvent.KEYCODE_DPAD_CENTER) return 0;
+  // Une diagonale matérielle doit arriver comme un seul événement dans la WebView.
+  switch (code) {
+   case KeyEvent.KEYCODE_DPAD_UP_LEFT: return 18;
+   case KeyEvent.KEYCODE_DPAD_DOWN_LEFT: return 19;
+   case KeyEvent.KEYCODE_DPAD_UP_RIGHT: return 20;
+   case KeyEvent.KEYCODE_DPAD_DOWN_RIGHT: return 21;
+  }
   for (int i = controller ? 0 : 12; i < BUTTONS.length; i++)
    if (code == BUTTONS[i]) return i;
   return -1;

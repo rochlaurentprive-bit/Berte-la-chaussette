@@ -11,6 +11,7 @@ function controller(id) {
       axes: [0, 0, 0, 0],
       buttons: Array.from({ length: 18 }, () => ({
         digital: false,
+        diagonals: 0,
         analog: false,
         pressed: false,
       })),
@@ -20,16 +21,35 @@ function controller(id) {
 }
 function updateButton(button, source, down) {
   button[source] = down;
-  button.pressed = button.digital || button.analog;
+  button.pressed = button.digital || button.analog || !!button.diagonals;
 }
 function trigger(button, pressure) {
   updateButton(button, "analog", pressure > (button.analog ? 0.2 : 0.35));
 }
+const diagonals = [
+  [12, 14],
+  [13, 14],
+  [12, 15],
+  [13, 15],
+];
 window.berteKey = (i, pressed, id = 0) => {
   if (sleeping || document.hidden) return;
-  if (!Number.isInteger(i) || i < 0 || i >= 18) return;
+  if (!Number.isInteger(i) || i < 0 || i >= 18 + diagonals.length) return;
   if (!pressed && nativePad?.id !== id) return;
-  updateButton(controller(id).buttons[i], "digital", pressed);
+  const { buttons } = controller(id);
+  if (i < 18) updateButton(buttons[i], "digital", pressed);
+  else {
+    // Deux diagonales voisines peuvent partager un axe pendant le changement.
+    const mask = 1 << (i - 18);
+    for (const index of diagonals[i - 18]) {
+      const button = buttons[index];
+      updateButton(
+        button,
+        "diagonals",
+        pressed ? button.diagonals | mask : button.diagonals & ~mask,
+      );
+    }
+  }
   gamepad();
 };
 window.berteAxes = (values, id = 0) => {

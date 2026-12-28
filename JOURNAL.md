@@ -621,3 +621,7 @@ La barre sous l’alerte des cinq gardiens se vide en 750 ms et disparaît au d�
 ## 28 décembre · Dialogues et mixage
 
 La baisse de la musique et des ambiances commence avant la demande de lecture, avec une constante de temps de 35 ms. Huit personnages ont des réglages de hauteur et de débit distincts sur la voix française locale. Tests de synthèse simulée, niveaux Web Audio, décodage des neuf fichiers et réglages réussis. La restitution dépend du moteur vocal du téléphone.
+
+## 28 décembre · Diagonales natives Android
+
+Quatre touches diagonales dédiées sont reconnues et transmises en une seule fois. Un relâchement conserve les directions encore tenues par un autre bouton. Correspondances Java, compilation DEX API 35, entrées simultanées et vitesse de déplacement simulée validées. Pas de manette physique dans cette session.
