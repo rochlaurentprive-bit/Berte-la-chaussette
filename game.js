@@ -3340,15 +3340,21 @@ function book() {
     .join("");
   panel(
     "Carnet d’enquête",
-    "<p>" +
+    '<section class="caseSummary"><p>' +
       (target?.[2] ?? completeTitle) +
       "</p>" +
       (world.visible
         ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:.81em">' +
           cells +
-          "</div><small>● Position　 ★ Objectif　 •　 Nord en haut</small>"
+          "</div><small>● Position　 ★ Objectif　 •　 Nord en haut</small>" +
+          '<small class="shortRoute">' +
+          zones[current] +
+          (destination >= 0 && destination !== current
+            ? " → " + zones[destination]
+            : "") +
+          "</small>"
         : "<p>Île de Tahiti • Suis le fil rose.</p>") +
-      "<p>✦ " +
+      '<p class="totals">✦ ' +
       s.coins.length +
       "/24 boutons　 •　" +
       s.won.length +
@@ -3368,11 +3374,11 @@ function book() {
         "De retour au placard",
         "Jumelles réunies",
       ][s.step] +
-      "</p><small>" +
+      '</p><small aria-live="polite">' +
       (s.side
         ? "Collection de José obtenue"
         : "José attend six boutons au centre de la maison.") +
-      "</small><br>",
+      "</small></section>",
     [
       ["Retour", play],
       ["Mes indices · " + s.step, () => readNotes()],
@@ -3399,7 +3405,15 @@ function book() {
                     : 4;
                 costume();
                 saveCheckpoint();
-                book();
+                sound("magic", 0, 0.42);
+                const note = $("panel").querySelector(
+                  ".caseSummary small:last-child",
+                );
+                note.textContent =
+                  (world.visible ? "Tenue de Micheline · " : "Au retour · ") +
+                  ["Rose", "Turquoise", "Lavande", "Abricot", "Nuit étoilée"][
+                    s.costume
+                  ];
               },
             ],
           ]
@@ -3413,6 +3427,7 @@ function book() {
     ],
     play,
   );
+  $("panel").className = "casebook";
 }
 function pause() {
   if (duel)
@@ -3752,6 +3767,19 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  // Le carnet compact se parcourt verticalement dans la colonne choisie.
+  if (
+    j >= 0 &&
+    (i === 12 || i === 13) &&
+    $("panel").classList.contains("casebook") &&
+    getComputedStyle($("panel")).display === "grid"
+  ) {
+    const column = j % 2;
+    const rows = Math.ceil((list.length - column) / 2);
+    const next = (Math.floor(j / 2) + rows + (i === 12 ? -1 : 1)) % rows;
+    list[column + next * 2].focus();
     return;
   }
   list[

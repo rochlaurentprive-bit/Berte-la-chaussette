@@ -339,3 +339,9 @@ Tests des tangentes dans les deux sens, des 24 boutons, des déplacements des ju
 La lecture vocale ne choisit que les voix françaises annoncées comme locales. Le fond musical baisse pendant une réplique et retrouve son niveau à la fin. La veille interrompt la voix et la reprise relit la phrase une fois. Sans Web Audio ou sans voix compatible, les dialogues à l’écran restent jouables.
 
 Tests réussis pour la sélection des voix simulées, la veille, les erreurs audio, le mixage, le décodage des neuf pistes et les commandes Android. Ouverture hors ligne testée avec Web Audio indisponible et une voix locale simulée. La suite complète lancée avant les derniers ajouts a réussi. L’écoute et la disponibilité des voix restent à contrôler sur appareil.
+
+## 28 décembre · Carnet compact
+
+En paysage sur écran bas, le carnet présente le départ et la destination au-dessus des quatre commandes principales. La croix suit les colonnes. Changer la tenue met son nom à jour sans perdre la sélection ni remonter le carnet.
+
+Page Android testée sur trois tailles en maison, à Tahiti et après la collection. Les quatre boutons restent accessibles à 533 × 300. Deux changements de tenue successifs à la manette ont conservé le focus et enregistré la couleur choisie. Tests des entrées, des duels et des 24 boutons réussis.

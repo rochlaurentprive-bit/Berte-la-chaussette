@@ -49,9 +49,45 @@ const { chromium } = require("playwright"),
             : {}),
         });
       }, step);
+      await page.setViewportSize({ width: 533, height: 300 });
       await page.reload();
       await page.tap("#start");
       await page.tap("#book");
+      for (const b of (await page.locator("#panel button").all()).slice(0, 4)) {
+        const rect = await b.boundingBox();
+        assert.ok(
+          rect.y >= 0 && rect.y + rect.height <= 300 && rect.height >= 48,
+          "Accès direct au carnet " + step,
+        );
+      }
+      const focus = () =>
+        page.evaluate(() => document.activeElement.textContent);
+      await page.getByRole("button", { name: "Retour", exact: true }).focus();
+      await key(13);
+      assert.equal(await focus(), "Voir le plan");
+      await key(15);
+      assert.equal(await focus(), "Pouvoirs");
+      await key(12);
+      assert.match(await focus(), /Mes indices/);
+      if (step === 12) {
+        const outfit = page.getByRole("button", {
+          name: "Changer de tenue",
+          exact: true,
+        });
+        await outfit.focus();
+        await key(0);
+        assert.equal(
+          await page.evaluate(() => document.activeElement.textContent),
+          "Changer de tenue",
+        );
+        assert.match(await page.innerText("#panel"), /Turquoise/);
+        await key(0);
+        assert.match(await page.innerText("#panel"), /Lavande/);
+        assert.equal(
+          await page.evaluate(() => JSON.parse(localStorage.berteSave).costume),
+          2,
+        );
+      }
       const snapshot = await page.evaluate(() => localStorage.berteSave);
       await tap("Voir le plan");
       assert.match(
