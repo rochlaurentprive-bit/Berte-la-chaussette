@@ -1910,10 +1910,15 @@ function animateHero(dt, talk) {
   hero.scale.set(1 - stretch * 0.42, 1 + stretch, 1 - stretch * 0.42);
   landing = Math.max(0, landing - dt * 5);
 }
+import { mobileResolution } from "./resolution.mjs";
+const quality = mobileResolution();
 function resize() {
   if (!r) return;
-  r.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.15 : 1.6));
-  r.setSize(innerWidth, innerHeight, false);
+  quality.reset();
+  const ratio = touch
+    ? quality.ratio(devicePixelRatio)
+    : Math.min(devicePixelRatio, 1.6);
+  r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
 }
@@ -4530,9 +4535,13 @@ window.addEventListener("pagehide", () => {
 let last = performance.now(),
   checkpoint = 0;
 function frame(t) {
-  let dt = Math.min(0.05, (t - last) / 1000);
+  const elapsed = (t - last) / 1000;
+  const dt = Math.min(0.05, elapsed);
   last = t;
   gamepad();
+  if (r && touch && !document.hidden && mode === "play") {
+    if (quality.sample(elapsed)) resize();
+  } else quality.reset();
   if (r && (mode === "play" || mode === "talk")) {
     time += dt;
     if (drum) {

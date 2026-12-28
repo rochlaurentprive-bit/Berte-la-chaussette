@@ -303,3 +303,9 @@ Suite complète réussie avant les dernières modifications de combat et de repr
 Les trois programmes validés sont enregistrés un par un. Une erreur conserve les bonnes réponses et Bernadette donne un indice. Les étapes cochées restent visibles après une reprise. L’entrée dans le tambour transfère la progression à la sauvegarde de l’essorage.
 
 Tests réussis pour les données invalides, le parcours au stick et la page Android hors ligne à 533 × 300 avec erreur, retour, rechargements, tactile et manette simulée. Cadrage contrôlé sur capture.
+
+## 28 décembre · Définition 3D sur mobile
+
+La résolution 3D peut descendre en deux paliers si les images prennent plus de 34 ms en moyenne sur deux secondes. Elle remonte après six secondes fluides. Les pauses, menus et longues interruptions ne déclenchent aucun changement. Le texte et les commandes HTML gardent leurs dimensions.
+
+Simulations à 20, 30, 35, 60 et 120 Hz et contrôle du tampon WebGL sous Chromium réussis. Interface et caméra vérifiées. Le gain réel sur téléphone reste à mesurer.

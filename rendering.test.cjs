@@ -25,6 +25,13 @@ window.sample=()=>{
  init();play();time=1;move(1/60);hud();draw(1/60)
  const frame=()=>({calls:r.info.render.calls,triangles:r.info.render.triangles})
  const calm=frame()
+ const canvas=$("view"),button=$("stick");
+ const original=canvas.width,stickSize=button.getBoundingClientRect().width;
+ for(let i=0;i<90;i++)if(quality.sample(.05))resize();
+ if(canvas.width!==Math.floor(original*.76)||button.getBoundingClientRect().width!==stickSize||cam.aspect!==innerWidth/innerHeight)throw Error("Rendu mobile réduit");
+ draw(1/60);
+ for(let i=0;i<780;i++)if(quality.sample(1/60))resize();
+ if(canvas.width!==original)throw Error("Retour à la définition initiale");
  burst(P);move(1/60);hud();draw(1/60)
  const action=frame()
  thread.visible=false;r.render(scene,cam)

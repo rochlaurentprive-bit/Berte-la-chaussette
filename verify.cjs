@@ -15,6 +15,7 @@ for (const test of [
   "progress.test.mjs",
   "storage.test.mjs",
   "route.test.mjs",
+  "resolution.test.mjs",
   "audio-mix.test.mjs",
   "android/bridge.test.cjs",
 ])
