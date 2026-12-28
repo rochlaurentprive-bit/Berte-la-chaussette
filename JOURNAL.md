@@ -577,3 +577,7 @@ Le direct propose une manche bonus. Albert, Timi puis Jean-Patrique-Michel posen
 ## 28 décembre · Calibration des sticks
 
 Le pont Android tient compte de la zone de repos des quatre axes déclarée par le pilote. La croix et les gâchettes restent indépendantes. Contrôle des deux sens, des seuils invalides, compilation DEX sur API 35 et tests JavaScript de déconnexion et reconnexion réussis. Pas de matériel physique.
+
+## 28 décembre · Sauts indépendants de la cadence
+
+La gravité utilise la vitesse moyenne de chaque image dans la maison et le tambour. Hauteurs des deux sauts vérifiées à 20, 30, 60, 90 et 120 Hz avec et sans pouvoir. Le parcours intégral à la manette simulée atteint l’étape 12 aux quatre premières cadences. Vérifications réussies pour les trois reprises aériennes, les combats, le sprint, l’essorage et les souvenirs de Tahiti.

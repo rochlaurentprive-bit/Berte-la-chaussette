@@ -5504,6 +5504,13 @@ function turnCamera(dt) {
   if (!turn.side) pitch = turn.tilt + (0.38 - turn.tilt) * ease;
   if (turn.t === 1) cameraTurn = null;
 }
+// Intégrer la gravité sur toute l’image. Utiliser la vitesse de fin
+// de pas seule réduisait la hauteur des sauts sur les téléphones lents.
+function jumpHeight(y, dt) {
+  const initial = vy;
+  vy -= 21 * dt;
+  return y + (initial + vy) * 0.5 * dt;
+}
 function move(dt) {
   turnCamera(dt);
   angle -= padAxis(2) * dt * (1 + cfg.speed * 0.04);
@@ -5557,8 +5564,7 @@ function move(dt) {
   }
   P.x = slide(nx, true);
   P.z = slide(nz, false);
-  vy -= 21 * dt;
-  P.y += vy * dt;
+  P.y = jumpHeight(P.y, dt);
   let h = ground(P.x, P.z);
   if (P.y <= h) {
     if (vy < -3) {
@@ -6944,8 +6950,7 @@ function spinFrame(dt) {
   if (d.target != null && dt > 0) steer = (2 * d.target - d.x) / (dt * 6.7);
   steer = clamp(steer, -1, 1);
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
-  vy -= 21 * dt;
-  d.y = Math.max(0, d.y + vy * dt);
+  d.y = Math.max(0, jumpHeight(d.y, dt));
   if (!waiting && d.y === 0) jumps = vy = 0;
   d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
   const stride = d.t * 12;

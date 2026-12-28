@@ -44,6 +44,23 @@ window.checkAnimation=()=>{
    play();
  }
  s.step=0;P.copy(snapshot);hud();
+ for(const power of [0,2]){
+   s.power=power;
+   const speed=power===2?10:8.6;
+   for(const hz of [20,30,60,90,120]){
+     const floorY=ground(P.x,P.z);
+     P.y=floorY;vy=jumps=0;
+     for(let jump=1;jump<=2;jump++){
+       act("jump");
+       for(let n=0;n<hz*.4;n++)move(1/hz);
+       const expected=floorY+jump*(speed*.4-10.5*.4*.4);
+       check(Math.abs(P.y-expected)<1e-6,"hauteur "+[jump,hz,power,P.y,expected]);
+     }
+     for(let n=0;n<hz;n++)move(1/hz);
+     check(P.y===floorY && jumps===0 && vy===0,"réception "+hz);
+   }
+ }
+ s.power=0;
  const body=hero.children[0],{arms,eyes}=body.userData
  const initial=hero.children.length
  const checkPosition=P.clone()

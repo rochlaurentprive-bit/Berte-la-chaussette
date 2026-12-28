@@ -15,14 +15,14 @@ const fs = require("fs"),
   let src =
     fs.readFileSync("game.js", "utf8") +
     `
-window.testRun=()=>{
+window.testRun=(hz)=>{
  let fake={axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
  Object.defineProperty(navigator,'getGamepads',{value:()=>[fake]})
  function press(i){fake.buttons[i].pressed=true;gamepad();fake.buttons[i].pressed=false;gamepad()}
  function check(a,desc){if(!a)throw Error(desc+' '+mode+' '+s.step+' '+focus)}
  press(0);press(0);press(0);check(mode==='play','start')
  press(9);check(mode==='menu','pause');press(1)
- fake.axes[1]=-1;for(let i=0;i<45;i++){move(1/60);hud()}fake.axes[1]=0
+ fake.axes[1]=-1;for(let i=0;i<Math.round(.75*hz);i++){move(1/hz);hud()}fake.axes[1]=0
  check(focus==='main','stick');press(2);press(13);press(0);
  press(13);press(0);check($('panel').textContent.includes('ceinture'),'caddie');
  press(0);check($('panel').textContent.includes('repêché'),'sauvetage');press(0);press(0)
@@ -39,15 +39,15 @@ window.testRun=()=>{
  let travelled=0,leaps=0
  function walk(x,z,climb){
    if(climb){press(0);leaps++}
-   for(let frame=0;frame<700;frame++){
+   for(let frame=0;frame<12*hz;frame++){
      check(mode==='play','walk interrupted')
      const dx=x-P.x,dz=z-P.z,length=Math.hypot(dx,dz)
      if(length<.16 && !jumps)break
-     if(climb&&frame===15){press(0);leaps++}
+     if(climb&&frame===Math.round(hz*.25)){press(0);leaps++}
      fake.axes[0]=length<.16?0:dx/length
      fake.axes[1]=length<.16?0:dz/length
      const prevX=P.x,prevZ=P.z
-     gamepad();time+=1/60;move(1/60)
+     gamepad();time+=1/hz;move(1/hz)
      travelled+=Math.hypot(P.x-prevX,P.z-prevZ)
    }
    fake.axes[0]=fake.axes[1]=0;hud()
@@ -61,7 +61,7 @@ window.testRun=()=>{
  }
  for(let waypoint of routes[j])walk(...waypoint)
  check(j===4?stageBoss?.id===0:focus==='main','interaction at '+P.toArray())
- if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}
+ if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<Math.ceil(.5*hz);n++)move(1/hz)}}
  else press(2)
  if(j===1){press(13);press(0);check($('panel').textContent.includes('chaussure'),'retort')}
  if(j===3){
@@ -86,11 +86,14 @@ window.testRun=()=>{
  if(j===11){press(0);check($('panel').textContent.includes('lunettes'),'souvenir')}
  if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
  for(let i=0;i<5&&mode==='talk';i++)press(0)
- if(j===5){check(drum,'drum');let render=r.render;r.render=()=>{};for(let t=0;t<1200&&drum;t++){let o=drum.obstacles.find(o=>!o.passed);fake.axes[0]=o?clamp(o.safe*2-drum.x,-1,1):0;spinFrame(1/60)}fake.axes[0]=0;r.render=render;check(mode==='talk','spin finished');press(0)}
+ if(j===5){check(drum,'drum');let render=r.render;r.render=()=>{};for(let t=0;t<20*hz&&drum;t++){let o=drum.obstacles.find(o=>!o.passed);fake.axes[0]=o?clamp(o.safe*2-drum.x,-1,1):0;spinFrame(1/hz)}fake.axes[0]=0;r.render=render;check(mode==='talk','spin finished');press(0)}
  check(s.step===j+1,'mission '+j)
  }
  check(s.won.includes(0),'kraken');press(0);press(3);check(mode==='menu','book');press(1)
- return {mode,step:s.step,travelled,leaps,won:s.won}
+ check(mode==="play" && s.step===12 && s.gift==="lunettes","retour de Tahiti");
+ const final=loadGame(storage);
+ check(final.step===12&&final.gift===s.gift&&final.won.includes(0),"progression finale");
+ return {hz,mode,step:s.step,travelled,leaps,won:s.won}
 }`;
   let js = require("esbuild").buildSync({
     stdin: { contents: src, resolveDir: process.cwd() },
@@ -106,9 +109,16 @@ window.testRun=()=>{
       "</script></body></html>";
     return route.fulfill({ contentType: "text/html", body });
   });
-  await page.goto("http://127.0.0.1:8123/Berte.html");
-  console.log(await page.evaluate(() => window.testRun()), errors);
-  await page.waitForTimeout(1000);
+  await page.addInitScript(() => localStorage.clear());
+  const runs = [];
+  for (const hz of [20, 30, 60, 90]) {
+    await page.goto("http://127.0.0.1:8123/Berte.html");
+    const run = await page.evaluate(rate => window.testRun(rate), hz);
+    console.log(run);
+    runs.push(run);
+  }
+  const lengths = runs.map(run => run.travelled);
+  require("node:assert/strict").ok(Math.max(...lengths)-Math.min(...lengths)<3,"Écart de parcours");
   require("node:assert/strict").deepEqual(errors,[]);
   await browser.close();
 })().catch((e) => {
