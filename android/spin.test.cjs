@@ -30,6 +30,12 @@ const fs = require("node:fs"),
       fs.readFileSync("android/bridge.js", "utf8") +
       `
 window.sounds={};
+window.hints=[];
+const originalSound=sound;
+sound=(name,pan,volume)=>{
+ if(name==="beacon")hints.push(pan);
+ return originalSound(name,pan,volume);
+};
 window.drive=(target,success,hz,method="stick")=>{
  const draw=r.render;
  r.render=()=>{};
@@ -116,6 +122,10 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const done = await page.evaluate(() => drive(13, true, 30, "dpad"));
     assert.equal(done.spin.passed, 12);
     assert.equal(done.spin.miss, 2);
+    assert.deepEqual(
+      await page.evaluate(() => hints),
+      [0.85, 0.85, 0, -0.85, 0, 0.85],
+    );
     await page.reload();
     await page.tap("#start");
     assert.equal(await page.innerText("h2"), "Bernadette");
@@ -151,6 +161,10 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
       assert.equal(saved.spin.miss, 0);
     }
     await page.evaluate(() => drive(13, true, 30, "touch"));
+    assert.deepEqual(
+      await page.evaluate(() => hints),
+      [0.85, -0.85, 0, 0.85, 0, -0.85, 0.85, 0.85, 0, -0.85, 0, 0.85],
+    );
     assert.equal(await page.isVisible("#lanes"), false);
     assert.equal(await page.innerText("h2"), "Bernadette");
     assert.deepEqual(errors, []);

@@ -5,6 +5,8 @@ export function levels({
   yaw,
   combat,
   spin,
+  roll = 0,
+  cue = false,
   talk,
   menu,
   hidden,
@@ -24,7 +26,7 @@ export function levels({
       ? Math.max(0, 1 - distance / 21)
       : 0;
   const washPan = spin
-    ? 0
+    ? 0.15 * Math.sin(roll)
     : (0.78 * (x * Math.cos(yaw) - z * Math.sin(yaw))) / Math.max(distance, 3);
   const shore = position
     ? Math.min(1, Math.max(Math.abs(position.x), Math.abs(position.z)) / 23)
@@ -33,7 +35,7 @@ export function levels({
     theme: 0,
     battle: 0,
     island: 0,
-    wash: (volume * proximity) / (spin ? 95 : 70),
+    wash: (volume * proximity) / (spin ? (cue ? 152 : 95) : 70),
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
@@ -71,6 +73,10 @@ export const cues = {
   swish: ["swish", 0.024, 0.32, 1],
   pop: ["pop", 0, 0.36, 1],
   magic: ["magic", 0, 1.25, 1],
+  // Des extraits courts des effets existants laissent entendre la piste suivante.
+  beacon: ["pop", 0, 0.21, 1.22],
+  ring: ["magic", 0, 0.47, 1.05],
+  bump: ["foley", 0.492, 0.48, 0.7],
 };
 export function stereoPan(from, to, yaw) {
   const dx = to.x - from.x,

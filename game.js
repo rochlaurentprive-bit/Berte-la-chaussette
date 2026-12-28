@@ -163,6 +163,8 @@ function mix() {
     yaw: angle,
     combat: !!stageBoss,
     spin: !!drum,
+    roll: drum?.roller?.rotation.z ?? 0,
+    cue: drum && drum.t < drum.quietUntil,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
@@ -4498,8 +4500,10 @@ function createSpinSet() {
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
   play();
   spinSet ??= createSpinSet();
-  for (const [i, obstacle] of spinSet.obstacles.entries())
+  for (const [i, obstacle] of spinSet.obstacles.entries()) {
     obstacle.passed = i < state.passed;
+    obstacle.announced = obstacle.passed;
+  }
   const t = state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0;
   s.spin = { ...state };
   saveCheckpoint();
@@ -4552,14 +4556,21 @@ function spinFrame(dt) {
     let z = distance - 12 - i * 10;
     o.a.position.z = z;
     o.a.visible = z > -32 && z < 2;
+    if (!o.announced && z >= -6.4) {
+      o.announced = true;
+      d.quietUntil = d.t + 0.38;
+      sound("beacon", o.safe * 0.85, 0.57);
+    }
     if (!o.passed && z >= -0.24) {
       o.passed = true;
       if (Math.abs(o.safe * 2 - d.x) > 0.95 && d.y < 1.07) {
         d.miss++;
         d.hitUntil = d.t + 0.32;
         vibrate();
-        sound("swish", d.x * 0.27);
-      } else sound("magic", o.safe * 0.58);
+        sound("bump", d.x * 0.29, 0.82);
+      } else if (Math.abs(o.safe * 2 - d.x) <= 0.95) {
+        sound(i === 11 ? "magic" : "ring", o.safe * 0.58, 0.75);
+      } else sound("swish", d.x * 0.29, 0.47);
       s.spin = { passed: i + 1, miss: d.miss, x: d.x };
       save();
     }

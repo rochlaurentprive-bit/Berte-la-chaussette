@@ -231,3 +231,9 @@ Les douze passages ont été franchis sans choc par pressions tactiles. La croix
 Pistes contrastées, marquages mobiles, balises de lumière, chevrons sous les anneaux et obstacles barrés. Micheline balance les bras, les lève en sautant et réagit aux chocs. Une ombre matérialise sa position au sol.
 
 Test du saut, des articulations, du déplacement de la piste et de la reprise réussi. 23 appels de rendu au départ sous Chromium, sur une vue de 568 × 320.
+
+## 28 décembre · Écoute dans le tambour
+
+Un effet existant annonce chaque anneau environ 0,9 seconde avant le passage. Sa position stéréo suit la piste. Le bruit du lavage baisse brièvement, tandis que la musique reste au même niveau. Le franchissement, le saut et le choc ont des sons distincts.
+
+Tests de mixage et de décodage des neuf pistes réussis sous Chromium. Séquence des douze signaux et des six signaux après reprise vérifiée, sans répétition. L’écoute au casque et sur haut-parleurs Android reste à faire.
