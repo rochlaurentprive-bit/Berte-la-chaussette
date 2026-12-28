@@ -6507,17 +6507,21 @@ function move(dt) {
     vy = 0;
   }
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
-  const moving = walked > 0.001 && P.y === h && (!pull || !!x || !!z);
+  // Une distance fixe par image faisait glisser les petits pas à 120 Hz.
+  // La vitesse réelle tient aussi compte des glissades contre les meubles.
+  const pace = dt > 0 ? walked / dt : 0;
+  const moving = pace > 0.02 && P.y === h && (!pull || !!x || !!z);
+  const weight = moving ? Math.min(1, pace / 1.5) : 0;
   const previousStep = Math.floor(stride / pi);
   if (moving) stride += walked * 1.78;
-  gait = T.MathUtils.damp(gait, moving ? 1 : 0, 14, dt);
+  gait = T.MathUtils.damp(gait, weight, 14, dt);
   const currentStep = Math.floor(stride / pi);
   if (currentStep !== previousStep && landing < 0.25 && dash <= 0.69) {
     const left = currentStep % 2 === 1;
     sound(
       left ? "left" : "right",
       left ? -0.16 : 0.16,
-      (speed > 6 ? 0.15 : 0.105) * (h > 0.1 ? 0.65 : 1),
+      (pace > 6 ? 0.15 : 0.105) * (h > 0.1 ? 0.65 : 1) * weight,
     );
   }
   if (x || z) hero.rotation.y = Math.atan2(dx, dz);

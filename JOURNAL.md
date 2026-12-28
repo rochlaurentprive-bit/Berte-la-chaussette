@@ -885,3 +885,7 @@ Le thème du vol accompagne aussi la relecture des retrouvailles. La machine s�
 ## 28 décembre · Reprendre au bon endroit
 
 Le titre indique quand le joueur retrouve Gérard au téléphone. Les dialogues mémorisés loin du téléphone ou du lieu des retrouvailles sont écartés dès la lecture, sans perdre position, boutons ni chapitre. Sept suites Node, appel jusqu’à Tahiti, retrouvailles, relectures hors ligne et compilation DEX du pont manette validés.
+
+## 28 décembre · Marcher à pas de loup
+
+L’animation et le niveau des pas suivent la vitesse réellement parcourue, y compris le long des obstacles. À 1 % de la vitesse de marche, distance et foulée sont cohérentes entre 20 et 120 Hz. Commandes, animations, 15 traversées et 12 trajets en duo validés. La page de développement reprend une sauvegarde produite par la page de l’APK 1.0.

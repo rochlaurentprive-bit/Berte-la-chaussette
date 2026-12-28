@@ -239,6 +239,16 @@ window.checkInputs=()=>{
  shoulder(5);window.berteAxes([0,0,.8,0,0,0,0,0,0,0],17);turnCamera(dt);
  if(cameraTurn)throw Error("Interruption au stick droit");
  window.berteReset();
+ // À pas de loup, une image à 120 Hz parcourt moins d’un millimètre.
+ for(const hz of [20,30,60,120]){
+   P.set(0,.05,21);angle=0;stride=gait=0;dash=inv=0;
+   send(.208,0,0,0);
+   for(let i=0;i<hz;i++)move(1/hz);
+   const distance=walkSpeed*.01;
+   if(Math.abs(P.x-distance)>1e-6||Math.abs(stride-1.78*distance)>1e-6||
+     gait<=0||gait>.1) throw Error("Petits pas "+[hz,P.x,stride,gait]);
+   send(0,0,0,0);
+ }
  // Une pression légère sur une diagonale garde la portée de l’esquive.
  for(const hz of [20,30,60,120])for(const startZ of [19,21]){
    P.set(0,.05,startZ);angle=0;dash=inv=0;
