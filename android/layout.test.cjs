@@ -28,6 +28,12 @@ const { readFileSync } = require("node:fs");
       for (const mode of ["guide", "prompt", "boss"]) {
         const problems = await p.evaluate((mode) => {
           const el = (id) => document.getElementById(id);
+          document.querySelector("[data-a=spell]").textContent =
+            mode === "boss"
+              ? "Actif 2 s"
+              : mode === "prompt"
+                ? "3 s"
+                : "Bouclier";
           el("boss").innerHTML =
             mode === "boss"
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"

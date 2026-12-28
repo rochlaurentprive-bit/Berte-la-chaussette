@@ -2679,6 +2679,49 @@ for (let [id, cb] of Object.entries({
     audioStart();
     cb();
   };
+let recharge = 3;
+const shieldTime = () => Math.max(0, spell - recharge);
+const touchActions = Object.fromEntries(
+  Array.from(document.querySelectorAll("#mobile [data-a]"), (b) => [
+    b.dataset.a,
+    b,
+  ]),
+);
+function actionMeter(key, remaining, duration, active = false) {
+  const button = touchActions[key];
+  const state = active ? "active" : remaining > 0 ? "charging" : "ready";
+  if (button.dataset.state !== state) button.dataset.state = state;
+  // Dix paliers suffisent pour une jauge de moins de 80 pixels.
+  const progress =
+    remaining <= 0
+      ? ""
+      : String(
+          Math.round(
+            10 * (active ? remaining / duration : 1 - remaining / duration),
+          ) / 10,
+        );
+  if (button.style.getPropertyValue("--level") !== progress)
+    button.style.setProperty("--level", progress);
+}
+function touchFeedback() {
+  const protection = shieldTime();
+  const text =
+    protection > 0
+      ? "Actif " + Math.ceil(protection) + " s"
+      : spell > 0
+        ? Math.ceil(spell) + " s"
+        : "Bouclier";
+  if (touchActions.spell.textContent !== text)
+    touchActions.spell.textContent = text;
+  actionMeter(
+    "spell",
+    protection || spell,
+    protection ? 2 : recharge,
+    protection > 0,
+  );
+  actionMeter("dash", dash, 0.9);
+  actionMeter("hit", attack, 0.46);
+}
 const meleeRange = 4.4;
 function act(k) {
   if (mode !== "play") return;
@@ -2697,7 +2740,8 @@ function act(k) {
     sound("swish");
   }
   if (k === "spell" && spell <= 0) {
-    spell = s.power === 1 ? 4 : 5;
+    recharge = s.power === 1 ? 2 : 3;
+    spell = recharge + 2;
     sound("magic");
     burst(P);
   }
@@ -3125,7 +3169,7 @@ function combat(dt) {
       scene.remove(a);
       shots.splice(i, 1);
     }
-    if (!hit || inv > 0 || spell > (s.power === 1 ? 2 : 3)) continue;
+    if (!hit || inv > 0 || shieldTime() > 0) continue;
     inv = 1;
     health--;
     vibrate();
@@ -3222,7 +3266,7 @@ function move(dt) {
   shadow.position.set(P.x, h + 0.019, P.z);
   const size = 1.85 + Math.min(P.y - h, 4) * 0.18;
   shadow.scale.set(size, 1, size);
-  shield.visible = spell > (s.power === 1 ? 2 : 3);
+  shield.visible = shieldTime() > 0;
   shield.position.copy(P);
   shield.position.y += 1;
   halo.visible = attack > 0.15;
@@ -3430,11 +3474,7 @@ function hud() {
     );
   } else label("boss", "");
   hideControl("mobile", !touch || lastPad);
-  if (touch && !lastPad) {
-    const spellButton = document.querySelector('[data-a="spell"]');
-    const text = spell > 0 ? Math.ceil(spell) + " s" : "Magie";
-    if (spellButton.textContent !== text) spellButton.textContent = text;
-  }
+  if (touch && !lastPad) touchFeedback();
   label(
     "tip",
     touch && !lastPad
@@ -3443,7 +3483,11 @@ function hud() {
         ? (lastPad
             ? "RT • Frappe　 LT • Bouclier"
             : "Clic • Frappe　 Clic droit • Bouclier") +
-          (spell > 0 ? "　" + Math.ceil(spell) + " s" : "")
+          (shieldTime() > 0
+            ? " actif " + Math.ceil(shieldTime()) + " s"
+            : spell > 0
+              ? " dans " + Math.ceil(spell) + " s"
+              : "")
         : lastPad
           ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
           : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra",

@@ -153,3 +153,7 @@ android/guardians.test.cjs parcourt les quatre combats facultatifs au stick simu
 Après les retrouvailles, le carnet donne accès à cinq revanches à un cœur. Une étoile par gardien, tenue Nuit étoilée à cinq. La sauvegarde conserve le point de départ, même pendant le défi.
 
 Tests réussis sous Chromium pour les cinq victoires, le doublon, la défaite, la nouvelle tentative, l’abandon et les tenues de José. Validation des médailles au chargement et vérification visuelle à 800 × 380. Pas d’essai sur téléphone physique.
+
+## 28 décembre · Protection et recharge
+
+Le bouton Bouclier affiche les deux secondes de protection puis la recharge. Les jauges de frappe et d’élan indiquent quand réutiliser ces actions. La durée du bouclier reste celle choisie au lancement, même si le pouvoir change. Vérifications réussies des deux durées, des combats, des défis, des 18 configurations tactiles et de l’absence de réécriture au repos sur 120 images.
