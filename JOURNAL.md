@@ -381,3 +381,7 @@ Les conversations proches utilisent l’espace au-dessus des réponses. Le plan 
 Deux branches facultatives développent l’amitié d’Albert et de Berte et le souvenir du rétrécissement de Timi. Si Micheline a lu le mot de Timi, elle peut transmettre les excuses de Bernadette. Le carnet conserve la réponse. Les détails du sauvetage dans le caddie et de la réconciliation sont des ajouts au récit.
 
 Parcours des 12 étapes au stick simulé, sauvegarde et restauration testés. Test Android hors ligne à 533 × 300 réussi avec trajet vers Timi, report du message, remise, deux reprises et vérification du carnet sans changer l’étape principale.
+
+## 28 décembre · Changement de manette
+
+Si le premier stick reste incliné lors du passage au tactile, la première commande d’une seconde manette est maintenant acceptée. Tests réussis avec deux identifiants Android simulés, déconnexion sélective et ouverture immédiate du carnet.

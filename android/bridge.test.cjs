@@ -5,6 +5,7 @@ const state = {
   window: {},
   document: { hidden: false },
   sleeping: false,
+  waitForRelease: false,
   ac: null,
   narrator: { wake() {}, sleep() {} },
   old: [],
@@ -67,10 +68,13 @@ for (const axis of [6, 7, 8, 9]) {
   }
 }
 key(7, true, 3);
+state.waitForRelease = true;
 reset(7);
+assert.equal(state.waitForRelease, true);
 assert.equal(pressed(7), true);
 assert.equal(state.pauses, 0);
 reset(3);
+assert.equal(state.waitForRelease, false);
 assert.equal(state.pad, null);
 assert.equal(state.pauses, 1);
 assert.equal(state.lastPad, false);

@@ -2,6 +2,8 @@
 let nativePad = null;
 function controller(id) {
   if (nativePad?.id !== id) {
+    // Une autre manette ne doit pas attendre le recentrage de la précédente.
+    waitForRelease = false;
     menuDirection = null;
     old = [];
     nativePad = {
@@ -46,6 +48,7 @@ window.berteReset = (id) => {
   if (id !== undefined && nativePad?.id !== id) return;
   const pauseOnDisconnect = id !== undefined && lastPad && mode === "play";
   menuDirection = null;
+  waitForRelease = false;
   nativePad = null;
   pad = null;
   old = [];
