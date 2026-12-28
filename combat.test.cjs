@@ -28,7 +28,7 @@ window.checkCombat=(gallery)=>{
  init();play()
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
- const counts=[]
+ const counts=[];const projectiles=new Set()
  let triangles=0;
  const silhouettes=new Set();
  for(const {a} of foes){
@@ -66,6 +66,12 @@ window.checkCombat=(gallery)=>{
    f.timer=.001;combat(.01)
    check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
    counts.push(shots.length)
+   if(f.id){
+     const shape=projectileShape(f.id);
+     check(shape.geometry.index.count/3<3000,"budget projectile "+f.id);
+     check(shots.every(a=>a.geometry===shape.geometry&&a.material===shape.material&&Number.isFinite(a.quaternion.w)),"géométrie partagée");
+     projectiles.add(shape.geometry);
+   }
    const before=health
    act('spell')
    for(let i=0;i<50;i++)combat(1/60)
@@ -76,6 +82,7 @@ window.checkCombat=(gallery)=>{
    check(combatView<.002&&combatOffset.length()<.003,"retour caméra")
    check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent,'quest restored')
  }
+ check(projectiles.size===4,"silhouettes des tirs");
  // Une esquive commencée après l’annonce doit laisser passer le tir.
  for(const hz of [20,30,60]){
    const f=foes[1];
@@ -118,7 +125,17 @@ window.checkCombat=(gallery)=>{
  const lens=new T.OrthographicCamera(-12.5,12.5,2.78,-2.78,.1,100);
  lens.position.set(0,5,19);lens.lookAt(0,1.5,0);
  r.render(studio,lens);
- return {counts,photo:$("view").toDataURL("image/jpeg",.94),calls:r.info.render.calls};
+ const photo=$("view").toDataURL("image/jpeg",.94),calls=r.info.render.calls;
+ for(const f of foes) studio.remove(f.a);
+ studio.background=new T.Color(0x302049);
+ for(const id of [1,2,3,4]){
+   const a=projectileShape(id).clone();
+   a.position.set((id-2.5)*6,1.5,0);a.scale.setScalar(id===1?4:7);
+   studio.add(a);
+ }
+ r.render(studio,lens);
+ check(r.info.render.calls===4,"un appel par projectile");
+ return {counts,photo,calls,ammo:$("view").toDataURL("image/jpeg",.94)};
 }`,
         resolveDir: process.cwd(),
       },
@@ -130,7 +147,7 @@ window.checkCombat=(gallery)=>{
       fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
     );
     await p.addScriptTag({ content: js });
-    const { counts, photo, calls } = await p.evaluate(
+    const { counts, photo, calls, ammo } = await p.evaluate(
       (show) => window.checkCombat(show),
       gallery,
     );
@@ -138,6 +155,7 @@ window.checkCombat=(gallery)=>{
     assert.deepEqual(counts, [1, 1, 3, 8, 2]);
     if (gallery) {
       assert.equal(calls, 5);
+      fs.writeFileSync("/tmp/tirs-berte.jpg", Buffer.from(ammo.split(",")[1],"base64"));
       fs.writeFileSync(
         "/tmp/gardiens-berte.jpg",
         Buffer.from(photo.split(",")[1], "base64"),

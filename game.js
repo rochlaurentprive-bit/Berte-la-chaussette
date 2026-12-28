@@ -3653,6 +3653,7 @@ function prepareWarning(f) {
   const direction = Math.atan2(P.x - f.x, P.z - f.z);
   const specs = volley(f.id, f.turn);
   pendingVolley = { direction, specs };
+  if (f.id) projectileShape(f.id);
   let count = 0;
   function mark(x, z, heading) {
     transform.position.set(x, 0.102, z);
@@ -3704,6 +3705,63 @@ function clearAttacks() {
   for (const a of shots) scene.remove(a);
   shots.length = 0;
 }
+// Une géométrie partagée par gardien pour que les tirs restent reconnaissables
+// sans ajouter de passe de rendu par détail.
+const projectileShapes = [];
+function projectileShape(id) {
+  if (projectileShapes[id]) return projectileShapes[id];
+  const model = new T.Group(),
+    color = guardians[id].color;
+  switch (id) {
+    case 1: // Les boutons aspirés par Aspirator.
+      ball(model, color, 0, 0, 0, 0.42, 0.42, 0.115);
+      ring(model, gold, 0, 0, 0, 0.37, 0.066);
+      for (const x of [-0.105, 0.105])
+        for (const y of [-0.105, 0.105])
+          ball(model, ink, x, y, 0, 0.061, 0.061, 0.128);
+      break;
+    case 2: // Les mites roses en éventail.
+      for (const side of [-1, 1]) {
+        ball(
+          model,
+          color,
+          side * 0.145,
+          0.07,
+          0,
+          0.092,
+          0.18,
+          0.053,
+        ).rotation.z = -side * 0.68;
+        ball(model, 0xd43688, side * 0.116, -0.09, 0, 0.092, 0.089, 0.045);
+        ball(model, cream, side * 0.18, 0.12, 0, 0.042, 0.042, 0.06);
+      }
+      ball(model, ink, 0, 0, 0, 0.055, 0.164, 0.068);
+      ball(model, gold, 0, 0.126, 0, 0.069);
+      break;
+    case 3: // Étoiles de la couronne.
+      for (let k = 0; k < 4; k++)
+        box(model, color, 0, 0, 0, 0.078, 0.56, 0.073, 0.029).rotation.z =
+          (k * pi) / 4;
+      ball(model, cream, 0, 0, 0, 0.122);
+      break;
+    case 4: // Peluches en spirale.
+      for (let i = 0; i < 6; i++) {
+        const a = (i * tau) / 6;
+        ball(
+          model,
+          i % 2 ? cream : color,
+          0.15 * Math.sin(a),
+          0.15 * Math.cos(a),
+          0,
+          0.113,
+        );
+      }
+      ball(model, 0xb77542, 0, 0, 0, 0.138);
+      break;
+  }
+  batch(model);
+  return (projectileShapes[id] = model.children[0]);
+}
 function fireVolley(f) {
   if (!pendingVolley) prepareWarning(f);
   const { direction, specs } = pendingVolley;
@@ -3717,14 +3775,9 @@ function fireVolley(f) {
       shot.rotation.x = pi / 2;
       shot.radius = 0.7;
     } else {
-      shot = ball(
-        scene,
-        guardians[f.id].color,
-        f.x,
-        0.84,
-        f.z,
-        spec.size || 0.26,
-      );
+      shot = projectileShape(f.id).clone();
+      scene.add(shot);
+      shot.position.set(f.x, 0.84, f.z);
       shot.heading = direction + spec.angle;
     }
     shot.castShadow = false;
@@ -3780,7 +3833,15 @@ function combat(dt) {
       hit = Math.abs(dist(f.x, f.z) - a.radius) < 0.46 && P.y < 0.57;
     } else {
       a.elapsed += dt;
-      trajectory(a.position, f, a.heading, spec, a.elapsed);
+      const tangent = trajectory(a.position, f, a.heading, spec, a.elapsed);
+      const roll =
+        f.id === 2
+          ? 0.44 * Math.sin(a.elapsed * 22)
+          : a.elapsed * (spec.curve || 1) * 6;
+      // Les faces restent lisibles de côté et depuis la caméra haute.
+      a.quaternion.copy(cam.quaternion);
+      a.rotateZ(roll);
+      a.rotateY(0.36 * Math.sin(tangent + time * 5));
       if (blocked(a.position.x, a.position.z)) a.life = 0;
       else
         hit =

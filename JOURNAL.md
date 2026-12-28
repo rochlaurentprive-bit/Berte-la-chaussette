@@ -279,3 +279,9 @@ La suite précédente a réussi. Nouveau test hors ligne sur la page Android pr�
 Correction de l’inversion accélérateur/frein sur les gâchettes de secours. Ajout du stick droit RX/RY quand la paire Z/RZ est absente, de la croix dédiée et de l’annulation des mouvements. Le clavier ordinaire reste séparé.
 
 Le script android/tests/check-pad.sh vérifie le câblage des 16 boutons et des axes puis compile le DEX avec API 35 et minimum 26. Réussi avec ECJ et D8, ainsi que les tests du pont et des entrées. L’avertissement sur l’ancien appel plein écran subsiste. Aucun APK produit.
+
+## 28 décembre · Silhouettes des projectiles
+
+Aspirator lance des boutons, la Reine des mites un éventail de mites roses, le Seigneur des orphelines des étoiles et le Mouton des peluches en spirale. Le Kraken conserve sa vague. Chaque tir utilise un seul maillage partagé par type. Galerie 3D vérifiée avec quatre appels de rendu pour quatre modèles.
+
+Tests des combats, des cinq duels, des budgets de rendu et des parcours Android à 30 et 60 Hz réussis. Les sauvegardes après victoire et interruption en arène ont été relues.
