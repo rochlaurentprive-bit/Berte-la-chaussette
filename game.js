@@ -1087,6 +1087,79 @@ function contactShadows() {
     patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
   }
 }
+function jose() {
+  const a = sock(world, "#8ad6a1");
+  // Les mouches sur le revers distinguent José des jumelles.
+  for (let i = 0; i < 6; i++) {
+    const motif = group(a);
+    motif.rotation.y = (i * tau) / 6;
+    ball(motif, ink, 0, 1.66, 0.514, 0.036, 0.064, 0.025);
+    for (const sign of [-1, 1])
+      ball(
+        motif,
+        0xc4f4ff,
+        0.05 * sign,
+        1.69,
+        0.525,
+        0.055,
+        0.03,
+        0.015,
+      ).rotation.z = sign * 0.55;
+  }
+  batch(a);
+  const glasses = group(a);
+  for (const side of [-1, 1]) {
+    ball(glasses, 0x182141, 0.193 * side, 1.145, 0.535, 0.186, 0.159, 0.046);
+    const rim = ring(glasses, gold, 0.193 * side, 1.145, 0.535, 0.183, 0.018);
+    rim.scale.y = 0.87;
+    ball(
+      glasses,
+      0x97d9ec,
+      0.193 * side - 0.05,
+      1.19,
+      0.58,
+      0.057,
+      0.016,
+      0.009,
+    ).rotation.z = 0.62;
+  }
+  box(glasses, gold, 0, 1.15, 0.534, 0.12, 0.029, 0.035);
+  const shirt = group(a);
+  box(shirt, "#199baf", 0, 0.686, 0, 0.925, 0.548, 0.904, 0.14);
+  for (const sign of [-1, 1]) {
+    box(
+      shirt,
+      "#199baf",
+      sign * 0.5,
+      0.765,
+      0,
+      0.33,
+      0.32,
+      0.52,
+      0.11,
+    ).rotation.z = sign * 0.46;
+    box(
+      shirt,
+      cream,
+      sign * 0.135,
+      0.891,
+      0.461,
+      0.302,
+      0.103,
+      0.034,
+    ).rotation.z = sign * 0.51;
+    flower(shirt, 0.28 * sign, 0.707, 0.474, 0.061);
+  }
+  for (const y of [0.72, 0.61]) ball(shirt, gold, 0, y, 0.464, 0.029);
+  a.userData.gifts = { lunettes: batch(glasses), chemise: batch(shirt) };
+  a.scale.setScalar(0.87);
+  return a;
+}
+function showGift() {
+  for (const [name, item] of Object.entries(companion.userData.gifts))
+    item.visible = s.step >= 12 && (s.gift || "chemise") === name;
+}
+
 function init() {
   scene = new T.Scene();
   cam = new T.PerspectiveCamera(54, 1, 0.08, 130);
@@ -1135,8 +1208,7 @@ function init() {
   }
   P = new V();
   hero = group(scene);
-  companion = batch(sock(world, "#8ad6a1"));
-  companion.scale.setScalar(0.7);
+  companion = jose();
   contactShadows();
   shield = ball(
     scene,
@@ -1245,6 +1317,7 @@ function place() {
   world.visible = !island;
   ocean.visible = island;
   actors[0].visible = s.step < 11;
+  showGift();
   actors[11].visible = s.step === 11;
   buddy.visible = s.step >= 12;
 
@@ -1374,6 +1447,7 @@ function next() {
   s.step++;
   s.pos = P.toArray();
   if (s.step === 12) {
+    showGift();
     positionTwin();
     actors[11].visible = false;
     buddy.visible = true;
@@ -1387,6 +1461,106 @@ function next() {
   save();
   play();
 }
+import { availableNotes } from "./casebook.mjs";
+function readNotes(index = s.step - 1, back = book) {
+  const pages = availableNotes(s.step);
+  if (!pages.length)
+    return panel(
+      "Mes indices",
+      "<p>La première page est encore blanche. Albert t’attend au placard.</p>",
+      [["Retour au carnet", book]],
+      book,
+    );
+  const [heading, description] = pages[index];
+  const buttons = [["Retour", back]];
+  if (index > 0)
+    buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
+  if (index + 1 < pages.length)
+    buttons.push(["Suivant ›", () => readNotes(index + 1, back)]);
+  panel(
+    heading,
+    "<small>Indice " +
+      (index + 1) +
+      " / " +
+      pages.length +
+      "</small><p>" +
+      description +
+      "</p>",
+    buttons,
+    back,
+  );
+}
+function broadcast() {
+  panel(
+    "Téléplacard en direct",
+    "<p>Le Bac à linge tend son micro. Quel détail prouve que Bernadette est innocente ?</p>",
+    [
+      [
+        "L’odeur de lavande",
+        () =>
+          say(
+            "Le Bac à linge",
+            "Toutes les chaussettes sentent la lavande en sortant d’ici. Il nous faut une preuve !",
+            broadcast,
+          ),
+      ],
+      [
+        "Le chaton à la sortie",
+        () =>
+          say(
+            "Micheline",
+            "Sur l’image, on voit son chaton brodé sortir du tambour. Berte était dans le linge propre !",
+            () => say(missions[6][3], missions[6][4], next),
+          ),
+      ],
+      ["Relire mes indices", () => readNotes(s.step - 1, broadcast)],
+    ],
+    play,
+    "talk",
+  );
+}
+function postcard() {
+  panel(
+    "Une carte pour Micheline",
+    "<p>Au fond de la valise, Berte découvre une carte postale. Quel souvenir rapporter à José ?</p>",
+    [
+      ["Une chemise à fleurs", () => chooseGift("chemise")],
+      ["Des lunettes de soleil", () => chooseGift("lunettes")],
+    ],
+    play,
+    "talk",
+  );
+}
+function chooseGift(gift) {
+  s.gift = gift;
+  say("Berte", missions[9][4], next, "Glisser la carte dans la valise");
+}
+function witness() {
+  const [, , , who, line] = missions[1];
+  const answer = () => say(who, line, next, "Chercher le fil");
+  panel(
+    who,
+    "<p>Vous avez devant vous le seul, l’unique, l’irremplaçable…</p>",
+    [
+      ["Tu as vu ma sœur ?", answer],
+      [
+        "Prends pas la grosse tête !",
+        () =>
+          say(
+            "Micheline",
+            "Prends pas la grosse tête, face de chaussure !",
+            () =>
+              say("Albert", "MICHELINE !", () =>
+                say("Micheline", "QUOI, ALBERT ?!", answer),
+              ),
+          ),
+      ],
+    ],
+    play,
+    "talk",
+  );
+}
+
 function interact() {
   if (stageBoss) return act("hit");
   if (focus === "rail") {
@@ -1394,6 +1568,13 @@ function interact() {
     sound("swish");
     return;
   }
+  if (focus === "jose" && s.step === 12 && s.side)
+    return say(
+      "José",
+      s.gift === "lunettes"
+        ? "Mes mouches n’ont jamais été aussi élégantes. Merci pour les lunettes !"
+        : "Tu crois que les fleurs de ma chemise vont attirer d’autres mouches ?",
+    );
   if (focus === "jose")
     return say(
       "José",
@@ -1448,10 +1629,13 @@ function interact() {
       play,
       "talk",
     );
+  if (s.step === 1) return witness();
   if (s.step === 5) return puzzle([]);
+  if (s.step === 6) return broadcast();
+  if (s.step === 9) return postcard();
   if (s.step === 8)
     return say(
-      "La maman de Timéo",
+      "Marie-Jeanne-Marguerite",
       "Chéri, tu n’aurais pas vu la deuxième chaussette rose de Timéo ?",
       () =>
         say(who, line, () =>
@@ -1468,7 +1652,9 @@ function interact() {
     return say(who, line, () =>
       say(
         "Berte",
-        "J’ai rapporté un souvenir à José… une chemise à fleurs !",
+        s.gift === "lunettes"
+          ? "J’ai rapporté des lunettes à José ! Même ses mouches pourront bronzer."
+          : "J’ai rapporté un souvenir à José… une chemise à fleurs !",
         () => {
           next();
           ending();
@@ -1603,6 +1789,7 @@ function book() {
       "</small><br>",
     [
       ["Retour", play],
+      ["Mes indices · " + s.step, () => readNotes()],
       ["Pouvoirs", skills],
       ...(s.side
         ? [

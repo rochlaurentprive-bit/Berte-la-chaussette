@@ -48,10 +48,14 @@ window.checkAnimation=()=>{
  animateLagoon();const y=sailboat.position.y;time+=.6;animateLagoon()
  check(y!==sailboat.position.y,"wave")
  check(foam.children.length===3,"batched foam")
- s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
+ s.gift="lunettes";s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")
  place();check(dist(buddy.position.x,buddy.position.z)>1.4,"resume with twin")
+ const gifts=companion.userData.gifts
+ check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
+ s.gift="chemise";showGift()
+ check(!gifts.lunettes.visible&&gifts.chemise.visible,"shirt")
  return true
 }`,
         resolveDir: process.cwd(),

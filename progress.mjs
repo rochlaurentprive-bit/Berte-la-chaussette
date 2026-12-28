@@ -21,6 +21,8 @@ export function restoreProgress(raw) {
     power:
       bounded(data.power, 3) && data.power * 2 <= coins.length ? data.power : 0,
   };
+  if (step >= 10 && ["lunettes", "chemise"].includes(data.gift))
+    state.gift = data.gift;
   const limit = [9, 10].includes(step) ? 23 : 28;
   const p = data.pos;
   if (

@@ -14,3 +14,13 @@ assert.deepEqual(read({ step: 11, pos: [1, 0, 3] }).pos, [1, 0, 3]);
 assert.deepEqual(read({ step: 3, won: "err" }).won, []);
 assert.equal(read({ step: 9, power: 3 }).power, 0);
 assert.equal(read({ step: 6, power: 1, coins: [0, 1] }).power, 1);
+import { availableNotes } from "./casebook.mjs";
+for (let step = 0; step <= 12; step++)
+  assert.equal(availableNotes(step).length, step);
+assert.equal(
+  availableNotes(8).some((page) => page.join(" ").includes("Tahiti")),
+  false,
+);
+assert.equal(read({ step: 9, gift: "lunettes" }).gift, undefined);
+assert.equal(read({ step: 12, gift: "lunettes" }).gift, "lunettes");
+assert.equal(read({ step: 12, gift: "autre" }).gift, undefined);

@@ -53,3 +53,9 @@ Validation : animation.test.cjs (gestes, costumes, vagues, jumelles), path-test.
 Vague au ras du sol, tir rapide, éventail, rayons alternés et tourbillons donnent à chaque gardien une attaque identifiable. Une animation et une indication précèdent chaque attaque. Le bouton tactile affiche le temps de recharge. Les projectiles disparaissent en quittant un combat.
 
 Validation : combat.test.cjs vérifie les cinq salves, avertissements, bouclier, saut par-dessus la vague, dégâts et fin de combat. Les tests de parcours, d’interface et de la page Android préparée passent sous Chromium.
+
+## Les indices de Téléplacard
+
+Douze pages de carnet se dévoilent au fil de l’enquête. Le joueur peut répliquer à Jean-Patrique-Michel, relire ses notes en direct et désigner la preuve qui innocente Bernadette. Le cadeau choisi à Tahiti est conservé et porté par José après les retrouvailles.
+
+Tests de progression et d’animation, scénario au stick avec fausse piste puis bonne réponse, cadeau et retrouvailles, et page Android en simulation tactile réussis. L’APK 1.0 est inchangé.

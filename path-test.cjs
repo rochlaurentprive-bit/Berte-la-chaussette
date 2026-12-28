@@ -56,6 +56,14 @@ window.testRun=()=>{
  check(j===4?stageBoss?.id===0:focus==='main','interaction at '+P.toArray())
  if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}
  else press(2)
+ if(j===1){press(13);press(0);check($('panel').textContent.includes('chaussure'),'retort')}
+ if(j===6){
+   press(0);check($('panel').textContent.includes('lavande'),'wrong answer');press(0)
+   press(13);press(13);press(0);check($('panel').textContent.includes('La preuve'),'review notes')
+   press(0);press(13);press(0)
+ }
+ if(j===9){press(13);press(0)}
+ if(j===11){press(0);check($('panel').textContent.includes('lunettes'),'souvenir')}
  if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
  for(let i=0;i<5&&mode==='talk';i++)press(0)
  if(j===5){check(drum,'drum');let render=r.render;r.render=()=>{};for(let t=0;t<1200&&drum;t++){let o=drum.obstacles.find(o=>!o.passed);fake.axes[0]=o?clamp(o.safe*2-drum.x,-1,1):0;spinFrame(1/60)}fake.axes[0]=0;r.render=render;check(mode==='talk','spin finished');press(0)}
