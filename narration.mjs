@@ -10,7 +10,18 @@ export function localFrench(synth) {
     return undefined;
   }
 }
-export function narration(host) {
+// Garder une seule voix locale et jouer légèrement sur le registre et le débit.
+const cast = [
+  ["Micheline", 1.25, 1.04],
+  ["Berte", 1.14, 0.98],
+  ["José", 1.04, 1.07],
+  ["Albert", 0.89, 0.94],
+  ["Timi", 1.31, 1.07],
+  ["Jean-Patrique-Michel", 1.08, 1.1],
+  ["Bernadette", 0.82, 0.91],
+  ["Monsieur le Bac à linge", 0.95, 1.02],
+];
+export function narration(host, beforeSpeech = () => {}) {
   let line, active, waiting;
   const synth = host.speechSynthesis;
   function stop() {
@@ -37,11 +48,11 @@ export function narration(host) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
         utterance.volume = volume / 100;
-        utterance.pitch = title.startsWith("Micheline")
-          ? 1.25
-          : title === "Bernadette"
-            ? 0.82
-            : 1;
+        const profile = cast.find(
+          ([name]) => title === name || title.startsWith(name + " "),
+        );
+        utterance.pitch = profile?.[1] ?? 1;
+        utterance.rate = profile?.[2] ?? 1;
         active = utterance;
         utterance.onend = utterance.onerror = () => {
           if (active === utterance) {
@@ -49,6 +60,7 @@ export function narration(host) {
             line = null;
           }
         };
+        beforeSpeech();
         synth.speak(utterance);
       } catch {
         stop();

@@ -59,6 +59,29 @@ voice.sleep();
 voice.clear();
 voice.wake();
 assert.equal(spoken.length, 3);
+const profiles = new Set();
+for (const title of [
+  "Micheline",
+  "Berte",
+  "José",
+  "Albert le pantalon",
+  "Timi",
+  "Jean-Patrique-Michel · Exact !",
+  "Bernadette",
+  "Monsieur le Bac à linge",
+]) {
+  voice.read(title, "Bonjour", 60);
+  const line = spoken.at(-1);
+  assert.ok(
+    line.pitch >= 0.8 &&
+      line.pitch <= 1.35 &&
+      line.rate >= 0.9 &&
+      line.rate <= 1.1,
+  );
+  profiles.add(line.pitch);
+  line.onend();
+}
+assert.equal(profiles.size, 8);
 synth.speak = () => {
   throw Error("indisponible");
 };

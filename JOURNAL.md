@@ -617,3 +617,7 @@ La poussée s’arrête après 210 ms, même entre deux images. Elle ne raccourc
 ## 28 décembre · Combats sans son
 
 La barre sous l’alerte des cinq gardiens se vide en 750 ms et disparaît au départ du tir. Le bouton Esquive distingue la protection et la recharge. Tests réussis pour les cinq attaques, les revanches, deux reprises contre le Kraken, les 135 configurations tactiles et l’absence de réécriture de l’interface au repos.
+
+## 28 décembre · Dialogues et mixage
+
+La baisse de la musique et des ambiances commence avant la demande de lecture, avec une constante de temps de 35 ms. Huit personnages ont des réglages de hauteur et de débit distincts sur la voix française locale. Tests de synthèse simulée, niveaux Web Audio, décodage des neuf fichiers et réglages réussis. La restitution dépend du moteur vocal du téléphone.

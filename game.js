@@ -144,7 +144,7 @@ function returnHome() {
 }
 import { levels, blendSeam, playCue, stereoPan } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
-const narrator = narration(window);
+const narrator = narration(window, mix);
 let ac,
   wet,
   washerPan,
@@ -286,11 +286,13 @@ function mix() {
         now,
         document.hidden
           ? 0.04
-          : incomingCue && level < g.last
-            ? 0.045
-            : mode === "talk"
-              ? 0.12
-              : 0.28,
+          : narrator.speaking && level < g.last
+            ? 0.035
+            : incomingCue && level < g.last
+              ? 0.045
+              : mode === "talk"
+                ? 0.12
+                : 0.28,
       );
       g.last = level;
     }

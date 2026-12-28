@@ -40,6 +40,8 @@ window.renderCues=async()=>{
 }
 window.audioCheck=()=>{
  audioStart()
+ window.musicTarget=()=>tracks.theme.last;
+ window.testSpeech=()=>narrator.read("José","Bonjour",60);
  window.ready=()=>Object.keys(buf).length===9
  window.setScene=(step,spin,combat,talk,live=false,card=false)=>{
    viewingCard=card;
@@ -66,6 +68,21 @@ window.audioCheck=()=>{
     await p.route("https://appassets.androidplatform.net/index.html", (r) =>
       r.fulfill({ contentType: "text/html", body }),
     );
+    await p.addInitScript(() => {
+      Object.defineProperty(window, "SpeechSynthesisUtterance", {
+        value: class {},
+      });
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          getVoices: () => [{ localService: true, lang: "fr-FR" }],
+          speak: (u) => {
+            window.currentLine = u;
+            window.atStart = window.musicTarget();
+          },
+          cancel: () => {},
+        },
+      });
+    });
     await p.goto("https://appassets.androidplatform.net/index.html");
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
@@ -81,6 +98,13 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => inspectAudio().wash.level > 0.15);
     const initial = await p.evaluate(() => inspectAudio());
     assert.equal(initial.theme.running, true);
+    await p.evaluate(() => testSpeech());
+    assert.ok(
+      Math.abs((await p.evaluate(() => atStart)) - (0.25 * 62) / 125) < 1e-6,
+    );
+    await p.waitForFunction(() => inspectAudio().theme.level < 0.14);
+    await p.evaluate(() => currentLine.onend());
+    await p.waitForFunction(() => inspectAudio().theme.level > 0.3);
     assert.equal(initial.battle.running, false);
     assert.ok(initial.wave.seam > 0.4 && initial.wash.seam > 0.4);
     await p.evaluate(() => setScene(4, false, true, false));
