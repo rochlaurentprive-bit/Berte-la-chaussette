@@ -255,3 +255,9 @@ Suite complète réussie avant les derniers changements visuels. Après ces chan
 Le test du retour de Tahiti reproduisait un écrasement à la fermeture (étape 11 au lieu de 5). Les points de contrôle et la confirmation d’effacement vérifient désormais la partie lue au départ. En cas de conflit, la pause propose de recharger ou de continuer sans enregistrer. Une copie absente ou corrompue est réparée même si le point de contrôle reste identique.
 
 Tests réussis pour le stockage, les commandes, les duels et les scénarios Android de récupération et de relecture hors ligne. Le dernier reproduit le remplacement de la partie avant fermeture et rejoint la suite npm.
+
+## 28 décembre · Passage manette et tactile
+
+La croix neutralise aussi la dérive sur l’axe perpendiculaire. Le menu conserve sa sélection quand le stick oscille autour d’une diagonale ou reste incliné à l’ouverture. Le premier contact sur la vue 3D après la manette réaffiche les commandes sans frapper.
+
+Tests du pont Android et des entrées simulées réussis, y compris le deuxième appui tactile, la course et le recentrage. Manette physique à vérifier.

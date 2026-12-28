@@ -2,6 +2,7 @@
 let nativePad = null;
 function controller(id) {
   if (nativePad?.id !== id) {
+    menuDirection = null;
     old = [];
     nativePad = {
       id,
@@ -42,6 +43,7 @@ window.berteAxes = (values, id = 0) => {
 window.berteReset = (id) => {
   if (id !== undefined && nativePad?.id !== id) return;
   const pauseOnDisconnect = id !== undefined && lastPad && mode === "play";
+  menuDirection = null;
   nativePad = null;
   pad = null;
   old = [];

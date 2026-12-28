@@ -1966,6 +1966,7 @@ let keys = {},
 let watchingProof = false;
 function ui() {
   watchingProof = false;
+  if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
   cameraTurn = null;
   $("overlay").hidden = ["play", "home"].includes(mode);
   $("hud").hidden = mode !== "play";
@@ -2900,7 +2901,8 @@ function pause() {
                 "Effacer",
                 () => {
                   try {
-                    if (!currentSave(storage, loadReport)) return saveConflict();
+                    if (!currentSave(storage, loadReport))
+                      return saveConflict();
                     storage.removeItem("berteBackup");
                     storage.removeItem("berteSave");
                     location.reload();
@@ -3210,7 +3212,13 @@ function padAxis(i) {
   if (i < 2) {
     const negative = pad.buttons[i === 0 ? 14 : 12]?.pressed;
     const positive = pad.buttons[i === 0 ? 15 : 13]?.pressed;
-    if (negative || positive) return Number(!!positive) - Number(!!negative);
+    if (
+      pad.buttons[12]?.pressed ||
+      pad.buttons[13]?.pressed ||
+      pad.buttons[14]?.pressed ||
+      pad.buttons[15]?.pressed
+    )
+      return Number(!!positive) - Number(!!negative);
     // Une fois le stick engagé, conserver aussi les faibles composantes diagonales.
     if (Math.max(Math.abs(pad.axes[0]), Math.abs(pad.axes[1])) > 0.2)
       return pad.axes[i];
@@ -3218,9 +3226,23 @@ function padAxis(i) {
   const value = pad.axes[i];
   return Math.abs(value) > 0.2 ? value : 0;
 }
+let menuDirection = null;
+function stickDirection(x = 0, y = 0) {
+  // Conserver la direction tant que le pouce oscille près de la diagonale.
+  const strength = Math.max(Math.abs(x), Math.abs(y));
+  if (strength <= 0.35) return null;
+  if (menuDirection !== null) {
+    const value = menuDirection < 14 ? y : x;
+    const previous = menuDirection % 2 ? value : -value;
+    if (previous > 0.35 && previous + 0.18 >= strength) return menuDirection;
+  }
+  if (strength <= 0.6) return null;
+  return Math.abs(x) > Math.abs(y) ? (x < 0 ? 14 : 15) : y < 0 ? 12 : 13;
+}
 function gamepad() {
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
+    menuDirection = null;
     held.trigger = false;
     old = [];
     lastPad = false;
@@ -3229,14 +3251,17 @@ function gamepad() {
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) lastPad = true;
   let now = pad.buttons.map((b) => b.pressed);
   if (!now[7]) held.trigger = false;
-  if (mode !== "play") {
-    const x = pad.axes[0],
-      y = pad.axes[1];
-    const direction =
-      Math.abs(x) > Math.abs(y) ? (x < 0 ? 14 : 15) : y < 0 ? 12 : 13;
-    now[direction] ||=
-      Math.max(Math.abs(x), Math.abs(y)) > (old[direction] ? 0.35 : 0.6);
-  }
+  const direction = stickDirection(pad.axes[0], pad.axes[1]);
+  if (
+    mode !== "play" &&
+    direction !== null &&
+    !now[12] &&
+    !now[13] &&
+    !now[14] &&
+    !now[15]
+  )
+    now[direction] = true;
+  menuDirection = direction;
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
       lastPad = true;
@@ -3271,6 +3296,8 @@ function gamepad() {
       if (mode !== "play") break;
     }
   }
+  // Ouvrir le carnet en marchant ne doit pas déplacer le premier choix.
+  if (direction !== null && mode !== "play") now[direction] = true;
   old = now;
 }
 function vibrate() {
@@ -3292,7 +3319,8 @@ $("view").onpointerdown = (e) => {
     id: e.pointerId,
     startX: e.clientX,
     startY: e.clientY,
-    moved: false,
+    // Le premier contact qui réaffiche les commandes ne déclenche pas de frappe.
+    moved: e.pointerType === "touch" && lastPad,
   };
   $("view").setPointerCapture(e.pointerId);
 };
