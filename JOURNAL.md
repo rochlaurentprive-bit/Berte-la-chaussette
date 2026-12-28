@@ -801,3 +801,7 @@ Traverser un rayon du Seigneur des orphelines en pleine esquive rapporte un cœu
 ## 28 décembre · Aperçu de la reprise
 
 Le bouton d’accueil précise l’étape, Tahiti, le trajet, les cœurs en combat, l’essorage ou les boutons après les retrouvailles. En cas de lecture impossible ou de copie de secours il annonce la vérification. Cinq états contrôlés dès 360 × 203, réglages et navigation manette simulée validés. Scénarios de récupération rejoués hors ligne.
+
+## 28 décembre · José au micro
+
+Après le quiz des témoins, José rejoint les jumelles sur le plateau et répond à deux questions sur la paire dépareillée et le cadeau de Tahiti. Sa tenue suit le choix du joueur. Les deux costumes, les gestes, le retour sans modification de la collection et les 24 boutons ont été vérifiés. Téléplacard hors ligne validé sur trois formats avec tactile et manette simulée. Combat du Kraken avec repli, reprise et riposte tactile également validé sur la page précédente.

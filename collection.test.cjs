@@ -83,6 +83,25 @@ window.checkCollection=()=>{
    }
    if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée");
  }
+ // Le costume du plateau suit le souvenir, sans déplacer José dans le monde.
+ const josePosition=companion.position.clone();
+ const gift=s.gift;
+ let presenter;
+ for(const item of ["chemise","lunettes"]){
+   s.gift=item;
+   joseLive(play,"cadeau");draw(dt);
+   if(studio.reporter.visible||!studio.jose.visible||studio.guest!==studio.jose)throw Error("Plateau de José");
+   if(presenter&&presenter!==studio.jose)throw Error("Double invité");
+   presenter=studio.jose;
+   const gifts=presenter.userData.gifts;
+   if(!gifts[item].visible || gifts.lunettes.visible===gifts.chemise.visible)throw Error("Costume "+item);
+   $("panel").querySelector("button").click();draw(dt);
+   if(!$("panel").textContent.includes(item)||presenter.userData.arms[1].rotation.z<.8)throw Error("Réplique "+item);
+   menuBack();
+   if(mode!=="play"||!companion.position.equals(josePosition))throw Error("Retour du direct");
+ }
+ if(gift===undefined)delete s.gift;else s.gift=gift;
+ if(progress(s)!==before)throw Error("Carnet modifié par le direct");
  const albert=neighbours.find(n=>n.mission===0);
  const drawScene=r.render;
  r.render=()=>cam.updateMatrixWorld();

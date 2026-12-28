@@ -2023,11 +2023,12 @@ function contactShadows() {
     patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
   }
 }
-function jose() {
-  const a = sock(world, "#8ad6a1", false, "mouche");
+function jose(parent = world, animated = false) {
+  const a = sock(parent, "#8ad6a1", animated, "mouche");
+  const cuff = animated ? group(a) : a;
   // Les mouches sur le revers distinguent José des jumelles.
   for (let i = 0; i < 6; i++) {
-    const motif = group(a);
+    const motif = group(cuff);
     motif.rotation.y = (i * tau) / 6;
     ball(motif, ink, 0, 1.66, 0.514, 0.036, 0.064, 0.025);
     for (const sign of [-1, 1])
@@ -2042,7 +2043,7 @@ function jose() {
         0.015,
       ).rotation.z = sign * 0.55;
   }
-  batch(a);
+  batch(cuff);
   const glasses = group(a);
   for (const side of [-1, 1]) {
     ball(glasses, 0x182141, 0.193 * side, 1.145, 0.535, 0.186, 0.159, 0.046);
@@ -2091,8 +2092,8 @@ function jose() {
   a.scale.setScalar(0.87);
   return a;
 }
-function showGift() {
-  for (const [name, item] of Object.entries(companion.userData.gifts))
+function showGift(actor = companion) {
+  for (const [name, item] of Object.entries(actor.userData.gifts))
     item.visible = s.step >= 12 && (s.gift || "chemise") === name;
 }
 
@@ -3859,6 +3860,10 @@ function drawStudio(dt) {
     studio.waves.forEach((wave, i) => {
       wave.visible = voicemail && (i % 2 === 0 || Math.sin(t * 10) > 0);
     });
+  if (host === studio.jose) {
+    host.userData.arms[1].rotation.z = speaker === 0 ? 1.16 + 0.25 * Math.sin(t * 6) : 0.18;
+    host.userData.eyes.scale.y = 1 - 0.94 * Math.max(0, 1 - Math.abs((t % 3.1) - 1.4) / 0.1);
+  }
   host.rotation.y = 0.12 * Math.sin(t * 1.7);
   host.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
   twins.forEach((a, i) => {
@@ -3940,6 +3945,7 @@ function guestRound(back, round = 0, score = 0) {
       [
         ["Retour", back],
         ["Rejouer", () => guestRound(back)],
+        ["José au micro", () => joseLive(() => guestRound(back, round, score))],
       ],
       back,
     );
@@ -3981,6 +3987,48 @@ function guestRound(back, round = 0, score = 0) {
     back,
   );
   host();
+}
+function joseLive(back, topic = "") {
+  const lines = {
+    paire: [
+      [1, "Micheline", "À six heures et demie, j’ai dit que j’avais peur de faire la paire avec toi. Tu écoutais ?"],
+      [0, "José", "Tout le placard écoutait ! J’avais même repassé mon revers pour notre premier jour d’école."],
+      [1, "Micheline", "J’avais surtout peur de perdre ma sœur. Demain, on demande à Timéo une journée chaussettes dépareillées ?"],
+      [0, "José", "D’accord. Mais cette fois, je choisis le pied !"],
+    ],
+    cadeau: [
+      [2, "Berte", "Dis, José, il te plaît, mon souvenir de Tahiti ?"],
+      [0, "José", s.gift === "lunettes"
+        ? "Avec ces lunettes, je peux regarder le soleil se coucher sur le panier à linge. Mes mouches se disputent la meilleure place !"
+        : "Depuis que je porte ta chemise à fleurs, mes mouches font du miel. Enfin… elles essaient."],
+    ],
+  };
+  function present(index) {
+    const line = lines[topic]?.[index];
+    const again = () => joseLive(back);
+    livePanel(
+      line?.[0] ?? 0,
+      line?.[1] ?? "José au micro",
+      line?.[2] ?? "En direct de Plouf-les-Bains, José et ses six mouches répondent à vos questions !",
+      line
+        ? lines[topic][index + 1]
+          ? [["Suite", () => present(index + 1)]]
+          : [["Autre question", again], ["Retour", back]]
+        : [
+            ["La paire", () => joseLive(back, "paire")],
+            ["Le cadeau", () => joseLive(back, "cadeau")],
+            ["Retour", back],
+          ],
+      back,
+    );
+    studio.jose ??= jose(studio.room, true);
+    studio.guest = studio.jose;
+    studio.guest.position.copy(studio.reporter.position);
+    studio.guest.visible = true;
+    studio.reporter.visible = false;
+    showGift(studio.guest);
+  }
+  present(0);
 }
 function teleplacard(back, round = 0, score = 0) {
   const question = reportQuestions[round];

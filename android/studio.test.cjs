@@ -98,6 +98,25 @@ const { chromium } = require("playwright"),
       await tap("Suite");
     }
     assert.match(await page.innerText("h2"), /3 \/ 3 · Les témoins/);
+    await page.setViewportSize({ width: 533, height: 300 });
+    await layout();
+    await tap("José au micro");
+    await layout();
+    await tap("La paire");
+    assert.match(await page.innerText("#panel"), /six heures/);
+    await tap("Suite");
+    await tap("Suite");
+    await tap("Suite");
+    assert.match(await page.innerText("#panel"), /choisis le pied/);
+    await tap("Autre question");
+    await tap("Le cadeau");
+    await tap("Suite");
+    assert.match(await page.innerText("#panel"), /lunettes/);
+    await layout();
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path: "/tmp/Plateau-Jose.png"});
+    await tap("Retour");
+    assert.match(await page.innerText("h2"), /3 \/ 3 · Les témoins/);
     await tap("Retour");
     assert.deepEqual(await saved(), before);
     await tap("En direct sur Téléplacard");
