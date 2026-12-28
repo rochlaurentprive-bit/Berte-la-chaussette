@@ -25,7 +25,7 @@ const { readFileSync } = require("node:fs");
       [1024, 768],
     ]) {
       await p.setViewportSize({ width, height });
-      for (const mode of ["guide", "prompt", "boss"]) {
+      for (const mode of ["guide", "prompt", "boss", "spin"]) {
         const problems = await p.evaluate((mode) => {
           const el = (id) => document.getElementById(id);
           document.querySelector("[data-a=spell]").textContent =
@@ -34,6 +34,13 @@ const { readFileSync } = require("node:fs");
               : mode === "prompt"
                 ? "3 s"
                 : "Bouclier";
+          const spin = mode === "spin";
+          el("lanes").hidden = !spin;
+          el("book").hidden = spin;
+          for (const b of document.querySelectorAll(
+            "[data-a]:not([data-a=jump])",
+          ))
+            b.hidden = spin;
           el("boss").innerHTML =
             mode === "boss"
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
@@ -44,6 +51,11 @@ const { readFileSync } = require("node:fs");
           el("quest").innerHTML =
             "<b>✦ Royaume de la mousse</b><br>Défie Seigneur des orphelines";
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
+          if (spin) {
+            el("quest").innerHTML =
+              "<b>Le tambour infernal</b><br>Anneau · Gauche";
+            el("guide").textContent = "100 %";
+          }
           const boxes = Array.from(
             document.querySelectorAll(
               "#guide,#quest,#prompt,#boss,#stats>*,#stick,#mobile button",
@@ -52,7 +64,7 @@ const { readFileSync } = require("node:fs");
           const issues = [];
           for (const [i, a] of boxes.entries()) {
             const r = a.getBoundingClientRect();
-            const id = a.id || a.dataset.a;
+            const id = a.id || a.dataset.a || a.getAttribute("aria-label");
             if (
               r.x < 0 ||
               r.y < 0 ||
@@ -71,7 +83,11 @@ const { readFileSync } = require("node:fs");
                 r.top < s.bottom &&
                 s.top < r.bottom
               )
-                issues.push(id + " / " + (b.id || b.dataset.a));
+                issues.push(
+                  id +
+                    " / " +
+                    (b.id || b.dataset.a || b.getAttribute("aria-label")),
+                );
             }
           }
           return issues;
@@ -83,7 +99,7 @@ const { readFileSync } = require("node:fs");
         );
       }
     }
-    console.log("18 configurations tactiles sans chevauchement");
+    console.log("24 configurations tactiles sans chevauchement");
   } finally {
     await browser.close();
   }

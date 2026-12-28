@@ -2357,7 +2357,7 @@ function puzzle(q) {
             : i === 2
               ? say(
                   "Bernadette",
-                  "Accroche-toi ! Passe dans les anneaux ou saute par-dessus les blocs roses pour remonter le temps.",
+                  "Vise les anneaux ou saute par-dessus les blocs roses ! Au tactile, appuie sur la piste dorée. À la manette, utilise le stick ou la croix.",
                   beginSpin,
                   "Entrer dans le tambour",
                 )
@@ -3071,6 +3071,10 @@ function gamepad() {
       lastPad = true;
       audioStart();
       if (mode === "play") {
+        if (drum && (i === 14 || i === 15)) {
+          const from = drum.target ?? Math.round(drum.x / 2);
+          drum.target = clamp(from + (i === 14 ? -1 : 1), -1, 1);
+        }
         if (i === 7) held.trigger = true;
         act(
           [
@@ -4302,6 +4306,21 @@ function radar(target) {
 }
 let drum = null;
 let spinSet = null;
+const laneButtons = [...document.querySelectorAll("[data-lane]")];
+for (const b of laneButtons)
+  b.onpointerdown = () => {
+    if (mode === "play" && drum) drum.target = Number(b.dataset.lane);
+  };
+function showLanes(current, next) {
+  for (const b of laneButtons) {
+    const lane = Number(b.dataset.lane);
+    const selected = String(lane === current);
+    if (b.getAttribute("aria-pressed") !== selected)
+      b.setAttribute("aria-pressed", selected);
+    if (b.classList.contains("next") !== (lane === next))
+      b.classList.toggle("next", lane === next);
+  }
+}
 function spinResult() {
   say("Bernadette", missions[5][4], next);
 }
@@ -4413,7 +4432,9 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
   const t = state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0;
   s.spin = { ...state };
   saveCheckpoint();
-  drum = { ...spinSet, t, x: state.x, y: 0, miss: state.miss };
+  drum = { ...spinSet, t, x: state.x, y: 0, miss: state.miss, target: null };
+  hideControl("lanes", false);
+  showLanes(Math.round(state.x / 2), drum.obstacles[state.passed]?.safe);
   vy = jumps = 0;
   $("radar").hidden = $("book").hidden = true;
   hideControl("prompt", true);
@@ -4432,7 +4453,10 @@ function spinFrame(dt) {
     (keys.ArrowRight || keys.KeyD ? 1 : 0) -
     (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
     axis[0] +
-    padAxis(0);
+    (Math.abs(pad?.axes[0]) > 0.2 ? pad.axes[0] : 0);
+  if (steer) d.target = null;
+  if (d.target != null && dt > 0) steer = (2 * d.target - d.x) / (dt * 6.7);
+  steer = clamp(steer, -1, 1);
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
   vy -= 21 * dt;
   d.y = Math.max(0, d.y + vy * dt);
@@ -4455,9 +4479,14 @@ function spinFrame(dt) {
       save();
     }
   }
+  const nextLane = d.obstacles[s.spin.passed]?.safe;
+  if (touch && !lastPad) showLanes(Math.round(d.x / 2), nextLane);
   label(
     "quest",
-    "<b>Le tambour infernal</b><br>Évite les blocs roses",
+    "<b>Le tambour infernal</b><br>" +
+      (nextLane == null
+        ? "Arrivée !"
+        : "Anneau · " + ["Gauche", "Centre", "Droite"][nextLane + 1]),
     "innerHTML",
   );
   label("guide", Math.round(clamp(distance / 126, 0, 1) * 100) + " %");
@@ -4475,6 +4504,7 @@ function spinFrame(dt) {
   r.render(d.room, cam);
   if (d.miss >= 5 || distance >= 126) {
     drum = null;
+    hideControl("lanes", true);
     vy = jumps = 0;
     $("radar").hidden = $("book").hidden = false;
     document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));

@@ -30,7 +30,7 @@ const fs = require("node:fs"),
       fs.readFileSync("android/bridge.js", "utf8") +
       `
 window.sounds={};
-window.drive=(target,success,hz)=>{
+window.drive=(target,success,hz,method="stick")=>{
  const draw=r.render;
  r.render=()=>{};
  let frames=0;
@@ -38,7 +38,14 @@ window.drive=(target,success,hz)=>{
    const next=drum.obstacles.find(o=>!o.passed);
    const lane=next?(success?next.safe:next.safe===1?-1:1):0;
    const x=clamp(lane*2-drum.x,-1,1);
-   berteAxes([x,0,0,0,0,0,0,0,0,0],2);
+   if(method==="stick")berteAxes([x,0,0,0,0,0,0,0,0,0],2);
+   else if(method==="dpad"){
+     const change=lane-(drum.target??Math.round(drum.x/2));
+     for(let i=0;i<Math.abs(change);i++){
+       const key=change>0?15:14;
+       berteKey(key,true,2);berteKey(key,false,2);
+     }
+   }
    spinFrame(1/hz);
  }
  r.render=draw;
@@ -90,7 +97,7 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     assert.equal(resumed.passed, 6);
     assert.equal(resumed.miss, 2);
     assert.equal(resumed.x, halfway.spin.x);
-    const done = await page.evaluate(() => drive(13, true, 30));
+    const done = await page.evaluate(() => drive(13, true, 30, "dpad"));
     assert.equal(done.spin.passed, 12);
     assert.equal(done.spin.miss, 2);
     await page.reload();
@@ -119,6 +126,16 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     await button("Mode histoire");
     await page.reload();
     await page.tap("#start");
+    assert.equal(await page.innerText("h2"), "Bernadette");
+    await seed();
+    for (let i = 1; i <= 12; i++) {
+      await page.tap("#lanes .next");
+      const saved = await page.evaluate((n) => drive(n, true, 30, "touch"), i);
+      assert.equal(saved.spin.passed, i);
+      assert.equal(saved.spin.miss, 0);
+    }
+    await page.evaluate(() => drive(13, true, 30, "touch"));
+    assert.equal(await page.isVisible("#lanes"), false);
     assert.equal(await page.innerText("h2"), "Bernadette");
     assert.deepEqual(errors, []);
     console.log(

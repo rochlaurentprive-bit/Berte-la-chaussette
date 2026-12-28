@@ -30,7 +30,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Sauter avant de franchir le bord d’une pile.
 - Sur la mini-carte, les points jaunes représentent les boutons, les rouges les gardiens et les verts les départs de tyrolienne.
 - Le carnet permet de choisir un pouvoir après deux, quatre et six boutons. Une visite à José au centre de la maison débloque des couleurs après six boutons.
-- Dans le tambour, viser les anneaux ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.
+- Dans le tambour, touche la piste dorée ou utilise la croix pour changer de piste. Tu peux aussi diriger Micheline au joystick ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.
 - Après les retrouvailles, l’exploration continue avec les deux sœurs.
 
 ## Nouveautés de la branche Android 1.1

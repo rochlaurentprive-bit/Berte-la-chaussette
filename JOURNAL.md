@@ -219,3 +219,9 @@ Les 21 tests de la suite ont réussi après les corrections de plage. Après ajo
 L’essorage conserve le dernier passage, les chocs et la position latérale. Après fermeture, on peut continuer ou recommencer. La victoire et le choix du mode histoire persistent jusqu’au témoignage de Bernadette. Une nouvelle tentative réutilise le décor 3D.
 
 Tests de validation des données, parcours complet et android/spin.test.cjs réussis sous Chromium. Veille à six passages après deux chocs, reprise à trois cœurs, victoire à 30 Hz, défaite à 60 Hz, nouvel essai et mode histoire vérifiés.
+
+## 28 décembre · Trois pistes accessibles
+
+Le prochain anneau est annoncé par son côté et par un bouton doré au tactile. La croix déplace d’une piste par pression. Le joystick reste libre. Le test a repéré et permis de corriger un chevauchement lié au placement des boutons Android.
+
+Les douze passages ont été franchis sans choc par pressions tactiles. La croix a permis de terminer après la reprise. Les 24 configurations tactiles et le parcours au stick sont validés sous Chromium.

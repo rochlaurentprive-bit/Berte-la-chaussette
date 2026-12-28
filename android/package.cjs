@@ -8,8 +8,8 @@ const tail=web.slice(web.lastIndexOf('</script>'))
 fs.writeFileSync(process.argv[2],head.replace('</style>',`@media(orientation:landscape){
  #mobile button{min-width:80px;min-height:48px}
  #stats button,#prompt{min-height:48px;min-width:48px}
- #mobile button:nth-child(3),#mobile button:nth-child(5){right:calc(4% + 94px)!important}
- #mobile button:nth-child(4),#mobile button:nth-child(5){bottom:calc(6% + 58px)!important}
+ #mobile>button:nth-child(3),#mobile>button:nth-child(5){right:calc(4% + 94px)!important}
+ #mobile>button:nth-child(4),#mobile>button:nth-child(5){bottom:calc(6% + 58px)!important}
  #prompt{bottom:12%;max-width:39vw;white-space:normal}
  #quest{max-width:35vw} #stats{gap:.22em} #stats>*{padding:.55em .75em}
  #guide{top:3%}
