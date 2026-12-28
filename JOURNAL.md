@@ -785,3 +785,7 @@ Dès la confirmation d’une copie toujours identique, le jeu tente de rétablir
 ## 28 décembre · Conflits après refus de réparation
 
 Trois essais de récupération de la carte après quota simulent une autre fenêtre qui remplace la partie principale, change la copie ou efface les deux. Chaque conflit est détecté sans modifier un octet du stockage externe. Sept suites Node et nouvelle migration 1.0 vers la dernière page de développement réussies.
+
+## 28 décembre · Déverrouillage du stockage et croix directionnelle
+
+Le jeu redemande le stockage Android après un refus au démarrage. Si la copie devient illisible à la confirmation, la reprise propose de recharger et préserve les deux emplacements. Le test de récupération hors ligne retrouve la carte postale et les lunettes après déverrouillage. Les directions opposées ne déplacent plus les menus et arrêtent la répétition du volume. Test manette simulée et sept suites Node réussis.

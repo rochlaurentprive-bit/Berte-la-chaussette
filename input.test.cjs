@@ -147,6 +147,13 @@ window.checkInputs=()=>{
  send(0,0,0,0);options();
  if(document.activeElement!==$("theme"))throw Error("Premier curseur inaccessible");
  cfg.theme=50;$("theme").value=50;
+ chord(12,13);chord(12);chord();
+ if(heldMenu||document.activeElement!==$("theme"))throw Error("Navigation opposée");
+ chord(14,15);chord(15);chord();
+ if(cfg.theme!==50||heldMenu)throw Error("Réglage opposé");
+ chord(15);chord(14,15);chord(15);chord();
+ if(cfg.theme!==55||heldMenu)throw Error("Maintien après conflit");
+ cfg.theme=50;$("theme").value=50;
  send(.8,0,0,0);send(0,0,0,0);
  if(cfg.theme!==55)throw Error("Réglage horizontal au stick");
  send(.85,0,0,0);

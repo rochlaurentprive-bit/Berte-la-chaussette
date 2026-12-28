@@ -187,6 +187,31 @@ const fs = require("node:fs");
     assert.equal(fixed.step, 9);
     assert.equal(fixed.pendingGift, "lunettes");
     assert.deepEqual(fixed.pos, [-3, 1.59, -12]);
+    // L’accès à l’objet lui-même peut échouer avant le premier getItem.
+    await page.addInitScript(() => {
+      const saved = window.localStorage;
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get() {
+          delete window.localStorage;
+          Object.defineProperty(window, "localStorage", { value: saved });
+          throw Error("Stockage encore verrouillé");
+        },
+      });
+    });
+    await page.reload();
+    await page.tap("#start");
+    await tap("Commencer quand même");
+    assert.match(await page.innerText("h2"), /lunettes/);
+    await page.evaluate(() => localStorage.removeItem("berteSave"));
+    await page.reload();
+    await page.tap("#start");
+    await tap("Commencer quand même");
+    await page.evaluate(() => localStorage.failOnce = "yes");
+    await tap("Reprendre la copie");
+    assert.match(await page.innerText("h2"), /Copie inaccessible/);
+    assert.equal(await page.evaluate(() => localStorage.getItem("berteSave")), null);
+    assert.equal(await page.evaluate(() => localStorage.berteBackup), backup);
     assert.deepEqual(errors, []);
     console.log(
       "Reprise Android après corruption et restauration des souvenirs validées",

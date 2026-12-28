@@ -65,9 +65,13 @@ import {
   assignable,
 } from "./storage.mjs";
 let storage;
-try {
-  storage = window.localStorage;
-} catch {}
+function connectStorage() {
+  if (storage !== undefined) return;
+  try {
+    storage = window.localStorage;
+  } catch {}
+}
+connectStorage();
 let loadReport = {};
 let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
@@ -87,6 +91,7 @@ function save() {
   // Les réglages sont écrits dès leur modification. Seul un échec demande
   // un nouvel essai, sinon une pause écraserait les réglages d’une autre fenêtre.
   const pending = saveStatus.settings ? undefined : cfg;
+  connectStorage();
   saveStatus = storeGame(storage, s, pending, loadReport);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
@@ -2490,7 +2495,19 @@ function start() {
             // Entre l’alerte et la confirmation, la partie principale peut
             // redevenir lisible ou une autre fenêtre peut remplacer la copie.
             const retry = {};
+            if (storage === undefined) {
+              connectStorage();
+              if (storage && saveStatus.settings) cfg = readOptions(storage);
+            }
             const restored = loadGame(storage, retry);
+            if (recovered && retry.source === "unreadable") {
+              return panel(
+                "Copie inaccessible",
+                "<p>Impossible de vérifier la copie. Recharge le jeu avant de reprendre.</p>",
+                [["Recharger", () => location.reload()]],
+                back,
+              );
+            }
             if (retry.source === "primary" || retry.source === "backup") {
               const sameCopy = recovered && retry.source === "backup" &&
                 retry.backup === loadReport.backup;
@@ -5339,6 +5356,9 @@ function gamepad() {
   repeatMenu(now, performance.now());
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
+      // Conserver les deux états dans old pour que relâcher une direction
+      // opposée ne déclenche pas de sélection ni de réglage involontaire.
+      if (mode !== "play" && i >= 12 && i <= 15 && now[i ^ 1]) continue;
       takeController();
       audioStart();
       if (mode === "play") {
