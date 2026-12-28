@@ -705,3 +705,7 @@ Chaque anneau intermédiaire mémorise aussi le saut et la destination. Un stick
 ## 28 décembre · Berte sur les serviettes
 
 Berte anticipe les marches, lève les bras et franchit les piles avec la même gravité que Micheline. Une ombre suit le sol et un bruit de réception remplace les pas en l’air. Contrôles dans les deux sens à 20, 30 et 60 Hz, 15 contournements de meubles, 12 traversées en câble, 24 boutons, animations et budgets de rendu réussis.
+
+## 28 décembre · Riposte du Kraken
+
+Un saut au-dessus de toute la vague donne un anneau bleu et un point de dégâts supplémentaire au prochain coup réussi. Le bonus est unique, propre au Kraken et sauvegardé en campagne. Tests à cinq cadences, cinq revanches, campagne complète à quatre cadences et scénario Android hors ligne avec saut à la manette, fermeture, reprise puis frappe tactile réussis.

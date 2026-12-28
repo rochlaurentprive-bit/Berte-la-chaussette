@@ -2,7 +2,7 @@
 export const guardians = [
   {
     warning: "Saute la vague !",
-    tip: "Quand le cercle de mousse approche de tes pieds, saute. Attends qu’il passe sous toi avant de retomber.",
+    tip: "Saute par-dessus la vague de mousse. Quand un anneau bleu entoure tes pieds, ta prochaine frappe enlève un cœur de plus !",
     period: 2.3,
     color: 0x83efff,
     victory: "",

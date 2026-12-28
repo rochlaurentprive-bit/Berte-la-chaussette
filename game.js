@@ -104,6 +104,7 @@ function rememberPosition() {
     if (inv > 0) s.fight.inv = inv;
     if (attack > 0) s.fight.attack = attack;
     if (dash > 0) s.fight.dash = dash;
+    if (foamStrike) s.fight.foam = true;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
@@ -2551,6 +2552,7 @@ function resumeEncounter(f) {
     f.hp = hp;
     combat(0);
     f.turn = phase;
+    foamStrike = s.fight.foam === true;
     play();
     hud();
   }
@@ -2573,6 +2575,7 @@ function resumeEncounter(f) {
       f.max +
       "<br>" +
       shieldInfo +
+      (s.fight.foam ? " · Frappe +1" : "") +
       "</p><p>" +
       warningFor(f.id, phase) +
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
@@ -4914,7 +4917,8 @@ function act(k) {
     let f = stageBoss;
     if (f && dist(f.x, f.z) < meleeRange) {
       hero.rotation.y = Math.atan2(f.x - P.x, f.z - P.z);
-      f.hp -= s.power === 3 ? 2 : 1;
+      f.hp -= (s.power === 3 ? 2 : 1) + (foamStrike ? 1 : 0);
+      foamStrike = false;
       burst(f.a.position);
       vibrate();
       if (f.hp <= 0) {
@@ -5405,6 +5409,7 @@ import { guardians, volley, trajectory, warningFor } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
 let warningMarks,
   pendingVolley,
+  foamStrike = false,
   shieldPulse = 0;
 const cuePoint = { x: 0, z: 0 };
 function prepareWarning(f) {
@@ -5561,6 +5566,7 @@ function endWarning() {
   if (warningMarks) warningMarks.visible = false;
 }
 function clearAttacks() {
+  foamStrike = false;
   shieldPulse = 0;
   endWarning();
   for (const a of shots) scene.remove(a);
@@ -5715,7 +5721,19 @@ function combat(dt) {
     if (spec.kind === "wave") {
       a.radius += spec.speed * flight;
       a.scale.set(a.radius, a.radius, 1);
-      hit = Math.abs(dist(f.x, f.z) - a.radius) < 0.46 && P.y < 0.57;
+      const gap = dist(f.x, f.z) - a.radius;
+      const crossing = Math.abs(gap) < 0.46;
+      hit = crossing && P.y < 0.57;
+      // Attendre le bord arrière pour éviter de récompenser un saut trop court.
+      if (crossing && !hit && jumps > 0) a.jumped = true;
+      if (a.jumped && gap <= -0.46) {
+        a.jumped = false;
+        if (!foamStrike && !a.rewarded) {
+          a.rewarded = foamStrike = true;
+          sound("ring", 0, 0.46);
+          if (!duel) saveCheckpoint();
+        }
+      }
     } else {
       a.elapsed += flight;
       const tangent = trajectory(a.position, f, a.heading, spec, a.elapsed);
@@ -5938,9 +5956,12 @@ function move(dt) {
   shield.material.opacity = 0.28 + 0.2 * shieldPulse;
   shield.position.copy(P);
   shield.position.y += 1;
-  halo.visible = attack > 0.15;
-  halo.scale.setScalar(1 + (0.46 - attack) * 10);
+  const charged = foamStrike && attack <= 0.15;
+  halo.visible = attack > 0.15 || charged;
+  halo.material.color.setHex(charged ? 0x83efff : 0xffdd85);
+  halo.scale.setScalar(charged ? 0.88 + 0.06 * Math.sin(time * 7) : 1 + (0.46 - attack) * 10);
   halo.position.copy(shield.position);
+  if (charged) halo.position.y -= 0.73;
   for (let a of spark)
     if (a.visible) {
       a.position.addScaledVector(a.v, dt);
@@ -6178,7 +6199,9 @@ function hud() {
       if (style.getPropertyValue("--warning") !== level)
         style.setProperty("--warning", level);
     }
-    const action = dist(x, z) < meleeRange ? "À portée" : "Approche-toi";
+    const action = dist(x, z) >= meleeRange
+      ? "Approche-toi"
+      : foamStrike ? "Frappe +1" : "À portée";
     label(
       "boss",
       (warning

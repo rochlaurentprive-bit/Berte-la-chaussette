@@ -197,7 +197,26 @@ window.checkCombat=(gallery)=>{
  attack=0;
  P.y=1.5;inv=0;kraken.timer=.01
  for(let i=0;i<50;i++)combat(1/60)
- check(health===4,'jump over wave')
+ check(health===4&&!foamStrike,'pas de bonus en hauteur sans saut')
+ for(const hz of [20,30,60,90,120]){
+   clearAttacks();kraken.hp=5;kraken.timer=.01;
+   P.set(kraken.x,.05,kraken.z-3);vy=jumps=attack=inv=spell=0;
+   for(let n=0;n<hz;n++){
+     if(n===Math.floor(hz*.26))act("jump");
+     move(1/hz);
+   }
+   hud();
+   check(foamStrike&&health===4&&halo.visible&&$("boss").textContent.includes("Frappe +1"),"saut de vague "+hz);
+   check(loadGame(storage).fight.foam===true,"bonus non enregistré");
+   s=loadGame(storage,loadReport);place();start();
+   $("panel").querySelector("button").click();
+   check(foamStrike,"bonus perdu au retour");
+   P.z=kraken.z-5;act("hit");check(foamStrike&&kraken.hp===5,"frappe à vide");
+   attack=0;P.z=kraken.z-3;act("hit");
+   check(!foamStrike&&kraken.hp===3&&!loadGame(storage).fight.foam,"frappe renforcée "+hz);
+   attack=0;act("hit");check(kraken.hp===2,"bonus répété");
+ }
+ attack=vy=jumps=0;
  P.y=.05;kraken.timer=.01;combat(.02)
  check(shots.length>0,'active wave')
  kraken.hp=1;act('hit')

@@ -93,9 +93,41 @@ const { chromium } = require("playwright"),
     assert.equal(saved.pos[0], 0);
     await start();
     await page.locator("#hud").waitFor({ state: "visible" });
+    // Nouvelle approche, cette fois sans bouclier. Déclencher le saut à
+    // la disparition du signal puis fermer avant de dépenser la riposte.
+    await page.evaluate(() => {
+      berteSleep();
+      localStorage.berteSave = JSON.stringify({
+        step: 4, pos: [-18, 0.05, 19], view: {yaw: 0, pitch: 0.38},
+      });
+    });
+    await start();
+    await page.waitForFunction(() => {
+      const boss = document.getElementById("boss");
+      if (boss.querySelector("strong")) window.sawWarning = true;
+      else if (window.sawWarning) {
+        berteKey(0, true, 14);
+        berteKey(0, false, 14);
+        return true;
+      }
+    }, null, {timeout: 90000});
+    await page.waitForFunction(() =>
+      document.getElementById("boss").textContent.includes("Frappe +1"),
+      null, {timeout: 90000});
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({ path: "/tmp/berte-riposte.jpg", quality: 95 });
+    await page.evaluate(() => berteSleep());
+    assert.equal((await read()).fight.foam, true);
+    await start();
+    assert.match(await page.innerText("#panel"), /Frappe \+1/);
+    await tap("Reprendre le combat");
+    await page.tap("[data-a=hit]");
+    const counter = (await read()).fight;
+    assert.equal(counter.hp, 3);
+    assert.equal(counter.foam, undefined);
     assert.deepEqual(errors, []);
     console.log(
-      "Combat du Kraken repris deux fois et retour au placard vérifiés",
+      "Combat du Kraken, repli, saut à la manette et riposte tactile après reprise vérifiés",
     );
   } finally {
     await browser.close();

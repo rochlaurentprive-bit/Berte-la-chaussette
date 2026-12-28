@@ -281,3 +281,11 @@ assert.equal(
   read({ ...board, ride: { ...board.ride, t: 0.23 } }).ride.twin,
   undefined,
 );
+
+for (const id of [0, 1, 2, 3, 4]) {
+  for (const foam of [true, false, "true", 1]) {
+    const fight = { ...fighting.fight, id, foam };
+    assert.equal(read({ ...fighting, fight }).fight.foam,
+      id === 0 && foam === true ? true : undefined);
+  }
+}

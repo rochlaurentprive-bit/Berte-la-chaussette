@@ -121,6 +121,7 @@ export function restoreProgress(raw) {
   if (state.fight?.id >= 2 && fight.phase === 1) state.fight.phase = 1;
   if (state.fight) {
     // La durée dépend du pouvoir au lancement du bouclier, pas à la reprise.
+    if (fight.id === 0 && fight.foam === true) state.fight.foam = true;
     const { spell, recharge, inv, attack, dash } = fight;
     if (
       [2, 3].includes(recharge) &&
