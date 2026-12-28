@@ -92,7 +92,13 @@ window.verifyRace=()=>{
  check(drum.target===null&&jumps===0,"geste ambigu");
  swipe(3,-100);check(jumps===1,"saut tactile");
  check(angle===homeYaw&&pitch===homePitch,"caméra modifiée");
- drum.x=-2;
+ stickPointer=42;axis=[1,0];
+ steer(-1,true);spinFrame(.05);
+ check(drum.target===-1&&drum.x<0&&!axis[0]&&stickPointer===null,"joystick tactile encore engagé");
+ check(laneButtons[0].classList.contains("aim")&&laneButtons[0].ariaLabel.includes("en route"),"piste choisie absente");
+ for(let n=0;n<6;n++)spinFrame(.05);
+ check(!laneButtons[0].classList.contains("aim")&&laneButtons[0].getAttribute("aria-pressed")==="true","arrivée sur piste");
+ drum.x=-2;drum.target=null;
  const send=(x,hat)=>berteAxes([x,0,0,0,hat,0,0,0,0,0],9);
  send(1,1);
  for(let n=0;n<12;n++)spinFrame(1/20);
@@ -102,6 +108,13 @@ window.verifyRace=()=>{
  send(0,0);spinFrame(1/20);
  send(-1,0);spinFrame(1/20);
  check(drum.x<0 && drum.target===null,"stick bloqué");
+ send(0,0);
+ drum.x=0;
+ send(-.8,0);berteKey(5,true,9);berteKey(5,false,9);
+ for(let n=0;n<8;n++)spinFrame(.05);
+ check(drum.x===2&&drum.target===1,"tranche annulée par le stick");
+ send(0,0);spinFrame(.05);send(-.8,0);spinFrame(.05);
+ check(drum.x<2&&drum.target===null,"reprise au stick après tranche");
  send(0,0);
  berteSleep();
  check(mode==="menu"&&saved().spin===undefined,"défi enregistré");

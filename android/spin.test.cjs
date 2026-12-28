@@ -119,7 +119,9 @@ window.resumeInDrum=()=>{
  const render=r.render;r.render=()=>{};
  const sample=()=>{const {t,x,y,target}=drum;return {t,x,y,vy,jumps,target}};
  const start=sample();
+ berteAxes([-.7,0,0,0,0,0,0,0,0,0],2);
  for(let frame=0;frame<20;frame++)spinFrame(1/30);
+ berteAxes([0,0,0,0,0,0,0,0,0,0],2);
  const frozen=sample();
  const cue=$("guide").textContent;
  for(let frame=0;frame<30;frame++)spinFrame(1/30);
@@ -132,6 +134,15 @@ window.resumeInDrum=()=>{
  if(hints.length!==2||hints[1]!==expected||drum.t!==moving.t)throw Error("Rappel pendant la pause "+hints);
  r.render=render;
  return {start,frozen,cue,moving};
+};
+window.jumpAtRing=()=>{
+ const draw=r.render;r.render=()=>{};
+ while(drum.t<1.5)spinFrame(1/60);
+ act("jump");drum.target=1;
+ while(!drum.passed)spinFrame(1/60);
+ r.render=draw;
+ const {t,x,y,target}=drum;
+ return {t,x,y,vy,jumps,target};
 };
 window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacles.filter(o=>o.passed).length,miss:drum?.miss,x:drum?.x});
 `;
@@ -165,6 +176,12 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
     await seed();
+    const ring = await page.evaluate(() => jumpAtRing());
+    assert.ok(ring.y>0 && ring.vy>0 && ring.target===1);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.berteSave).spin);
+    assert.equal(stored.passed,1);
+    assert.deepEqual(stored.motion,ring);
+    await seed();
     const airborne = await page.evaluate(() => jumpInDrum());
     assert.ok(airborne.y > 0 && airborne.vy > 0 && airborne.target === 1);
     await page.evaluate(() => berteSleep());
@@ -196,6 +213,7 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     assert.equal(await page.evaluate(() => inspectBurst()), 0xffec78);
     assert.equal(halfway.spin.miss, 2);
     assert.equal(halfway.spin.passed, 6);
+    assert.ok(halfway.spin.motion.t*7>=61.76);
     await page.evaluate(() => berteSleep());
     assert.match(await page.innerText("#panel"), /6 \/ 12/);
     await page.reload();
@@ -207,6 +225,7 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     assert.equal(resumed.x, halfway.spin.x);
     const done = await page.evaluate(() => drive(13, true, 30, "dpad"));
     assert.equal(done.spin.passed, 12);
+    assert.equal(done.spin.motion, undefined);
     assert.equal(done.spin.miss, 2);
     assert.deepEqual(
       await page.evaluate(() => hints),
@@ -244,6 +263,7 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const loss = await page.evaluate(() => drive(13, false, 30));
     assert.equal(loss.step, 5);
     assert.equal(loss.spin.miss, 5);
+    assert.equal(loss.spin.motion, undefined);
     await page.reload();
     await page.tap("#start");
     await button("Mode histoire");

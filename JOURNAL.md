@@ -697,3 +697,7 @@ L’ancien contrôle de distance fixe échouait avec le cadrage adaptatif. Le te
 ## 28 décembre · Esquive et calibrage Android
 
 En campagne, l’esquive enregistre immédiatement le délai et la protection. Sur les manettes dont la zone morte dépasse 20 %, la caméra accélère sans saut au premier mouvement. Tests réussis sur les cinq gardiens et leurs revanches, les commandes combinées et 800 positions du stick droit. Compilation DEX avec le SDK 35 réussie.
+
+## 28 décembre · Pistes du tambour
+
+Chaque anneau intermédiaire mémorise aussi le saut et la destination. Un stick incliné pendant le décompte ne les efface plus. Un choix tactile ou L1/R1 prime sur un joystick déjà engagé. Le contour turquoise distingue destination et piste actuelle, avec libellé accessible. Tests réussis en essorage à 30 et 60 Hz, sprint à cinq cadences et 150 configurations tactiles.

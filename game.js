@@ -5237,9 +5237,15 @@ function vibrate() {
     })
     .catch(() => {});
 }
+function selectLane(lane) {
+  // La commande discrète prime sur un pouce resté sur le joystick.
+  if (stickPointer !== null) resetStick();
+  drum.ignoreStick = Math.abs(pad?.axes[0] ?? 0) > 0.2;
+  drum.target = lane;
+}
 function shiftLane(delta) {
   const from = drum.target ?? Math.round(drum.x / 2);
-  drum.target = clamp(from + delta, -1, 1);
+  selectLane(clamp(from + delta, -1, 1));
 }
 // Le tambour a une caméra fixe. Un geste y commande une seule action
 // sans modifier le point de vue que le joueur retrouvera dans la maison.
@@ -6998,12 +7004,22 @@ let spinSet = null;
 const laneButtons = [...document.querySelectorAll("[data-lane]")];
 for (const b of laneButtons)
   b.onpointerdown = () => {
-    if (mode === "play" && drum) drum.target = Number(b.dataset.lane);
+    if (mode === "play" && drum) selectLane(Number(b.dataset.lane));
   };
 function showLanes(current, next) {
+  const aim = drum.target;
+  if (drum.lane === current && drum.next === next && drum.aim === aim) return;
+  drum.lane = current;
+  drum.next = next;
+  drum.aim = aim;
   for (const b of laneButtons) {
     const lane = Number(b.dataset.lane);
     const selected = String(lane === current);
+    b.classList.toggle("aim", lane === aim && lane !== current);
+    const label = ["Gauche", "Centre", "Droite"][lane + 1] +
+      (lane === next ? " · prochain anneau" : "") +
+      (lane === aim && lane !== current ? " · en route" : "");
+    if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
     if (b.getAttribute("aria-pressed") !== selected)
       b.setAttribute("aria-pressed", selected);
     if (b.classList.contains("next") !== (lane === next))
@@ -7369,7 +7385,9 @@ function spinFrame(dt) {
     (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
     axis[0] +
     (!d.ignoreStick && Math.abs(stickX) > 0.2 ? stickX : 0);
-  if (steer) d.target = null;
+  // Pendant le décompte, un axe encore incliné ne doit pas annuler la
+  // piste mémorisée avant que la joueuse puisse réellement se déplacer.
+  if (steer && dt > 0) d.target = null;
   if (d.target != null && dt > 0) steer = (2 * d.target - d.x) / (dt * 6.7);
   steer = clamp(steer, -1, 1);
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
@@ -7425,7 +7443,10 @@ function spinFrame(dt) {
         if (inLane) d.race.score++;
       } else {
         s.spin = { passed: d.passed, miss: d.miss, x: d.x };
-        save();
+        // Si Android interrompt le processus avant la pause, conserver le
+        // saut ou le changement de piste du dernier anneau franchi.
+        if (d.miss === 5 || d.passed === 12) save();
+        else saveCheckpoint();
       }
     }
   }
