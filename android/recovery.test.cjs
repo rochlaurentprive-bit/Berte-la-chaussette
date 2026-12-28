@@ -62,6 +62,32 @@ const fs = require("node:fs");
     await page.reload();
     await page.tap("#start");
     await page.locator("#hud").waitFor({ state: "visible" });
+    // Panne de quota limitée à la copie secondaire.
+    await page.evaluate(() => {
+      const write = Storage.prototype.setItem;
+      window.releaseQuota = () => (Storage.prototype.setItem = write);
+      Storage.prototype.setItem = function (k, v) {
+        if (k === "berteBackup") throw Error("quota");
+        return write.call(this, k, v);
+      };
+      berteAxes([1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4);
+    });
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    await page.evaluate(() => {
+      berteAxes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4);
+      berteBack();
+    });
+    assert.match(await page.innerText("[role=alert]"), /Copie de secours/);
+    const primary = await page.evaluate(() => localStorage.berteSave);
+    await page.evaluate(() => releaseQuota());
+    await page.getByText("Réessayer la sauvegarde", { exact: true }).tap();
+    assert.equal(await page.locator("[role=alert]").count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.berteSave), primary);
     assert.deepEqual(errors, []);
     console.log(
       "Reprise Android après corruption et restauration des souvenirs validées",

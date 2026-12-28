@@ -62,6 +62,8 @@ export function readOptions(storage) {
 
 export function loadGame(storage, report = {}) {
   report.source = "empty";
+  delete report.unverified;
+  delete report.pendingBackup;
   report.primary = null;
   report.conflict = false;
   delete report.backup;
@@ -89,6 +91,13 @@ export function currentSave(
   previous = storage.getItem("berteSave"),
 ) {
   if (!report) return true;
+  // La relecture immédiate peut avoir échoué après une écriture réussie.
+  if (report.unverified && previous === report.unverified) {
+    if (validSave(report.primary)) report.pendingBackup = report.primary;
+    report.primary = previous;
+    delete report.backup;
+  }
+  delete report.unverified;
   report.conflict =
     (previous ?? null) !== report.primary ||
     ("backup" in report &&
@@ -113,19 +122,37 @@ export function storeGame(storage, state, options, report) {
       return { progress: false, settings: false, conflict: true };
     const updated = JSON.stringify(state);
     restoreProgress(updated);
-    if (previous !== updated) storage.setItem("berteSave", updated);
+    if (previous !== updated) {
+      storage.setItem("berteSave", updated);
+      if (report) report.unverified = updated;
+      if (storage.getItem("berteSave") !== updated)
+        throw new Error("Écriture non confirmée");
+    }
     progress = true;
     if (report) {
+      delete report.unverified;
       report.primary = updated;
       delete report.backup;
     }
-    // Réparer une copie absente ou illisible, même après un échec de quota
-    // suivi d'une sauvegarde identique. Garder toute copie valide existante.
-    if (previous !== updated && validSave(previous))
-      storage.setItem("berteBackup", previous);
-    else if (!validSave(storage.getItem("berteBackup")))
-      storage.setItem("berteBackup", updated);
-  } catch {}
+    // En cas de quota temporaire, réessayer même si la partie n’a pas changé.
+    const rotating = previous !== updated && validSave(previous);
+    if (report && rotating) report.pendingBackup = previous;
+    const backup = storage.getItem("berteBackup");
+    const target = rotating
+      ? previous
+      : !validSave(backup)
+        ? updated
+        : report?.pendingBackup;
+    if (target && backup !== target) {
+      storage.setItem("berteBackup", target);
+      if (storage.getItem("berteBackup") !== target)
+        throw new Error("Copie non confirmée");
+    }
+    if (report) delete report.pendingBackup;
+  } catch {
+    if (progress && report && !report.pendingBackup)
+      report.pendingBackup = report.primary;
+  }
   return { progress, settings: storeOptions(storage, options) };
 }
 

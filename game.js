@@ -3731,12 +3731,16 @@ function pause() {
       "</p>" +
       (!saveStatus.progress
         ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
-        : !saveStatus.settings
-          ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
-          : ""),
+        : loadReport.pendingBackup
+          ? "<p role='alert'>Partie enregistrée. Copie de secours non actualisée.</p>"
+          : !saveStatus.settings
+            ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
+            : ""),
     [
       ["Reprendre", play],
-      ...(!saveStatus.progress || !saveStatus.settings
+      ...(!saveStatus.progress ||
+      !saveStatus.settings ||
+      loadReport.pendingBackup
         ? [
             [
               "Réessayer la sauvegarde",

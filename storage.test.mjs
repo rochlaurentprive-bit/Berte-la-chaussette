@@ -123,3 +123,43 @@ loadGame(storage, second);
 entries.set("berteBackup", '{"step":8}');
 assert.equal(storeGame(storage, { step: 7 }, cfg, second).conflict, true);
 assert.equal(loadGame(storage).step, 8);
+
+// Ancienne copie encore lisible, mais trop ancienne après une panne temporaire.
+entries.clear();
+loadGame(storage, report);
+for (const step of [7, 8]) storeGame(storage, { step }, cfg, report);
+blocked.add("berteBackup");
+const card = { step: 9, pendingGift: "chemise" };
+assert.equal(storeGame(storage, card, cfg, report).progress, true);
+assert.equal(JSON.parse(report.pendingBackup).step, 8);
+assert.equal(JSON.parse(entries.get("berteBackup")).step, 7);
+blocked.clear();
+storeGame(storage, card, cfg, report);
+assert.equal(report.pendingBackup, undefined);
+assert.equal(JSON.parse(entries.get("berteBackup")).step, 8);
+const silent = { getItem: storage.getItem, setItem() {} };
+assert.equal(storeGame(silent, { step: 10 }, cfg, report).progress, false);
+assert.equal(loadGame(storage).pendingGift, "chemise");
+assert.equal(JSON.parse(entries.get("berteBackup")).step, 8);
+
+// Une relecture indisponible ne doit pas être confondue avec une autre fenêtre.
+let afterWrite = false;
+const temporary = {
+  getItem(key) {
+    if (afterWrite && key === "berteSave") {
+      afterWrite = false;
+      throw Error("Lecture");
+    }
+    return storage.getItem(key);
+  },
+  setItem(key, value) {
+    storage.setItem(key, value);
+    if (key === "berteSave") afterWrite = true;
+  },
+};
+assert.equal(storeGame(temporary, island, cfg, report).progress, false);
+assert.equal(storeGame(storage, island, cfg, report).progress, true);
+assert.equal(JSON.parse(entries.get("berteBackup")).pendingGift, "chemise");
+assert.equal(storeGame(temporary, { step: 11 }, cfg, report).progress, false);
+entries.set("berteSave", '{"step":12}');
+assert.equal(storeGame(storage, island, cfg, report).conflict, true);

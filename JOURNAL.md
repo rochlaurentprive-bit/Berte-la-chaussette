@@ -391,3 +391,7 @@ Si le premier stick reste incliné lors du passage au tactile, la première comm
 Suite npm complète réussie sur la copie correspondant à 1fb8dd9 (32 scripts de test et deux étapes de construction). Pour les ajouts suivants, contrôles ciblés du parcours, de la caméra, des entrées, de Timi et des données. La page issue de l’APK 1.0 a produit une sauvegarde relue par la page de développement dans Chromium. Captures de Timi et Bernadette contrôlées au format 533 × 300.
 
 Empreinte de l’APK 1.0 inchangée. Pas de construction signée. Les essais en WebView sur appareil et avec manette physique restent à faire.
+
+## 28 décembre · Copie de secours et quota
+
+La sauvegarde vérifie les écritures. Une panne de la copie secondaire apparaît en pause avec possibilité de réessayer, même si la partie principale reste identique. Tests de stockage réussis pour écriture silencieuse, relecture indisponible et conflit entre fenêtres. Reprise après corruption et quota temporaire vérifiée sur la page Android à 568 × 320.
