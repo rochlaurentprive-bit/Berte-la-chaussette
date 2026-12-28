@@ -32,5 +32,6 @@ for (const test of [
   "audio-browser.test.cjs",
 ])
   run(test);
+run("android/layout.test.cjs", html);
 run("android/test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);

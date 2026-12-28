@@ -2084,6 +2084,7 @@ for (let [id, cb] of Object.entries({
     audioStart();
     cb();
   };
+const meleeRange = 4.4;
 function act(k) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
@@ -2109,7 +2110,7 @@ function act(k) {
     attack = 0.46;
     sound("swish");
     let f = stageBoss;
-    if (f && dist(f.x, f.z) < 4.4) {
+    if (f && dist(f.x, f.z) < meleeRange) {
       f.hp -= s.power === 3 ? 2 : 1;
       burst(f.a.position);
       vibrate();
@@ -2640,7 +2641,8 @@ function hud() {
       s.coins.length,
     "innerHTML",
   );
-  if (d > 2.3) {
+  hideControl("quest", !!stageBoss);
+  if (!stageBoss && d > 2.3) {
     label(
       "guide",
       '<span style="display:inline-block">➤</span> ' + Math.ceil(length) + " m",
@@ -2681,16 +2683,20 @@ function hud() {
                 ? "Embarquer"
                 : who),
   );
-  label(
-    "boss",
-    stageBoss
-      ? (stageBoss.timer < 0.75
-          ? guardians[stageBoss.id].warning
-          : stageBoss.name) +
-          "　" +
-          "♥".repeat(stageBoss.hp)
-      : "",
-  );
+  if (stageBoss) {
+    const { name, id, hp, timer, x, z } = stageBoss;
+    const warning = timer < 0.75;
+    const action = dist(x, z) < meleeRange ? "À portée" : "Approche-toi";
+    label(
+      "boss",
+      (warning ? "<strong>" + guardians[id].warning + "</strong>" : name) +
+        "<br><span>" +
+        "♥".repeat(hp) +
+        "</span> · " +
+        action,
+      "innerHTML",
+    );
+  } else label("boss", "");
   hideControl("mobile", !touch || lastPad);
   if (touch && !lastPad) {
     const spellButton = document.querySelector('[data-a="spell"]');
@@ -3105,6 +3111,7 @@ function beginSpin() {
   $("radar").hidden = $("book").hidden = true;
   hideControl("prompt", true);
   label("boss", "");
+  hideControl("quest", false);
   document
     .querySelectorAll("[data-a]:not([data-a=jump])")
     .forEach((b) => (b.hidden = true));

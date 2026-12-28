@@ -89,3 +89,9 @@ Les 13 tests de npm test passent sous Chromium. Nouveau parcours à 640 × 360 a
 La croix directionnelle fonctionne en exploration et dans le tambour. Les petits écarts des sticks restent neutres. Chaque geste tactile garde son doigt de départ, se termine en pause ou sur annulation, et un glissement lent de caméra ne frappe plus.
 
 input.test.cjs et android/test.cjs réussis sur page préparée avec Chromium. Contrôle visuel à 568 × 320 pour José, les jumelles et le Kraken. Le bandeau du Kraken effleure l’objectif sur ce petit écran.
+
+## 28 décembre · Lisibilité des combats
+
+Le bandeau remplace temporairement la fiche d’objectif, affiche la portée effective des frappes et met l’alerte du gardien en jaune. Le guidage revient en sortie de combat. Ajustement du placement tactile sous 640 pixels.
+
+Les 15 tests de npm test passent. Le contrôle de mise en page mesure 18 configurations de 533 × 300 à 1024 × 768 sur la page Android, avec vérification des boutons de 48 pixels minimum. Capture du Kraken vérifiée sous Chromium.

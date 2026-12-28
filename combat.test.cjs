@@ -31,6 +31,12 @@ window.checkCombat=()=>{
    P.set(f.x,.05,f.z+dz)
    combat(.01)
    check(stageBoss===f,'encounter '+f.id)
+   hud()
+   check($('quest').hidden && !$('guide').textContent,'combat priority')
+   check($('boss').textContent.includes("À portée"),'reach')
+   P.z=f.z+Math.sign(dz)*5;hud()
+   check($('boss').textContent.includes("Approche-toi"),'far')
+   P.z=f.z+dz
    f.timer=.1;hud()
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
@@ -41,7 +47,7 @@ window.checkCombat=()=>{
    check(health===before,'shield')
    spell=0;inv=0
    P.set(0,.05,19);combat(.01)
-   check(!stageBoss && shots.length===0,'exit')
+   check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent,'quest restored')
  }
  const kraken=foes[0]
  P.set(kraken.x,.05,kraken.z-3)
