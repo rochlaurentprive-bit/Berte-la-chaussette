@@ -27,3 +27,14 @@ assert.equal(read({ step: 12, gift: "autre" }).gift, undefined);
 assert.deepEqual(read({ step: 12, won: [2, 3] }).won, [2, 3, 0]);
 assert.equal(read({ step: 0, timi: true }).timi, true);
 assert.equal(read({ step: 12, timi: "oui" }).timi, undefined);
+assert.equal(read({ step: 11, medals: [0] }).medals, undefined);
+assert.deepEqual(
+  read({ step: 12, won: [1], medals: [1, 1, 0, 2, 9] }).medals,
+  [1, 0],
+);
+assert.equal(read({ step: 12, medals: [0], costume: 4 }).costume, 0);
+assert.equal(
+  read({ step: 12, won: [1, 2, 3, 4], medals: [0, 1, 2, 3, 4], costume: 4 })
+    .costume,
+  4,
+);

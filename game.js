@@ -69,6 +69,7 @@ function save() {
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function saveCheckpoint() {
+  if (duel) return;
   if (P && !riding && !drum) s.pos = P.toArray();
   save();
 }
@@ -352,6 +353,27 @@ function sock(p, color = "#ff5287", animated = false) {
       0.21,
       0.052,
     );
+  if (color === "#313268") {
+    // Petites étoiles brodées sur le revers, visibles aussi de dos.
+    for (let i = 0; i < 10; i++) {
+      const patch = group(a);
+      patch.rotation.y = (i * tau) / 10;
+      for (let k = 0; k < 3; k++)
+        box(
+          patch,
+          gold,
+          0,
+          1.66,
+          0.518,
+          0.044,
+          0.225,
+          0.018,
+          0.008,
+        ).rotation.z = (k * pi) / 3;
+    }
+    for (const k of [-1, 1])
+      box(a, gold, k * 0.405, 0.885, 0, 0.025, 0.075, 0.53, 0.01);
+  }
   const eyes = animated ? group(a) : a;
   face(a, 1.14, 0.36, 1, eyes);
   const arms = [];
@@ -1677,7 +1699,7 @@ let stride = 0,
 function costume() {
   const color = [9, 10].includes(s.step)
     ? "#ff88bb"
-    : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35"][s.costume];
+    : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35", "#313268"][s.costume];
   if (hero.userData.color === color) return;
   // Seules les géométries fusionnées de ce costume lui appartiennent.
   hero.traverse((part) => {
@@ -2270,7 +2292,145 @@ function objective() {
   return target;
 }
 const completeTitle = "Tout trouvé ! Balade avec Berte";
+// Les revanches sont des essais temporaires. Seules les étoiles entrent dans la sauvegarde.
+let duel = null,
+  arena = null;
+const arenaRadius = 5.65;
+function rematches() {
+  const count = s.medals?.length || 0;
+  panel(
+    "Les défis de Téléplacard",
+    "<p>Rejoue un gardien vaincu avec un seul cœur. Reste dans le cercle et gagne sans être touchée pour décrocher une étoile.</p>" +
+      "<p>★ " +
+      count +
+      "/5 · " +
+      (count === 5
+        ? "La tenue Nuit étoilée est à toi !"
+        : "Cinq étoiles débloquent la tenue Nuit étoilée.") +
+      "</p>",
+    [
+      ["Retour au carnet", book],
+      ...foes
+        .filter((f) => s.won.includes(f.id))
+        .map((f) => [
+          (s.medals?.includes(f.id) ? "★ " : "") + f.name,
+          () => startDuel(f),
+        ]),
+    ],
+    book,
+  );
+}
+function resetActions() {
+  attack = spell = dash = inv = landing = vy = jumps = 0;
+  hero.visible = true;
+  hero.rotation.z = hero.children[0].rotation.y = 0;
+  shield.visible = halo.visible = false;
+  for (const a of spark) a.visible = false;
+}
+function startDuel(f) {
+  if (
+    s.step !== 12 ||
+    !s.won.includes(f.id) ||
+    duel ||
+    riding ||
+    drum ||
+    stageBoss
+  )
+    return;
+  saveCheckpoint();
+  duel = { id: f.id, angle, pitch, health };
+  clearAttacks();
+  resetActions();
+  stageBoss = null;
+  health = 1;
+  // Les points de départ sont au sol, face à chaque adversaire.
+  const [dx, dz] = [
+    [0, 5],
+    [0, 5],
+    [-3, 4],
+    [0, -5],
+    [5, 0],
+  ][f.id];
+  P.set(f.x + dx, ground(f.x + dx, f.z + dz), f.z + dz);
+  angle = Math.atan2(dx, dz);
+  pitch = 0.55;
+  hero.rotation.y = angle + pi;
+  hero.position.copy(P);
+  buddy.visible = false;
+  focus = null;
+  for (const other of foes) other.a.visible = other === f;
+  for (const button of stars) button.visible = false;
+  f.hp = f.max;
+  if (!arena) {
+    arena = mesh(
+      scene,
+      new T.RingGeometry(arenaRadius - 0.09, arenaRadius, 96),
+      new T.MeshBasicMaterial({ color: 0xffdb78, side: T.DoubleSide }),
+      0,
+      0,
+      0,
+    );
+    arena.rotation.x = -pi / 2;
+  }
+  arena.position.set(f.x, 0.075, f.z);
+  arena.visible = true;
+  combat(0);
+  play();
+  hud();
+}
+function endDuel(outcome) {
+  const f = foes[duel.id],
+    previous = duel;
+  duel = null;
+  arena.visible = false;
+  place();
+  resetActions();
+  angle = previous.angle;
+  pitch = previous.pitch;
+  health = previous.health;
+  positionTwin();
+  for (const [i, a] of stars.entries()) a.visible = !s.coins.includes(i);
+  hideControl("book", false);
+  if (outcome === "quit") return play();
+  const success = outcome === "win";
+  if (success) {
+    s.medals ??= [];
+    if (!s.medals.includes(f.id)) {
+      s.medals.push(f.id);
+      if (s.medals.length === 5) {
+        s.costume = 4;
+        costume();
+      }
+      save();
+    }
+    sound("magic");
+  }
+  panel(
+    success ? "★ Défi réussi !" : "Défi à retenter",
+    "<p>" +
+      f.name +
+      "</p><p>" +
+      (success
+        ? s.medals.length === 5
+          ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
+          : "Étoiles gagnées · " + s.medals.length + "/5"
+        : guardians[f.id].warning) +
+      "</p>" +
+      (success && !saveStatus.progress
+        ? "<p role='alert'>Étoile non enregistrée. Vérifie l’espace disponible.</p>"
+        : ""),
+    [
+      [
+        success ? "Autres défis" : "Réessayer",
+        success ? rematches : () => startDuel(f),
+      ],
+      ["Retour à la maison", play],
+    ],
+    play,
+  );
+}
 function book() {
+  if (duel) return pause();
   const target = objective();
   const destination = target ? zoneIndex(target[0], target[1]) : -1;
   const current = zoneIndex(P.x, P.z);
@@ -2325,13 +2485,25 @@ function book() {
       ["Retour", play],
       ["Mes indices · " + s.step, () => readNotes()],
       ["Pouvoirs", skills],
+      ...(s.step === 12 && !riding && !drum && !stageBoss
+        ? [
+            [
+              "Défis de Téléplacard · " + (s.medals?.length || 0) + "/5",
+              rematches,
+            ],
+          ]
+        : []),
       ...(s.timi ? [["Le petit mot de Timi", timiNote]] : []),
-      ...(s.side
+      ...(s.side || s.medals?.length === 5
         ? [
             [
               "Changer de tenue",
               () => {
-                s.costume = (s.costume + 1) % 4;
+                s.costume = s.side
+                  ? (s.costume + 1) % (s.medals?.length === 5 ? 5 : 4)
+                  : s.costume === 4
+                    ? 0
+                    : 4;
                 costume();
                 saveCheckpoint();
                 book();
@@ -2345,6 +2517,16 @@ function book() {
   );
 }
 function pause() {
+  if (duel)
+    return panel(
+      "Pause",
+      "<p>Défi · " + foes[duel.id].name + "</p>",
+      [
+        ["Reprendre", play],
+        ["Quitter le défi", () => endDuel("quit")],
+      ],
+      play,
+    );
   if (drum)
     return panel(
       "Pause",
@@ -2530,6 +2712,7 @@ function act(k) {
       burst(f.a.position);
       vibrate();
       if (f.hp <= 0) {
+        if (duel) return endDuel("win");
         f.a.visible = false;
         clearAttacks();
         s.won.push(f.id);
@@ -2948,6 +3131,7 @@ function combat(dt) {
     vibrate();
     sound("pop");
     if (!health) {
+      if (duel) return endDuel("loss");
       P.set(0, 0.05, 19);
       hero.position.copy(P);
       if (buddy.visible) positionTwin();
@@ -2991,6 +3175,11 @@ function move(dt) {
   let nx = clamp(P.x + dx * dt * speed, -b, b),
     nz = clamp(P.z + dz * dt * speed, -b, b);
   function free(x, z) {
+    if (
+      duel &&
+      Math.hypot(x - arena.position.x, z - arena.position.z) > arenaRadius
+    )
+      return false;
     return ground(x, z) <= P.y + 0.12 && !blocked(x, z);
   }
   const beforeX = P.x,
@@ -3051,6 +3240,7 @@ function move(dt) {
   dash -= dt;
   inv -= dt;
   combat(dt);
+  if (duel || mode !== "play") return;
   if (world.visible)
     stars.forEach((a, i) => {
       a.visible = !s.coins.includes(i);
@@ -3139,8 +3329,8 @@ function hud() {
     if (!radarHidden.matches) radar([riding.u, riding.v]);
     return;
   }
-  hideControl("book", false);
-  const target = objective();
+  hideControl("book", !!duel);
+  const target = duel ? null : objective();
   const [x, z, caption, who] = target ?? [P.x, P.z, completeTitle, ""];
   const d = dist(x, z),
     h = ground(x, z);
@@ -3202,6 +3392,7 @@ function hud() {
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
     focus = "rail";
 
+  if (duel) focus = null;
   if (!radarHidden.matches) radar(target);
   hideControl("prompt", !focus || !!stageBoss);
   label(

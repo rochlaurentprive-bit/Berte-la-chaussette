@@ -62,3 +62,9 @@ Les licences des polices et du moteur figurent dans credits.txt.
 ## Sauvegarde sur la branche Android 1.1
 
 La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde la partie ouverte, libère de l’espace et réessaie depuis le menu. Si seule la sauvegarde des réglages échoue, la progression reste enregistrée. En cas de données illisibles, le jeu cherche une copie précédente sur le même appareil.
+
+## Défis de Téléplacard
+
+Après les retrouvailles à Tahiti, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.
+
+Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les cinq victoires et la sauvegarde de la tenue.

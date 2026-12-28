@@ -1,0 +1,93 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const js = require("esbuild").buildSync({
+      stdin: {
+        contents:
+          fs.readFileSync("game.js", "utf8") +
+          `
+window.checkDuel=()=>{
+ window.sounds={};init();
+ const entries=new Map();
+ storage={getItem:key=>entries.get(key),setItem:(key,value)=>entries.set(key,value)};
+ s={step:12,coins:[0,1,2,3,4,5],won:[0,1,2,3,4],power:3,timi:true,gift:"chemise",side:true,costume:0,pos:[0,.05,14]};
+ place();play();hud();health=3;
+ const origin=P.clone(),dt=1/30;
+ const check=(ok,label)=>{if(!ok)throw Error(label)};
+ const click=txt=>{
+   const b=[...$('panel').querySelectorAll('button')].find(b=>b.textContent.includes(txt));
+   check(b,"Bouton "+txt);b.click()
+ };
+ const tick=()=>{time+=dt;move(dt);hud()};
+ const backHome=()=>{
+   check(!duel&&!stageBoss&&!arena.visible&&!shots.length,"Nettoyage");
+   check(P.distanceTo(origin)<.001 && health===3 && buddy.visible,"Retour maison");
+   check(s.coins.length===6 && s.won.length===5 && s.step===12,"Progression intacte");
+ };
+ book();click("Défis de Téléplacard");click("Aspirator");
+ check(duel && health===1 && stageBoss===foes[1],"Départ");
+ axis=[0,1];for(let i=0;i<12;i++)tick();
+ check(dist(stageBoss.x,stageBoss.z)<=arenaRadius,"Limite arène");
+ saveCheckpoint();act("pause");
+ check(loadGame(storage).pos.join()===origin.toArray().join(),"Reprise hors du défi");
+ click("Quitter le défi");backHome();
+ startDuel(foes[0]);
+ for(let i=0;i<120 && duel;i++)tick();
+ check(!s.medals && $("panel").textContent.includes("retenter"),"Défaite");
+ backHome();click("Réessayer");check(duel.id===0,"Revanche");act("pause");click("Quitter le défi");
+ for(const f of [...foes,foes[0]]){
+   startDuel(f);
+   check(!blocked(P.x,P.z)&&P.y<.1,"Départ "+f.name);
+   for(let i=0;i<180 && duel;i++){
+     axis=[0,dist(f.x,f.z)>3.3?-1:0];
+     if(f.timer<.28 && spell<=0)act("spell");
+     if(attack<=0&&dist(f.x,f.z)<4.25)act("hit");
+     if(duel)tick();
+   }
+   backHome();
+   check(s.medals?.includes(f.id),"Victoire "+f.name);
+   menuBack();
+ }
+ const resumed=loadGame(storage);
+ check(resumed.medals.length===5 && resumed.costume===4 && hero.userData.color==="#313268","Récompense persistante");
+ check(resumed.gift==="chemise" && resumed.timi && resumed.power===3,"Souvenirs");
+ s.side=false;book();click("Changer de tenue");check(s.costume===0,"Retour rose");
+ click("Changer de tenue");check(s.costume===4,"Tenues de José encore verrouillées");
+ return resumed.medals;
+
+}`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await p.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await p.addScriptTag({ content: js });
+    const result = await p.evaluate(() => window.checkDuel());
+    console.log(result);
+    assert.deepEqual(result, [0, 1, 2, 3, 4]);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

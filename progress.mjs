@@ -22,6 +22,11 @@ export function restoreProgress(raw) {
     power:
       bounded(data.power, 3) && data.power * 2 <= coins.length ? data.power : 0,
   };
+  const medals = ids(data.medals, 4).filter((i) => won.includes(i));
+  if (step === 12 && medals.length) {
+    state.medals = medals;
+    if (medals.length === 5 && data.costume === 4) state.costume = 4;
+  }
   if (data.timi === true) state.timi = true;
   if (step >= 10 && ["lunettes", "chemise"].includes(data.gift))
     state.gift = data.gift;

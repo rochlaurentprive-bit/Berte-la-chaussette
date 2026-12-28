@@ -147,3 +147,9 @@ Prochaine priorité proposée : parcourir les quatre combats facultatifs avec le
 Le test Android sous Chromium reproduisait une victoire enregistrée avec la position du départ. Les récompenses, combats et choix d’équipement enregistrent désormais la position en même temps que le progrès. Les exceptions pour le tambour et la tyrolienne sont conservées.
 
 android/guardians.test.cjs parcourt les quatre combats facultatifs au stick simulé avec gâchette ou frappe tactile, puis recharge la page après chaque victoire. Les quatre positions, les boutons et les souvenirs sont conservés. De un à deux cœurs perdus par combat sans bouclier. Tests des commandes, combats, jumelles et collecte également réussis.
+
+## 28 décembre · Les défis de Téléplacard
+
+Après les retrouvailles, le carnet donne accès à cinq revanches à un cœur. Une étoile par gardien, tenue Nuit étoilée à cinq. La sauvegarde conserve le point de départ, même pendant le défi.
+
+Tests réussis sous Chromium pour les cinq victoires, le doublon, la défaite, la nouvelle tentative, l’abandon et les tenues de José. Validation des médailles au chargement et vérification visuelle à 800 × 380. Pas d’essai sur téléphone physique.
