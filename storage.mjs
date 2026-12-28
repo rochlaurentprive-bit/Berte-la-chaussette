@@ -63,6 +63,7 @@ export function readOptions(storage) {
 export function loadGame(storage, report = {}) {
   report.source = "empty";
   delete report.unverified;
+  delete report.removal;
   delete report.pendingBackup;
   report.primary = null;
   report.conflict = false;
@@ -159,15 +160,30 @@ export function storeGame(storage, state, options, report) {
 // Effacer la copie lisible en dernier, même après une récupération partielle.
 // Le rapport suit chaque suppression vérifiée pour permettre un nouvel essai.
 export function eraseGame(storage, report) {
+  // Une suppression peut réussir juste avant une panne de lecture. Seul un
+  // nouvel effacement explicite peut acquitter cette absence. Ne jamais
+  // accepter une valeur de remplacement écrite entre les deux essais.
+  if (report.removal) {
+    const key = report.removal;
+    if (storage.getItem(key) == null) {
+      if (key === "berteSave") report.primary = null;
+      else report.backup = null;
+    }
+    delete report.removal;
+  }
   if (!currentSave(storage, report)) return false;
   const keys = validSave(report.primary)
     ? ["berteBackup", "berteSave"]
     : ["berteSave", "berteBackup"];
   for (const key of keys) {
     if (!currentSave(storage, report)) return false;
+    if (key === "berteBackup" && !("backup" in report))
+      report.backup = storage.getItem(key) ?? null;
     storage.removeItem(key);
+    report.removal = key;
     if (storage.getItem(key) != null)
       throw new Error("Effacement non confirmé");
+    delete report.removal;
     if (key === "berteSave") report.primary = null;
     else report.backup = null;
   }

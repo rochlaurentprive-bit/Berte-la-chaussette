@@ -205,3 +205,32 @@ assert.equal(
   ),
   false,
 );
+
+// Après une suppression effective, la lecture de confirmation peut échouer.
+for (const primary of ['{"step":8}', "!"]) {
+  for (const interrupted of ["berteSave", "berteBackup"]) {
+    for (const replaced of [false, true]) {
+      entries.set("berteSave", primary);
+      entries.set("berteBackup", '{"step":7}');
+      loadGame(storage, report);
+      let failed = false;
+      const store = {
+        getItem(key) {
+          if (!failed && key === interrupted && !entries.has(key)) {
+            failed = true;
+            throw Error("Lecture interrompue");
+          }
+          return storage.getItem(key);
+        },
+        removeItem(key) {
+          entries.delete(key);
+        },
+      };
+      assert.throws(() => eraseGame(store, report), /Lecture interrompue/);
+      if (replaced) entries.set(interrupted, '{"step":12}');
+      assert.equal(eraseGame(store, report), !replaced);
+      if (replaced) assert.equal(entries.get(interrupted), '{"step":12}');
+      else assert.equal(loadGame(storage).step, 0);
+    }
+  }
+}
