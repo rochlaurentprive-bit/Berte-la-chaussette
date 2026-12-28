@@ -51,7 +51,7 @@ let props = [],
   stageBoss = null;
 let s = { step: 0, coins: [], won: [], costume: 0, side: false },
   cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
-import {restoreProgress} from "./progress.mjs";
+import { restoreProgress } from "./progress.mjs";
 for (const key of ["berteSave", "berteBackup"]) {
   try {
     s = restoreProgress(localStorage.getItem(key));
@@ -1835,6 +1835,19 @@ function move(dt) {
       }
     });
 }
+// Une seule source de contenu par élément, y compris dans le tambour.
+const previousLabels = new Map();
+function label(id, value, format = "textContent") {
+  const previous = previousLabels.get(id);
+  if (previous?.value === value && previous.format === format) return;
+  $(id)[format] = value;
+  previousLabels.set(id, { value, format });
+}
+function hideControl(id, hidden) {
+  const control = $(id);
+  if (control.hidden !== hidden) control.hidden = hidden;
+}
+const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
 function hud() {
   let [x, z, title, who] = missions[s.step],
     d = dist(x, z),
@@ -1847,23 +1860,26 @@ function hud() {
       ]
     : "Tahiti";
   let rel = Math.atan2(x - P.x, P.z - z) + angle;
-  $("quest").innerHTML = "<b>✦ " + region + "</b><br>" + title;
-  $("life").innerHTML =
+  label("quest", "<b>✦ " + region + "</b><br>" + title, "innerHTML");
+  label(
+    "life",
     '<span style="color:#ff83ac">' +
-    "♥".repeat(health) +
-    "</span>　✦ " +
-    s.coins.length;
-  $("guide").innerHTML =
-    d > 2.3
-      ? '<span style="display:inline-block;transform:rotate(' +
-        rel +
-        'rad)">➤</span> ' +
-        Math.ceil(d) +
-        " m"
-      : "";
-  $("guide").firstChild?.style &&
-    ($("guide").firstChild.style.transform =
-      "rotate(" + (rel - pi / 2) + "rad)");
+      "♥".repeat(health) +
+      "</span>　✦ " +
+      s.coins.length,
+    "innerHTML",
+  );
+  if (d > 2.3) {
+    label(
+      "guide",
+      '<span style="display:inline-block">➤</span> ' + Math.ceil(d) + " m",
+      "innerHTML",
+    );
+    const arrow = $("guide").firstChild;
+    const degrees = Math.round(((rel - pi / 2) * 180) / pi);
+    const transform = "rotate(" + degrees + "deg)";
+    if (arrow.style.transform !== transform) arrow.style.transform = transform;
+  } else label("guide", "");
   focus =
     world.visible && dist(0, 0) < 2
       ? "jose"
@@ -1873,30 +1889,34 @@ function hud() {
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
     focus = "rail";
   if (riding) focus = null;
-  radar();
-  $("prompt").hidden = !focus || !!stageBoss;
-  $("prompt").textContent =
+  if (!radarHidden.matches) radar();
+  hideControl("prompt", !focus || !!stageBoss);
+  label(
+    "prompt",
     (lastPad
       ? "X / □　"
       : touch
         ? ""
         : (cfg.keys.use || "KeyE").replace("Key", "") + "　") +
-    (focus === "rail"
-      ? "Tyrolienne"
-      : focus === "jose"
-        ? "José"
-        : s.step === 2 || s.step === 7
-          ? "Examiner"
-          : s.step === 8
-            ? "Appeler"
-            : s.step === 9 || s.step === 10
-              ? "Embarquer"
-              : who);
-  $("boss").textContent = stageBoss
-    ? stageBoss.name + "　" + "♥".repeat(stageBoss.hp)
-    : "";
-  $("mobile").hidden = !touch || lastPad;
-  $("tip").textContent =
+      (focus === "rail"
+        ? "Tyrolienne"
+        : focus === "jose"
+          ? "José"
+          : s.step === 2 || s.step === 7
+            ? "Examiner"
+            : s.step === 8
+              ? "Appeler"
+              : s.step === 9 || s.step === 10
+                ? "Embarquer"
+                : who),
+  );
+  label(
+    "boss",
+    stageBoss ? stageBoss.name + "　" + "♥".repeat(stageBoss.hp) : "",
+  );
+  hideControl("mobile", !touch || lastPad);
+  label(
+    "tip",
     touch && !lastPad
       ? ""
       : stageBoss
@@ -1906,7 +1926,8 @@ function hud() {
           (spell > 0 ? "　" + Math.ceil(spell) + " s" : "")
         : lastPad
           ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
-          : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra";
+          : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra",
+  );
   marker.position.set(x, h + 3 + 0.13 * Math.cos(time * 3), z);
   marker.rotation.y = angle;
   thread.children.forEach((a, i) => {
@@ -2239,8 +2260,9 @@ function beginSpin() {
   }
   drum = { room, roller, obstacles, body, t: 0, x: 0, y: 0, miss: 0 };
   vy = jumps = 0;
-  $("radar").hidden = $("book").hidden = $("prompt").hidden = true;
-  $("boss").textContent = "";
+  $("radar").hidden = $("book").hidden = true;
+  hideControl("prompt", true);
+  label("boss", "");
   document
     .querySelectorAll("[data-a]:not([data-a=jump])")
     .forEach((b) => (b.hidden = true));
@@ -2274,15 +2296,21 @@ function spinFrame(dt) {
       } else sound("magic");
     }
   }
-  $("quest").innerHTML = "<b>Le tambour infernal</b><br>Évite les blocs roses";
-  $("guide").textContent = Math.round(clamp(distance / 126, 0, 1) * 100) + " %";
-  $("life").textContent = "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !";
-  $("tip").textContent =
+  label(
+    "quest",
+    "<b>Le tambour infernal</b><br>Évite les blocs roses",
+    "innerHTML",
+  );
+  label("guide", Math.round(clamp(distance / 126, 0, 1) * 100) + " %");
+  label("life", "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
+  label(
+    "tip",
     touch && !lastPad
       ? ""
       : lastPad
         ? "Stick gauche • Bouger　 A / ✕ • Saut"
-        : "← → • Bouger　 Espace • Saut";
+        : "← → • Bouger　 Espace • Saut",
+  );
   cam.position.set(d.x * 0.51, 3.55, cam.aspect < 0.8 ? 8 : 6);
   cam.lookAt(d.x * 0.4, 1, -2);
   r.render(d.room, cam);

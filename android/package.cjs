@@ -6,7 +6,9 @@ const web=fs.readFileSync('Berte.html','utf8')
 const head=web.slice(0,web.indexOf('};',web.indexOf('const sounds='))+2)
 const tail=web.slice(web.lastIndexOf('</script>'))
 fs.writeFileSync(process.argv[2],head.replace('</style>',`@media(orientation:landscape){
- #mobile button{min-width:76px;min-height:44px}
+ #mobile button{min-width:80px;min-height:48px}
+ #stats button,#prompt{min-height:48px;min-width:48px}
+ #boss{top:18%}
  #mobile button:nth-child(3),#mobile button:nth-child(5){right:calc(4% + 94px)!important}
  #mobile button:nth-child(4),#mobile button:nth-child(5){bottom:calc(6% + 58px)!important}
  #prompt{bottom:12%;max-width:39vw;white-space:normal}
