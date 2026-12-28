@@ -46,6 +46,8 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
+ window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietUntil:active?1.38:0};mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
@@ -111,8 +113,13 @@ window.audioCheck=()=>{
     await p.waitForFunction(
       () => !inspectAudio().battle.running && inspectAudio().wave.level > 0.1,
     );
+    await p.evaluate(() => lookAtBeach(0));
+    await p.waitForFunction(() => shorePosition() > 0.38);
+    await p.evaluate(() => lookAtBeach(Math.PI));
+    await p.waitForFunction(() => shorePosition() < -0.38);
     await p.evaluate(() => setScene(12, false, false, false));
     await p.waitForFunction(() => inspectAudio().theme.level > 0.2);
+
     const final = await p.evaluate(() => inspectAudio());
     assert.ok(final.theme.offset > 0);
     await p.evaluate(() => setScene(12, false, false, true, true));

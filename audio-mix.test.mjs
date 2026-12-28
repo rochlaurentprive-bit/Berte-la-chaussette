@@ -101,3 +101,20 @@ for (const extra of [
   const base = { ...scene, ...extra };
   assert.deepEqual(mix({ ...base, incoming: true }), mix(base));
 }
+
+// Sur l’île, les vagues suivent le bord de mer, même après un demi-tour.
+for (const step of [9, 10]) {
+  for (let x = -23; x <= 23; x++) {
+    for (let z = -23; z <= 23; z++) {
+      const point = { step, position: { x, z } };
+      const first = mix(point);
+      const second = mix({ ...point, yaw: Math.PI });
+      assert.ok(Math.abs(first.wavePan) <= 0.421);
+      assert.ok(Math.abs(first.wavePan + second.wavePan) < 1e-8);
+      assert.equal(first.targets.wave, second.targets.wave);
+    }
+  }
+}
+assert.equal(mix({ step: 10, position: { x: 23, z: 0 } }).wavePan, 0.42);
+assert.equal(mix({ step: 9, talk: true }).wavePan, 0);
+assert.equal(mix({ step: 12 }).wavePan, 0);

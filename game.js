@@ -148,6 +148,7 @@ const narrator = narration(window);
 let ac,
   wet,
   washerPan,
+  shorePan,
   buf = {},
   tracks = {},
   master,
@@ -195,6 +196,9 @@ function openAudio() {
             if (k === "wash") {
               washerPan = ac.createStereoPanner();
               g.connect(washerPan).connect(master);
+            } else if (k === "wave") {
+              shorePan = ac.createStereoPanner();
+              g.connect(shorePan).connect(master);
             } else g.connect(master);
             tracks[k] = g;
           }
@@ -223,6 +227,7 @@ function mix() {
   const {
     targets,
     washPan,
+    wavePan,
     wet: room,
     alert: incomingCue,
   } = levels({
@@ -254,6 +259,14 @@ function mix() {
   ) {
     washerPan.pan.setTargetAtTime(washPan, now, 0.075);
     washerPan.last = washPan;
+  }
+  if (
+    shorePan &&
+    targets.wave &&
+    Math.abs((shorePan.last ?? 2) - wavePan) > 0.005
+  ) {
+    shorePan.pan.setTargetAtTime(wavePan, now, 0.22);
+    shorePan.last = wavePan;
   }
   for (const [key, g] of Object.entries(tracks)) {
     const level = targets[key];

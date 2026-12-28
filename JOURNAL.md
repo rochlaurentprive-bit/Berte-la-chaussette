@@ -545,3 +545,7 @@ Berte cherche un emplacement libre près de Micheline au chargement et à la des
 ## 28 décembre · Cadence des gardiens
 
 Les projectiles avancent uniquement du temps réellement écoulé depuis le tir. Chaque salve garde sa date prévue. Tests de 150 salves des cinq gardiens à 20, 24, 30, 60 et 90 Hz, duels, parcours des quatre combats facultatifs et retour après interruption réussis.
+
+## 28 décembre · Ressac de Tahiti
+
+La piste existante de vagues suit le rivage selon la caméra et se recentre pendant les dialogues. Tests des deux étapes sur 2 209 positions chacune, demi-tour stéréo mesuré dans Chromium et transitions des neuf fichiers hors ligne réussis.

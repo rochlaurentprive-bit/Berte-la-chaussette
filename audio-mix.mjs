@@ -40,6 +40,15 @@ export function levels({
   const shore = position
     ? Math.min(1, Math.max(Math.abs(position.x), Math.abs(position.z)) / 23)
     : 0;
+  // Le ressac reste large et se rapproche du côté de la plage le
+  // plus proche. La projection continue évite les sauts dans les coins.
+  const wavePan =
+    beach && position && !talk
+      ? (0.42 *
+          shore *
+          (position.x * Math.cos(yaw) - position.z * Math.sin(yaw))) /
+        Math.max(23, Math.hypot(position.x, position.z))
+      : 0;
   const targets = {
     theme: 0,
     battle: 0,
@@ -53,6 +62,7 @@ export function levels({
     alert,
     targets,
     washPan,
+    wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145,
   };
 }
