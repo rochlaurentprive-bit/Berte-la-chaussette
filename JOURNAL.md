@@ -435,3 +435,7 @@ Un point de sauvegarde est créé en ouvrant le carnet depuis le jeu ou en engag
 ## 28 décembre · Tyroliennes dans les deux sens
 
 Les deux câbles se prennent depuis chaque extrémité. En pause ou à la fermeture, le jeu conserve le départ au sol, le sens et la fraction parcourue. L’arrivée efface la traversée et évite un faux saut causé par l’arrondi. Tests de validation des données, 12 trajets des jumelles à 20, 30 et 60 Hz et reprise sur la page Android hors ligne réussis.
+
+## 28 décembre · Vérification de la collection
+
+Le contrôle des entretiens après la collecte comparait la sauvegarde entière, y compris l’ancienne position. Il contrôle désormais séparément la position et la caméra devant le témoin, puis l’intégrité des récompenses et du récit. Parcours des 24 boutons et entretiens réussis.

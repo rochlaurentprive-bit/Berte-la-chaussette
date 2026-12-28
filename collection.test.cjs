@@ -53,7 +53,9 @@ window.checkCollection=()=>{
  book();
  if([...$("panel").querySelectorAll("div")].some(el=>el.textContent.includes("★"))||!$("panel").textContent.includes("Tout trouvé")) throw Error("Carnet");
  play();
- const before=JSON.stringify(s);
+ // Les conversations actualisent la position et le regard, sans attribuer de récompense.
+ const progress=({pos,view,flight,...rest})=>JSON.stringify(rest);
+ const before=progress(s);
  for(const neighbour of neighbours){
    const [x,z]=neighbour.at??missions[neighbour.mission];
    const actor=actors[neighbour.mission];
@@ -62,6 +64,7 @@ window.checkCollection=()=>{
    if(focus!==neighbour||$("prompt").hidden)throw Error("Témoin hors de portée "+neighbour.label);
    if(neighbour.mission===0){hero.position.copy(P);positionTwin();pitch=1.15;}
    act("use");
+   if(!P.equals(new V(...s.pos))||s.view?.pitch!==pitch||s.view?.yaw!==angle%tau)throw Error("Position de l’entretien "+neighbour.label);
    if(neighbour.mission===0){
      draw(dt);
      const faces=[actor,hero,buddy].map(person=>person.position.clone().add(new V(0,1.3,0)).project(cam));
@@ -73,7 +76,7 @@ window.checkCollection=()=>{
      if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
      menuBack();
    }
-   if(mode!=="play"||JSON.stringify(s)!==before)throw Error("Progression modifiée");
+   if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée");
  }
  const albert=neighbours.find(n=>n.mission===0);
  if(!albert.lines()[0][1].includes("caddie"))throw Error("Souvenir du caddie");
