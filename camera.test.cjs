@@ -111,6 +111,22 @@ window.checkCamera=()=>{
  P.set(0,.05,13);cam.position.set(0,2,19);clearView();
  check(!actors[10].visible,"valise au premier plan");
  cam.position.set(0,2,8);clearView();check(actors[10].visible,"retour de la valise");
+ window.checkWitnesses=()=>{
+   resize();
+   for(const [step,x,z,y,tilt] of [[0,0,14,1.65,1.15],[3,-13.6,2.8,.8,.12],[3,-18,1,6.83,1.15]]){
+     play();s.step=step;s.pos=[x,.05,z+1.65];place();hud();pitch=tilt;interact();draw(.02);
+     const limit=$("panel").getBoundingClientRect().top;
+     check(mode==="talk" && cam.view?.enabled, "dialogue "+x);
+     for(const point of [new V(x,y,x===-18?-1.3:z), P.clone().add(new V(0,1.14,0))]){
+       point.project(cam);
+       const pixel=innerHeight*(1-point.y)/2;
+       check(pixel>3 && pixel<limit-3 && Math.abs(point.x)<.95,"visage "+x+" "+pixel+"/"+limit);
+     }
+     if(x===-18)check(cam.position.z<11,"fil à linge au premier plan");
+     play();draw(.02);
+     check(!cam.view.enabled && cam.zoom===1 && pitch===tilt, "angle après dialogue");
+   }
+ };
  return [stars.length,foes.length,count]
 }`,
         resolveDir: process.cwd(),
@@ -124,6 +140,10 @@ window.checkCamera=()=>{
     );
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => window.checkCamera());
+    for(const [width,height] of [[533,300],[800,380]]){
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>window.checkWitnesses());
+    }
     console.log(result);
     assert.deepEqual(result,[24,5,1944]);
   } finally {

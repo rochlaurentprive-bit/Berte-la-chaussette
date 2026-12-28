@@ -371,3 +371,7 @@ Les événements Android et les lectures de manette du navigateur ne peuvent plu
 ## 28 décembre · Relais entre écran et manette
 
 La prise en main à la manette libère la course, la frappe et la caméra tactiles. Un contact sur l’écran rend les commandes au joueur même avec le stick incliné, jusqu’au recentrage. Tests des entrées simultanées et du parcours d’essorage à 30 et 60 Hz réussis.
+
+## 28 décembre · Cadrage des interrogatoires
+
+Les conversations proches utilisent l’espace au-dessus des réponses. Le plan de Bernadette reste devant le fil à linge. Projection des visages vérifiée à 533 × 300 et 800 × 380 avec Albert, Timi et Bernadette, puis contrôle du retour au zoom et à l’inclinaison de jeu. Les 1 944 positions de caméra restent validées.

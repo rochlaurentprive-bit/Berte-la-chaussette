@@ -1940,6 +1940,7 @@ function resize() {
     ? quality.ratio(devicePixelRatio)
     : Math.min(devicePixelRatio, 1.6);
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
+  dialogueSpace = 0;
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
 }
@@ -2008,9 +2009,11 @@ let keys = {},
   old = [],
   menuBack,
   remap = null;
-let watchingProof = false;
+let watchingProof = false,
+  dialogueSpace = 0;
 function ui() {
   heldSlider = null;
+  dialogueSpace = 0;
   watchingProof = false;
   interviewing = false;
   viewingCard = false;
@@ -5069,7 +5072,7 @@ function draw(dt) {
         0
         ? -1
         : 1;
-    a = heading + side * (buddy.visible ? 0.82 : 1.16);
+    a = heading + side * (buddy.visible ? 0.82 : 1.49);
     if (buddy.visible)
       buddy.rotation.y = Math.atan2(x - buddy.position.x, z - buddy.position.z);
     if (focus && dist(x, z) > 0.05)
@@ -5093,8 +5096,43 @@ function draw(dt) {
     a = Math.atan2(P.x - aim.x, P.z - aim.z) + 0.16;
     elevation = 0.26;
   }
+  // Garder le regard des témoins au-dessus des choix sans toucher au réglage du joueur.
+  const boarding = talk && s.step === 10 && focus === "main";
+  if (talk && !boarding && !inspecting && focus && dist(...speaker) < 3) {
+    const washer = speaker[0] === -18 && speaker[1] === 1;
+    if (!dialogueSpace) {
+      dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
+      // Pour voir Bernadette en entier, rester devant le fil à linge.
+      cam.zoom = washer
+        ? Math.min(1, (10.5 * dialogueSpace) / (9.8 * innerHeight))
+        : 1;
+      cam.setViewOffset(
+        innerWidth,
+        innerHeight,
+        0,
+        (innerHeight - dialogueSpace) / 2,
+        innerWidth,
+        innerHeight,
+      );
+    }
+    const height = buddy.visible ? 3.9 : 3.2;
+    distance = washer
+      ? 10.5
+      : Math.max(4.6, (height * innerHeight) / dialogueSpace);
+    elevation = buddy.visible ? 0.32 : 0.21;
+    aim.y = P.y + 1.12;
+    if (washer) {
+      aim.set(-18, 3.7, -0.7);
+      elevation = 0.06;
+      a = 0.43;
+    }
+  } else if (cam.view?.enabled) {
+    cam.zoom = 1;
+    cam.clearViewOffset();
+    dialogueSpace = 0;
+  }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
-  if (talk && s.step === 10 && focus === "main") {
+  if (boarding) {
     // Éloigner le plan quand le texte de l’embarquement occupe deux lignes.
     const compact = innerHeight < 345;
     const medium = innerWidth < 690 || innerHeight < 375;
