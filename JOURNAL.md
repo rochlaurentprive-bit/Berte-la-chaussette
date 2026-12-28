@@ -359,3 +359,7 @@ Données invalides, choix tactile, correction à la manette simulée et double r
 ## 28 décembre · Carte animée de Tahiti
 
 Sur la plage, Berte présente les deux cadeaux en 3D puis montre en grand celui retenu. Le dixième indice permet de relire son message à Micheline avec le bon cadeau. Test Android hors ligne à 533 × 300 réussi pour les boutons de 48 px, le retour au bon indice et la sauvegarde inchangée.
+
+## 28 décembre · Paysage sonore de la carte
+
+La relecture depuis la maison fait place aux vagues et à la musique de Tahiti. Les pistes de la maison reprennent au retour au carnet. Tests de mixage et Web Audio réussis sur les neuf fichiers embarqués, avec extinction des pistes précédentes dans les deux sens.

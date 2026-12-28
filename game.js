@@ -193,8 +193,9 @@ function mix() {
     washPan,
     wet: room,
   } = levels({
-    step: s.step,
-    position: P,
+    // La carte se relit aussi au placard, loin de la plage.
+    step: viewingCard ? 9 : s.step,
+    position: viewingCard ? null : P,
     yaw: angle,
     combat: !!stageBoss,
     spin: !!drum,
