@@ -47,3 +47,9 @@ Prochaine priorité : étoffer les décors 3D et les animations des personnages 
 Les bras et la loupe suivent le mouvement, les yeux clignent et le corps amortit les réceptions. Les costumes sont réutilisés ou libérés au changement. La jumelle qui suit Micheline remplace désormais celle de la scène des retrouvailles, y compris après une reprise. Tahiti reçoit des îlots, des fleurs, des vaguelettes et un voilier animé. Les ombres au sol utilisent une texture locale.
 
 Validation : animation.test.cjs (gestes, costumes, vagues, jumelles), path-test.cjs, camera.test.cjs, hud.test.cjs et inspection de trois captures Chromium tactiles 840 × 410 de la page Android préparée. Pas de mesure sur téléphone physique.
+
+## Cinq gardiens
+
+Vague au ras du sol, tir rapide, éventail, rayons alternés et tourbillons donnent à chaque gardien une attaque identifiable. Une animation et une indication précèdent chaque attaque. Le bouton tactile affiche le temps de recharge. Les projectiles disparaissent en quittant un combat.
+
+Validation : combat.test.cjs vérifie les cinq salves, avertissements, bouclier, saut par-dessus la vague, dégâts et fin de combat. Les tests de parcours, d’interface et de la page Android préparée passent sous Chromium.

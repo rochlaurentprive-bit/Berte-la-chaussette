@@ -1261,8 +1261,7 @@ function place() {
   health = 5;
   costume();
   stageBoss = null;
-  shots.forEach((a) => scene.remove(a));
-  shots = [];
+  clearAttacks();
   foes.forEach((f) => {
     f.a.visible = !s.won.includes(f.id) && (f.id !== 0 || s.step === 4);
     f.hp = f.max;
@@ -1800,17 +1799,14 @@ function act(k) {
       vibrate();
       if (f.hp <= 0) {
         f.a.visible = false;
+        clearAttacks();
         s.won.push(f.id);
         stageBoss = null;
         health = 5;
         save();
         sound("magic");
         if (!f.id) say("Bernadette", missions[4][4], next);
-        else
-          say(
-            f.name,
-            "Bien joué, petite ! Tu as gagné mon respect et un cœur tout neuf.",
-          );
+        else say(f.name, guardians[f.id].victory);
       }
     }
   }
@@ -2006,62 +2002,112 @@ stick.onlostpointercapture = () => {
 document
   .querySelectorAll("[data-a]")
   .forEach((b) => (b.onpointerdown = () => act(b.dataset.a)));
-function combat(dt) {
-  stageBoss = null;
-  if (!world.visible) return;
-  for (let f of foes) {
-    if (!f.a.visible) continue;
-    let d = dist(f.x, f.z);
-    f.a.rotation.y = Math.atan2(P.x - f.x, P.z - f.z);
-    f.a.position.y = 0.23 + 0.17 * Math.sin(time * 3);
-    if (d > 5.8 || (s.step === 4 && f.id !== 0 && dist(-18, 16) < 6)) continue;
-    stageBoss = f;
-    f.timer -= dt;
-    if (f.timer <= 0) {
-      f.timer = 1.65 - f.id * 0.12;
-      let a = ball(scene, 0xe34983, f.x, 1, f.z, 0.31);
-      a.v = new V(P.x - f.x, 0, P.z - f.z).normalize().multiplyScalar(5.2);
-      a.life = 2;
-      shots.push(a);
-      if (f.id >= 2) {
-        for (let side of [-1, 1]) {
-          let extra = ball(scene, 0x765adc, f.x, 1, f.z, 0.26);
-          extra.life = 1.9;
-          extra.v = a.v.clone().applyAxisAngle(new V(0, 1, 0), side * 0.37);
-          shots.push(extra);
-        }
-      }
-      sound(
-        "pop",
-        ((f.x - P.x) * Math.cos(angle) - (f.z - P.z) * Math.sin(angle)) * 0.2,
+import { guardians, volley } from "./guardians.mjs";
+function clearAttacks() {
+  for (const a of shots) scene.remove(a);
+  shots.length = 0;
+}
+function fireVolley(f) {
+  const direction = Math.atan2(P.x - f.x, P.z - f.z);
+  for (const spec of volley(f.id, f.turn++)) {
+    let shot;
+    if (spec.kind === "wave") {
+      const shape = (geo.wave ??= new T.TorusGeometry(1, 0.028, 6, 48));
+      shot = mesh(scene, shape, guardians[f.id].color, f.x, 0.27, f.z);
+      shot.rotation.x = pi / 2;
+      shot.radius = 0.7;
+    } else {
+      shot = ball(
+        scene,
+        guardians[f.id].color,
+        f.x,
+        0.84,
+        f.z,
+        spec.size || 0.26,
       );
+      shot.heading = direction + spec.angle;
     }
+    shot.castShadow = false;
+    shot.spec = spec;
+    shot.life = 7 / spec.speed;
+    shots.push(shot);
   }
-  for (let a of [...shots]) {
-    a.position.addScaledVector(a.v, dt);
-    a.life -= dt;
-    if (dist(a.position.x, a.position.z) < 0.86 && P.y < 1.38) {
-      a.life = 0;
-      if (inv <= 0 && spell < (s.power === 1 ? 2 : 3) && stageBoss) {
-        inv = 1;
-        health--;
-        vibrate();
-        sound("pop");
-        if (!health) {
-          P.set(0, 0.05, 19);
-          health = 5;
-          stageBoss.hp = stageBoss.max;
-          stageBoss = null;
-          say(
-            "Micheline",
-            "Ouf ! Essaie le bouclier et frappe à moins de quatre mètres.",
-          );
-        }
-      }
+  sound(
+    "pop",
+    ((f.x - P.x) * Math.cos(angle) - (f.z - P.z) * Math.sin(angle)) * 0.2,
+  );
+}
+function combat(dt) {
+  const last = stageBoss;
+  stageBoss = null;
+  if (world.visible)
+    for (const f of foes) {
+      if (!f.a.visible) continue;
+      const d = dist(f.x, f.z);
+      f.a.rotation.y = Math.atan2(P.x - f.x, P.z - f.z);
+      f.a.position.y = 0.23 + 0.17 * Math.sin(time * 3 + f.id);
+      f.a.scale.setScalar(1);
+      if (d > 5.8) continue;
+      if (!stageBoss || d < dist(stageBoss.x, stageBoss.z)) stageBoss = f;
     }
-    if (a.life <= 0) {
+  if (stageBoss !== last) clearAttacks();
+  if (!stageBoss) return;
+  const f = stageBoss;
+  if (last !== f) {
+    f.timer = 1.15;
+    f.turn = 0;
+  }
+  f.timer -= dt;
+  // Le gardien se ramasse avant son attaque, même si le son est coupé.
+  const charge = clamp(1 - f.timer / 0.75, 0, 1);
+  f.a.scale.set(1 + charge * 0.12, 1 - charge * 0.21, 1 + charge * 0.12);
+  if (f.timer <= 0) {
+    fireVolley(f);
+    f.timer = guardians[f.id].period;
+  }
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const a = shots[i],
+      spec = a.spec;
+    a.life -= dt;
+    let hit = false;
+    if (spec.kind === "wave") {
+      a.radius += spec.speed * dt;
+      a.scale.set(a.radius, a.radius, 1);
+      hit = Math.abs(dist(f.x, f.z) - a.radius) < 0.46 && P.y < 0.57;
+    } else {
+      a.heading += (spec.curve || 0) * dt;
+      a.position.x += spec.speed * Math.sin(a.heading) * dt;
+      a.position.z += spec.speed * Math.cos(a.heading) * dt;
+      if (blocked(a.position.x, a.position.z)) a.life = 0;
+      else
+        hit =
+          dist(a.position.x, a.position.z) < 0.48 + (spec.size || 0.26) &&
+          P.y < 1.22;
+    }
+    if (hit || a.life <= 0) {
       scene.remove(a);
-      shots.splice(shots.indexOf(a), 1);
+      shots.splice(i, 1);
+    }
+    if (!hit || inv > 0 || spell > (s.power === 1 ? 2 : 3)) continue;
+    inv = 1;
+    health--;
+    vibrate();
+    sound("pop");
+    if (!health) {
+      P.set(0, 0.05, 19);
+      hero.position.copy(P);
+      vy = jumps = 0;
+      health = 5;
+      f.hp = f.max;
+      stageBoss = null;
+      clearAttacks();
+      say(
+        "Micheline",
+        "Ouf ! " +
+          guardians[f.id].warning +
+          " Et pour riposter, approche-toi à moins de quatre mètres.",
+      );
+      return;
     }
   }
 }
@@ -2275,9 +2321,20 @@ function hud() {
   );
   label(
     "boss",
-    stageBoss ? stageBoss.name + "　" + "♥".repeat(stageBoss.hp) : "",
+    stageBoss
+      ? (stageBoss.timer < 0.75
+          ? guardians[stageBoss.id].warning
+          : stageBoss.name) +
+          "　" +
+          "♥".repeat(stageBoss.hp)
+      : "",
   );
   hideControl("mobile", !touch || lastPad);
+  if (touch && !lastPad) {
+    const spellButton = document.querySelector('[data-a="spell"]');
+    const text = spell > 0 ? Math.ceil(spell) + " s" : "Magie";
+    if (spellButton.textContent !== text) spellButton.textContent = text;
+  }
   label(
     "tip",
     touch && !lastPad

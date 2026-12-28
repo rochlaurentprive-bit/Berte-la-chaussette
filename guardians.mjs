@@ -1,0 +1,53 @@
+// Les angles des projectiles sont relatifs à la direction du joueur.
+export const guardians = [
+  { warning: "Saute la vague !", period: 2.3, color: 0x83efff, victory: "" },
+  {
+    warning: "Esquive sur le côté !",
+    period: 1.85,
+    color: 0xff9549,
+    victory:
+      "Mon aspirateur a avalé trois boutons et ma dignité. Je rends les boutons dès que je les retrouve !",
+  },
+  {
+    warning: "Évite l’éventail !",
+    period: 1.9,
+    color: 0xf783db,
+    victory:
+      "Je rends les pulls. Mais je garde les trous, je les ai faits moi-même !",
+  },
+  {
+    warning: "Passe entre les rayons !",
+    period: 2,
+    color: 0xac83ff,
+    victory:
+      "Une chaussette seule peut donc faire la paire avec le courage… Je retire ma couronne.",
+  },
+  {
+    warning: "Attention aux tourbillons !",
+    period: 2.1,
+    color: 0xffd484,
+    victory:
+      "Je me rends ! Mais surtout, pas de balai. J’ai mis trois ans à me faire cette coiffure.",
+  },
+];
+export function volley(id, turn) {
+  switch (id) {
+    case 0:
+      return [{ kind: "wave", speed: 3.9 }];
+    case 1:
+      return [{ angle: 0, speed: 8.5, size: 0.43 }];
+    case 2:
+      return [-0.54, 0, 0.54].map((angle) => ({ angle, speed: 4.6 }));
+    case 3:
+      return Array.from({ length: 8 }, (_, i) => ({
+        angle: ((i + (turn % 2) * 0.5) * Math.PI) / 4,
+        speed: 4.1,
+      }));
+    case 4:
+      return [-1, 1].map((side) => ({
+        angle: side * 0.65,
+        speed: 4.2,
+        curve: -side * 1.6,
+      }));
+  }
+}
