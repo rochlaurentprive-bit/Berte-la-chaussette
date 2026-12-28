@@ -167,3 +167,19 @@ assert.equal(mix(message).wavePan, 0);
 for (const change of [{ hidden: true }, { talk: false }, { studio: true }, { combat: true }])
   assert.equal(mix({ ...message, ...change }).targets.wave, 0);
 assert.ok(mix({ ...message, speaking: true }).targets.wave < mix(message).targets.wave);
+
+// Un tour sur place change le timbre de la machine, sans effet sur les niveaux.
+const back = { yaw: -Math.PI / 2 };
+assert.equal(mix(back).washTreble, -6);
+assert.equal(mix({ yaw: Math.PI / 2 }).washTreble, 0);
+assert.equal(mix({ ...back, spin: true }).washTreble, 0);
+assert.equal(mix({ ...back, studio: true }).washTreble, 0);
+assert.equal(mix({ ...back, talk: true, closeUp: true }).washTreble, -14);
+assert.equal(mix({ ...back, flight: 1 }).washTreble, -8);
+let previous = mix();
+for (let i = 1; i <= 360; i++) {
+  const next = mix({ yaw: i * Math.PI / 180 });
+  assert.deepEqual(next.targets, previous.targets);
+  assert.ok(Math.abs(next.washTreble - previous.washTreble) < 0.11);
+  previous = next;
+}

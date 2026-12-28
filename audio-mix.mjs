@@ -46,6 +46,12 @@ export function levels({
   const washPan = spin
     ? 0.15 * Math.sin(roll)
     : (0.78 * (x * Math.cos(yaw) - z * Math.sin(yaw))) / Math.max(distance, 3);
+  // Même panoramique au centre devant et derrière. Adoucir les aigus
+  // dans le dos de Micheline, sans toucher aux voix ni à la musique.
+  const rear = proximity && !spin && !studio
+    ? Math.max(0, (x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.max(3, distance))
+    : 0;
+  const shade = Math.max(8 * altitude, 6 * rear * rear);
   const shore = position
     ? Math.min(1, Math.max(Math.abs(position.x), Math.abs(position.z)) / 23)
     : 0;
@@ -82,7 +88,7 @@ export function levels({
     alert,
     targets,
     washPan,
-    washTreble: detail ? -14 : altitude ? -8 * altitude : 0,
+    washTreble: detail ? -14 : shade ? -shade : 0,
     wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };

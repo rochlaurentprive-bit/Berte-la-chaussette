@@ -53,6 +53,7 @@ window.audioCheck=()=>{
  window.gardenAt=(x,z)=>{P.set(x,0,z);mix()};
  window.roomLevel=()=>wet.gain.value;
  window.treble=()=>washerFilter.gain.value;
+ window.faceWasher=front=>{angle=front?Math.PI/2:-Math.PI/2;mix()};
  window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
  window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
@@ -118,6 +119,10 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => Math.abs(roomLevel()-.1075)<.003);
     await p.evaluate(() => setScene(2, false, false, true));
     await p.waitForFunction(() => roomLevel()>.141);
+    await p.evaluate(() => faceWasher(false));
+    await p.waitForFunction(() => treble() < -5.8 && treble() >= -6.01);
+    await p.evaluate(() => faceWasher(true));
+    await p.waitForFunction(() => treble() > -0.2);
     await p.evaluate(() => detailMix(true));
     await p.waitForFunction(() => treble() < -13 && inspectAudio().wash.level < 0.12);
     assert.ok(await p.evaluate(() => inspectAudio().theme.level > 0.22));

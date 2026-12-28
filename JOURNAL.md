@@ -805,3 +805,7 @@ Le bouton d’accueil précise l’étape, Tahiti, le trajet, les cœurs en comb
 ## 28 décembre · José au micro
 
 Après le quiz des témoins, José rejoint les jumelles sur le plateau et répond à deux questions sur la paire dépareillée et le cadeau de Tahiti. Sa tenue suit le choix du joueur. Les deux costumes, les gestes, le retour sans modification de la collection et les 24 boutons ont été vérifiés. Téléplacard hors ligne validé sur trois formats avec tactile et manette simulée. Combat du Kraken avec repli, reprise et riposte tactile également validé sur la page précédente.
+
+## 28 décembre · Son de la buanderie
+
+Quand la machine passe derrière la caméra, ses aigus diminuent progressivement de 6 dB au maximum. Le niveau des pistes reste constant. Le filtre de gros plan garde la priorité et le tambour conserve son mixage. Tour complet par pas de 1°, sept suites Node, décodage des neuf fichiers, mesures du filtre et reprise audio sous Chromium réussis.
