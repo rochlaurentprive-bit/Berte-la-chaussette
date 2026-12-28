@@ -29,6 +29,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 ## Quelques pistes
 
 - Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Sauter avant de franchir le bord d’une pile.
+- Sur la pile de serviettes, « Comparer le fil » permet à Micheline de reconnaître les trois mailles de l’élastique. « Voir Bernadette » poursuit directement l’enquête.
 - Sur la mini-carte, les points jaunes représentent les boutons, les rouges les gardiens et les verts les départs de tyrolienne.
 - Le carnet permet de choisir un pouvoir après deux, quatre et six boutons. Une visite à José au centre de la maison débloque des couleurs après six boutons.
 - Dans le tambour, glisse horizontalement pour changer de piste ou vers le haut pour sauter. La piste dorée reste tactile. La croix et L1/R1 déplacent aussi Micheline d’une piste. Tu peux aussi diriger Micheline au joystick ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.

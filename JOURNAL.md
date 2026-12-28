@@ -681,3 +681,7 @@ Une fermeture ne redonne plus immédiatement la frappe ni l’esquive. La repris
 ## 28 décembre · Gestes des gardiens
 
 Le Kraken lève les tentacules, Aspirator sa brosse, la Reine replie ses ailes, le Seigneur tourne sa couronne et le Mouton rabat ses oreilles. Le geste culmine à la salve et se relâche en 180 ms. Tests de géométrie, cadence et parcours des quatre gardiens facultatifs réussis hors ligne. Cinq appels de rendu pour la galerie et 40 en arène de test. Aperçu reproductible avec `node combat.test.cjs --galerie --motion`.
+
+## 28 décembre · Trois mailles sur l’élastique
+
+Micheline peut comparer le fil ou poursuivre directement l’enquête. Trois mailles en relief, cadrage adapté au texte et étincelles masquées pendant l’examen. Les deux chemins passent jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz (choix direct à 30 Hz). Sur la page Android hors ligne, quatre formats de 360 à 640 px, gestes tactiles, manette simulée et reprise à l’étape suivante vérifiés.

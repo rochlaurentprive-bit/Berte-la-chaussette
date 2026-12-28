@@ -1344,7 +1344,7 @@ const missions = [
     4,
     "Examine la pince en hauteur",
     "Micheline",
-    "Rose bonbon… exactement comme le fil de ma sœur. Et ça sent la lavande à plein nez ! Bernadette, on doit causer.",
+    "Rose bonbon, comme le fil de Berte… Et cette odeur de lavande !",
   ],
   [
     -18,
@@ -1655,6 +1655,12 @@ function npc(i) {
       box(a, 0xffbb67, k * 0.14, 0.74, 0, 0.21, 1.48, 0.32).rotation.z =
         k * 0.18;
     ring(a, pink, 0, 0.65, 0.16, 0.29, 0.085);
+    // Les trois mailles que Micheline reconnaît en examinant l’élastique.
+    for (const [theta, color] of [[2.22, 0xff96ba], [1.76, 0xff96ba], [1.3, 0xfff8eb]]) {
+      const stitch = ring(a, color, 0.29 * Math.cos(theta),
+        0.65 + 0.29 * Math.sin(theta), 0.16, 0.091, 0.029);
+      stitch.rotation.set(-pi / 2, 0, theta, "ZXY");
+    }
     // Le fil rose bonbon se déroule jusque sur la serviette.
     cord(
       a,
@@ -2350,7 +2356,8 @@ let keys = {},
   old = [],
   menuBack,
   remap = null;
-let watchingProof = false,
+let comparingThread = false,
+  watchingProof = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2366,6 +2373,7 @@ function ui() {
   noteGesture = null;
   heldMenu = null;
   dialogueSpace = 0;
+  comparingThread = false;
   watchingProof = false;
   interviewing = false;
   viewingCard = false;
@@ -2393,6 +2401,11 @@ function panel(title, body, buttons, back, type = "menu") {
     type === "talk" && focus === "jose" && s.step === 12 && s.side
       ? "visit"
       : "";
+  if (type === "talk" && focus === "main" && s.step === 2)
+    {
+      p.className = "clue";
+      comparingThread = buttons.length === 1;
+    }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
   for (let [label, cb] of buttons) {
     let b = document.createElement("button");
@@ -3531,6 +3544,30 @@ function interact() {
       "talk",
     );
   if (s.step === 1) return witness();
+  if (s.step === 2)
+    return panel(
+      who,
+      "<p>" + line + "</p>",
+      [
+        ["Voir Bernadette", next],
+        [
+          "Comparer le fil",
+          () => say(
+            "Micheline",
+            "Deux mailles roses, une blanche… Maman nous a recousues ensemble.",
+            () => say(
+              "Micheline",
+              "J’ai toutes mes mailles. Ce fil est à toi, Berte, tu es passée par ici !",
+              next,
+              "Voir Bernadette",
+            ),
+            "Et mon élastique ?",
+          ),
+        ],
+      ],
+      play,
+      "talk",
+    );
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
   if (s.step === 9) return postcard();
@@ -6396,14 +6433,27 @@ function draw(dt) {
   if (inspecting) {
     const clue = actors[s.step];
     aim.copy(clue.position);
-    aim.y += s.step === 2 ? 0.08 : 0.28;
+    aim.y += s.step === 2 ? 0.72 : 0.28;
     distance = 3.5;
     a = Math.atan2(P.x - aim.x, P.z - aim.z) + 0.16;
     elevation = 0.26;
   }
   // Garder le regard des témoins au-dessus des choix sans toucher au réglage du joueur.
   const boarding = talk && s.step === 10 && focus === "main";
-  if (talk && !boarding && !inspecting && focus && dist(...speaker) < 3) {
+  if (inspecting && s.step === 2) {
+    if (!dialogueSpace) {
+      dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
+      cam.setViewOffset(innerWidth, innerHeight, 0,
+        (innerHeight - dialogueSpace) / 2, innerWidth, innerHeight);
+    }
+    // Centrer la boucle sur la portion de l’écran laissée par les choix.
+    const close = comparingThread;
+    const side = close ? 0.14 : 0.36;
+    aim.x += side * Math.cos(a - 0.16);
+    aim.z -= side * Math.sin(a - 0.16);
+    if (close) aim.y += 0.05;
+    distance = (close ? 1.15 : 1.92) * innerHeight / dialogueSpace;
+  } else if (talk && !boarding && !inspecting && focus && dist(...speaker) < 3) {
     const washer = speaker[0] === -18 && speaker[1] === 1;
     if (!dialogueSpace) {
       dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
@@ -6480,7 +6530,8 @@ function draw(dt) {
   companion.rotation.z = speaking === "José" ? 0.075 * Math.sin(time * 5) : 0;
   timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
   drawBubbles();
-  drawSparks();
+  if (inspecting) sparkleMesh.visible = false;
+  else drawSparks();
   sun.position.copy(P).add(new V(-9, 15, 7));
   sun.target.position.copy(P);
   let day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);

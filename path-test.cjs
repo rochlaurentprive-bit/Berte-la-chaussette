@@ -64,6 +64,12 @@ window.testRun=(hz)=>{
  if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<Math.ceil(.5*hz);n++)move(1/hz)}}
  else press(2)
  if(j===1){press(13);press(0);check($('panel').textContent.includes('chaussure'),'retort')}
+ if(j===2&&hz!==30){
+   press(1);check(mode==="play"&&s.step===2,"reposer le fil");
+   hud();press(2);press(13);press(0);
+   check($("panel").textContent.includes("mailles roses")&&s.step===2,"maille");
+   press(0);check($("panel").textContent.includes("Berte, tu es passée"),"déduction");
+ }
  if(j===3){
    press(13);press(0);press(1);check(s.step===3 && $('panel').textContent.includes('innocente'),'retour interrogatoire')
    press(13);press(0);press(13);press(0);check($('panel').textContent.includes('hublot'),'Timi')
