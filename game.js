@@ -2271,7 +2271,7 @@ function ui() {
   clearTimeout(voiceSample);
   flipNote = null;
   noteGesture = null;
-  heldSlider = null;
+  heldMenu = null;
   dialogueSpace = 0;
   watchingProof = false;
   interviewing = false;
@@ -4726,24 +4726,37 @@ function act(k) {
     }
   }
 }
-// La répétition reste liée au curseur d’origine, jamais à un bouton du menu suivant.
-let heldSlider = null;
-function repeatSlider(buttons, now) {
-  if (!heldSlider) return;
-  const { el, key, next } = heldSlider;
+// Le maintien ne doit jamais activer un choix ou passer au menu suivant.
+let heldMenu = null;
+function repeatMenu(buttons, now) {
+  if (!heldMenu) return;
+  const { el, key, next } = heldMenu;
   if (
     !lastPad ||
     !buttons[key] ||
-    buttons[key === 14 ? 15 : 14] ||
+    buttons[key ^ 1] ||
+    !el.isConnected ||
     document.activeElement !== el ||
     document.hidden
   ) {
-    heldSlider = null;
+    heldMenu = null;
     return;
   }
   if (now >= next) {
-    heldSlider.next = now + 115;
-    menuKey(key);
+    const vertical = key < 14;
+    heldMenu.next = now + (vertical ? 185 : 115);
+    if (vertical) {
+      const list = [...$("panel").querySelectorAll("button,input")];
+      const index = list.indexOf(el);
+      const target = list[index + (key === 12 ? -1 : 1)];
+      // Un appui maintenu s'arrête au bord de la liste. Un nouvel appui boucle.
+      if (index < 0 || !target) {
+        heldMenu = null;
+        return;
+      }
+      heldMenu.el = target;
+      target.focus();
+    } else menuKey(key);
   }
 }
 function menuKey(i) {
@@ -4811,6 +4824,7 @@ function menuKey(i) {
 window.onkeydown = (e) => {
   if (sleeping || document.hidden) return;
   let c = e.code;
+  document.documentElement.classList.remove("padFocus");
   lastPad = false;
   if (remap) {
     if (assignable(c)) {
@@ -4856,7 +4870,7 @@ window.onkeydown = (e) => {
 };
 window.onkeyup = (e) => (keys[e.code] = false);
 window.onblur = () => {
-  heldSlider = null;
+  heldMenu = null;
   keys = {};
   held = {};
   drag = null;
@@ -4908,6 +4922,7 @@ function takeController() {
   resetStick();
   drag = null;
   held.finger = null;
+  document.documentElement.classList.add("padFocus");
   lastPad = true;
 }
 function gamepad() {
@@ -4918,7 +4933,8 @@ function gamepad() {
     if (waitForRelease) pad = null;
   }
   if (!pad) {
-    heldSlider = null;
+    if (lastPad) document.documentElement.classList.remove("padFocus");
+    heldMenu = null;
     menuDirection = null;
     held.trigger = false;
     old = [];
@@ -4944,7 +4960,8 @@ function gamepad() {
   )
     now[direction] = true;
   menuDirection = direction;
-  repeatSlider(now, performance.now());
+  if (heldMenu && now.some((down, i) => down && !old[i])) heldMenu = null;
+  repeatMenu(now, performance.now());
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
       takeController();
@@ -4977,11 +4994,25 @@ function gamepad() {
         break;
       } else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
         const el = document.activeElement;
-        heldSlider =
+        heldMenu =
           (i === 14 || i === 15) && el?.type === "range"
             ? { el, key: i, next: performance.now() + 430 }
             : null;
         menuKey(i);
+        if ((i === 12 || i === 13) && mode === "menu" && !now[i ^ 1]) {
+          const panel = $("panel");
+          if (
+            panel.contains(document.activeElement) &&
+            panel.querySelectorAll("button,input").length >= 5 &&
+            getComputedStyle(panel).display !== "grid"
+          ) {
+            heldMenu = {
+              el: document.activeElement,
+              key: i,
+              next: performance.now() + 470,
+            };
+          }
+        }
         break;
       }
       // Une seule navigation par lecture, même si plusieurs touches sont pressées.
@@ -5069,6 +5100,7 @@ $("view").onpointerup = (e) => {
 };
 window.oncontextmenu = (e) => e.preventDefault();
 window.addEventListener("pointerdown", (e) => {
+  document.documentElement.classList.remove("padFocus");
   if (e.pointerType === "touch") {
     touch = true;
     // Ne pas reprendre la main au prochain rendu avec un stick encore incliné.
@@ -5076,7 +5108,7 @@ window.addEventListener("pointerdown", (e) => {
       waitForRelease = true;
       pad = null;
       held.trigger = false;
-      heldSlider = null;
+      heldMenu = null;
     }
     lastPad = false;
   }

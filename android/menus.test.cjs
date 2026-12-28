@@ -131,7 +131,26 @@ const fs = require("node:fs");
       }),
       true,
     );
-    await p.evaluate(() => berteBack());
+    assert.equal(
+      await p.evaluate(
+        () => getComputedStyle(document.activeElement).outlineWidth,
+      ),
+      "3px",
+    );
+    await p.evaluate(() => berteKey(12, true, 8));
+    await p.waitForFunction(
+      () => document.activeElement.textContent === "Retour",
+      null,
+      { timeout: 5000 },
+    );
+    await p.evaluate(() => berteKey(12, false, 8));
+    await p.getByRole("button", { name: "Retour", exact: true }).tap();
+    assert.equal(
+      await p.evaluate(() =>
+        document.documentElement.classList.contains("padFocus"),
+      ),
+      false,
+    );
     await p.tap("#options");
     const volume = (v) =>
       p.evaluate((value) => {

@@ -64,6 +64,7 @@ window.berteReset = (id) => {
   nativePad = null;
   pad = null;
   old = [];
+  document.documentElement?.classList.remove("padFocus");
   lastPad = false;
   if (pauseOnDisconnect) pause();
 };

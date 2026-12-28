@@ -597,3 +597,7 @@ Si l’anneau est déjà proche, son signal stéréo revient une seule fois à m
 ## 28 décembre · Lecture interrompue au lancement
 
 Défaut reproduit avec un emplacement principal absent ou corrompu. Une copie de secours redevenue lisible bloque désormais l’écriture et l’effacement depuis la partie vide. Le bouton de démarrage refait une lecture et propose la récupération. Tests de stockage et de récupération dans Chromium réussis, avec souvenirs et médailles conservés.
+
+## 28 décembre · Navigation à la manette
+
+Maintenir haut ou bas fait défiler les longues listes sans boucler ni valider. Le contour de sélection reste visible après un geste tactile. Tests réussis sur le paquet Android simulé pour 13 formats de menus, 135 configurations tactiles, maintien, relâchement, curseurs et changement de mode. La migration depuis la page 1.0 est également validée.
