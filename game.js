@@ -5568,8 +5568,10 @@ function dragCamera(e) {
     cameraTurn = null;
     releaseRailCamera();
   }
-  angle -= dx * (cfg.speed + 15) * 0.0001;
-  pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
+  // Préserver le rapport entre rotation et inclinaison à toute sensibilité.
+  const sensitivity = (cfg.speed + 15) / 65;
+  angle -= dx * 0.0065 * sensitivity;
+  pitch = clamp(pitch + dy * 0.004 * sensitivity, 0.12, 1.15);
   drag.x = e.clientX;
   drag.y = e.clientY;
 }
@@ -5615,7 +5617,10 @@ function touchSprint(active) {
 }
 // Une seule mesure par geste, renouvelée si la WebView change de taille.
 window.addEventListener("resize", () => {
-  stickBounds = null;
+  // Conserver le doigt capturé pour la prochaine mesure, sans prolonger
+  // la course ou une frappe maintenue sur une ancienne zone de l’écran.
+  if (stickPointer !== null) centerStick();
+  held.finger = null;
   // Les coordonnées avant et après rotation ne sont pas comparables.
   drag = null;
 });
@@ -5652,8 +5657,11 @@ stick.onlostpointercapture =
       resetStick();
     };
 function resetStick() {
-  touchSprint(false);
   stickPointer = null;
+  centerStick();
+}
+function centerStick() {
+  touchSprint(false);
   stickBounds = null;
   axis = [0, 0];
   $("nub").style.transform = "";
@@ -6227,8 +6235,9 @@ function jumpHeight(y, dt) {
 }
 function move(dt) {
   turnCamera(dt);
-  angle -= padAxis(2) * dt * (1 + cfg.speed * 0.04);
-  pitch = clamp(pitch + padAxis(3) * dt, 0.12, 1.15);
+  const sensitivity = (1 + cfg.speed * 0.04) / 3;
+  angle -= padAxis(2) * dt * 3 * sensitivity;
+  pitch = clamp(pitch + padAxis(3) * dt * sensitivity, 0.12, 1.15);
   if (travel(dt)) return;
   const key = (...codes) => +codes.some((c) => keys[c]),
     stick = padAxis;

@@ -825,3 +825,7 @@ La page Android hors ligne reprend et réenregistre une partie créée avec la p
 ## 28 décembre · Réglages après une panne de stockage
 
 Un test a reproduit la perte de raccourcis et du volume des ambiances quand une autre fenêtre enregistrait des réglages pendant un refus de quota. Chaque tentative relit les préférences et ne remplace que les champs modifiés. Les touches restent un groupe pour conserver les échanges. Sept suites Node, commandes et menus Android sous Chromium validés.
+
+## 28 décembre · Rotation d’écran et sensibilité de la caméra
+
+Un redimensionnement neutralise la course, la frappe et le glissement en cours. Le joystick repart au prochain mouvement du doigt sans exiger un nouvel appui. Le curseur de sensibilité agit aussi sur l’inclinaison en conservant la réponse par défaut. Cinq réglages testés au tactile et au stick droit de 20 à 120 Hz. Caméra, suivi de Berte, HUD et 165 dispositions tactiles validés.
