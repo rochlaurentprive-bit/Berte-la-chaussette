@@ -35,6 +35,7 @@ const { readFileSync } = require("node:fs");
         "prompt",
         "boss",
         "spin",
+        "sprint",
         "Vers Chambre de Timéo",
         "Vers Placard royal",
         "Vers Valise mystérieuse",
@@ -49,7 +50,7 @@ const { readFileSync } = require("node:fs");
               : mode === "prompt"
                 ? "3 s"
                 : "Bouclier";
-          const spin = mode === "spin";
+          const spin = mode === "spin" || mode === "sprint";
           el("lanes").hidden = !spin;
           el("book").hidden = spin;
           for (const b of document.querySelectorAll(
@@ -73,6 +74,10 @@ const { readFileSync } = require("node:fs");
             el("quest").innerHTML =
               "<b>Le tambour infernal</b><br>Anneau · Gauche";
             el("guide").textContent = "100 %";
+            if (mode === "sprint") {
+              el("quest").innerHTML = "<b>Sprint · 12/12</b><br>Anneau · Centre";
+              el("guide").textContent = "Prêt · 3";
+            }
           }
           const boxes = Array.from(
             document.querySelectorAll(

@@ -511,3 +511,7 @@ Après les retrouvailles, le carnet propose un défi de 12 anneaux à vitesse cr
 ## 28 décembre · Le coup de téléphone
 
 Le neuvième indice permet de revoir l’appel des parents et la réaction de Micheline. Sur la page Android hors ligne, trois reprises après fermeture, arrivée à Tahiti puis relecture tactile à 432 × 243 sans modification de la partie validées. Quatre combats facultatifs et essorage de campagne réussis. Compilation DEX et contrôles Java des 16 boutons et de la croix réussis, sans appareil physique.
+
+## 28 décembre · Jouer sans son
+
+Une jauge sous la consigne se vide entre le signal et le passage de chaque anneau, en campagne et en sprint. Vérifications à 20, 30 et 60 Hz avec 250 ms de réaction simulée, 12/12 à chaque cadence. Essorage, 90 configurations tactiles de 432 × 243 à 1024 × 768, parcours jusqu’aux retrouvailles et migration depuis la page 1.0 validés dans Chromium.

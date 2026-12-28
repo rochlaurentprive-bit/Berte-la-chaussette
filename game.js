@@ -6425,6 +6425,7 @@ function startRace() {
 function leaveDrum() {
   const race = drum.race;
   drum = null;
+  $("quest").style.removeProperty("--gate");
   hideControl("lanes", true);
   vy = race?.vy ?? 0;
   jumps = race?.jumps ?? 0;
@@ -6581,6 +6582,16 @@ function spinFrame(dt) {
         save();
       }
     }
+  }
+  // Compte à rebours visuel du signal, également disponible sans son.
+  const gate = d.obstacles[d.passed];
+  const gap = 12 + d.passed * 10 - distance;
+  const remaining = gate?.announced
+    ? Math.ceil(20 * clamp((gap - 0.24) / (lead - 0.24), 0, 1))
+    : 0;
+  if (remaining !== d.remaining) {
+    d.remaining = remaining;
+    $("quest").style.setProperty("--gate", String(remaining / 20));
   }
   spinFeedback(d, distance);
   const nextLane = d.obstacles[d.passed]?.safe;

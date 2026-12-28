@@ -70,7 +70,7 @@ window.verifyRace=()=>{
  const run=(hz,touch,win)=>{
    let frames=0,previous=-1,alertTime=0,announced=0;
    while(drum&&++frames<22*hz){
-     if(drum.passed!==previous && drum.passed<12){
+     if(drum.passed!==previous && drum.passed<12 && drum.obstacles[drum.passed].announced && drum.t-alertTime>=.25){
        previous=drum.passed;
        const safe=drum.obstacles[previous].safe;
        steer(win?safe:safe===1?-1:1,touch);
@@ -78,9 +78,14 @@ window.verifyRace=()=>{
      const racing=drum, gate=drum.obstacles[drum.passed], was=gate?.announced;
      spinFrame(1/hz);
      if(gate && !was && gate.announced){alertTime=racing.t;announced++}
+     if(gate?.announced && !gate.passed){
+       const bar=Number($("quest").style.getPropertyValue("--gate"));
+       check(bar>0 && bar<=1 && (was || bar>.9),"repère visuel");
+     }
      if(gate?.passed)check(Math.abs(racing.t-alertTime-.9)<=.06,"délai du signal");
    }
    check(announced===(win?12:5),"signaux manquants");
+   check(!$("quest").style.getPropertyValue("--gate"),"repère restant");
    check(!drum&&mode==="menu","arrivée manquante");
    check(P.equals(start)&&vy===jump&&buddy.visible,"retour incorrect");
    check(saved().step===12&&saved().gift==="chemise"&&!saved().spin,"enquête écrasée");
