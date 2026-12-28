@@ -10,6 +10,13 @@ import java.io.*;
 public final class GameActivity extends Activity implements InputManager.InputDeviceListener {
  private static final String URL="https://appassets.androidplatform.net/index.html";
  private WebView game;
+ private boolean resumed;
+ // Une fenêtre système peut recouvrir le jeu sans déclencher onPause.
+ static final class Visibility {
+  static String command(boolean active, boolean focused) {
+   return active && focused ? "window.berteWake?.()" : "window.berteSleep?.()";
+  }
+ }
  private InputManager inputs;
  private void full() {
   View decor = getWindow().getDecorView();
@@ -42,6 +49,10 @@ public final class GameActivity extends Activity implements InputManager.InputDe
   w.setMediaPlaybackRequiresUserGesture(false);
   w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   game.setWebViewClient(new WebViewClient(){
+    @Override public void onPageFinished(WebView view, String url) {
+     // La page peut terminer son chargement derrière le volet des notifications.
+     if (view == game && URL.equals(url)) js(Visibility.command(resumed,hasWindowFocus()));
+    }
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q){return !URL.equals(q.getUrl().toString());}
     @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest q){
      if(URL.equals(q.getUrl().toString()))try{
@@ -54,15 +65,19 @@ public final class GameActivity extends Activity implements InputManager.InputDe
   full();
   game.requestFocus();game.loadUrl(URL);
  }
- @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)full();}
+ @Override public void onWindowFocusChanged(boolean focused){
+  super.onWindowFocusChanged(focused);
+  if(focused) full();
+  js(Visibility.command(resumed,focused));
+ }
  private void js(String s){if(game!=null)game.evaluateJavascript(s,null);}
  @Override public void onPause(){
   inputs.unregisterInputDeviceListener(this);
-  js("window.berteSleep?.()");game.onPause();super.onPause();
+  resumed=false;js(Visibility.command(false,hasWindowFocus()));game.onPause();super.onPause();
  }
  @Override public void onResume(){
   super.onResume();game.onResume();inputs.registerInputDeviceListener(this,null);
-  js("window.berteWake?.()");full();
+  resumed=true;js(Visibility.command(true,hasWindowFocus()));full();
  }
  @Override public void onDestroy(){game.destroy();game=null;super.onDestroy();}
  @Override public void onBackPressed(){

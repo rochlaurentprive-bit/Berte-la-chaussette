@@ -150,4 +150,22 @@ key(3, true, 5);
 assert.equal(pressed(3), true);
 assert.equal(pressed(0), false);
 assert.equal(state.pad.axes[0], 0);
+const audioEvents = [];
+state.ac = {
+  suspend() {
+    audioEvents.push("pause");
+    return Promise.resolve();
+  },
+  resume() {
+    audioEvents.push("reprise");
+    return Promise.resolve();
+  },
+};
+state.mode = "menu";
+state.window.berteSleep();
+state.window.berteSleep();
+state.window.berteWake();
+state.window.berteWake();
+assert.deepEqual(audioEvents, ["pause", "reprise"]);
+assert.equal(state.pauses, 2);
 console.log("OK: simultaneous inputs, disconnect and reconnect");

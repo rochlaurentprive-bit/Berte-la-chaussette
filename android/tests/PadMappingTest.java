@@ -8,6 +8,10 @@ public final class PadMappingTest {
   if (!ok) throw new AssertionError();
  }
  public static void main(String[] args) {
+  for (boolean active : new boolean[]{false,true})
+   for (boolean focused : new boolean[]{false,true})
+    check(GameActivity.Visibility.command(active,focused).equals(
+     active && focused ? "window.berteWake?.()" : "window.berteSleep?.()"));
   int[] buttons = {96,97,99,100,102,103,104,105,109,108,106,107,19,20,21,22};
   for (int i = 0; i < buttons.length; i++) {
    check(PadMapping.button(0x401, buttons[i]) == i);

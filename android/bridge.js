@@ -104,6 +104,7 @@ window.berteSleep = () => {
   ac?.suspend().catch(() => {});
 };
 window.berteWake = () => {
+  if (!sleeping) return;
   sleeping = false;
   if (!document.hidden) narrator.wake();
   ac?.resume().catch(() => {});

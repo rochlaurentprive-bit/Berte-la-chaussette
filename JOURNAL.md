@@ -633,3 +633,7 @@ La page des réglages réagit à la disponibilité de la voix française sans ex
 ## 28 décembre · Protection à la reprise
 
 Le bouclier est enregistré dès son activation en campagne. Sa durée, son temps de recharge et la protection après un coup survivent à la fermeture. Le panneau de reprise indique le délai restant. Contrôle des valeurs corrompues, des cinq combats, des revanches et de deux reprises contre le Kraken en simulation hors ligne.
+
+## 28 décembre · Interruptions Android
+
+La perte du focus de la fenêtre met le jeu en pause, même sans interruption de l’activité. Le réveil attend le retour des deux conditions et ne double pas le redémarrage audio. Compilation DEX API 35, quatre états de visibilité, gestes simultanés, reprise manette et sprint à 12/12 vérifiés en simulation. Le volet de notifications reste à essayer sur téléphone.
