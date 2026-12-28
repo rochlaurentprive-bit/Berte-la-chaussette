@@ -54,6 +54,7 @@ import {
   readOptions,
   loadGame,
   storeGame,
+  storeOptions,
   defaults,
   assignable,
 } from "./storage.mjs";
@@ -61,7 +62,8 @@ let storage;
 try {
   storage = window.localStorage;
 } catch {}
-let s = loadGame(storage),
+const loadReport = {};
+let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
 function save() {
@@ -1868,6 +1870,30 @@ function play() {
 }
 function start() {
   audioStart();
+  if (["backup", "unreadable"].includes(loadReport.source)) {
+    const recovered = loadReport.source === "backup";
+    return panel(
+      recovered ? "Copie de secours retrouvée" : "Sauvegarde inaccessible",
+      recovered
+        ? "<p>La partie principale est indisponible. La copie de secours contient " +
+            s.coins.length +
+            " boutons et " +
+            s.won.length +
+            " victoires.</p>"
+        : "<p>Impossible de lire la partie. Réessaie avant de commencer. Une nouvelle partie peut remplacer les données illisibles.</p>",
+      [
+        ["Réessayer", () => location.reload()],
+        [
+          recovered ? "Reprendre la copie" : "Commencer quand même",
+          () => {
+            loadReport.source = "accepted";
+            start();
+          },
+        ],
+      ],
+      back,
+    );
+  }
   if (!r)
     try {
       init();
@@ -2591,6 +2617,17 @@ function pause() {
           : ""),
     [
       ["Reprendre", play],
+      ...(!saveStatus.progress || !saveStatus.settings
+        ? [
+            [
+              "Réessayer la sauvegarde",
+              () => {
+                saveCheckpoint();
+                pause();
+              },
+            ],
+          ]
+        : []),
       ["Carnet", book],
       ["Commandes", help],
       ["Réglages", options],
@@ -2669,7 +2706,7 @@ function help() {
         "Par défaut",
         () => {
           cfg.keys = {};
-          save();
+          saveStatus.settings = storeOptions(storage, cfg);
           help();
         },
       ],
@@ -2706,7 +2743,7 @@ function options() {
     (el) =>
       (el.oninput = () => {
         cfg[el.id] = +el.value;
-        save();
+        saveStatus.settings = storeOptions(storage, cfg);
       }),
   );
 }
@@ -2857,7 +2894,7 @@ window.onkeydown = (e) => {
       cfg.keys[remap] = c;
     }
     remap = null;
-    save();
+    saveStatus.settings = storeOptions(storage, cfg);
     help();
     e.preventDefault();
     return;

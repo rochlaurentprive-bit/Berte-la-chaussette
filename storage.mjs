@@ -60,11 +60,18 @@ export function readOptions(storage) {
   return cfg;
 }
 
-export function loadGame(storage) {
+export function loadGame(storage, report = {}) {
+  report.source = "empty";
   for (const key of ["berteSave", "berteBackup"]) {
     try {
-      return restoreProgress(storage.getItem(key));
-    } catch {}
+      const raw = storage.getItem(key);
+      if (raw == null) continue;
+      const state = restoreProgress(raw);
+      report.source = key === "berteBackup" ? "backup" : "primary";
+      return state;
+    } catch {
+      report.source = "unreadable";
+    }
   }
   return restoreProgress('{"step":0}');
 }
@@ -75,6 +82,7 @@ export function storeGame(storage, state, options) {
   try {
     const previous = storage.getItem("berteSave");
     const updated = JSON.stringify(state);
+    restoreProgress(updated);
     if (previous !== updated) {
       // Priorité à la partie courante si l'espace manque pour une seconde copie.
       storage.setItem("berteSave", updated);
@@ -82,14 +90,21 @@ export function storeGame(storage, state, options) {
       if (previous) {
         restoreProgress(previous);
         storage.setItem("berteBackup", previous);
-      }
+      } else if (!storage.getItem("berteBackup"))
+        storage.setItem("berteBackup", updated);
     } else progress = true;
   } catch {}
+  settings = storeOptions(storage, options);
+  return { progress, settings };
+}
+
+export function storeOptions(storage, options) {
   try {
     const serialized = JSON.stringify(options);
     if (storage.getItem("berteOptions") !== serialized)
       storage.setItem("berteOptions", serialized);
-    settings = true;
-  } catch {}
-  return { progress, settings };
+    return true;
+  } catch {
+    return false;
+  }
 }

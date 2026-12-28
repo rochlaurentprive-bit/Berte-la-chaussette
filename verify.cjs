@@ -38,4 +38,5 @@ for (const test of [
   run(test);
 run("android/layout.test.cjs", html);
 run("android/test.cjs", html);
+run("android/recovery.test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);

@@ -106,9 +106,12 @@ view.onpointerdown(finger(8));
  if(!$("panel").innerText.includes("Quitter sans sauvegarder"))throw Error("Sortie sans avertissement");
  menuBack();riding=null;
  if(mode!=="play")throw Error("Reprise impossible");
+ pause();
+ const retry=[...$("panel").querySelectorAll("button")].find(b=>b.textContent.includes("Réessayer la sauvegarde"));
+ if(!retry)throw Error("Nouvel essai manquant");
  const entries=new Map();
  storage={getItem:key=>entries.get(key),setItem:(key,value)=>entries.set(key,value)};
- pause();
+ retry.click();
  if($("panel").querySelector("[role=alert]")||!entries.has("berteSave"))throw Error("Sauvegarde non rétablie");
  return true;
 

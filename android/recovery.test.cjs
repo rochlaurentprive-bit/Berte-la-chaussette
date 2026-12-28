@@ -1,0 +1,75 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 568, height: 320 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html";
+    const body = fs.readFileSync(process.argv[2]);
+    await page.route(url, (r) => r.fulfill({ contentType: "text/html", body }));
+    await page.goto(url);
+    await page.evaluate(() => {
+      localStorage.berteSave = "!";
+      localStorage.berteBackup = "?";
+    });
+    await page.reload();
+    await page.tap("#start");
+    assert.match(await page.innerText("h2"), /inaccessible/);
+    await page.evaluate(() => berteBack());
+    await page.tap("#options");
+    await page.evaluate(() => {
+      const el = document.getElementById("theme");
+      el.value = 40;
+      el.oninput();
+    });
+    assert.equal(await page.evaluate(() => localStorage.berteSave), "!");
+    await page.evaluate(() => {
+      localStorage.berteBackup = JSON.stringify({
+        step: 12,
+        won: [0, 1, 2, 3, 4],
+        coins: [0, 1, 2],
+        timi: true,
+        medals: [0, 3],
+        gift: "lunettes",
+        pos: [0, 0.05, 19],
+      });
+    });
+    await page.reload();
+    await page.tap("#start");
+    assert.match(await page.innerText("h2"), /secours/);
+    await page.getByText("Reprendre la copie", { exact: true }).tap();
+    await page.tap("#pause");
+    const state = await page.evaluate(() => JSON.parse(localStorage.berteSave));
+    assert.equal(state.step, 12);
+    assert.equal(state.gift, "lunettes");
+    assert.deepEqual(state.medals, [0, 3]);
+    assert.equal(state.timi, true);
+    assert.deepEqual(state.coins, [0, 1, 2]);
+    await page.reload();
+    await page.tap("#start");
+    await page.locator("#hud").waitFor({ state: "visible" });
+    assert.deepEqual(errors, []);
+    console.log(
+      "Reprise Android après corruption et restauration des souvenirs validées",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -179,3 +179,9 @@ La suite de 19 tests a réussi après le recentrage. Pendant l’ajout d’Alber
 ## 28 décembre · Mixage des menus
 
 Le carnet et la pause abaissent progressivement le gain de la musique et des ambiances à 65 %, sans redémarrer les pistes. Tests du mixage en exploration, combat, essorage et à Tahiti réussis. Les neuf fichiers se décodent sous Chromium. Transitions, reprise audio et 18 configurations tactiles vérifiées. Reste à écouter sur haut-parleurs et casque Android.
+
+## 28 décembre · Récupération de la partie
+
+Les réglages ne réécrivent plus la partie. La première sauvegarde crée aussi une copie et les étapes invalides sont refusées avant écriture. En cas de corruption, l’accueil propose de reprendre la copie ou de relire le stockage. La pause permet de réessayer une écriture refusée.
+
+Tests de stockage, de saisie et de récupération réussis. La page Android sous Chromium à 568 × 320 a retrouvé les victoires, les médailles, Timi et le cadeau de Tahiti après corruption, puis redémarré sur la partie réparée.
