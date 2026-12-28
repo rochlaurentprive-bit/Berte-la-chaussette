@@ -46,6 +46,7 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
 }
 `,
@@ -82,6 +83,18 @@ window.audioCheck=()=>{
     await p.evaluate(() => setScene(4, false, true, false));
     await p.waitForFunction(
       () => !inspectAudio().theme.running && inspectAudio().battle.level > 0.15,
+    );
+    await p.evaluate(() => warn(false));
+    await p.waitForFunction(() => inspectAudio().battle.level > 0.33);
+    await p.evaluate(() => warn(true));
+    await p.waitForFunction(() => {
+      const { battle, wash } = inspectAudio();
+      return battle.level < 0.27 && battle.level > 0.24 && wash.level < 0.42;
+    });
+    await p.evaluate(() => warn(false));
+    await p.waitForFunction(
+      () =>
+        inspectAudio().battle.level > 0.33 && inspectAudio().wash.level > 0.68,
     );
     await p.evaluate(() => setScene(9, false, false, false));
     await p.waitForFunction(

@@ -202,12 +202,14 @@ function mix() {
     targets,
     washPan,
     wet: room,
+    alert: incomingCue,
   } = levels({
     // La carte se relit aussi au placard, loin de la plage.
     step: viewingCard ? 9 : s.step,
     position: viewingCard ? null : P,
     yaw: angle,
     combat: !!stageBoss,
+    incoming: !!pendingVolley,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     cue: drum && drum.t < drum.quietUntil,
@@ -247,7 +249,13 @@ function mix() {
       g.gain.setTargetAtTime(
         level,
         now,
-        document.hidden ? 0.04 : mode === "talk" ? 0.12 : 0.28,
+        document.hidden
+          ? 0.04
+          : incomingCue && level < g.last
+            ? 0.045
+            : mode === "talk"
+              ? 0.12
+              : 0.28,
       );
       g.last = level;
     }

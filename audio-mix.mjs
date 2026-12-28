@@ -7,6 +7,7 @@ export function levels({
   spin,
   roll = 0,
   cue = false,
+  incoming = false,
   studio = false,
   speaking = false,
   talk,
@@ -18,7 +19,10 @@ export function levels({
   const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
   const gain = hidden ? 0 : talk ? (speaking ? 0.25 : 0.46) : menu ? 0.65 : 1;
-  const volume = studio ? 0 : settings.ambient * gain;
+  // Conserver la dynamique de la musique si les bruitages sont coupés.
+  const alert =
+    combat && incoming && !studio && !spin && !talk && !menu && settings.fx > 0;
+  const volume = studio ? 0 : settings.ambient * gain * (alert ? 0.5 : 1);
   const x = -18 - (position?.x ?? 0),
     z = -3.3 - (position?.z ?? 0);
   const distance = Math.hypot(x, z);
@@ -41,7 +45,9 @@ export function levels({
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
+  if (alert) targets.battle *= 0.74;
   return {
+    alert,
     targets,
     washPan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145,

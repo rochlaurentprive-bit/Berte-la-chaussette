@@ -411,3 +411,7 @@ Avant le tir, 24 particules convergent dans le cône annoncé. L’aspiration ti
 ## 28 décembre · Interruption en combat
 
 Aux points de sauvegarde de campagne, le jeu mémorise les cœurs des deux adversaires. Au retour, le joueur peut reprendre avec une nouvelle annonce du tir ou revenir au placard en rétablissant les cœurs. Les défis temporaires restent exclus. Tests de données invalides, cinq gardiens, revanches, parcours complet et double interruption Android face au Kraken réussis.
+
+## 28 décembre · Priorité sonore aux alertes
+
+Pendant l’annonce d’une attaque, le mixage réduit la musique de combat à 74 % et le bruit de la machine à 50 %, puis les rétablit progressivement. Aucun changement si les effets sont coupés. Tests du calcul et de Web Audio réussis avec les neuf pistes locales, y compris la reprise des niveaux et les transitions vers Tahiti.

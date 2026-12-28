@@ -75,3 +75,17 @@ assert.ok(
   mix({ talk: true, speaking: true }).targets.theme <
     mix({ talk: true }).targets.theme,
 );
+const scene = { combat: true, settings: { theme: 60, ambient: 65, fx: 85 } };
+const charge = mix({ ...scene, incoming: true });
+assert.equal(charge.alert, true);
+assert.equal(charge.targets.battle, mix(scene).targets.battle * 0.74);
+assert.equal(charge.targets.wash, mix(scene).targets.wash * 0.5);
+for (const extra of [
+  { menu: true },
+  { talk: true },
+  { combat: false },
+  { settings: { ...scene.settings, fx: 0 } },
+]) {
+  const base = { ...scene, ...extra };
+  assert.deepEqual(mix({ ...base, incoming: true }), mix(base));
+}
