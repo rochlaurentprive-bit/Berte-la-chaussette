@@ -256,3 +256,40 @@ for (const primary of [null, "!"]) {
   assert.equal(loadGame(storage, report).gift, "chemise");
   assert.equal(report.conflict, false);
 }
+
+// Une restauration depuis la copie de secours doit conserver les nouvelles
+// étapes fines, même si la réparation de la partie principale échoue une fois.
+for (const state of [
+  {
+    step: 4,
+    pos: [-18, 0.05, 19],
+    fight: { id: 0, hp: 3, hearts: 4, foam: true, dash: 0.73, inv: 0.15 },
+  },
+  {
+    step: 5,
+    spin: {
+      passed: 1, miss: 0, x: 1.2,
+      motion: { t: 1.7, x: 1.2, y: 1.1, vy: 5, jumps: 1, target: 1 },
+    },
+  },
+  { step: 8, pos: [18, 0.05, 19.6], call: "albert" },
+]) {
+  entries.clear();
+  loadGame(storage, report);
+  storeGame(storage, state, undefined, report);
+  const expected = loadGame(storage);
+  const field = state.fight ? "fight" : state.spin ? "spin" : "call";
+  assert.deepEqual(expected[field], state[field]);
+  storeGame(storage, { step: state.step + 1 }, undefined, report);
+  entries.set("berteSave", "{");
+  const recovered = loadGame(storage, report);
+  assert.equal(report.source, "backup");
+  assert.deepEqual(recovered, expected);
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage, recovered, undefined, report).progress, false);
+  assert.deepEqual(loadGame(storage), expected);
+  blocked.clear();
+  assert.equal(storeGame(storage, recovered, undefined, report).progress, true);
+  assert.deepEqual(loadGame(storage, report), expected);
+  assert.equal(report.source, "primary");
+}

@@ -717,3 +717,7 @@ Un saut au-dessus de toute la vague donne un anneau bleu et un point de dégâts
 ## 28 décembre · Tirs évités de justesse
 
 Un extrait du souffle existant suit le côté et la proximité du projectile lorsqu’il commence à s’éloigner. Un seul effet par salve, avec priorité aux impacts et aux parades. Tests des deux côtés, tirs lointains, parades et rayons simultanés réussis, ainsi que les cinq revanches, les neuf pistes Web Audio et les 150 configurations tactiles.
+
+## 28 décembre · Récupération des nouveaux états
+
+Sauvegarde principale tronquée puis première réparation refusée. La copie restitue la riposte et l’esquive, le saut du tambour ou la scène d’Albert. Le second essai rétablit la partie principale. Sept suites Node, commandes, affichage, 1 944 vues et migration de la page extraite de la 1.0 réussis. Essais dans Chromium et sur la JVM, sans téléphone physique.
