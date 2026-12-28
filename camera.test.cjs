@@ -95,6 +95,28 @@ window.checkCamera=()=>{
  check(!skim(.1),"épaule masquée au bord de Bernadette");
  check(!skim(.31),"clignotement de Bernadette");
  check(skim(.65)&&skim(.31),"retour de Bernadette");
+ // L’épaule de Micheline passe, mais le bord du meuble masque encore Berte.
+ P.set(edge+.78,.05,washer.box.min.z-1);
+ const pairAim=P.clone().add(new V(0,1,0));
+ positionCamera(pairAim,0,8,.2);
+ check(washer.object.visible,"test initial du bord");
+ buddy.position.copy(P);buddy.position.x-=1.64;buddy.visible=true;
+ positionCamera(pairAim,0,8,.2);
+ check(!washer.object.visible,"Berte cachée derrière Bernadette");
+ buddy.visible=false;positionCamera(pairAim,0,8,.2);
+ check(washer.object.visible,"meuble absent après départ de Berte");
+ stageBoss={a:buddy};positionCamera(pairAim,0,8,.2);
+ check(!washer.object.visible,"gardien caché par le meuble");
+ stageBoss=null;positionCamera(pairAim,0,8,.2);
+ check(washer.object.visible,"meuble absent après combat");
+ for(const layers of [1,3]){
+   const pile=props.find(o=>o.parent===world&&o.userData.stackHeight===layers*.53);
+   const {x,z}=pile.position;
+   P.set(x,.05,z-3);cam.position.set(x,1.45,z+3);clearView();
+   check(pile.visible===(layers===1),"hauteur de pile "+layers);
+   P.set(x,pile.userData.stackHeight,z);clearView();
+   check(pile.visible,"pile disparue sous le joueur");
+ }
  ocean.visible=true;world.visible=false
  check(!blocked(7,24),"island")
  check(!blocked(0,20)&&beachWalls.length===20,"arrivée sur la plage");

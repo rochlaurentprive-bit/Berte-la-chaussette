@@ -475,3 +475,7 @@ La caméra du téléphone était cachée par un meuble. L’appel passe maintena
 ## 28 décembre · Salves des gardiens
 
 La reine alterne trois et quatre mites. Les peluches du mouton se croisent à deux distances. Les avertissements et les flèches suivent le prochain tir, même après rechargement pour ces deux gardiens et les huit rayons du Seigneur. Chaque départ a un effet distinct issu des pistes existantes. Tests des cinq combats et revanches, quatre victoires de suite avec reprises et vérification audio hors ligne réussis.
+
+## 28 décembre · Visibilité des jumelles
+
+La caméra tient compte de Berte ou du gardien lorsqu’un meuble ne cache que le second personnage. Une petite pile de linge sous la ligne de vue reste visible. Cas reproduit au bord de Bernadette, puis corrigé. Tests sur 1 944 angles, douze traversées, collecte des 24 boutons et mesures de rendu réussis. Même nombre de lots au repos et en action.

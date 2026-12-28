@@ -690,7 +690,8 @@ function stack(p, x, z, n = 3) {
     box(b, cream, -1.34, 0.001, 0, 0.13, 0.54, 2.71);
     box(b, cream, -1.12, 0.001, 0, 0.05, 0.54, 2.71);
   }
-  floor.push({ p, x, z, h: n * 0.53, w: 1.9, d: 1.35 });
+  a.userData.stackHeight = n * 0.53;
+  floor.push({ p, x, z, h: a.userData.stackHeight, w: 1.9, d: 1.35 });
   props.push(batch(a));
 }
 function tree(p, x, z) {
@@ -5508,6 +5509,7 @@ function hud() {
   thread.instanceMatrix.needsUpdate = true;
 }
 const sight = new T.Ray(),
+  secondSight = new T.Ray(),
   hitPoint = new V();
 function positionCamera(aim, yaw, distance, elevation) {
   const dx = Math.sin(yaw),
@@ -5532,17 +5534,32 @@ function positionCamera(aim, yaw, distance, elevation) {
     aim.z + dz * horizontal,
   );
   if (!world.visible) return;
-  sight.origin.copy(P);
-  sight.origin.y += 0.95;
-  sight.direction.subVectors(cam.position, sight.origin).normalize();
-  const lengthSq = cam.position.distanceToSquared(sight.origin);
+  // Protéger aussi la ligne de vue du partenaire ou du gardien, sans
+  // masquer le décor des entretiens qui ont leur propre mise en scène.
+  const partner =
+    mode === "play" ? (stageBoss?.a ?? (buddy.visible ? buddy : null)) : null;
+  const primary = sightLength(sight, P);
+  const secondary = partner ? sightLength(secondSight, partner.position) : 0;
   for (const { object, hide, reveal } of furniture) {
     const box = object.visible ? hide : reveal;
     object.visible = !(
-      sight.intersectBox(box, hitPoint) &&
-      hitPoint.distanceToSquared(sight.origin) <= lengthSq
+      box.containsPoint(cam.position) ||
+      cutsView(box, sight, primary) ||
+      (partner && cutsView(box, secondSight, secondary))
     );
   }
+}
+function sightLength(ray, position) {
+  ray.origin.copy(position);
+  ray.origin.y += 0.95;
+  ray.direction.subVectors(cam.position, ray.origin).normalize();
+  return cam.position.distanceToSquared(ray.origin);
+}
+function cutsView(box, ray, lengthSq) {
+  return (
+    ray.intersectBox(box, hitPoint) &&
+    hitPoint.distanceToSquared(ray.origin) <= lengthSq
+  );
 }
 // Comparer la hauteur réelle du rayon avec le tronc, les feuilles et les valises.
 function clearView() {
@@ -5564,7 +5581,8 @@ function clearView() {
       );
     if (ob.parent === ocean && (ob === actors[9] || ob === actors[10]))
       return height > -0.4 && height < 1.92 && distSq < 1.9;
-    return t > 0.1 && height < 2 && distSq < 3.61;
+    // Une serviette isolée reste visible sous le regard des personnages.
+    return t > 0.1 && height < ob.userData.stackHeight + 0.18 && distSq < 3.61;
   }
   for (const ob of props) if (ob.parent.visible) ob.visible = !obscures(ob);
   if (ocean.visible)
