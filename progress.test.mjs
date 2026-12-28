@@ -223,3 +223,18 @@ assert.equal(read({ step: 12, bestRings: 12 }).bestRings, 12);
 for (const bestRings of [-1, 2.5, 13, "12", null])
   assert.equal(read({ step: 12, bestRings }).bestRings, undefined);
 assert.equal(read({ step: 5, bestRings: 8 }).bestRings, undefined);
+
+// Vérifier les deux côtés de chaque seuil en utilisant le calcul du tambour.
+for (const hz of [20, 24, 30, 45, 60, 90, 120, 144]) {
+  let passed = 0;
+  for (let t = 0; passed < 12; t += 1 / hz) {
+    if (7 * t - 12 - passed * 10 >= -0.24) passed++;
+    if (passed === 12) break;
+    const motion = { x: 2, y: 0, t, vy: 0, jumps: 0, target: -1 };
+    const save = JSON.stringify({
+      step: 5,
+      spin: { passed, miss: 0, x: 2, motion },
+    });
+    assert.deepEqual(restoreProgress(save).spin.motion, motion);
+  }
+}

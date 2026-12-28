@@ -515,3 +515,5 @@ Le neuvième indice permet de revoir l’appel des parents et la réaction de Mi
 ## 28 décembre · Jouer sans son
 
 Une jauge sous la consigne se vide entre le signal et le passage de chaque anneau, en campagne et en sprint. Vérifications à 20, 30 et 60 Hz avec 250 ms de réaction simulée, 12/12 à chaque cadence. Essorage, 90 configurations tactiles de 432 × 243 à 1024 × 768, parcours jusqu’aux retrouvailles et migration depuis la page 1.0 validés dans Chromium.
+
+Contrôle complémentaire de 9 274 instants de reprise du tambour à huit cadences de 20 à 144 Hz. Tests de caméra et de saisie réussis.
