@@ -53,4 +53,5 @@ run("android/map.test.cjs", html);
 run("android/gift.test.cjs", html);
 run("android/timi.test.cjs", html);
 run("android/encounter.test.cjs", html);
+run("android/rail.test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);

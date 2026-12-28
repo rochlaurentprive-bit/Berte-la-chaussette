@@ -1,0 +1,88 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant la traversée.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 12,
+          pos: [-14, 0.05, -13],
+          won: [0, 1, 2, 3, 4],
+          gift: "lunettes",
+          timi: true,
+        })),
+    );
+    const start = async () => {
+      await page.reload();
+      await page.tap("#start");
+    };
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    await start();
+    await page.tap("#prompt");
+    await page.waitForFunction(() => {
+      const percent = document.getElementById("guide").textContent;
+      if (!percent.includes("%") || parseInt(percent) < 30) return false;
+      berteSleep();
+      return true;
+    });
+    const saved = await read();
+    assert.equal(saved.ride.id, 2);
+    assert.ok(saved.ride.t >= 0.295 && saved.ride.t < 0.5);
+    assert.deepEqual(saved.pos, [-14, 0.05, -13]);
+    await start();
+    const resumed = await page.evaluate(
+      () => document.getElementById("guide").textContent,
+    );
+    assert.ok(resumed.includes("%") && parseInt(resumed) >= 30, resumed);
+    await page.waitForFunction(
+      () => !document.getElementById("book").hidden,
+      null,
+      { timeout: 90000 },
+    );
+    const landed = await read();
+    assert.equal(landed.ride, undefined);
+    assert.equal(landed.flight, undefined);
+    assert.deepEqual(landed.pos, [-8, 0.05, 12]);
+    assert.equal(landed.gift, "lunettes");
+    assert.equal(landed.timi, true);
+    await page.evaluate(() => {
+      berteKey(2, true, 4);
+      berteKey(2, false, 4);
+    });
+    await page.waitForFunction(() => document.getElementById("book").hidden);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Tyrolienne aller-retour, veille et reprise du trajet des jumelles validées",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

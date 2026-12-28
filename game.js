@@ -91,7 +91,13 @@ function rememberPosition() {
 }
 function saveCheckpoint() {
   if (duel) return;
-  if (P && !riding && !drum) rememberPosition();
+  if (riding && riding.id != null && riding.t > 0) {
+    s.ride = { id: riding.id, t: riding.t };
+    s.view = { yaw: angle % tau, pitch };
+  } else if (P && !riding && !drum) {
+    delete s.ride;
+    rememberPosition();
+  }
   save();
 }
 function saveConflict() {
@@ -2162,6 +2168,18 @@ function start() {
         [["Réessayer", () => location.reload()]],
       );
     }
+  if (s.ride) {
+    const { id, t } = s.ride;
+    const rail = rails[id];
+    delete s.ride;
+    if (world.visible && rail && dist(rail.x, rail.z) < 1.9) {
+      boardRail(rail, t);
+      travel(0);
+      play();
+      hud();
+      return;
+    }
+  }
   if (s.fight) {
     const f = foes[s.fight.id];
     if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
@@ -5445,7 +5463,7 @@ function draw(dt) {
   }
 }
 window.addEventListener("pagehide", () => {
-  if (mode === "play" && P && !riding) {
+  if (mode === "play" && P) {
     saveCheckpoint();
   }
 });
@@ -5487,8 +5505,8 @@ function frame(t) {
 }
 ui();
 requestAnimationFrame(frame);
+import { cables, rails } from "./cables.mjs";
 let riding = null,
-  rails = [],
   buddy;
 const cableHeight = 2.38;
 let trolley, twinTrolley;
@@ -5525,12 +5543,8 @@ function extras() {
   trolley = createTrolley(1);
   twinTrolley = createTrolley(0.85);
   let decor = group(world);
-  for (let [x, z, u, v] of [
-    [-8, 12, -14, -13],
-    [9, -14, 9, 13],
-  ]) {
-    const rail = { x, z, u, v };
-    rails.push(rail);
+  for (const rail of cables) {
+    const { x, z, u, v } = rail;
     const points = Array.from({ length: 13 }, (_, index) => {
       const t = index / 12;
       return [
@@ -5685,10 +5699,16 @@ function followTwin(dt) {
   buddy.rotation.y +=
     Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt));
 }
-function boardRail(rail) {
+function boardRail(rail, t = 0) {
   if (!rail || riding) return;
-  saveCheckpoint();
-  riding = { ...rail, t: 0, start: P.clone(), twin: buddy.position.clone() };
+  if (!t) saveCheckpoint();
+  riding = {
+    ...rail,
+    id: rails.indexOf(rail),
+    t,
+    start: P.clone(),
+    twin: buddy.position.clone(),
+  };
   vy = jumps = attack = dash = spell = inv = gait = twinGait = 0;
   hero.visible = true;
   hero.rotation.z = hero.children[0].rotation.y = 0;
@@ -5698,6 +5718,8 @@ function boardRail(rail) {
   sound("slide", 0, 0.74);
 }
 function railHeight(rail, t) {
+  // sin(π) laisse sinon une hauteur résiduelle interprétée comme un saut.
+  if (t === 1) return ground(rail.u, rail.v);
   return (
     T.MathUtils.lerp(ground(rail.x, rail.z), ground(rail.u, rail.v), t) +
     3.6 * Math.sin(pi * t)

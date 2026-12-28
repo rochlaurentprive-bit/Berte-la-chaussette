@@ -431,3 +431,7 @@ La suite npm sur la copie isolée de 45e91ef a réussi (33 scripts de test et de
 ## 28 décembre · Interruption depuis le carnet
 
 Un point de sauvegarde est créé en ouvrant le carnet depuis le jeu ou en engageant un dialogue. Tests réussis pour la position avant conversation, la navigation entre carnet et plan, le stockage, les 12 étapes et deux interruptions face au Kraken, dont une depuis le carnet.
+
+## 28 décembre · Tyroliennes dans les deux sens
+
+Les deux câbles se prennent depuis chaque extrémité. En pause ou à la fermeture, le jeu conserve le départ au sol, le sens et la fraction parcourue. L’arrivée efface la traversée et évite un faux saut causé par l’arrondi. Tests de validation des données, 12 trajets des jumelles à 20, 30 et 60 Hz et reprise sur la page Android hors ligne réussis.

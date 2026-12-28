@@ -130,3 +130,22 @@ for (const change of [
   { step: 9, fight: { id: 1, hp: 2, hearts: 4 } },
 ])
   assert.equal(read({ ...fighting, ...change }).fight, undefined);
+const cable = {
+  step: 12,
+  pos: [-14, 0.05, -13],
+  ride: { id: 2, t: 0.44 },
+  flight: { vy: 2, jumps: 1 },
+};
+assert.deepEqual(read(cable).ride, cable.ride);
+assert.equal(read(cable).flight, undefined);
+for (const change of [
+  { step: 9 },
+  { step: 10 },
+  { pos: [0, 0.05, 0] },
+  { ride: { id: 0, t: 0.2 } },
+  { ride: { id: 2, t: 1 } },
+  { ride: { id: 4, t: 0.25 } },
+  { ride: { id: 2, t: 0 } },
+  { ride: { id: 2, t: "1" } },
+])
+  assert.equal(read({ ...cable, ...change }).ride, undefined);

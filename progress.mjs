@@ -1,3 +1,4 @@
+import { validRide } from "./cables.mjs";
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
@@ -104,5 +105,9 @@ export function restoreProgress(raw) {
     (flight.vy <= 0 || flight.jumps > 0)
   )
     state.flight = { vy: flight.vy, jumps: flight.jumps };
+  if (validRide(data.ride, state)) {
+    state.ride = { id: data.ride.id, t: data.ride.t };
+    delete state.flight;
+  }
   return state;
 }
