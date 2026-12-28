@@ -127,3 +127,9 @@ npm test réussi avec 17 scripts. Après ajustement de la hauteur du câble et d
 Les pas suivent la foulée et alternent entre deux extraits de la piste de tissu. Le saut, la réception et la glisse ont des découpes et vitesses dédiées. Panoramique relatif à la caméra pour Berte, les boutons et les tirs. Sources audio inchangées.
 
 Tests unitaires et rendu Web Audio hors ligne réussis pour les huit effets. Débuts des pas mesurés à 2,73 et 0,50 ms dans le signal rendu, hors latence de l’appareil. Les neuf fichiers se décodent. Transitions, reprise, animations, tyroliennes, parcours et combats vérifiés.
+
+## 28 décembre · Anticiper les attaques
+
+Les cinq gardiens annoncent leurs attaques par des flèches au sol. La direction est fixée dès l’alerte et les projectiles courbes suivent la trajectoire affichée. Cadrage progressif sans modifier les angles choisis. Après une défaite, les sœurs sont replacées ensemble et le retour est sauvegardé.
+
+Contrôle visuel du Kraken, de la Reine et du Seigneur. Esquive du tir d’Aspirator à 20, 30 et 60 Hz simulés, alertes, fin du combat et retour après défaite vérifiés dans combat.test.cjs. Parcours principal et collecte terminés sous Chromium.

@@ -35,7 +35,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 ## Nouveautés de la branche Android 1.1
 
 - Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
-- Les gardiens annoncent leurs attaques. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
+- Les flèches au sol annoncent les tirs des gardiens. Décale-toi dès leur apparition. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
 - À Tahiti, choisir un souvenir pour José puis aller le voir après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Après les 24 boutons, le fil indique les gardiens restants.
 - En exploration libre, retourne voir Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.

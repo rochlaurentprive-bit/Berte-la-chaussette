@@ -46,15 +46,25 @@ window.checkCombat=(gallery)=>{
    P.set(f.x,.05,f.z+dz)
    combat(.01)
    check(stageBoss===f,'encounter '+f.id)
+   const yaw=angle,tilt=pitch;
+   for(let i=0;i<60;i++)updateCombatView(1/60,P.clone());
+   const aim=P.clone(),rise=updateCombatView(1/60,aim);
+   check(rise>.56 && dist(aim.x,aim.z)>.5 && angle===yaw && pitch===tilt,"cadrage combat");
    hud()
    check($('quest').hidden && !$('guide').textContent,'combat priority')
    check($('boss').textContent.includes("À portée"),'reach')
    P.z=f.z+Math.sign(dz)*5;hud()
    check($('boss').textContent.includes("Approche-toi"),'far')
    P.z=f.z+dz
-   f.timer=.1;hud()
+   f.timer=.7;combat(.01);hud()
+   check(warningMarks.visible&&warningMarks.count>0&&warningMarks.count<=80,"trajectoire visible")
+   const locked=pendingVolley.direction;
+   P.x+=1.5;combat(.01);
+   check(pendingVolley.direction===locked,"cible verrouillée")
+   P.x=f.x;
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
+   check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
    counts.push(shots.length)
    const before=health
    act('spell')
@@ -62,7 +72,22 @@ window.checkCombat=(gallery)=>{
    check(health===before,'shield')
    spell=0;inv=0
    P.set(0,.05,19);combat(.01)
+   for(let i=0;i<60;i++)updateCombatView(1/60,P.clone());
+   check(combatView<.002&&combatOffset.length()<.003,"retour caméra")
    check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent,'quest restored')
+ }
+ // Une esquive commencée après l’annonce doit laisser passer le tir.
+ for(const hz of [20,30,60]){
+   const f=foes[1];
+   P.set(f.x,.05,f.z+3.8);combat(.01);
+   f.timer=.65;combat(.01);
+   const initialHp=health;
+   axis=[1,0];
+   for(let frame=0;frame<Math.round(.36*hz);frame++)move(1/hz);
+   axis=[0,0];
+   for(let frame=0;frame<Math.round(1.2*hz);frame++)move(1/hz);
+   check(health===initialHp&&P.x>f.x+1.5,"esquive "+hz);
+   P.set(0,.05,19);combat(.01);
  }
  const kraken=foes[0]
  P.set(kraken.x,.05,kraken.z-3)
@@ -77,6 +102,12 @@ window.checkCombat=(gallery)=>{
  check(shots.length>0,'active wave')
  kraken.hp=1;act('hit')
  check(!stageBoss && !shots.length && !kraken.a.visible,'victory cleanup')
+ play();s.step=12;s.pos=[18,.05,3];place();
+ health=1;attack=spell=inv=0;
+ combat(.01);foes[1].timer=.005;
+ for(let frame=0;frame<45&&mode==="play";frame++)combat(1/60);
+ check(mode==="talk"&&s.pos[0]===0&&s.pos[2]===19,"point de retour");
+ check(dist(buddy.position.x,buddy.position.z)<2&&!warningMarks.visible,"retour des jumelles");
  if(!gallery)return {counts};
  const studio=new T.Scene();
  studio.background=new T.Color(0x96c1ce);

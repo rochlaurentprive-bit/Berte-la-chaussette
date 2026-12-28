@@ -51,3 +51,19 @@ export function volley(id, turn) {
       }));
   }
 }
+
+// Intégration exacte pour une vitesse et une vitesse angulaire constantes.
+export function trajectory(point, origin, heading, spec, elapsed) {
+  const curve = spec.curve || 0;
+  const angle = heading + curve * elapsed;
+  if (curve) {
+    point.x =
+      origin.x + (spec.speed * (Math.cos(heading) - Math.cos(angle))) / curve;
+    point.z =
+      origin.z + (spec.speed * (Math.sin(angle) - Math.sin(heading))) / curve;
+  } else {
+    point.x = origin.x + spec.speed * elapsed * Math.sin(heading);
+    point.z = origin.z + spec.speed * elapsed * Math.cos(heading);
+  }
+  return angle;
+}

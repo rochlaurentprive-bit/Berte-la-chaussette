@@ -1553,6 +1553,8 @@ function resize() {
 window.onresize = resize;
 function place() {
   optionalTarget = null;
+  combatView = 0;
+  combatOffset.set(0, 0, 0);
   riding = null;
   trolley.visible = twinTrolley.visible = false;
   twinPath = null;
@@ -2337,6 +2339,7 @@ function act(k) {
     sound("swish");
     let f = stageBoss;
     if (f && dist(f.x, f.z) < meleeRange) {
+      hero.rotation.y = Math.atan2(f.x - P.x, f.z - P.z);
       f.hp -= s.power === 3 ? 2 : 1;
       burst(f.a.position);
       vibrate();
@@ -2572,14 +2575,106 @@ function resetStick() {
 document
   .querySelectorAll("[data-a]")
   .forEach((b) => (b.onpointerdown = () => act(b.dataset.a)));
-import { guardians, volley } from "./guardians.mjs";
+import { guardians, volley, trajectory } from "./guardians.mjs";
+// Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
+let warningMarks, pendingVolley;
+const cuePoint = { x: 0, z: 0 };
+function prepareWarning(f) {
+  if (!warningMarks) {
+    const triangle = new T.BufferGeometry();
+    triangle.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(
+        [
+          -0.235, 0, -0.205, 0.235, 0, -0.205, 0, 0, 0.29, -0.145, 0.008, -0.14,
+          0.145, 0.008, -0.14, 0, 0.008, 0.17,
+        ],
+        3,
+      ),
+    );
+    triangle.setAttribute(
+      "color",
+      new T.Float32BufferAttribute(
+        [
+          0.065, 0.009, 0.08, 0.065, 0.009, 0.08, 0.065, 0.009, 0.08, 1, 1, 1,
+          1, 1, 1, 1, 1, 1,
+        ],
+        3,
+      ),
+    );
+    warningMarks = effectBatch(
+      8 * 10,
+      triangle,
+      new T.MeshBasicMaterial({
+        vertexColors: true,
+        fog: false,
+        color: 0xffcc56,
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+      }),
+    );
+  }
+  const direction = Math.atan2(P.x - f.x, P.z - f.z);
+  const specs = volley(f.id, f.turn);
+  pendingVolley = { direction, specs };
+  let count = 0;
+  function mark(x, z, heading) {
+    transform.position.set(x, 0.102, z);
+    transform.rotation.set(0, heading, 0);
+    transform.scale.setScalar(1);
+    transform.updateMatrix();
+    warningMarks.setMatrixAt(count++, transform.matrix);
+  }
+  if (f.id === 0) {
+    for (let i = 0; i < 24; i++) {
+      const heading = (i * tau) / 24;
+      mark(
+        f.x + 2.24 * Math.sin(heading),
+        f.z + 2.24 * Math.cos(heading),
+        heading,
+      );
+    }
+  } else {
+    for (const spec of specs) {
+      for (let i = 0; i < 10; i++) {
+        const t = (1.45 + i * 0.56) / spec.speed;
+        const heading = trajectory(
+          cuePoint,
+          f,
+          direction + spec.angle,
+          spec,
+          t,
+        );
+        if (
+          blocked(cuePoint.x, cuePoint.z) ||
+          Math.max(Math.abs(cuePoint.x), Math.abs(cuePoint.z)) > 28
+        )
+          break;
+        if (ground(cuePoint.x, cuePoint.z) < 0.11)
+          mark(cuePoint.x, cuePoint.z, heading);
+      }
+    }
+  }
+  warningMarks.count = count;
+  warningMarks.instanceMatrix.needsUpdate = true;
+  warningMarks.visible = true;
+}
+function endWarning() {
+  pendingVolley = null;
+  if (warningMarks) warningMarks.visible = false;
+}
 function clearAttacks() {
+  endWarning();
   for (const a of shots) scene.remove(a);
   shots.length = 0;
 }
 function fireVolley(f) {
-  const direction = Math.atan2(P.x - f.x, P.z - f.z);
-  for (const spec of volley(f.id, f.turn++)) {
+  if (!pendingVolley) prepareWarning(f);
+  const { direction, specs } = pendingVolley;
+  f.turn++;
+  endWarning();
+  for (const spec of specs) {
     let shot;
     if (spec.kind === "wave") {
       const shape = (geo.wave ??= new T.TorusGeometry(1, 0.028, 6, 48));
@@ -2599,6 +2694,7 @@ function fireVolley(f) {
     }
     shot.castShadow = false;
     shot.spec = spec;
+    shot.elapsed = 0;
     shot.life = 7 / spec.speed;
     shots.push(shot);
   }
@@ -2628,6 +2724,12 @@ function combat(dt) {
   // Le gardien se ramasse avant son attaque, même si le son est coupé.
   const charge = clamp(1 - f.timer / 0.75, 0, 1);
   f.a.scale.set(1 + charge * 0.12, 1 - charge * 0.21, 1 + charge * 0.12);
+  if (charge > 0) {
+    if (!pendingVolley) prepareWarning(f);
+    warningMarks.material.opacity = 0.85 + 0.15 * charge;
+    warningMarks.material.color.setHex(charge > 0.74 ? 0xff8a62 : 0xffec79);
+    f.a.rotation.y = pendingVolley.direction;
+  }
   if (f.timer <= 0) {
     fireVolley(f);
     f.timer = guardians[f.id].period;
@@ -2642,9 +2744,8 @@ function combat(dt) {
       a.scale.set(a.radius, a.radius, 1);
       hit = Math.abs(dist(f.x, f.z) - a.radius) < 0.46 && P.y < 0.57;
     } else {
-      a.heading += (spec.curve || 0) * dt;
-      a.position.x += spec.speed * Math.sin(a.heading) * dt;
-      a.position.z += spec.speed * Math.cos(a.heading) * dt;
+      a.elapsed += dt;
+      trajectory(a.position, f, a.heading, spec, a.elapsed);
       if (blocked(a.position.x, a.position.z)) a.life = 0;
       else
         hit =
@@ -2663,6 +2764,9 @@ function combat(dt) {
     if (!health) {
       P.set(0, 0.05, 19);
       hero.position.copy(P);
+      if (buddy.visible) positionTwin();
+      s.pos = P.toArray();
+      save();
       vy = jumps = 0;
       health = 5;
       f.hp = f.max;
@@ -2965,7 +3069,7 @@ function hud() {
   let origin = P,
     segment = 0,
     offset = 0;
-  thread.visible = d > 1;
+  thread.visible = d > 1 && !stageBoss;
   if (!thread.visible) return;
   transform.scale.set(0.059, 0.055, 0.123);
   for (let i = 0; i < thread.count; i++) {
@@ -3028,6 +3132,26 @@ function positionCamera(aim, yaw, distance, elevation) {
     );
   }
 }
+const combatOffset = new V();
+let combatView = 0;
+function updateCombatView(dt, aim) {
+  const boss = mode === "play" && stageBoss;
+  combatView = T.MathUtils.damp(combatView, boss ? 1 : 0, 7, dt);
+  combatOffset.x = T.MathUtils.damp(
+    combatOffset.x,
+    boss ? (boss.x - P.x) * 0.29 : 0,
+    7,
+    dt,
+  );
+  combatOffset.z = T.MathUtils.damp(
+    combatOffset.z,
+    boss ? (boss.z - P.z) * 0.29 : 0,
+    7,
+    dt,
+  );
+  aim.add(combatOffset);
+  return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
+}
 function draw(dt) {
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
@@ -3060,7 +3184,8 @@ function draw(dt) {
   animateHero(dt, talk);
   if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
-  positionCamera(aim, a, distance, pitch);
+  const elevation = updateCombatView(dt, aim);
+  positionCamera(aim, a, distance + combatView * 0.9, elevation);
   cam.lookAt(aim);
   let vec = cam.position.clone().sub(aim);
   for (let ob of props) {
@@ -3090,7 +3215,7 @@ function draw(dt) {
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
 
-  marker.visible = mode === "play" && !riding && !!objective();
+  marker.visible = mode === "play" && !riding && !stageBoss && !!objective();
   if (!marker.visible) thread.visible = false;
   r.render(scene, cam);
 }
