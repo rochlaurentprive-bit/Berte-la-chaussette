@@ -158,6 +158,7 @@ const narrator = narration(window, mix);
 let ac,
   wet,
   washerPan,
+  washerFilter,
   shorePan,
   buf = {},
   tracks = {},
@@ -205,7 +206,10 @@ function openAudio() {
             if (k === "wash" || k === "wave") g.startAt = blendSeam(b);
             if (k === "wash") {
               washerPan = ac.createStereoPanner();
-              g.connect(washerPan).connect(master);
+              washerFilter = ac.createBiquadFilter();
+              washerFilter.type = "highshelf";
+              washerFilter.frequency.value = 1500;
+              g.connect(washerFilter).connect(washerPan).connect(master);
             } else if (k === "wave") {
               shorePan = ac.createStereoPanner();
               g.connect(shorePan).connect(master);
@@ -237,6 +241,7 @@ function mix() {
   const {
     targets,
     washPan,
+    washTreble,
     wavePan,
     wet: room,
     alert: incomingCue,
@@ -253,12 +258,17 @@ function mix() {
     cue: drum && drum.quietFor > 0,
     studio: onAir || interviewing,
     speaking: narrator.speaking,
+    closeUp: comparingThread,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
     settings: cfg,
   });
   const now = ac.currentTime;
+  if (washerFilter && washerFilter.last !== washTreble) {
+    washerFilter.gain.setTargetAtTime(washTreble, now, 0.105);
+    washerFilter.last = washTreble;
+  }
   if (wet.last !== room) {
     wet.gain.setTargetAtTime(room, now, 0.16);
     wet.last = room;

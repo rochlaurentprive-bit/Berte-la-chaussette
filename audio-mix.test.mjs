@@ -134,3 +134,15 @@ for (const flight of [0, 0.5, 1]) {
 }
 assert.deepEqual(mix({ flight: 1, spin: true }), mix({ spin: true }));
 assert.deepEqual(mix({ flight: 1, step: 9 }), mix({ step: 9 }));
+
+for (const speaking of [false, true]) {
+  const talk = { step: 2, talk: true, speaking };
+  const wide = mix(talk), close = mix({ ...talk, closeUp: true });
+  assert.equal(close.targets.wash, wide.targets.wash * 0.32);
+  assert.equal(close.targets.theme, wide.targets.theme);
+  assert.equal(close.washTreble, -14);
+}
+assert.equal(mix({ flight: 0.5 }).washTreble, -4);
+assert.equal(mix({ flight: 1 }).washTreble, -8);
+assert.equal(mix({ flight: 1, combat: true }).washTreble, 0);
+assert.deepEqual(mix({ closeUp: true }), mix());

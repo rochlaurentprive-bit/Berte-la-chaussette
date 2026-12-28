@@ -48,6 +48,8 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.detailMix=active=>{comparingThread=active;mix()};
+ window.treble=()=>washerFilter.gain.value;
  window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
  window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
@@ -107,6 +109,12 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => inspectAudio().theme.level > 0.3);
     assert.equal(initial.battle.running, false);
     assert.ok(initial.wave.seam > 0.4 && initial.wash.seam > 0.4);
+    await p.evaluate(() => setScene(2, false, false, true));
+    await p.evaluate(() => detailMix(true));
+    await p.waitForFunction(() => treble() < -13 && inspectAudio().wash.level < 0.12);
+    assert.ok(await p.evaluate(() => inspectAudio().theme.level > 0.22));
+    await p.evaluate(() => detailMix(false));
+    await p.waitForFunction(() => treble() > -0.5 && inspectAudio().wash.level > 0.3);
     await p.evaluate(() => setScene(4, false, true, false));
     await p.waitForFunction(
       () => !inspectAudio().theme.running && inspectAudio().battle.level > 0.15,

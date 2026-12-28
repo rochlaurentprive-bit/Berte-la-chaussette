@@ -685,3 +685,7 @@ Le Kraken lève les tentacules, Aspirator sa brosse, la Reine replie ses ailes, 
 ## 28 décembre · Trois mailles sur l’élastique
 
 Micheline peut comparer le fil ou poursuivre directement l’enquête. Trois mailles en relief, cadrage adapté au texte et étincelles masquées pendant l’examen. Les deux chemins passent jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz (choix direct à 30 Hz). Sur la page Android hors ligne, quatre formats de 360 à 640 px, gestes tactiles, manette simulée et reprise à l’étape suivante vérifiés.
+
+## 28 décembre · Écoute de proximité
+
+Au gros plan, le bruit de Bernadette descend à 32 % du niveau de dialogue et ses aigus s’atténuent de 14 dB. Sur le câble, le filtre suit la hauteur jusqu’à −8 dB. La musique et la narration restent hors du filtre. Neuf pistes locales décodées, retour du niveau normal contrôlé dans Web Audio. Tests hors ligne du fil et du câble, migration de la page 1.0, sept suites Node et compilation DEX API 35 réussis. Pas de mesure sur appareil physique.

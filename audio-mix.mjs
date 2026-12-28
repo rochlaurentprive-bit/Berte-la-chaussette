@@ -11,6 +11,7 @@ export function levels({
   incoming = false,
   studio = false,
   speaking = false,
+  closeUp = false,
   talk,
   menu,
   hidden,
@@ -38,6 +39,9 @@ export function levels({
   // En hauteur, le son de la machine reste au sol sous le bruit des roues.
   const altitude =
     !action && !beach && !studio ? Math.max(0, Math.min(1, flight)) : 0;
+  // Pendant un examen, la machine recule derrière le dialogue. La musique
+  // et la voix ne passent jamais par le filtre de la buanderie.
+  const detail = closeUp && talk && !studio && !action && !beach;
   const washPan = spin
     ? 0.15 * Math.sin(roll)
     : (0.78 * (x * Math.cos(yaw) - z * Math.sin(yaw))) / Math.max(distance, 3);
@@ -62,12 +66,14 @@ export function levels({
       (spin ? (drumCue ? 152 : 95) : 70),
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
+  if (detail) targets.wash *= 0.32;
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;
   return {
     alert,
     targets,
     washPan,
+    washTreble: detail ? -14 : altitude ? -8 * altitude : 0,
     wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145,
   };
