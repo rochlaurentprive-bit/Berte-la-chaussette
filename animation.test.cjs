@@ -65,12 +65,21 @@ window.checkAnimation=()=>{
      }
      r.render=render;
    }else{
-     const target=actors[stage].position.clone();target.y+=.28;
-     check(Math.abs(cam.position.distanceTo(target)-3.5)<.01,"inspection "+stage);
+     for(const side of [1,-1]){
+       const top=$("panel").getBoundingClientRect().top;
+       const tag=actors[stage];
+       for(const u of [-.5,.5])for(const v of [0,1.75]){
+         const point=tag.localToWorld(new V(u,v,side*.1)).project(cam);
+         const y=(1-point.y)*innerHeight/2;
+         check(Math.abs(point.x)<1 && y>0 && y<top && Math.abs(point.z)<1,"étiquette masquée "+[y,top]);
+       }
+       check(tag.worldToLocal(cam.position.clone()).z*side>0,"face de l’étiquette");
+       $("panel").querySelectorAll("button")[1].click();draw(.03);
+     }
    }
    check(hero.visible && shadow.visible,"restauration après inspection");
    play();draw(.03);
-   check(!cam.view?.enabled && !comparingThread,"fin du gros plan "+stage);
+   check(cam.zoom===1 && !cam.view?.enabled && !comparingThread,"fin du gros plan "+stage);
  }
  s.step=0;P.copy(snapshot);hud();
  for(const power of [0,2]){

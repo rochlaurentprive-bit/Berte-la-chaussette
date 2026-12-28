@@ -729,3 +729,7 @@ Le bilan du sprint et des duels permet de réessayer l’écriture sans rejouer 
 ## 28 décembre · Départ du tambour
 
 Le dernier dixième et demi de seconde accepte un saut anticipé, annulé en pause. Les tranches opposées ne déplacent plus Berte dans la direction inverse pendant un appui. Sprint validé au toucher et à la manette simulée de 20 à 60 Hz, essorage à 30 et 60 Hz avec veille, reprise, échec et victoire.
+
+## 28 décembre · Le dessin de Timéo
+
+L’étiquette PPT se retourne pour dévoiler deux chatons et des fleurs en relief. Réplique facultative inspirée des motifs du manuscrit. La caméra reste dans la clairière, au-dessus du dialogue. Tests hors ligne des deux indices sur quatre tailles chacun, parcours à 20/30/60/90 Hz, animation, 1 944 vues et 150 configurations tactiles réussis.

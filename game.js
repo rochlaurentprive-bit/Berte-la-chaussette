@@ -1731,6 +1731,15 @@ function npc(i) {
   if (i === 7) {
     box(a, cream, 0, 0.8, 0, 1, 1.56, 0.19);
     ring(a, wood, 0, 1.47, 0, 0.23, 0.044);
+    // Recto et verso partagent le maillage de l’étiquette.
+    const back = group(a, 0, 0.8, -0.1);
+    back.rotation.y = pi;
+    box(back, pink, 0, 0, 0, 0.9, 1.3, 0.03, 0.012);
+    for (const side of [-1, 1]) {
+      const cat = group(back, side * 0.165, side * 0.25 - 0.32, -0.875);
+      embroiderKitten(cat);
+      flower(back, -side * 0.23, side * 0.29, 0.04, 0.092);
+    }
     luggageCode(a, 0, 1.034, 0.101, 1);
     for (let j = 0; j < 6; j++)
       box(a, ink, -0.33 + j * 0.13, 0.54, 0.11, 0.063, 0.6, 0.03);
@@ -2373,6 +2382,7 @@ let keys = {},
   menuBack,
   remap = null;
 let comparingThread = false,
+  tagBack = false,
   watchingProof = false,
   dialogueSpace = 0;
 let flipNote = null,
@@ -2390,6 +2400,7 @@ function ui() {
   heldMenu = null;
   dialogueSpace = 0;
   comparingThread = false;
+  tagBack = false;
   watchingProof = false;
   interviewing = false;
   viewingCard = false;
@@ -2417,11 +2428,10 @@ function panel(title, body, buttons, back, type = "menu") {
     type === "talk" && focus === "jose" && s.step === 12 && s.side
       ? "visit"
       : "";
-  if (type === "talk" && focus === "main" && s.step === 2)
-    {
-      p.className = "clue";
-      comparingThread = buttons.length === 1;
-    }
+  if (type === "talk" && focus === "main" && [2, 7].includes(s.step)) {
+    p.className = "clue";
+    comparingThread = s.step === 2 && buttons.length === 1;
+  }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
   for (let [label, cb] of buttons) {
     let b = document.createElement("button");
@@ -3617,6 +3627,24 @@ function interact() {
     );
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
+  if (s.step === 7) {
+    const inspect = (back) => {
+      panel(
+        who,
+        back
+          ? "<p>Deux chatons et des fleurs ! Timéo nous a dessinées sur la valise de son papa.</p>"
+          : "<p>" + line + "</p>",
+        [
+          ["Au téléphone !", next],
+          [back ? "Relire le code" : "Retourner l’étiquette", () => inspect(!back)],
+        ],
+        back ? () => inspect(false) : play,
+        "talk",
+      );
+      tagBack = back;
+    };
+    return inspect(false);
+  }
   if (s.step === 9) return postcard();
   if (s.step === 8) return callGerard();
   if (s.step === 10) return say(who, line, next, "Retour à la maison");
@@ -6557,26 +6585,34 @@ function draw(dt) {
   if (inspecting) {
     const clue = actors[s.step];
     aim.copy(clue.position);
-    aim.y += s.step === 2 ? 0.72 : 0.28;
-    distance = 3.5;
+    aim.y += s.step === 2 ? 0.72 : 0.84;
     a = Math.atan2(P.x - aim.x, P.z - aim.z) + 0.16;
     elevation = 0.26;
   }
   // Garder le regard des témoins au-dessus des choix sans toucher au réglage du joueur.
   const boarding = talk && s.step === 10 && focus === "main";
-  if (inspecting && s.step === 2) {
+  if (inspecting) {
     if (!dialogueSpace) {
       dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
+      // Garder la caméra dans la clairière, même avec peu de place au-dessus du texte.
+      cam.zoom = s.step === 7
+        ? Math.min(1, (2.8 * dialogueSpace) / (2.05 * innerHeight))
+        : 1;
       cam.setViewOffset(innerWidth, innerHeight, 0,
         (innerHeight - dialogueSpace) / 2, innerWidth, innerHeight);
     }
-    // Centrer la boucle sur la portion de l’écran laissée par les choix.
-    const close = comparingThread;
-    const side = close ? 0.14 : 0.36;
-    aim.x += side * Math.cos(a - 0.16);
-    aim.z -= side * Math.sin(a - 0.16);
-    if (close) aim.y += 0.05;
-    distance = (close ? 1.15 : 1.92) * innerHeight / dialogueSpace;
+    if (s.step === 7) {
+      elevation = 0.09;
+      distance = Math.min(2.8, 2.05 * innerHeight / dialogueSpace);
+    } else {
+      // Centrer la boucle sur la portion de l’écran laissée par les choix.
+      const close = comparingThread;
+      const side = close ? 0.14 : 0.36;
+      aim.x += side * Math.cos(a - 0.16);
+      aim.z -= side * Math.sin(a - 0.16);
+      if (close) aim.y += 0.05;
+      distance = (close ? 1.15 : 1.92) * innerHeight / dialogueSpace;
+    }
   } else if (talk && !boarding && !inspecting && focus && dist(...speaker) < 3) {
     const washer = speaker[0] === -18 && speaker[1] === 1;
     if (!dialogueSpace) {
@@ -6633,6 +6669,7 @@ function draw(dt) {
     let ob = actors[i];
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
+  if (tagBack) actors[7].rotation.y += pi;
   if (talk && buddy.visible && focus?.lines && focus.mission !== 3) {
     // Le témoin se tourne légèrement vers la caméra de Téléplacard.
     const witness = actors[focus.mission];
@@ -6875,6 +6912,9 @@ function extras() {
   for (let i = 0; i < 42; i++) {
     let x = 11 + ((i * 17.53) % 16),
       z = -27 + ((i * 9.39) % 16);
+    const [tx, tz] = missions[7];
+    // Les fleurs sont fusionnées dans le décor. Dégager le champ avant la fusion.
+    if (Math.hypot(x - tx, z - tz) < 3.7) continue;
     let a = group(decor, x, 0, z);
     a.rotation.z = Math.sin(i) * 0.27;
     box(a, 0x38906a, 0, 0.48, 0, 0.061, 0.99, 0.061);

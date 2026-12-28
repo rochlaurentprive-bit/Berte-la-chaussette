@@ -95,9 +95,34 @@ const { chromium } = require("playwright"),
     await page.tap("#start");
     await page.locator("#hud").waitFor({ state: "visible" });
     assert.equal((await read()).step, 3);
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({ step: 7, pos: [18, 0.05, -15.2] });
+    });
+    await page.reload();
+    await page.tap("#start");
+    await page.tap("#prompt", { timeout: 7000 });
+    const tag = await read();
+    assert.equal(tag.step, 7);
+    for (const [width, height] of [[360,203],[432,243],[533,300],[800,360]]) {
+      await page.setViewportSize({ width, height });
+      await layout();
+      assert.match(await page.innerText("#panel"), /PPT/);
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({ path: "/tmp/ppt-" + width + ".jpg", quality: 95 });
+      await tap("Retourner l’étiquette");
+      await layout();
+      assert.match(await page.innerText("#panel"), /Deux chatons/);
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({ path: "/tmp/tag-" + width + ".jpg", quality: 95 });
+      await key(1);
+      assert.deepEqual(await read(), tag);
+    }
+    await tap("Retourner l’étiquette");
+    await tap("Au téléphone !");
+    assert.equal((await read()).step, 8);
     assert.deepEqual(errors, []);
     console.log(
-      "Comparaison du fil, quatre écrans, reprise chez Bernadette validées",
+      "Fil et étiquette recto verso, quatre tailles par indice, étapes 3 et 8 validées",
     );
   } finally {
     await browser.close();

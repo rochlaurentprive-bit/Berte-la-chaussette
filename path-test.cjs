@@ -79,6 +79,10 @@ window.testRun=(hz)=>{
    press(13);press(13);press(0);check($('panel').textContent.includes('La preuve'),'review notes')
    press(0);press(13);press(0)
  }
+ if(j===7 && hz===30){
+   press(13);press(0);check(tagBack && s.step===7,"dessin de Timéo");
+   press(1);check(!tagBack && mode==="talk","retour au code PPT");
+ }
  if(j===8){
    check(interviewing&&morning.phone.visible&&!morning.reporter.visible,"téléphone");
    press(13);press(0);check(s.call==="describe"&&$("panel").textContent.includes("chatons"),"motifs");
