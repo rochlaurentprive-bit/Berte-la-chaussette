@@ -34,6 +34,20 @@ const { chromium } = require("playwright"),
         berteKey(i, false, 6);
       }, i);
     const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const layout = async () => {
+      const box = await page.locator("#panel").boundingBox();
+      assert.ok(box.y >= 100, JSON.stringify(box));
+      for (const button of await page.locator("#panel button").all()) {
+        const b = await button.boundingBox();
+        assert.ok(
+          b.height >= 48 &&
+            b.x >= 0 &&
+            b.x + b.width <= 533 &&
+            b.y + b.height <= 300,
+          JSON.stringify(b),
+        );
+      }
+    };
     const reboot = async () => {
       await page.reload();
       await page.tap("#start");
@@ -48,6 +62,7 @@ const { chromium } = require("playwright"),
     );
     await reboot();
     await page.tap("#prompt");
+    await layout();
     await tap("Une chemise à fleurs");
     assert.equal((await read()).pendingGift, "chemise");
     await reboot();
@@ -59,12 +74,22 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).pendingGift, "lunettes");
     await reboot();
     assert.match(await page.innerText("h2"), /lunettes/);
+    await layout();
     await tap("Glisser la carte dans la valise");
     const saved = await read();
     assert.equal(saved.step, 10);
     assert.equal(saved.gift, "lunettes");
     assert.equal(saved.pendingGift, undefined);
     assert.equal(saved.timi, true);
+    await page.tap("#book");
+    await tap("Mes indices · 10");
+    const before = await read();
+    await tap("Relire la carte");
+    await layout();
+    assert.match(await page.innerText("#panel"), /lunettes/);
+    await tap("Retour aux indices");
+    assert.match(await page.innerText("h2"), /Tahiti/);
+    assert.deepEqual(await read(), before);
     assert.deepEqual(errors, []);
     console.log(
       "Cadeau de Tahiti, rechargements, correction et confirmation validés",

@@ -2011,6 +2011,7 @@ function ui() {
   heldSlider = null;
   watchingProof = false;
   interviewing = false;
+  viewingCard = false;
   onAir = false;
   if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
   cameraTurn = null;
@@ -2403,6 +2404,11 @@ function readNotes(index = s.step - 1, back = book) {
       "Revoir le chaton",
       () => showProof(() => readNotes(index, back), true),
     ]);
+  if (index === 9)
+    buttons.push([
+      "Relire la carte",
+      () => reviewCard(() => readNotes(index, back)),
+    ]);
   if (index > 0)
     buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
   if (index + 1 < pages.length)
@@ -2449,6 +2455,150 @@ function broadcast() {
     "talk",
   );
 }
+let postcardSet = null,
+  viewingCard = false;
+function makePostcard() {
+  const room = new T.Scene(),
+    eye = new T.PerspectiveCamera(38, 1, 0.05, 80);
+  room.background = new T.Color(0x8bddf2);
+  const sun = new T.DirectionalLight(0xffe1a6, 2.4);
+  sun.position.set(-4, 6, 4);
+  const rim = new T.DirectionalLight(0xffae75, 1.7);
+  rim.position.set(2, 3, -4);
+  room.add(sun, rim, new T.HemisphereLight(0xfffbef, 0xf4b5a5, 1.26));
+  const beach = group(room);
+  box(beach, 0x14aec4, 0, 0.27, -6, 60, 0.25, 9, 0.05);
+  box(beach, 0xffdb92, 0, -0.24, 1, 30, 0.46, 6, 0.18);
+  // L’horizon et les îlots sont surélevés comme sur un décor de théâtre.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const high = 1.28 + Math.sin(i * 1.52) * 0.93;
+      mesh(
+        beach,
+        new T.CylinderGeometry(0.26, 1.78, high, 9),
+        i === 1 ? 0x327972 : 0x41948b,
+        side * (3.36 + i * 1.45),
+        0.39 + high / 2,
+        -9.4,
+      );
+    }
+    const palm = props.find((p) => p.userData.palm).clone();
+    palm.visible = true;
+    palm.position.set(side * 3.49, 0, -1.59);
+    palm.scale.setScalar(0.55);
+    palm.rotation.z = side * 0.16;
+    room.add(palm);
+    for (let i = 0; i < 3; i++) {
+      const bush = group(beach, side * (2.67 + i * 0.32), 0.22, -0.21);
+      ball(bush, 0x438853, 0, 0, 0, 0.27, 0.26, 0.31);
+      flower(bush, 0, 0.13, 0.28, 0.095);
+    }
+  }
+  for (let i = 0; i < 24; i++) {
+    const row = i % 4;
+    box(
+      beach,
+      0x8be9e4,
+      Math.sin(7 * i) * 6,
+      0.404,
+      -2 - row * 1.37,
+      0.35 + (i % 3) * 0.24,
+      0.022,
+      0.062,
+      0.009,
+    );
+  }
+  ball(beach, 0xfff1b1, 0.35, 2.76, -10, 0.63, 0.63, 0.2);
+  const trunk = group(beach, 1.17, 0.02, 0);
+  box(trunk, 0xcf6024, 0, 0.27, 0, 2.32, 0.54, 1.24, 0.12);
+  box(trunk, 0xffb840, 0, 0.5, 0, 2.38, 0.13, 1.28, 0.06);
+  box(trunk, 0x924132, 0, 0.565, 0, 2.19, 0.03, 1.1, 0.01);
+  for (const k of [-1, 1]) {
+    box(trunk, wood, k * 0.81, 0.26, 0, 0.17, 0.5, 1.27, 0.02);
+    box(trunk, gold, k * 0.81, 0.43, 0.65, 0.22, 0.21, 0.05, 0.021);
+  }
+  box(trunk, cream, 0, 0.3, 0.646, 0.76, 0.37, 0.024, 0.01);
+  luggageCode(trunk, 0, 0.3, 0.67, 0.74);
+  batch(beach);
+  const boat = sailboat.clone();
+  boat.visible = true;
+  boat.position.set(0, 0.41, -6.8);
+  boat.scale.setScalar(0.22);
+  room.add(boat);
+  const guest = sock(room, "#ff88bb", true);
+  guest.position.set(-1.37, 0.015, 0.03);
+  guest.rotation.y = 0.44;
+  const shade = shadow.clone();
+  shade.visible = true;
+  shade.position.set(-1.37, 0.004, 0.21);
+  shade.scale.set(1.8, 1, 1.63);
+  room.add(shade);
+  const gifts = {};
+  for (const [name, model] of Object.entries(companion.userData.gifts)) {
+    const pivot = group(room),
+      copy = model.clone();
+    copy.visible = true;
+    copy.position.set(
+      0,
+      name === "lunettes" ? -1.15 : -0.69,
+      name === "lunettes" ? -0.54 : 0,
+    );
+    pivot.add(copy);
+    gifts[name] = pivot;
+  }
+  return { room, eye, guest, gifts, boat, t: 0 };
+}
+function showCard(gift) {
+  postcardSet ??= makePostcard();
+  postcardSet.gift = gift;
+  postcardSet.width = postcardSet.t = 0;
+  viewingCard = true;
+  $("panel").className = "studio";
+}
+function drawCard(dt) {
+  const { room, eye, guest, gifts, boat, gift } = postcardSet;
+  frameSet(postcardSet, 2.64, 6.3, 1.09);
+  const t = (postcardSet.t += dt);
+  boat.position.x = -0.48 + 1.1 * Math.sin(0.23 * t);
+  boat.rotation.z = 0.086 * Math.sin(t * 1.45);
+  guest.userData.eyes.scale.y =
+    1 - 0.95 * Math.max(0, 1 - Math.abs((t % 3.7) - 0.7) / 0.09);
+  guest.userData.arms[1].rotation.z = 1.12 + 0.2 * Math.sin(4 * t);
+  guest.rotation.z = 0.05 * Math.sin(t * 3);
+  for (const [name, object] of Object.entries(gifts)) {
+    const glasses = name === "lunettes";
+    object.visible = !gift || gift === name;
+    if (!object.visible) continue;
+    const phase = t * 2 + (glasses ? 0 : pi);
+    const size = gift ? (glasses ? 2.3 : 1.41) : glasses ? 1.32 : 0.88;
+    object.position.set(
+      gift ? 1.17 : glasses ? 1.78 : 0.55,
+      1.34 + 0.079 * Math.sin(phase),
+      0,
+    );
+    object.rotation.set(
+      0.08,
+      0.43 * Math.sin(t * 1.42),
+      0.09 * Math.cos(phase),
+    );
+    object.scale.setScalar(
+      size * (0.86 + 0.14 * T.MathUtils.smootherstep(t, 0, 0.36)),
+    );
+  }
+  r.render(room, eye);
+}
+function reviewCard(done) {
+  const gift = s.gift || "chemise";
+  say(
+    "Carte de Berte",
+    gift === "lunettes"
+      ? "Micheline, j’ai rapporté des lunettes à José. Deux verres pour lui, mais combien pour toutes ses mouches ?"
+      : "Chère Micheline, j’ai trouvé une chemise à fleurs pour José. Ses mouches vont se croire en vacances !",
+    done,
+    "Retour aux indices",
+  );
+  showCard(gift);
+}
 function postcard() {
   panel(
     "Une carte pour Micheline",
@@ -2460,6 +2610,7 @@ function postcard() {
     play,
     "talk",
   );
+  showCard(null);
 }
 function chooseGift(gift) {
   s.pendingGift = gift;
@@ -2495,7 +2646,7 @@ function previewGift() {
     revise,
     "talk",
   );
-  $("panel").className = "studio";
+  showCard(s.pendingGift);
 }
 function witness() {
   const [, , , who, line] = missions[1];
@@ -4849,6 +5000,7 @@ function updateCombatView(dt, aim) {
   return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
 }
 function draw(dt) {
+  if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
   if (onAir) return drawStudio(dt);
   if (watchingProof) return drawProof(dt);

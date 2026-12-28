@@ -355,3 +355,7 @@ Le test Android retrouve l’APK archivé dans downloads. L’option --upgrade c
 Le choix provisoire de la chemise ou des lunettes est sauvegardé à l’étape 9. Après fermeture, Berte peut le corriger avant de ranger la carte. Seule la confirmation enregistre le cadeau définitif et ouvre le retour.
 
 Données invalides, choix tactile, correction à la manette simulée et double rechargement testés sur la page Android hors ligne. Le souvenir de Timi est conservé.
+
+## 28 décembre · Carte animée de Tahiti
+
+Sur la plage, Berte présente les deux cadeaux en 3D puis montre en grand celui retenu. Le dixième indice permet de relire son message à Micheline avec le bon cadeau. Test Android hors ligne à 533 × 300 réussi pour les boutons de 48 px, le retour au bon indice et la sauvegarde inchangée.
