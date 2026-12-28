@@ -19,4 +19,13 @@ fs.writeFileSync(process.argv[2],head.replace('</style>',`@media(orientation:lan
    #stats>*{padding:.5em .55em}
    #prompt{left:46%;max-width:calc(92vw - 310px);padding:.4em .65em}
  }
+ @media(max-width:479px){
+   #quest{max-width:28vw;font-size:13px;padding:.35em}
+   #guide{left:38%;padding-inline:4px;font-size:13px}
+   #stats>*{padding-inline:5px}
+   #stick{left:3%;width:102px;height:102px}
+   #mobile>button:nth-child(3),#mobile>button:nth-child(5){right:calc(2% + 86px)!important}
+   #mobile>button:nth-child(2),#mobile>button:nth-child(4){right:2%!important}
+   #prompt{left:43%;max-width:calc(100vw - 307px);padding-inline:6px;overflow-wrap:anywhere}
+ }
 }</style>`)+bundle+tail)

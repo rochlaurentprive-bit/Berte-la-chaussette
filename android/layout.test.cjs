@@ -16,7 +16,12 @@ const { readFileSync } = require("node:fs");
       document.getElementById("life").textContent = "♥♥♥♥♥　✦ 24";
       await document.fonts.ready;
     });
+    let count = 0;
     for (const [width, height] of [
+      [432, 243],
+      [456, 256],
+      [479, 270],
+      [480, 270],
       [533, 300],
       [568, 320],
       [640, 360],
@@ -26,6 +31,7 @@ const { readFileSync } = require("node:fs");
     ]) {
       await p.setViewportSize({ width, height });
       for (const mode of ["guide", "prompt", "boss", "spin"]) {
+        count++;
         const problems = await p.evaluate((mode) => {
           const el = (id) => document.getElementById(id);
           document.querySelector("[data-a=spell]").textContent =
@@ -99,7 +105,7 @@ const { readFileSync } = require("node:fs");
         );
       }
     }
-    console.log("24 configurations tactiles sans chevauchement");
+    console.log(count, "configurations tactiles sans chevauchement");
   } finally {
     await browser.close();
   }

@@ -415,3 +415,7 @@ Aux points de sauvegarde de campagne, le jeu mémorise les cœurs des deux adver
 ## 28 décembre · Priorité sonore aux alertes
 
 Pendant l’annonce d’une attaque, le mixage réduit la musique de combat à 74 % et le bruit de la machine à 50 %, puis les rétablit progressivement. Aucun changement si les effets sont coupés. Tests du calcul et de Web Audio réussis avec les neuf pistes locales, y compris la reprise des niveaux et les transitions vers Tahiti.
+
+## 28 décembre · Écrans étroits
+
+À 432 et 456 px de largeur, des commandes masquaient l’interaction, le guidage ou la voie de gauche. L’adaptation sous 480 px déplace les actions et resserre le haut de l’écran. Les 40 configurations de 432 × 243 à 1024 × 768 passent le contrôle de chevauchement et de taille minimale des boutons.
