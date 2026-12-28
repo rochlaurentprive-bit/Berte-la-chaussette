@@ -1839,6 +1839,7 @@ function panel(title, body, buttons, back, type = "menu") {
   ui();
   menuBack = back;
   let p = $("panel");
+  p.className = "";
   p.innerHTML = "<h2>" + title + "</h2>" + body;
   for (let [label, cb] of buttons) {
     let b = document.createElement("button");
@@ -2717,35 +2718,48 @@ function help() {
 function options() {
   panel(
     "Réglages",
-    Object.entries({
-      theme: "Musique",
-      ambient: "Ambiances",
-      fx: "Effets sonores",
-      voice: "Lecture vocale",
-      speed: "Sensibilité",
-    })
-      .map(
-        ([k, v]) =>
-          "<label>" +
-          v +
-          '<input type="range" min="0" max="100" value="' +
-          cfg[k] +
-          '" id="' +
-          k +
-          '"></label>',
-      )
-      .join("") +
-      "<small>La lecture vocale utilise les voix françaises de ton appareil.</small><br>",
+    '<div class="settings">' +
+      Object.entries({
+        theme: "Musique",
+        ambient: "Ambiances",
+        fx: "Effets sonores",
+        voice: "Lecture vocale",
+        speed: "Sensibilité",
+      })
+        .map(
+          ([k, v]) =>
+            '<label for="' +
+            k +
+            '"><span>' +
+            v +
+            '</span><output aria-hidden="true" for="' +
+            k +
+            '">' +
+            cfg[k] +
+            " %</output>" +
+            '<input type="range" min="0" max="100" value="' +
+            cfg[k] +
+            '" id="' +
+            k +
+            '"></label>',
+        )
+        .join("") +
+      "</div><small>La lecture vocale utilise les voix françaises de ton appareil.</small><br>",
     [["Retour", back]],
     back,
   );
-  document.querySelectorAll("input").forEach(
-    (el) =>
-      (el.oninput = () => {
+  $("panel").className = "controls";
+  $("panel")
+    .querySelectorAll("input")
+    .forEach((el) => {
+      el.style.setProperty("--fill", el.value + "%");
+      el.oninput = () => {
+        el.style.setProperty("--fill", el.value + "%");
         cfg[el.id] = +el.value;
+        el.previousElementSibling.value = el.value + " %";
         saveStatus.settings = storeOptions(storage, cfg);
-      }),
-  );
+      };
+    });
 }
 for (let [id, cb] of Object.entries({
   start,

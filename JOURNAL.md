@@ -185,3 +185,9 @@ Le carnet et la pause abaissent progressivement le gain de la musique et des amb
 Les réglages ne réécrivent plus la partie. La première sauvegarde crée aussi une copie et les étapes invalides sont refusées avant écriture. En cas de corruption, l’accueil propose de reprendre la copie ou de relire le stockage. La pause permet de réessayer une écriture refusée.
 
 Tests de stockage, de saisie et de récupération réussis. La page Android sous Chromium à 568 × 320 a retrouvé les victoires, les médailles, Timi et le cadeau de Tahiti après corruption, puis redémarré sur la partie réparée.
+
+## 28 décembre · Menus tactiles
+
+Sur le petit écran de 533 × 300, les deux boutons secondaires de l’accueil étaient trop petits. Les menus ont désormais des cibles tactiles d’au moins 48 pixels CSS. Les cinq curseurs affichent leur valeur et tiennent sur deux colonnes.
+
+Tests réussis sur six formats de 533 × 300 à 1 024 × 768, 18 configurations du jeu, réglage au stick et défilement à la croix. Récupération de partie confirmée avec les nouveaux menus.
