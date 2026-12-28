@@ -537,3 +537,7 @@ Douze anneaux débloquent une couronne de fleurs pour Berte et quatre répliques
 ## 28 décembre · Trois personnages à l’image
 
 La caméra compare 26 angles par réplique et garde les sœurs visibles. Albert se tourne vers la caméra sans changer de place. Contrôle visuel et tests de 16 directions d’approche, de la stabilité entre deux répliques et de 1 944 positions de caméra réussis.
+
+## 28 décembre · Retour près des témoins
+
+Berte cherche un emplacement libre près de Micheline au chargement et à la descente du câble. Vérification de 47 points de départ près des six témoins, de la collecte, des détours et des trajets en duo.

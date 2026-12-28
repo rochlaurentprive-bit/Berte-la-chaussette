@@ -25,7 +25,22 @@ window.checkTwins=()=>{
  const entries=new Map();storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};loadGame(storage,loadReport);window.sounds={};init();play();
  s={step:12,won:[0,1,2,3,4],coins:[],side:false};
  const check=(ok,message)=>{if(!ok)throw Error(message)};
- let crossings=0,rides=0;
+ let crossings=0,rides=0,starts=0;
+ const witnesses=[[0,0],timi.at,...neighbours.map(({mission,at})=>at??missions[mission])];
+ for(const [x,z] of witnesses){
+   for(let i=0;i<8;i++){
+     angle=pi*i/4;
+     P.set(x-1.7*Math.cos(angle),.05,z+1.7*Math.sin(angle));
+     if(blocked(P.x,P.z))continue;
+     positionTwin();
+     const p=buddy.position;
+     check(!blocked(p.x,p.z)&&Math.abs(dist(p.x,p.z)-1.7)<.001,"Départ de Berte");
+     for(const [wx,wz] of witnesses)check(Math.hypot(p.x-wx,p.z-wz)>1,"Berte superposée au témoin "+[wx,wz]);
+     starts++;
+   }
+ }
+ check(starts>=32,"Couverture des témoins");
+ angle=0;
  for(const hz of [20,30,60]){
    const dt=1/hz;
    for(const {box:{min,max}} of furniture){
@@ -141,7 +156,7 @@ window.checkTwins=()=>{
  const chosen=angle;
  act("pause");s=loadGame(storage,loadReport);place();start();
  check(riding.manual&&Math.abs(angle-chosen)<1e-6,"Caméra manuelle après reprise");
- return {crossings,rides};
+ return {crossings,rides,starts};
 
 }`,
         resolveDir: process.cwd(),
@@ -156,7 +171,7 @@ window.checkTwins=()=>{
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => window.checkTwins());
     console.log(result);
-    assert.deepEqual(result, { crossings: 15, rides: 12 });
+    assert.deepEqual(result, { crossings: 15, rides: 12, starts: 47 });
   } finally {
     await browser.close();
   }

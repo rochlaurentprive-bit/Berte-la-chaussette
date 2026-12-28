@@ -6090,19 +6090,37 @@ function extras() {
 let twinPath,
   twinStride = 0,
   twinGait = 0;
+// Les témoins ne bloquent pas les déplacements du joueur, mais Berte
+// ne doit pas réapparaître dans leur costume à la reprise.
+function witnessAt(x, z) {
+  if (
+    Math.hypot(x, z) < 1.25 ||
+    Math.hypot(x - timi.at[0], z - timi.at[1]) < 1.1
+  )
+    return true;
+  return neighbours.some(({ mission, at }) => {
+    const [wx, wz] = at ?? missions[mission];
+    return Math.hypot(x - wx, z - wz) < 1.35;
+  });
+}
 function positionTwin() {
   twinPath = null;
   twinStride = twinGait = 0;
+  let fallback = null;
   for (let turn = 0; turn < 8; turn++) {
     const dir = angle + (turn * pi) / 4;
     const x = P.x + 1.7 * Math.cos(dir),
       z = P.z - 1.7 * Math.sin(dir);
     if (Math.max(Math.abs(x), Math.abs(z)) <= 28 && !blocked(x, z)) {
+      if (witnessAt(x, z)) {
+        fallback ??= new V(x, ground(x, z), z);
+        continue;
+      }
       buddy.position.set(x, ground(x, z), z);
       return;
     }
   }
-  buddy.position.copy(P);
+  buddy.position.copy(fallback ?? P);
 }
 // Le trajet est recalculé seulement si un meuble coupe la ligne entre les sœurs.
 function followTwin(dt) {
