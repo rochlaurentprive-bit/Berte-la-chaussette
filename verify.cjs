@@ -40,4 +40,5 @@ run("android/layout.test.cjs", html);
 run("android/menus.test.cjs", html);
 run("android/test.cjs", html);
 run("android/recovery.test.cjs", html);
+run("android/boarding.test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);

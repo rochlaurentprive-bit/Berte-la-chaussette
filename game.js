@@ -663,6 +663,49 @@ function washer() {
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
 }
+let floatplane, propeller;
+function buildFloatplane() {
+  floatplane = group(ocean, 0, 0, 31);
+  const hull = group(floatplane),
+    red = 0xdb3f52,
+    glass = 0x295270;
+  // Le fuselage et les ailes sont fixes. L’hélice tourne autour du moyeu.
+  ball(hull, cream, 0, 1.43, 0, 3.22, 0.81, 0.83);
+  ball(hull, red, 0.07, 1.22, 0, 3.11, 0.68, 0.85);
+  ball(hull, glass, 1.17, 1.96, 0, 1.17, 0.67, 0.72);
+  box(hull, cream, 0.6, 2.49, 0, 1.73, 0.22, 9.6, 0.1);
+  box(hull, red, -2.77, 2.05, 0, 1.02, 1.99, 0.18, 0.08).rotation.z = 0.35;
+  box(hull, cream, -2.95, 2.49, 0, 0.92, 0.2, 0.19, 0.05);
+  box(hull, red, -2.57, 1.59, 0, 1.12, 0.14, 3.4, 0.07);
+  for (const k of [-1, 1]) {
+    box(hull, red, 0.6, 2.49, k * 4.57, 1.745, 0.24, 0.48, 0.095);
+    box(hull, cream, 0.6, 2.49, k * 4.02, 1.744, 0.232, 0.12, 0.04);
+    ball(hull, k === 1 ? 0x58b676 : 0xff635a, 0.53, 2.49, k * 4.82, 0.105);
+    box(hull, red, 0.02, 2.09, k * 0.5, 0.13, 0.78, 0.14, 0.05);
+    for (const x of [-1.34, -0.68, -0.02]) {
+      const z = k * (0.81 - 0.04 * x * x);
+      ball(hull, cream, x, 1.57, z, 0.235, 0.25, 0.068);
+      ball(hull, glass, x, 1.57, z + k * 0.036, 0.18, 0.19, 0.06);
+    }
+    for (const x of [-0.94, 1.47]) {
+      box(hull, glass, x, 0.7, k * 0.92, 0.11, 1.51, 0.13, 0.04).rotation.x =
+        -k * 0.51;
+    }
+    box(hull, cream, 0.25, 0, k * 1.21, 4.1, 0.45, 0.57, 0.21);
+    box(hull, red, 0.25, 0.02, k * 1.21, 4.12, 0.115, 0.585, 0.055);
+    box(hull, glass, 0.48, 1.65, k * 1.8, 0.105, 2.78, 0.11, 0.04).rotation.x =
+      k * 0.99;
+  }
+  ball(hull, red, 2.78, 1.43, 0, 0.65, 0.67, 0.7);
+  batch(hull);
+  propeller = group(floatplane, 3.49, 1.43, 0);
+  for (const k of [-1, 1]) {
+    ball(propeller, glass, 0, 0.61 * k, 0, 0.069, 0.69, 0.145);
+    ball(propeller, gold, 0, 1.14 * k, 0, 0.073, 0.17, 0.11);
+  }
+  ball(propeller, gold, 0, 0, 0, 0.24);
+  batch(propeller);
+}
 let sailboat, foam;
 // Une géométrie légère pour les petits détails éloignés du lagon.
 function pebble(p, c, x, y, z, w, h, d) {
@@ -834,12 +877,17 @@ function lagoon() {
   }
   box(sailboat, pink, 0.55, 6.85, 0, 1.1, 0.48, 0.1);
   batch(sailboat);
+  buildFloatplane();
 }
 function animateLagoon() {
   const swell = Math.sin(time * 1.67);
   foam.position.y = -0.065 + 0.054 * swell;
   foam.scale.setScalar(1 + 0.008 * swell);
   sailboat.position.x = -9 + 6 * Math.sin(time * 0.14);
+  floatplane.position.y = 0.07 * swell;
+  floatplane.rotation.x = 0.033 * Math.sin(time * 1.32);
+  floatplane.rotation.z = 0.028 * Math.cos(time * 1.67);
+  propeller.rotation.x = time * 9;
   sailboat.position.y = 0.12 * swell;
   sailboat.rotation.z = 0.048 * Math.cos(time * 1.67);
 }
@@ -3578,9 +3626,11 @@ function hud() {
   const d = dist(x, z),
     h = ground(x, z);
   const title =
-    who === "bouton" && d < 3 && P.y < h - 0.12
-      ? "Saute sur la pile · " + s.coins.length + "/24"
-      : caption;
+    s.step === 9 && d < 4.5 && P.y < h - 0.12
+      ? "Double saut sur les serviettes"
+      : who === "bouton" && d < 3 && P.y < h - 0.12
+        ? "Saute sur la pile · " + s.coins.length + "/24"
+        : caption;
   region = world.visible ? zones[zoneIndex(P.x, P.z)] : "Tahiti";
   const path = target ? directions(x, z) : [];
   const heading = target ? Math.atan2(path[0].x - P.x, path[0].z - P.z) : 0;
@@ -3654,9 +3704,11 @@ function hud() {
               ? "Examiner"
               : s.step === 8
                 ? "Appeler"
-                : s.step === 9 || s.step === 10
-                  ? "Embarquer"
-                  : who)),
+                : s.step === 9
+                  ? "Carte postale"
+                  : s.step === 10
+                    ? "Embarquer"
+                    : who)),
   );
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
@@ -3866,6 +3918,18 @@ function draw(dt) {
     elevation = 0.26;
   }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
+  if (talk && s.step === 10 && focus === "main") {
+    // Éloigner le plan quand le texte de l’embarquement occupe deux lignes.
+    const compact = innerHeight < 345;
+    const medium = innerWidth < 690 || innerHeight < 375;
+    const distance = compact ? 1.38 : medium ? 1.1 : 1;
+    cam.position.set(
+      (5.8 + 0.38 * Math.sin(time * 0.37)) * distance,
+      2.95,
+      31 - 8.5 * distance,
+    );
+    aim.set(0, compact ? -3.22 : medium ? -1.68 : -0.75, 31);
+  }
   cam.lookAt(aim);
   clearView();
   for (let i in actors) {
@@ -3887,7 +3951,12 @@ function draw(dt) {
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
 
-  marker.visible = mode === "play" && !riding && !stageBoss && !!objective();
+  marker.visible =
+    mode === "play" &&
+    !riding &&
+    !stageBoss &&
+    !!objective() &&
+    !(focus === "main" && s.step === 10);
   if (!marker.visible) thread.visible = false;
   const wasVisible = hero.visible;
   if (inspecting) hero.visible = shadow.visible = false;

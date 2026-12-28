@@ -38,7 +38,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
 - Les flèches au sol annoncent les tirs des gardiens. Décale-toi dès leur apparition. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
-- À Tahiti, choisir un souvenir pour José puis aller le voir après les retrouvailles.
+- À Tahiti, suis le fil autour de la valise du retour. Fais un double saut sur les serviettes pour lire la carte postale. Choisis un souvenir pour José puis rejoins la plage pour embarquer. Retourne voir José après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Après les 24 boutons, le fil indique les gardiens restants.
 - En exploration libre, retourne voir Albert au placard, Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
 - Si la manette active est déconnectée, reprendre la partie au tactile dans le menu de pause.
@@ -57,6 +57,15 @@ Pour la suite complète de la branche, lancer npm test. Les deux scripts indépe
 - node twins.test.cjs vérifie les détours de Berte, les tyroliennes et les points de reprise.
 - node android/guardians.test.cjs enchaîne les quatre gardiens facultatifs et recharge la page après chaque victoire. Il simule ensuite une mise en veille pendant une revanche suivie d’un rechargement.
 - node combat.test.cjs --galerie vérifie les cinq gardiens puis produit leur portrait de groupe dans /tmp/gardiens-berte.jpg.
+
+Pour vérifier le retour de Tahiti sur la page Android hors ligne, lance ces commandes après la reconstruction.
+
+```sh
+node android/package.cjs /tmp/berte-android.html
+node android/boarding.test.cjs /tmp/berte-android.html --galerie
+```
+
+Les trois captures se trouvent dans `/tmp/Berte-Vol-533.jpg`, `/tmp/Berte-Vol-640.jpg` et `/tmp/Berte-Vol-800.jpg`. Le test vérifie également la reprise à la maison avec le cadeau de José.
 
 Les licences des polices et du moteur figurent dans credits.txt.
 

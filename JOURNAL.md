@@ -207,3 +207,9 @@ Les fenêtres partagent un matériau. Sommets identiques des boîtes regroupés,
 L’ancien point d’arrivée coïncidait avec un palmier. Les 18 troncs et les deux valises bloquent désormais le passage. Le fil rose contourne la valise du retour et les obstacles au premier plan sont masqués selon leur hauteur. La manette conserve les faibles diagonales quand le stick est engagé.
 
 Le premier parcours a buté sur la nouvelle collision de la valise. Le test suit désormais le détour proposé par le jeu et rejoint les deux valises sans passer au travers. Étape 12 atteinte, quatre sauts, environ 258 m parcourus. Tests caméra et commandes réussis, images de l’arrivée, de la pile et de l’embarquement contrôlées.
+
+## 28 décembre · Le vol de retour
+
+Berte trouve une carte postale sur la pile de serviettes. Un rappel de double saut apparaît à proximité. Au moment d’embarquer, la caméra cadre un hydravion animé par la houle, avec hélice mobile. Le cadrage s’adapte au texte sur les petits écrans. La poche de Gérard, les deux souvenirs et les retrouvailles sont préservés.
+
+Les 21 tests de la suite ont réussi après les corrections de plage. Après ajout de l’hydravion, vérifications ciblées des animations, du rendu, du parcours jusqu’à l’étape 12, des menus et des commandes tactiles. Nouveau test d’embarquement sur la page Android à 533 × 300, 640 × 360 et 800 × 380, avec retour et rechargement à la maison. Captures contrôlées sous Chromium. APK 1.0 inchangé, aucun APK intermédiaire publié.

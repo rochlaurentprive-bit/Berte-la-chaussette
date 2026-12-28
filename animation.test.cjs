@@ -68,6 +68,21 @@ window.checkAnimation=()=>{
  animateLagoon();const y=sailboat.position.y;time+=.6;animateLagoon()
  check(y!==sailboat.position.y,"wave")
  check(foam.children.length===1,"batched foam")
+ P.set(-3,.05,-8);hud();
+ check($("quest").textContent.includes("Double saut"),"aide à la montée");
+ P.set(-3,1.59,-10.95);hud();
+ check(focus==="main"&&$("prompt").textContent.includes("Carte postale"),"carte de Tahiti");
+ s.step=10;P.set(0,.05,13.5);hud();draw(.02);
+ check(focus==="main"&&!marker.visible,"embarquement dégagé");
+ const rotation=propeller.rotation.x;
+ act("use");time+=.5;draw(.02);
+ check(mode==="talk"&&propeller.rotation.x!==rotation,"hélice en mouvement");
+ check($("panel").textContent.includes("Gérard"),"poche de Gérard");
+ for(const point of [new V(3.6,1.4,0),new V(-3,3,0),new V(.25,.05,-1.21)]){
+   point.applyMatrix4(floatplane.matrixWorld).project(cam);
+   check(Math.abs(point.x)<.96&&point.y>-.13&&point.y<.98,"hydravion dans le cadre "+point.toArray());
+ }
+ play();
  s.gift="lunettes";s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")
