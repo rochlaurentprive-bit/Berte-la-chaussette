@@ -4061,9 +4061,28 @@ function stickDirection(x = 0, y = 0) {
   if (strength <= 0.6) return null;
   return Math.abs(x) > Math.abs(y) ? (x < 0 ? 14 : 15) : y < 0 ? 12 : 13;
 }
+let waitForRelease = false;
+function activePad(device) {
+  return (
+    device.axes.some((v) => Math.abs(v) > 0.2) ||
+    device.buttons.some((b) => b.pressed)
+  );
+}
+function takeController() {
+  if (lastPad) return;
+  // Les boutons tactiles vont disparaître, même si le doigt est encore posé.
+  resetStick();
+  drag = null;
+  held.finger = null;
+  lastPad = true;
+}
 function gamepad() {
   if (sleeping || document.hidden) return;
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  if (waitForRelease) {
+    waitForRelease = !!pad && activePad(pad);
+    if (waitForRelease) pad = null;
+  }
   if (!pad) {
     heldSlider = null;
     menuDirection = null;
@@ -4072,7 +4091,7 @@ function gamepad() {
     lastPad = false;
     return;
   }
-  if (pad.axes.some((v) => Math.abs(v) > 0.2)) lastPad = true;
+  if (pad.axes.some((v) => Math.abs(v) > 0.2)) takeController();
   let now = pad.buttons.map((b) => b.pressed);
   if (!now[7]) held.trigger = false;
   const direction = stickDirection(pad.axes[0], pad.axes[1]);
@@ -4089,7 +4108,7 @@ function gamepad() {
   repeatSlider(now, performance.now());
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
-      lastPad = true;
+      takeController();
       audioStart();
       if (mode === "play") {
         if (drum && (i === 14 || i === 15)) {
@@ -4182,6 +4201,13 @@ window.oncontextmenu = (e) => e.preventDefault();
 window.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch") {
     touch = true;
+    // Ne pas reprendre la main au prochain rendu avec un stick encore incliné.
+    if (pad && activePad(pad)) {
+      waitForRelease = true;
+      pad = null;
+      held.trigger = false;
+      heldSlider = null;
+    }
     lastPad = false;
   }
 });

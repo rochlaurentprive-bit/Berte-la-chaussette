@@ -367,3 +367,7 @@ La relecture depuis la maison fait place aux vagues et à la musique de Tahiti. 
 ## 28 décembre · Commandes pendant la veille
 
 Les événements Android et les lectures de manette du navigateur ne peuvent plus valider un dialogue en veille. Le rendu est suspendu et le réveil de la voix attend que la page soit visible. Tests du pont Android, des entrées et du flash info réussis, y compris deux mises en veille, des commandes retardées et deux réveils.
+
+## 28 décembre · Relais entre écran et manette
+
+La prise en main à la manette libère la course, la frappe et la caméra tactiles. Un contact sur l’écran rend les commandes au joueur même avec le stick incliné, jusqu’au recentrage. Tests des entrées simultanées et du parcours d’essorage à 30 et 60 Hz réussis.
