@@ -102,7 +102,7 @@ function rememberPosition() {
   else delete s.flight;
 }
 function saveCheckpoint() {
-  if (duel) return;
+  if (duel || drum?.race) return;
   if (drum && s.spin) {
     const { t, x, y, target } = drum;
     s.spin.motion = { t, x, y, vy, jumps, target };
@@ -3528,6 +3528,7 @@ function rematches() {
           (s.medals?.includes(f.id) ? "★ " : "") + f.name,
           () => startDuel(f),
         ]),
+      ["Le sprint de Berte · " + (s.bestRings ?? 0) + "/12", raceRules],
     ],
     book,
   );
@@ -4075,6 +4076,28 @@ function pause() {
       ],
       play,
     );
+  if (drum?.race) {
+    const resume = () => {
+      drum.ready = 1.5;
+      play();
+    };
+    return panel(
+      "Pause",
+      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>",
+      [
+        ["Reprendre", resume],
+        [
+          "Quitter le sprint",
+          () => {
+            leaveDrum();
+            play();
+            hud();
+          },
+        ],
+      ],
+      resume,
+    );
+  }
   if (drum) {
     saveCheckpoint();
     if (saveStatus.conflict) return saveConflict();
@@ -6340,8 +6363,8 @@ function createSpinSet() {
   return { room, roller, obstacles, body, tread, footprint, laneLight, spray };
 }
 function spinFeedback(d, distance) {
-  const gate = d.obstacles[s.spin.passed];
-  const gap = 12 + s.spin.passed * 10 - distance;
+  const gate = d.obstacles[d.passed];
+  const gap = 12 + d.passed * 10 - distance;
   const strip = d.laneLight;
   strip.visible = !!gate && gap > 0.25;
   if (strip.visible) {
@@ -6372,27 +6395,93 @@ function spinFeedback(d, distance) {
   }
   spray.instanceMatrix.needsUpdate = true;
 }
-function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
+function raceRules() {
+  panel(
+    "Le sprint de Berte",
+    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Un saut évite les blocs sans rapporter d’anneau.</p>",
+    [
+      ["Lancer le sprint", startRace],
+      ["Retour aux défis", rematches],
+    ],
+    rematches,
+  );
+}
+function startRace() {
+  if (s.step !== 12 || drum || duel || riding || stageBoss) return;
+  saveCheckpoint();
+  beginSpin(undefined, { score: 0, vy, jumps });
+}
+function leaveDrum() {
+  const race = drum.race;
+  drum = null;
+  hideControl("lanes", true);
+  vy = race?.vy ?? 0;
+  jumps = race?.jumps ?? 0;
+  $("radar").hidden = $("book").hidden = false;
+  document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));
+}
+function raceResult(score, finished) {
+  const record = finished && score > (s.bestRings ?? 0);
+  if (record) {
+    s.bestRings = score;
+    save();
+  }
+  panel(
+    finished ? "Arrivée du sprint" : "Un peu trop de mousse !",
+    "<p>" +
+      score +
+      " / 12 anneaux · " +
+      (record ? "Nouveau record !" : "Record · " + (s.bestRings ?? 0) + "/12") +
+      "</p><p>" +
+      (score === 12
+        ? "Bernadette · « Douze sur douze ! Et on m’accuse encore de faire disparaître les chaussettes… »"
+        : finished
+          ? "Berte · « Je crois que mes fleurs ont le mal de mer. »"
+          : "Berte · « Même à Tahiti, les vagues étaient plus petites ! »") +
+      "</p>" +
+      (record ? saveWarning() : ""),
+    [
+      ["Réessayer", startRace],
+      ["Autres défis", rematches],
+      ["Retour à la maison", play],
+    ],
+    play,
+  );
+}
+function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
   play();
   spinSet ??= createSpinSet();
+  if (race) spinSet.berte ??= sock(spinSet.room, "#ff88bb", true);
+  spinSet.body.visible = !race;
+  if (spinSet.berte) spinSet.berte.visible = !!race;
+  const body = race ? spinSet.berte : spinSet.body;
+  body.rotation.y = pi;
   for (const [i, obstacle] of spinSet.obstacles.entries()) {
+    obstacle.normal ??= obstacle.safe;
+    obstacle.a.scale.x = race ? -1 : 1;
+    obstacle.safe = obstacle.normal * obstacle.a.scale.x;
     obstacle.passed = i < state.passed;
     obstacle.announced = obstacle.passed;
   }
   const motion = state.motion;
   const t =
     motion?.t ?? (state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0);
-  delete s.program;
-  s.spin = { ...state };
-  saveCheckpoint();
+  if (!race) {
+    delete s.program;
+    s.spin = { ...state };
+    saveCheckpoint();
+  }
   drum = {
     ...spinSet,
+    body,
+    race,
+    passed: state.passed,
     t,
     x: motion?.x ?? state.x,
     y: motion?.y ?? 0,
     miss: state.miss,
     target: motion?.target ?? null,
-    ready: motion ? 1.5 : 0,
+    ready: motion || race ? 1.5 : 0,
   };
   hideControl("lanes", false);
   showLanes(Math.round(drum.x / 2), drum.obstacles[state.passed]?.safe);
@@ -6442,15 +6531,17 @@ function spinFrame(dt) {
   d.footprint.position.set(d.x, 0.036, 0);
   const size = 1.74 + Math.min(d.y, 3) * 0.3;
   d.footprint.scale.set(size, 1, size);
-  d.tread.position.z = (d.t * 7) % 1.5;
-  let distance = d.t * 7;
+  const distance = d.t * 7 + (d.race ? 0.125 * d.t * d.t : 0);
+  // Distance parcourue dans les 900 ms précédant le contact, accélération comprise.
+  const lead = d.race ? 0.24 + (7 + 0.25 * d.t) * 0.9 + 0.125 * 0.9 ** 2 : 6.4;
+  d.tread.position.z = distance % 1.5;
   for (let [i, o] of d.obstacles.entries()) {
     let z = distance - 12 - i * 10;
     o.a.position.z = z;
     // Les blocs passent sous le tapis après le contact, devant la caméra.
     o.a.position.y = -2 * T.MathUtils.smoothstep(z, -0.24, 0.84);
     o.a.visible = z > -32 && z < 0.84;
-    if (!waiting && !o.announced && z >= -6.4) {
+    if (!waiting && !o.announced && z >= -lead) {
       o.announced = true;
       d.quietUntil = d.t + 0.38;
       sound("beacon", o.safe * 0.85, 0.57);
@@ -6471,16 +6562,23 @@ function spinFrame(dt) {
       } else if (inLane) {
         sound(i === 11 ? "magic" : "ring", o.safe * 0.58, 0.75);
       } else sound("swish", d.x * 0.29, 0.47);
-      s.spin = { passed: i + 1, miss: d.miss, x: d.x };
-      save();
+      d.passed = i + 1;
+      if (d.race) {
+        if (inLane) d.race.score++;
+      } else {
+        s.spin = { passed: d.passed, miss: d.miss, x: d.x };
+        save();
+      }
     }
   }
   spinFeedback(d, distance);
-  const nextLane = d.obstacles[s.spin.passed]?.safe;
+  const nextLane = d.obstacles[d.passed]?.safe;
   if (touch && !lastPad) showLanes(Math.round(d.x / 2), nextLane);
   label(
     "quest",
-    "<b>Le tambour infernal</b><br>" +
+    (d.race
+      ? "<b>Sprint · " + d.race.score + "/12</b><br>"
+      : "<b>Le tambour infernal</b><br>") +
       (nextLane == null
         ? "Arrivée !"
         : "Anneau · " + ["Gauche", "Centre", "Droite"][nextLane + 1]),
@@ -6512,11 +6610,8 @@ function spinFrame(dt) {
   cam.lookAt(d.x * 0.4, 1 + 0.58 * lift, -2);
   r.render(d.room, cam);
   if (d.miss >= 5 || distance >= 126) {
-    drum = null;
-    hideControl("lanes", true);
-    vy = jumps = 0;
-    $("radar").hidden = $("book").hidden = false;
-    document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));
+    leaveDrum();
+    if (d.race) return raceResult(d.race.score, d.miss < 5);
     if (d.miss >= 5) spinLoss();
     else spinResult();
   }

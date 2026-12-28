@@ -1,0 +1,129 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 568, height: 320 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const src =
+      fs
+        .readFileSync("game.js", "utf8")
+        .replaceAll("requestAnimationFrame(frame);", "")
+        .replace(
+          "pad = Array.from(navigator.getGamepads",
+          "pad = nativePad || Array.from(navigator.getGamepads",
+        ) +
+      "\n" +
+      fs.readFileSync("android/bridge.js", "utf8") +
+      `
+window.sounds={};
+
+window.verifyRace=()=>{
+ const check=(ok,label)=>{if(!ok)throw Error(label)};
+ const choose=label=>{
+   const b=[...$("panel").querySelectorAll("button")].find(n=>n.textContent.includes(label));
+   check(b,label);b.click();
+ };
+ init();play();hud();
+ s={step:12,timi:true,coins:[0,1,2],won:[0,1,2],medals:[1],gift:"chemise",pos:[0,.05,14]};
+ place();play();hud();
+ const origin=P.clone();
+ const render=r.render;
+ r.render=()=>{};
+ const saved=()=>JSON.parse(localStorage.berteSave);
+ const enter=()=>{book();choose("Défis de Téléplacard");choose("sprint de Berte");choose("Lancer le sprint")};
+ const steer=(lane,touch)=>{
+   if(touch){
+     laneButtons[lane+1].dispatchEvent(new PointerEvent("pointerdown",{pointerId:3,pointerType:"touch",bubbles:true}));
+   }else{
+     const delta=lane-(drum.target??Math.round(drum.x/2));
+     for(let i=0;i<Math.abs(delta);i++){
+       const key=delta>0?15:14;
+       berteKey(key,true,9);berteKey(key,false,9);
+     }
+   }
+ };
+ act("jump");move(.033);
+ const start=P.clone(),jump=vy;
+ enter();
+ const snapshot=saved();
+ check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
+ for(let n=0;n<50;n++)spinFrame(1/20);
+ berteSleep();
+ check(mode==="menu"&&saved().spin===undefined,"défi enregistré");
+ berteWake();choose("Quitter le sprint");
+ check(vy===jump&&P.equals(start)&&jumps===1&&!drum&&!$("book").hidden,"saut perdu");
+ check(JSON.stringify(saved())===JSON.stringify(snapshot),"sauvegarde modifiée");
+ const run=(hz,touch,win)=>{
+   let frames=0,previous=-1,alertTime=0,announced=0;
+   while(drum&&++frames<22*hz){
+     if(drum.passed!==previous && drum.passed<12){
+       previous=drum.passed;
+       const safe=drum.obstacles[previous].safe;
+       steer(win?safe:safe===1?-1:1,touch);
+     }
+     const racing=drum, gate=drum.obstacles[drum.passed], was=gate?.announced;
+     spinFrame(1/hz);
+     if(gate && !was && gate.announced){alertTime=racing.t;announced++}
+     if(gate?.passed)check(Math.abs(racing.t-alertTime-.9)<=.06,"délai du signal");
+   }
+   check(announced===(win?12:5),"signaux manquants");
+   check(!drum&&mode==="menu","arrivée manquante");
+   check(P.equals(start)&&vy===jump&&buddy.visible,"retour incorrect");
+   check(saved().step===12&&saved().gift==="chemise"&&!saved().spin,"enquête écrasée");
+   return frames/hz;
+ };
+ enter();run(30,true,false);
+ check(saved().bestRings===undefined,"défaite récompensée");
+ choose("Réessayer");
+ const durations=[];
+ for(const [hz,touch] of [[20,true],[30,false],[60,true]]){
+    durations.push(run(hz,touch,true));
+    check($("panel").textContent.includes("12 / 12"),"score "+hz);
+    check(loadGame(storage).bestRings===12,"record perdu");
+    choose("Réessayer");
+ }
+ run(30,false,false);
+ const {bestRings,...rest}=saved();
+ check(bestRings===12 && JSON.stringify(rest)===JSON.stringify(snapshot),"record ou souvenirs modifiés");
+ check(Math.max(...durations)-Math.min(...durations)<.12,"cadence");
+ choose("Retour à la maison");
+ r.render=render;
+ return {durations,bestRings};
+};
+`;
+    const js = require("esbuild").buildSync({
+      stdin: { contents: src, resolveDir: process.cwd() },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    const body = fs
+      .readFileSync("template.html", "utf8")
+      .replace(/FILE\(.*?\)/g, "")
+      .replace("/*JS*/", () => js);
+    const url = "https://appassets.androidplatform.net/index.html";
+    await page.route(url, (r) => r.fulfill({ contentType: "text/html", body }));
+    await page.goto(url);
+    console.log(await page.evaluate(() => verifyRace()));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

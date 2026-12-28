@@ -218,3 +218,8 @@ for (const bad of [
 ]) {
   assert.deepEqual(restoreSpin({ ...motion, ...bad }), spin);
 }
+
+assert.equal(read({ step: 12, bestRings: 12 }).bestRings, 12);
+for (const bestRings of [-1, 2.5, 13, "12", null])
+  assert.equal(read({ step: 12, bestRings }).bestRings, undefined);
+assert.equal(read({ step: 5, bestRings: 8 }).bestRings, undefined);

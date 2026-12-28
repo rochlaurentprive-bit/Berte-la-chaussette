@@ -30,6 +30,7 @@ for (const test of [
   "duel.test.cjs",
   "android/guardians.test.cjs",
   "android/spin.test.cjs",
+  "android/race.test.cjs",
   "hud.test.cjs",
   "input.test.cjs",
   "collection.test.cjs",

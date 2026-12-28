@@ -503,3 +503,7 @@ Le double saut sortait du cadre. La caméra accompagne la montée en gardant la 
 ## 28 décembre · Signal directionnel
 
 Le signal de piste atténue brièvement le fond musical et le tambour, uniquement si les effets sont audibles. Transitions mesurées dans Chromium, 9 fichiers locaux décodés, tests de mixage et de retour au volume normal réussis.
+
+## 28 décembre · Le sprint de Berte
+
+Après les retrouvailles, le carnet propose un défi de 12 anneaux à vitesse croissante. Seul le meilleur score rejoint la sauvegarde. Tests Chromium au tactile et à la croix simulés à 20, 30 et 60 Hz, 12/12 en 15,83 à 15,85 s, avertissement 0,9 s avant chaque anneau à une image près. Défaite en cinq chocs, veille, abandon, nouvel essai et retour en plein saut vérifiés, cadeaux et progression conservés. Tests de progression et de stockage réussis.
