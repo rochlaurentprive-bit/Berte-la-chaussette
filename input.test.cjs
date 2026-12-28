@@ -166,6 +166,13 @@ view.onpointerdown(finger(8));
  storage={getItem:key=>entries.get(key),setItem:(key,value)=>entries.set(key,value)};
  retry.click();
  if($("panel").querySelector("[role=alert]")||!entries.has("berteSave"))throw Error("Sauvegarde non rétablie");
+ play();P.set(0,.05,15.5);s.step=0;hud();interact();
+ if(mode!=="talk"||JSON.parse(entries.get("berteSave")).pos[2]!==15.5)throw Error("Position avant dialogue");
+ play();P.z=16;book();
+ const afterBook=entries.get("berteSave");
+ if(JSON.parse(afterBook).pos[2]!==16)throw Error("Position avant carnet");
+ tripMap();menuBack();
+ if(entries.get("berteSave")!==afterBook)throw Error("Sauvegarde réécrite dans le carnet");
  return true;
 
 }`,

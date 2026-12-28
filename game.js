@@ -2894,6 +2894,8 @@ function interview(lines, index = 0) {
 }
 function interact() {
   if (stageBoss) return act("hit");
+  // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
+  if (mode === "play" && focus && focus !== "rail") saveCheckpoint();
   if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
@@ -3666,6 +3668,7 @@ let notebookColumn = 0;
 function book() {
   notebookColumn = 0;
   if (duel) return pause();
+  if (mode === "play") saveCheckpoint();
   const target = objective();
   const destination = target ? zoneIndex(target[0], target[1]) : -1;
   const current = zoneIndex(P.x, P.z);

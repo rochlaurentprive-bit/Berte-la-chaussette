@@ -427,3 +427,7 @@ Le menu Pause propose une explication de l’attaque du gardien présent, en cam
 ## 28 décembre · Contrôle de la reprise de 18 h 45 UTC
 
 La suite npm sur la copie isolée de 45e91ef a réussi (33 scripts de test et deux étapes de construction). Tests ciblés ensuite sur le carnet, l’aspiration, les reprises de combat, le mixage, les petites résolutions et les conseils. Les contrôles de migration depuis la page 1.0, des entrées et des 1 944 positions de caméra ont réussi. L’APK 1.0 conserve son empreinte. Les essais utilisent Chromium et des commandes simulées. Téléphone et manette physiques restent à vérifier.
+
+## 28 décembre · Interruption depuis le carnet
+
+Un point de sauvegarde est créé en ouvrant le carnet depuis le jeu ou en engageant un dialogue. Tests réussis pour la position avant conversation, la navigation entre carnet et plan, le stockage, les 12 étapes et deux interruptions face au Kraken, dont une depuis le carnet.

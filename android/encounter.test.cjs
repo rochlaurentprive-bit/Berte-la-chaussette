@@ -43,16 +43,21 @@ const { chromium } = require("playwright"),
     const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
     const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
     await start();
-    const stopAfterHit = () =>
-      page.waitForFunction(() => {
+    const stopAfterHit = (openBook = false) =>
+      page.waitForFunction((openBook) => {
         if (!document.querySelector("#boss").textContent.includes("portée"))
           return false;
         berteKey(7, true, 14);
         berteKey(7, false, 14);
+        if (openBook) {
+          berteKey(3, true, 14);
+          berteKey(3, false, 14);
+        }
         berteSleep();
         return true;
-      });
-    await stopAfterHit();
+      }, openBook);
+    await stopAfterHit(true);
+    assert.match(await page.innerText("h2"), /Carnet/);
     const battle = (await read()).fight;
     assert.equal(battle.id, 0);
     assert.equal(battle.hp, 4);
