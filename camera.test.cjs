@@ -25,6 +25,21 @@ window.checkCamera=()=>{
  init();play();
  function check(ok,message){if(!ok)throw Error(message)}
  check(furniture.length===5,"missing furniture")
+ let raw;
+ storage={getItem:key=>key==="berteSave"?raw:null,setItem:(key,val)=>{if(key==="berteSave")raw=val}};
+ angle=2*pi+.53;pitch=.8;
+ for(const n of [1,2]){
+   act("jump");move(.05);saveCheckpoint();
+   const h=P.y,velocity=vy;
+   s=loadGame(storage,loadReport);place();
+   check(Math.abs(angle-.53)<1e-6&&pitch===.8,"orientation après reprise");
+   check(P.y===h&&jumps===n&&vy===velocity,"saut après reprise "+n);
+ }
+ act("jump");check(vy<8.6,"troisième saut interdit");
+ for(let i=0;i<90;i++)move(1/60);
+ saveCheckpoint();
+ check(!JSON.parse(raw).flight&&jumps===0,"atterrissage");
+ angle=0;pitch=.38;
  for(const {position:p} of stars){
    check(!blocked(p.x,p.z),"inaccessible button "+p.toArray())
    check(Math.abs(p.x)<=28 && Math.abs(p.z)<=28,"out of bounds")

@@ -53,5 +53,24 @@ export function restoreProgress(raw) {
     p[1] <= 8
   )
     state.pos = p;
+  const { view, flight } = data;
+  if (
+    state.pos &&
+    Number.isFinite(view?.yaw) &&
+    Math.abs(view.yaw) <= 2 * Math.PI &&
+    Number.isFinite(view.pitch) &&
+    view.pitch >= 0.12 &&
+    view.pitch <= 1.15
+  )
+    state.view = { yaw: view.yaw, pitch: view.pitch };
+  if (
+    state.pos &&
+    Number.isFinite(flight?.vy) &&
+    flight.vy >= -21 &&
+    flight.vy <= 10 &&
+    bounded(flight.jumps, 2) &&
+    (flight.vy <= 0 || flight.jumps > 0)
+  )
+    state.flight = { vy: flight.vy, jumps: flight.jumps };
   return state;
 }

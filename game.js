@@ -74,9 +74,15 @@ function save() {
   saveStatus = storeGame(storage, s, cfg, loadReport);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
+function rememberPosition() {
+  s.pos = P.toArray();
+  s.view = { yaw: angle % tau, pitch };
+  if (P.y > ground(P.x, P.z) || vy > 0) s.flight = { vy, jumps };
+  else delete s.flight;
+}
 function saveCheckpoint() {
   if (duel) return;
-  if (P && !riding && !drum) s.pos = P.toArray();
+  if (P && !riding && !drum) rememberPosition();
   save();
 }
 function saveConflict() {
@@ -1929,14 +1935,20 @@ function place() {
 
   gait = landing = stride = 0;
   P.set(...(s.pos || [0, 0.05, 20]));
+  const relocated = blocked(P.x, P.z);
   safeSpawn();
+  const surface = ground(P.x, P.z);
+  P.y = Math.max(surface, P.y);
+  const flight =
+    !relocated && (P.y > surface || s.flight?.vy > 0) ? s.flight : null;
 
   hero.position.copy(P);
   shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
-  angle = 0;
+  angle = s.view?.yaw ?? 0;
+  pitch = s.view?.pitch ?? 0.38;
   if (buddy.visible) positionTwin();
-  vy = 0;
-  jumps = 0;
+  vy = flight?.vy ?? 0;
+  jumps = flight?.jumps ?? 0;
   health = 5;
   costume();
   stageBoss = null;
@@ -2079,7 +2091,7 @@ function next() {
   burst(P);
   delete s.spin;
   s.step++;
-  s.pos = P.toArray();
+  rememberPosition();
   if (s.step === 12) {
     showGift();
     positionTwin();
@@ -2089,6 +2101,8 @@ function next() {
   }
   if (s.step === 4) foes[0].a.visible = true;
   if (s.step === 9 || s.step === 11) {
+    delete s.flight;
+    delete s.view;
     s.pos = [0, 0.05, 20];
     place();
     burst(P);
@@ -2891,8 +2905,8 @@ function endDuel(outcome) {
     previous = duel;
   duel = null;
   arena.visible = false;
-  place();
   resetActions();
+  place();
   angle = previous.angle;
   pitch = previous.pitch;
   health = previous.health;
@@ -3883,8 +3897,8 @@ function combat(dt) {
       P.set(0, 0.05, 19);
       hero.position.copy(P);
       if (buddy.visible) positionTwin();
-      saveCheckpoint();
       vy = jumps = 0;
+      saveCheckpoint();
       health = 5;
       f.hp = f.max;
       stageBoss = null;

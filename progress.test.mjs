@@ -63,3 +63,23 @@ assert.equal(
   read({ step: 5, spin: { ...spin, miss: 5, story: true } }).spin.story,
   true,
 );
+
+const air = {
+  step: 3,
+  pos: [0, 1, 20],
+  view: { yaw: -0.7, pitch: 0.5 },
+  flight: { vy: 6.2, jumps: 2 },
+};
+assert.deepEqual(read(air).flight, air.flight);
+assert.deepEqual(read(air).view, air.view);
+for (const flight of [
+  { vy: 11, jumps: 1 },
+  { vy: 4, jumps: 0 },
+  { vy: 0, jumps: 3 },
+  { vy: -40, jumps: 1 },
+  null,
+])
+  assert.equal(read({ ...air, flight }).flight, undefined);
+for (const view of [{ yaw: 42, pitch: 0.38 }, { yaw: 1, pitch: 0 }, null])
+  assert.equal(read({ ...air, view }).view, undefined);
+assert.equal(read({ ...air, pos: null }).flight, undefined);

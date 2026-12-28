@@ -291,3 +291,9 @@ Tests des combats, des cinq duels, des budgets de rendu et des parcours Android 
 Chaque gardien annonce sa salve avec un effet existant placé en stéréo. Le bouclier gonfle et s’éclaire pendant un quart de seconde quand il absorbe une attaque. Les huit rayons du Seigneur ne produisent qu’un seul son de parade.
 
 Tests de combat réussis pour les cinq signaux, le blocage des huit rayons et la fin de l’impulsion. Les duels, le parcours de l’histoire et le décodage des neuf pistes passent également.
+
+## 28 décembre · Reprendre le double saut
+
+Les sauvegardes conservent l’orientation de la caméra, la vitesse verticale et les sauts déjà utilisés. L’atterrissage efface le mouvement enregistré. Le départ vers Tahiti et le retour en chambre rétablissent le cadrage initial. Les données invalides sont ignorées et le personnage réapparaît au moins à la hauteur du sol.
+
+Suite complète réussie avant les dernières modifications de combat et de reprise. Tests ciblés réussis après celles-ci pour la progression, le stockage, la caméra, les duels, les six trajets en tyrolienne, le parcours au stick et la récupération Android. Sur la page Android hors ligne sous Chromium, les trois rechargements successifs donnent 1, 2 puis 2 sauts consommés, sans réinitialiser la caméra. Le test rejoint la suite. Empreinte de l’APK 1.0 inchangée.
