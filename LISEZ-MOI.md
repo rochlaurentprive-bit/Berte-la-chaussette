@@ -36,6 +36,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 ## Nouveautés de la branche Android 1.1
 
 - Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
+- Dans « Mes indices », la page 6 « La preuve » permet de revoir la sortie de Berte et son chaton brodé.
 - Les flèches au sol annoncent les tirs des gardiens. Décale-toi dès leur apparition. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
 - À Tahiti, suis le fil autour de la valise du retour. Fais un double saut sur les serviettes pour lire la carte postale. Choisis un souvenir pour José puis rejoins la plage pour embarquer. Retourne voir José après les retrouvailles.

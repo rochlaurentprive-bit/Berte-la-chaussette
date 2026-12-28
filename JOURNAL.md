@@ -237,3 +237,9 @@ Test du saut, des articulations, du déplacement de la piste et de la reprise r�
 Un effet existant annonce chaque anneau environ 0,9 seconde avant le passage. Sa position stéréo suit la piste. Le bruit du lavage baisse brièvement, tandis que la musique reste au même niveau. Le franchissement, le saut et le choc ont des sons distincts.
 
 Tests de mixage et de décodage des neuf pistes réussis sous Chromium. Séquence des douze signaux et des six signaux après reprise vérifiée, sans répétition. L’écoute au casque et sur haut-parleurs Android reste à faire.
+
+## 28 décembre · La preuve de Bernadette
+
+Après l’essorage, un travelling 3D montre Berte avec le linge propre puis le chaton brodé sur sa pointe. Il est possible de passer la scène immédiatement et de la revoir depuis le sixième indice.
+
+Essais de reprise après victoire, relecture sans changement de sauvegarde et retour à la bonne page réussis. Cadrage vérifié à 533 × 300 et 800 × 380. Le parcours au stick atteint toujours les retrouvailles.

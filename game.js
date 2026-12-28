@@ -1895,7 +1895,9 @@ let keys = {},
   old = [],
   menuBack,
   remap = null;
+let watchingProof = false;
 function ui() {
+  watchingProof = false;
   cameraTurn = null;
   $("overlay").hidden = ["play", "home"].includes(mode);
   $("hud").hidden = mode !== "play";
@@ -2018,6 +2020,131 @@ function next() {
   play();
 }
 import { availableNotes } from "./casebook.mjs";
+let proofScene = null;
+function buildProof() {
+  const room = new T.Scene(),
+    camera = new T.PerspectiveCamera(45, cam.aspect, 0.03, 30);
+  room.background = new T.Color(0x645480);
+  const key = new T.DirectionalLight(0xffe4b6, 2.25);
+  key.position.set(-2, 4, 3);
+  const rim = new T.DirectionalLight(0x72eaff, 2);
+  rim.position.set(2, 3, -3);
+  room.add(key, rim, new T.HemisphereLight(0xffebe3, 0x9b7dbb, 1.4));
+  const linens = group(room);
+  box(linens, 0x5bb3b8, 0, 2, -2.2, 10, 8, 0.46, 0.18);
+  ball(linens, 0x37234f, 0, 1.18, -1.9, 2.08, 2.08, 0.2);
+  ring(linens, cream, 0, 1.18, -1.75, 2.2, 0.21);
+  ring(linens, 0x83ccde, 0, 1.18, -1.61, 1.91, 0.12);
+  for (let i = 0; i < 14; i++)
+    ball(
+      linens,
+      i % 2 ? 0xab9bd5 : 0xefbee5,
+      1.48 * Math.cos(i * 3.8),
+      0.1 + 0.44 * Math.sin(i * 2),
+      -1.38,
+      0.37,
+    );
+  for (const k of [-1, 1]) {
+    for (let j = 0; j < (k === 1 ? 2 : 3); j++) {
+      const fold = group(linens, k * 2.04, 0.16 + j * 0.3, -0.22);
+      fold.rotation.y = k * (0.18 + 0.07 * j);
+      box(
+        fold,
+        ["#ffaa67", "#6cdacb", "#e8a3d5"][j],
+        0,
+        0,
+        0,
+        2,
+        0.32,
+        1.58,
+        0.14,
+      );
+      box(fold, cream, -0.59 * k, 0, 0, 0.09, 0.33, 1.59, 0.04);
+    }
+  }
+  box(linens, "#74c7cf", 0, -0.2, 0, 8, 0.4, 4, 0.12);
+  batch(linens);
+  const berte = sock(room, "#ff88bb", true);
+  const stitches = group(berte);
+  for (const side of [-1, 1]) {
+    const inner = mesh(
+      stitches,
+      new T.ConeGeometry(0.035, 0.08, 4),
+      0xf78e98,
+      side * 0.12,
+      0.455,
+      0.962,
+    );
+    inner.scale.z = 0.3;
+    for (const k of [-1, 1])
+      cord(
+        stitches,
+        0x714459,
+        [
+          [side * 0.112, 0.303 + k * 0.011, 0.958],
+          [side * 0.149, 0.306 + k * 0.018, 0.953],
+          [side * 0.215, 0.303 + k * 0.031, 0.924],
+        ],
+        0.004,
+      );
+    cord(
+      stitches,
+      0x633752,
+      [
+        [0, 0.284, 0.966],
+        [side * 0.023, 0.263, 0.963],
+        [side * 0.049, 0.276, 0.961],
+      ],
+      0.0045,
+    );
+    ball(stitches, cream, side * 0.074 - 0.005, 0.355, 0.978, 0.0045);
+  }
+  batch(stitches);
+  const shade = shadow.clone();
+  shade.position.set(0, 0.01, 0.44);
+  shade.scale.set(1.54, 1, 1.35);
+  room.add(shade);
+  return { room, camera, berte, t: 0 };
+}
+function showProof(done, review = false) {
+  say(
+    "Bernadette",
+    "Voilà le chaton de Berte ! Elle est sortie avec le linge propre. Le Bac à linge a vu la suite.",
+    done,
+    review ? "Retour aux indices" : "Suite  ›",
+  );
+  proofScene ??= buildProof();
+  proofScene.t = 0;
+  watchingProof = true;
+}
+function drawProof(dt) {
+  const p = proofScene;
+  p.t += dt;
+  const ease = T.MathUtils.smootherstep(p.t, 0.7, 3.1);
+  const small = innerHeight < 345;
+  const eye = p.camera;
+  if (eye.aspect !== cam.aspect) {
+    eye.aspect = cam.aspect;
+    eye.updateProjectionMatrix();
+  }
+  eye.position.set(
+    1.07 * (1 - ease) + 0.07,
+    1.34 - 0.81 * ease,
+    small ? 7.28 - 4.73 * ease : 5.65 - 3.55 * ease,
+  );
+  eye.lookAt(
+    0,
+    (small ? -1.04 : -0.07) * (1 - ease) + (small ? -0.09 : 0.11) * ease,
+    0.28 + 0.67 * ease,
+  );
+  p.berte.userData.eyes.scale.y =
+    1 - 0.94 * Math.max(0, 1 - Math.abs(p.t - 0.53) / 0.1);
+  p.berte.userData.arms.forEach(
+    (arm, i) =>
+      (arm.rotation.z = (i ? 1 : -1) * (0.2 + 0.05 * Math.cos(p.t * 3))),
+  );
+  r.render(p.room, eye);
+}
 function readNotes(index = s.step - 1, back = book) {
   const pages = availableNotes(s.step);
   if (!pages.length)
@@ -2029,6 +2156,11 @@ function readNotes(index = s.step - 1, back = book) {
     );
   const [heading, description] = pages[index];
   const buttons = [["Retour", back]];
+  if (index === 5)
+    buttons.push([
+      "Revoir le chaton",
+      () => showProof(() => readNotes(index, back), true),
+    ]);
   if (index > 0)
     buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
   if (index + 1 < pages.length)
@@ -3876,6 +4008,7 @@ function updateCombatView(dt, aim) {
   return pitch + combatView * Math.max(0, 0.65 - pitch) * 0.85;
 }
 function draw(dt) {
+  if (watchingProof) return drawProof(dt);
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
     distance = (talk ? 5.3 : 8.1) * (cam.aspect < 0.86 ? 1.27 : 1);
@@ -4324,7 +4457,7 @@ function showLanes(current, next) {
   }
 }
 function spinResult() {
-  say("Bernadette", missions[5][4], next);
+  showProof(next);
 }
 function spinLoss() {
   const leave = () => {

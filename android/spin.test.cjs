@@ -70,6 +70,17 @@ window.checkMotion=()=>{
  if(calls>32)throw Error("Coût du tambour "+calls);
  return calls;
 };
+window.inspectProof=()=>{
+ if(!watchingProof)throw Error("Souvenir absent");
+ const {room,camera}=proofScene;
+ draw(.01);
+ const wide=camera.position.z;
+ draw(3.4);
+ const face=new V(0,.33,.96).project(camera);
+ if(camera.position.z>wide-2||Math.abs(face.x)>.2||face.y<.3||face.y>.9)throw Error("Cadrage chaton "+face.toArray());
+ if(window.lastScene && window.lastScene!==room)throw Error("Décor recréé");
+ window.lastScene=room;
+};
 window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacles.filter(o=>o.passed).length,miss:drum?.miss,x:drum?.x});
 `;
     const js = require("esbuild").buildSync({
@@ -129,12 +140,23 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     await page.reload();
     await page.tap("#start");
     assert.equal(await page.innerText("h2"), "Bernadette");
+    await page.evaluate(() => inspectProof());
     await page.tap("#panel button");
     const after = await page.evaluate(() => JSON.parse(localStorage.berteSave));
     assert.equal(after.step, 6);
     assert.equal(after.spin, undefined);
     assert.deepEqual(after.pos, halfway.pos);
     assert.equal(after.timi, true);
+    await page.tap("#book");
+    await button("Mes indices · 6");
+    await button("Revoir le chaton");
+    await page.evaluate(() => inspectProof());
+    await button("Retour aux indices");
+    assert.match(await page.innerText("h2"), /La preuve/);
+    assert.deepEqual(
+      await page.evaluate(() => JSON.parse(localStorage.berteSave)),
+      after,
+    );
     await seed();
     await page.evaluate(() => drive(13, false, 60));
     await button("Réessayer");
