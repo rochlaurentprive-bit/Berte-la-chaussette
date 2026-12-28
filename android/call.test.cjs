@@ -45,6 +45,7 @@ const { chromium } = require("playwright"),
       assert.equal(saved.step, 8);
       assert.equal(saved.call, part);
       await page.reload();
+      assert.equal(await page.innerText("#start small"),"Appel à Gérard");
       await page.tap("#start");
       assert.equal(await page.innerText("h2"), title);
       assert.equal((await read()).call, part);

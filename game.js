@@ -1394,6 +1394,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
+import { phoneSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1452,8 +1453,7 @@ const missions = [
     "PPT… Papeete ? Vite, le téléphone de la chambre ! Il faut appeler Gérard, le papa de Timéo.",
   ],
   [
-    18,
-    18,
+    ...phoneSpot,
     "Appelle le papa de Timéo",
     "Gérard",
     "La chaussette rose à fleurs et à chatons ? Je l’ai emmenée à Tahiti dans ma valise, sans faire exprès ! Je la ramène en rentrant.",
@@ -1473,8 +1473,7 @@ const missions = [
     "Vol Papeete – Plouf-les-Bains. Embarquement immédiat dans la poche de Gérard !",
   ],
   [
-    0,
-    14,
+    ...reunionSpot,
     "Retrouve ta jumelle",
     "Micheline",
     "BERTE ! Plus jamais je ne te perds de vue. Même au programme délicat !",
@@ -2464,6 +2463,7 @@ function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.reunion) return "Retrouvailles";
+  if (s.call) return "Appel à Gérard";
   if (s.intro) return "Flash info · 6 h 30";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";

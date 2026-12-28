@@ -185,6 +185,8 @@ assert.equal(read({ ...phone, call: "albert" }).call, "albert");
 for (const change of [
   { step: 9 },
   { pos: null },
+  { pos:[13,.05,19] },
+  { pos:[18,1.25,19] },
   { call: "next" },
   { call: 1 },
   { fight: { id: 2, hp: 3, hearts: 5 } },
@@ -310,5 +312,13 @@ for (const reunion of ["micheline", "berte"]) {
   assert.equal(read(saved).reunion, reunion);
   assert.equal(read({...saved,step:12}).reunion, undefined);
   assert.equal(read({...saved,pos:null}).reunion, undefined);
+  for (const pos of [[0,0.05,20],[0,1.3,14],[2,0.05,16]]) {
+    const result = read({...saved,pos,coins:[0,1]});
+    assert.equal(result.reunion, undefined);
+    assert.equal(result.step,11);
+    assert.deepEqual(result.pos,pos);
+    assert.deepEqual(result.coins,[0,1]);
+  }
+  assert.equal(read({...saved,pos:[2.54,1.19,14]}).reunion,reunion);
   assert.equal(read({...saved,reunion:"autre"}).reunion, undefined);
 }

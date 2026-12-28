@@ -881,3 +881,7 @@ La marche démarre à vitesse nulle à la limite de la zone morte de chaque axe 
 ## 28 décembre · Souvenir sonore de Tahiti
 
 Le thème du vol accompagne aussi la relecture des retrouvailles. La machine s’efface et le ressac revient en sourdine quand Berte évoque le cadeau. Sept suites Node et neuf fichiers décodés dans Chromium, transitions et retour à la pièce validés. Le parcours avec le stick progressif atteint l’étape 12 à 20, 30, 60 et 90 Hz.
+
+## 28 décembre · Reprendre au bon endroit
+
+Le titre indique quand le joueur retrouve Gérard au téléphone. Les dialogues mémorisés loin du téléphone ou du lieu des retrouvailles sont écartés dès la lecture, sans perdre position, boutons ni chapitre. Sept suites Node, appel jusqu’à Tahiti, retrouvailles, relectures hors ligne et compilation DEX du pont manette validés.

@@ -39,8 +39,9 @@ const { chromium } = require("playwright"),
         step:11, gift:"lunettes", coins:[0,1], pos:[0,.05,15.6], bestRings:12
       });
     });
-    const start = async () => {
+    const start = async (resume=false) => {
       await page.reload();
+      if (resume) assert.equal(await page.innerText("#start small"),"Retrouvailles");
       await page.tap("#start");
     };
     await start();
@@ -49,7 +50,7 @@ const { chromium } = require("playwright"),
       assert.equal(await page.innerText("h2"), title);
       const saved = await read();
       assert.equal(saved.reunion, part);
-      await start();
+      await start(true);
       assert.equal(await page.innerText("h2"), title);
       assert.deepEqual(await read(), saved);
       if (part === "berte") assert.match(await page.innerText("#panel"), /lunettes/);
