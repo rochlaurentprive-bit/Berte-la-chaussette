@@ -553,3 +553,7 @@ La piste existante de vagues suit le rivage selon la caméra et se recentre pend
 ## 28 décembre · Réglages compacts
 
 Accueil, cinq curseurs et retour visibles sur treize formats dès 360 × 203. Signalement immédiat si le stockage refuse un réglage et nouvelle tentative à la fermeture. Tests du refus silencieux, de la manette, de la récupération et de la migration 1.0 réussis. Parcours jusqu’à Tahiti et retour validés, contrôles Java et compilation DEX réussis.
+
+## 28 décembre · La plage de Berte
+
+Cinq sternes de papier survolent le voilier dans un seul maillage de 70 triangles. La valise, le repère et le fil ne flottent plus lorsque la caméra masque les serviettes. Animation contrôlée sur 300 instants et réapparition après demi-tour vérifiée. Lagon mesuré à 48 appels et 152 182 triangles dans la scène de référence. Parcours simulé jusqu’aux retrouvailles et préparation de la page Android réussis.

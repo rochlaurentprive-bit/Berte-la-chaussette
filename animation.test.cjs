@@ -68,6 +68,25 @@ window.checkAnimation=()=>{
  animateLagoon();const y=sailboat.position.y;time+=.6;animateLagoon()
  check(y!==sailboat.position.y,"wave")
  check(foam.children.length===1,"batched foam")
+ const verts=flock.geometry.attributes.position;
+ check(verts.count===70 && flock.geometry.index.count===210,"volée compacte");
+ const startTime=time;
+ const track=verts.array.slice();
+ for(let i=1;i<=300;i++){
+   time=startTime+i/10;animateLagoon();
+   check(flock.geometry.attributes.position===verts,"tampon recréé");
+   for(let k=0;k<70;k++){
+     check(Number.isFinite(verts.getX(k)+verts.getY(k)+verts.getZ(k))&&verts.getY(k)>5,"trajectoire de sterne");
+   }
+ }
+ check(Math.abs(verts.getX(0)-track[0])>.05,"volée figée");
+ time=startTime;animateLagoon();
+ check(verts.array.every((value,i)=>value===track[i]),"dérive du vol");
+ P.set(-5,.05,-16);angle=.08;pitch=.12;hud();draw(.02);
+ check(!suitcaseStand.visible&&!actors[9].visible&&!marker.visible&&!thread.visible,"indice flottant au-dessus de la plage");
+ angle=pi;hud();draw(.02);
+ check(suitcaseStand.visible&&actors[9].visible&&marker.visible&&thread.visible,"retour de la piste de Tahiti");
+ angle=0;pitch=.38;
  P.set(-3,.05,-8);hud();
  check($("quest").textContent.includes("Double saut"),"aide à la montée");
  P.set(-3,1.59,-10.95);hud();

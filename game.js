@@ -696,6 +696,7 @@ const colors = [
   "#4394b4",
   "#fc937a",
 ];
+let suitcaseStand;
 function stack(p, x, z, n = 3) {
   let a = group(p, x, 0, z);
   for (let i = 0; i < n; i++) {
@@ -709,6 +710,7 @@ function stack(p, x, z, n = 3) {
   a.userData.stackHeight = n * 0.53;
   floor.push({ p, x, z, h: a.userData.stackHeight, w: 1.9, d: 1.35 });
   props.push(batch(a));
+  return a;
 }
 function tree(p, x, z) {
   let a = group(p, x, 0, z);
@@ -877,7 +879,86 @@ function pebble(p, c, x, y, z, w, h, d) {
   ob.scale.set(w, h, d);
   return ob;
 }
+// Sternes de papier. Le corps et les ailes articulées des cinq oiseaux
+// partagent le même tampon, sans recréer de géométrie pendant le vol.
+let flock;
+function buildFlock() {
+  const geometry = new T.BufferGeometry();
+  const faces = [
+    0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 2, 5, 3, 2, 6, 1, 7, 5, 3, 8, 6, 1,
+    9, 7, 3, 10, 8, 0, 11, 1, 0, 3, 11, 5, 2, 12, 6, 13, 2,
+  ];
+  const colors = [];
+  const indices = [];
+  for (let i = 0; i < 5; i++) {
+    for (const index of faces) indices.push(14 * i + index);
+    for (let v = 0; v < 14; v++) {
+      const color = new T.Color(
+        v === 11
+          ? 0xff9627
+          : v === 9 || v === 10
+            ? 0x314474
+            : v === 4 || v === 7 || v === 8
+              ? 0xa2c5dd
+              : 0xfff9ed,
+      );
+      colors.push(color.r, color.g, color.b);
+    }
+  }
+  geometry.setIndex(indices);
+  geometry.setAttribute(
+    "position",
+    new T.BufferAttribute(new Float32Array(colors.length), 3).setUsage(
+      T.DynamicDrawUsage,
+    ),
+  );
+  geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  flock = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
+  flock.frustumCulled = false;
+  ocean.add(flock);
+}
+function flyTerns() {
+  const vertices = flock.geometry.attributes.position;
+  for (let i = 0; i < 5; i++) {
+    const phase = time * 0.21 + i * 0.17;
+    const radius = 10 + (i % 3) * 1.65;
+    const c = Math.cos(phase),
+      s = Math.sin(phase);
+    const x = -5 + radius * s,
+      z = -29 + radius * c,
+      y = 7.5 + i * 0.67 + Math.sin(phase * 3);
+    const beat =
+      Math.sin(time * 7.2 + i * 1.7) * (0.27 + 0.24 * Math.cos(phase * 4));
+    const span = Math.cos(beat),
+      lift = Math.sin(beat);
+    const put = (k, u, h, v) =>
+      vertices.setXYZ(
+        i * 14 + k,
+        x + u * s + v * c,
+        y + h - 0.12 * u,
+        z + u * c - v * s,
+      );
+    put(0, 0, 0.12, 0.5);
+    put(1, -0.16, 0, 0.22);
+    put(2, 0, 0, -0.46);
+    put(3, 0.16, 0, 0.22);
+    put(4, 0, -0.17, 0);
+    put(11, 0, 0.04, 0.78);
+    for (let j = 0; j < 2; j++) {
+      const side = 2 * j - 1;
+      put(5 + j, side * 0.65 * span, 0.49 * lift, -0.32);
+      put(7 + j, side * 0.78 * span, 0.68 * lift + 0.1, 0.21);
+      put(9 + j, side * 1.54 * span, 1.45 * lift, -0.52);
+      put(12 + j, side * 0.24, 0, -0.92);
+    }
+  }
+  vertices.needsUpdate = true;
+}
 function lagoon() {
+  buildFlock();
   const coast = group(ocean);
   // Les îlots et le voilier restent au-delà de la plage jouable.
   for (let i = 0; i < 7; i++) {
@@ -1037,6 +1118,7 @@ function lagoon() {
   buildFloatplane();
 }
 function animateLagoon() {
+  flyTerns();
   const swell = Math.sin(time * 1.67);
   foam.position.y = -0.065 + 0.054 * swell;
   foam.scale.setScalar(1 + 0.008 * swell);
@@ -1171,7 +1253,10 @@ function scenery() {
   box(ocean, 0x31bfd3, 0, -0.47, 0, 170, 0.45, 170);
   box(ocean, 0xffdc98, 0, -0.31, 0, 49, 0.68, 49);
   for (const [x, z] of beachPalms) tree(ocean, x, z);
-  for (let i = 0; i < 5; i++) stack(ocean, -13 + i * 5, -12, (i % 3) + 1);
+  for (let i = 0; i < 5; i++) {
+    const towels = stack(ocean, -13 + i * 5, -12, (i % 3) + 1);
+    if (i === 2) suitcaseStand = towels;
+  }
   let soap = new T.MeshStandardMaterial({
     color: 0xa2e9ff,
     transparent: true,
@@ -5728,8 +5813,11 @@ function clearView() {
     return t > 0.1 && height < ob.userData.stackHeight + 0.18 && distSq < 3.61;
   }
   for (const ob of props) if (ob.parent.visible) ob.visible = !obscures(ob);
-  if (ocean.visible)
-    for (const id of [9, 10]) actors[id].visible = !obscures(actors[id]);
+  if (ocean.visible) {
+    // La valise ne doit pas flotter quand ses serviettes masquent Berte.
+    actors[9].visible = suitcaseStand.visible && !obscures(actors[9]);
+    actors[10].visible = !obscures(actors[10]);
+  }
 }
 const combatOffset = new V();
 let combatView = 0;
@@ -5932,6 +6020,7 @@ function draw(dt) {
     !riding &&
     !stageBoss &&
     !!objective() &&
+    !(s.step === 9 && !suitcaseStand.visible) &&
     !(focus === "main" && s.step === 10);
   if (!marker.visible) thread.visible = false;
   const wasVisible = hero.visible;

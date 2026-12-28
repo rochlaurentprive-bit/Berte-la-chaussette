@@ -133,6 +133,10 @@ window.checkCamera=()=>{
  P.set(0,.05,13);cam.position.set(0,2,19);clearView();
  check(!actors[10].visible,"valise au premier plan");
  cam.position.set(0,2,8);clearView();check(actors[10].visible,"retour de la valise");
+ P.set(-5,.05,-16);cam.position.set(-4.35,2.06,-8);clearView();
+ check(!suitcaseStand.visible&&!actors[9].visible,"valise sans serviettes");
+ cam.position.set(-5,3,-21);clearView();
+ check(suitcaseStand.visible&&actors[9].visible,"retour de la pile de Tahiti");
  window.checkWitnesses=()=>{
    resize();
    for(const [step,x,z,y,tilt] of [[0,0,14,1.65,1.15],[3,-13.6,2.8,.8,.12],[3,-18,1,6.83,1.15]]){
