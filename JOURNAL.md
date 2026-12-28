@@ -439,3 +439,7 @@ Les deux câbles se prennent depuis chaque extrémité. En pause ou à la fermet
 ## 28 décembre · Vérification de la collection
 
 Le contrôle des entretiens après la collecte comparait la sauvegarde entière, y compris l’ancienne position. Il contrôle désormais séparément la position et la caméra devant le témoin, puis l’intégrité des récompenses et du récit. Parcours des 24 boutons et entretiens réussis.
+
+## 28 décembre · Raccourcis sur le plan
+
+Le plan compare la marche de part et d’autre du câble et la durée de traversée avec le chemin direct. Le joueur peut choisir le détour ou garder le trajet à pied. Le fil rose reprend l’objectif initial à l’arrivée. Trajets au témoin et au placard simulés, annulation du détour, trois formats de plan, affichage et douze étapes vérifiés.

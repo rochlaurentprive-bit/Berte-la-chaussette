@@ -82,6 +82,33 @@ window.checkTwins=()=>{
      rides++;
    }
  }
+ // Aller vers le témoin puis retour vers le placard en suivant le fil.
+ const choose=label=>{const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);check(button,"Trajet absent "+label);button.click()};
+ for(const [step,pos,index] of [[1,[0,.05,20],0],[11,[-14,.05,-13],2]]){
+   s.step=step;s.pos=pos;delete s.view;place();play();hud();
+   tripMap();choose("Tyrolienne");
+   check(shortcut?.rail===rails[index],"Mauvais câble "+step);
+   tripMap();choose("Me guider");
+   check(guideTarget()===missions[step],"Annulation du détour");
+   tripMap();choose("Tyrolienne");
+   cameraTurn=null;angle=0;
+   let boarded=false;
+   for(let n=0;n<480;n++){
+     hud();
+     if(focus==="main")break;
+     if(focus==="rail" && shortcut){act("use");boarded=true;}
+     if(!riding){
+       const [x,z]=guideTarget();
+       const point=directions(x,z)[0];
+       const length=Math.max(.1,dist(point.x,point.z));
+       axis=[(point.x-P.x)/length,(point.z-P.z)/length];
+     }
+     time+=1/30;move(1/30);
+   }
+   axis=[0,0];
+   check(boarded && !shortcut && focus==="main" && s.step===step,"Trajet incomplet "+step+" "+P.toArray());
+   check(!cableOption(objective(),2),"Câble proposé à destination");
+ }
  s.step=0;s.pos=[rails[0].x,.05,rails[0].z];place();hud();
  act("use");move(.03);hud();
  check(riding && trolley.visible && !twinTrolley.visible && !buddy.visible,"Traversée en solo");

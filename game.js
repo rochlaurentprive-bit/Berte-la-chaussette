@@ -3527,6 +3527,43 @@ function endDuel(outcome) {
   );
 }
 // Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
+let shortcut = null;
+function guideTarget() {
+  const target = objective();
+  if (shortcut && (target !== shortcut.target || !world.visible))
+    shortcut = null;
+  return shortcut?.via ?? target;
+}
+function cableOption(target, length) {
+  // Même unité que le trajet direct : la traversée prend 1 / 0,43 s à 5,7 m/s.
+  const cost = 5.7 / 0.43;
+  if (!target || !world.visible || stageBoss || length <= cost + 3) return null;
+  const obstacles = routeObstacles(),
+    end = { x: target[0], z: target[1] };
+  let best = length - 3,
+    option = null;
+  for (const rail of rails) {
+    const arrival = { x: rail.u, z: rail.v };
+    if (
+      dist(rail.x, rail.z) +
+        cost +
+        Math.hypot(end.x - rail.u, end.z - rail.v) >=
+      best
+    )
+      continue;
+    const before = planRoute(P, rail, obstacles, 28);
+    const after = planRoute(arrival, end, obstacles, 28);
+    const total = pathLength(before) + cost + pathLength(after, arrival);
+    if (total >= best) continue;
+    best = total;
+    option = {
+      rail,
+      target,
+      via: [rail.x, rail.z, "Rejoins la tyrolienne", "Tyrolienne"],
+    };
+  }
+  return option;
+}
 function tripMap() {
   const home = world.visible;
   const target = stageBoss
@@ -3534,6 +3571,7 @@ function tripMap() {
     : objective();
   const path = target ? directions(target[0], target[1]) : [];
   const length = pathLength(path);
+  const option = cableOption(target, length);
   const destination = target
     ? home
       ? zones[zoneIndex(...target)]
@@ -3564,6 +3602,19 @@ function tripMap() {
             [
               "Me guider",
               () => {
+                shortcut = null;
+                play();
+                centerCamera();
+              },
+            ],
+          ]
+        : []),
+      ...(option
+        ? [
+            [
+              "Tyrolienne",
+              () => {
+                shortcut = option;
                 play();
                 centerCamera();
               },
@@ -3573,7 +3624,15 @@ function tripMap() {
     ],
     book,
   );
-  $("panel").className = "tripMap";
+  const mapPanel = $("panel");
+  mapPanel.className = "tripMap";
+  if (option) {
+    const actions = document.createElement("div");
+    actions.className = "tripChoices";
+    const buttons = mapPanel.querySelectorAll("button");
+    actions.append(buttons[1], buttons[2]);
+    mapPanel.append(actions);
+  }
   const ctx = $("trip").getContext("2d");
   ctx.translate(320, 320);
   const scale = home ? 10 : 12;
@@ -3637,6 +3696,21 @@ function tripMap() {
   for (const f of floor)
     if (f.p.visible) rect(f.x - f.w, f.z - f.d, 2 * f.w, 2 * f.d, "#b4a6ba");
   if (home) {
+    for (const rail of cables) {
+      const { x, z, u, v } = rail;
+      const selected = option && (option.rail.x === x || option.rail.x === u);
+      const color = selected ? "#01675b" : "#488488";
+      ctx.setLineDash([1.3, 0.7]);
+      line([rail, { x: u, z: v }], color, selected ? 0.72 : 0.42);
+      ctx.setLineDash([]);
+      for (const [cx, cz] of [
+        [x, z],
+        [u, v],
+      ]) {
+        disk(cx, cz, 1.2, color);
+        disk(cx, cz, 0.66, "#97ffe4");
+      }
+    }
     for (const a of stars)
       if (a.visible) {
         const { x, z } = a.position;
@@ -4829,7 +4903,7 @@ function combat(dt) {
 let cameraTurn = null;
 function centerCamera() {
   if (mode !== "play" || riding || drum) return;
-  const target = stageBoss ? null : objective();
+  const target = stageBoss ? null : guideTarget();
   const point = stageBoss || (target && directions(target[0], target[1])[0]);
   const yaw =
     point && dist(point.x, point.z) > 0.1
@@ -5006,6 +5080,26 @@ function hideControl(id, hidden) {
 }
 const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
 import { crosses, planRoute } from "./route.mjs";
+function routeObstacles() {
+  const obstacles = world.visible
+    ? furniture.map(({ box: { min, max } }) => ({
+        left: min.x - 0.52,
+        right: max.x + 0.52,
+        top: min.z - 0.52,
+        bottom: max.z + 0.52,
+      }))
+    : [...beachWalls];
+  for (const f of floor)
+    if (f.p.visible)
+      obstacles.push({
+        left: f.x - f.w - 0.12,
+        right: f.x + f.w + 0.12,
+        top: f.z - f.d - 0.12,
+        bottom: f.z + f.d + 0.12,
+      });
+
+  return obstacles;
+}
 let guidance;
 function directions(x, z) {
   if (
@@ -5015,22 +5109,7 @@ function directions(x, z) {
     guidance.toZ !== z ||
     dist(guidance.x, guidance.z) > 0.45
   ) {
-    const obstacles = world.visible
-      ? furniture.map(({ box: { min, max } }) => ({
-          left: min.x - 0.52,
-          right: max.x + 0.52,
-          top: min.z - 0.52,
-          bottom: max.z + 0.52,
-        }))
-      : [...beachWalls];
-    for (const f of floor)
-      if (f.p.visible)
-        obstacles.push({
-          left: f.x - f.w - 0.12,
-          right: f.x + f.w + 0.12,
-          top: f.z - f.d - 0.12,
-          bottom: f.z + f.d + 0.12,
-        });
+    const obstacles = routeObstacles();
     guidance = {
       toX: x,
       toZ: z,
@@ -5044,9 +5123,8 @@ function directions(x, z) {
   while (path.length > 1 && dist(path[0].x, path[0].z) < 0.18) path.shift();
   return path;
 }
-function pathLength(path) {
-  let length = 0,
-    previous = P;
+function pathLength(path, previous = P) {
+  let length = 0;
   for (const node of path) {
     length += Math.hypot(node.x - previous.x, node.z - previous.z);
     previous = node;
@@ -5073,7 +5151,7 @@ function hud() {
     return;
   }
   hideControl("book", !!duel);
-  const target = duel ? null : objective();
+  const target = duel ? null : guideTarget();
   const [x, z, caption, who] = target ?? [P.x, P.z, completeTitle, ""];
   const d = dist(x, z),
     h = ground(x, z);
@@ -5112,7 +5190,7 @@ function hud() {
   // Le guidage secondaire ne doit pas déplacer une interaction principale.
   const main = missions[s.step];
   const nearMain =
-    target === timiRoute
+    target === timiRoute || shortcut
       ? dist(main[0], main[1]) < 2.55 &&
         Math.abs(P.y - ground(main[0], main[1])) < 1.15
       : d < 2.55 && Math.abs(P.y - h) < 1.15;
@@ -5162,7 +5240,7 @@ function hud() {
                   ? "Carte postale"
                   : s.step === 10
                     ? "Embarquer"
-                    : target === timiRoute
+                    : target === timiRoute || shortcut
                       ? missions[s.step][3]
                       : who)),
   );
@@ -5701,6 +5779,7 @@ function followTwin(dt) {
 }
 function boardRail(rail, t = 0) {
   if (!rail || riding) return;
+  shortcut = null;
   if (!t) saveCheckpoint();
   riding = {
     ...rail,
