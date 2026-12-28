@@ -4563,7 +4563,7 @@ function act(k) {
         sound("magic");
         if (!f.id) say("Bernadette", missions[4][4], next);
         else say(f.name, guardians[f.id].victory);
-      }
+      } else saveCheckpoint();
     }
   }
 }
@@ -5284,6 +5284,8 @@ function combat(dt) {
     if (inv > 0) continue;
     inv = 1;
     health--;
+    // Un arrêt brutal ne doit pas annuler les derniers coups échangés.
+    if (health > 0) saveCheckpoint();
     vibrate();
     sound("pop");
     if (!health) {

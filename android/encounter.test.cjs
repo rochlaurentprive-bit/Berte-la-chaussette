@@ -49,6 +49,10 @@ const { chromium } = require("playwright"),
           return false;
         berteKey(7, true, 14);
         berteKey(7, false, 14);
+        // Contrôler l’écriture avant toute autre cause de sauvegarde.
+        const hit = JSON.parse(localStorage.berteSave).fight;
+        if (hit?.hp !== (openBook ? 4 : 3))
+          throw Error("Dernière frappe absente avant la pause");
         if (openBook) {
           berteKey(3, true, 14);
           berteKey(3, false, 14);

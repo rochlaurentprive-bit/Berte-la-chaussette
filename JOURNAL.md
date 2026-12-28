@@ -557,3 +557,7 @@ Accueil, cinq curseurs et retour visibles sur treize formats dès 360 × 203. Si
 ## 28 décembre · La plage de Berte
 
 Cinq sternes de papier survolent le voilier dans un seul maillage de 70 triangles. La valise, le repère et le fil ne flottent plus lorsque la caméra masque les serviettes. Animation contrôlée sur 300 instants et réapparition après demi-tour vérifiée. Lagon mesuré à 48 appels et 152 182 triangles dans la scène de référence. Parcours simulé jusqu’aux retrouvailles et préparation de la page Android réussis.
+
+## 28 décembre · Dernier coup enregistré
+
+En campagne, les points de vie des deux adversaires sont enregistrés dès chaque coup, avant la pause ou la veille. Vérification sur la page Android hors ligne du Kraken avant ouverture du carnet, deux reprises et repli réussis. Tests des cinq gardiens, des duels et du parcours des quatre combats facultatifs réussis.

@@ -25,6 +25,9 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 window.checkCombat=(gallery)=>{
+ const entries=new Map();
+ storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
+ loadGame(storage,loadReport);
  init();play()
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
@@ -141,6 +144,11 @@ window.checkCombat=(gallery)=>{
  kraken.timer=.01
  for(let i=0;i<50;i++)combat(1/60)
  check(health===4,'wave damage')
+ check(loadGame(storage).fight?.hearts===4,"cœur perdu non enregistré");
+ act("hit");
+ const checkpointFight=loadGame(storage).fight;
+ check(checkpointFight?.hp===4 && checkpointFight.hearts===4 && checkpointFight.id===0,"frappe non enregistrée");
+ attack=0;
  P.y=1.5;inv=0;kraken.timer=.01
  for(let i=0;i<50;i++)combat(1/60)
  check(health===4,'jump over wave')
