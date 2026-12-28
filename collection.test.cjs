@@ -140,6 +140,21 @@ window.checkCollection=()=>{
  delete s.bestRings;
  s.won=[0,1,2,4];place();play();hud();
  if(objective()[3]!==foes[3].name)throw Error("Gardien absent");
+ s.timi=true;s.apology="delivered";P.set(timi.at[0],.05,timi.at[1]+1.5);positionTwin();hud();
+ if(focus!==timi)throw Error("Timi absent");
+ const snapshot=progress(s);
+ const chooseTimi=label=>[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label).click();
+ act("use");chooseTimi("Un conseil ?");
+ if(!$("panel").textContent.includes(guardians[3].tip))throw Error("Conseil du dernier gardien");
+ menuBack();act("use");chooseTimi("Le micro de Timi");
+ for(const name of ["Timi","Berte","Micheline","Berte","Timi"]){
+   if(mode!=="talk"||$("panel").firstElementChild.textContent!==name)throw Error("Micro "+name);
+   menuBack();
+ }
+ if(mode!=="play"||progress(s)!==snapshot)throw Error("L’entretien a changé l’enquête");
+ s.won.push(3);act("use");
+ if($("panel").textContent.includes("Un conseil ?"))throw Error("Conseil après victoire");
+ menuBack();
  return {coins:s.coins.length,side:s.side};
 
 }`,

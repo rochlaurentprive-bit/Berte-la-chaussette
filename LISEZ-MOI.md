@@ -48,7 +48,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
 - À Tahiti, suis le fil autour de la valise du retour. Fais un double saut sur les serviettes pour lire la carte postale. Choisis un souvenir pour José puis rejoins la plage pour embarquer. Retourne voir José après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Retourne le voir ensuite pour parler de la paire ou relire la carte de Berte. Après les 24 boutons, le fil indique les gardiens restants.
-- En exploration libre, retourne voir Albert au placard, Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
+- Après Tahiti, retrouve Timi avec son petit mot pour répondre au micro et obtenir un conseil sur un gardien encore à battre. En exploration libre, retourne voir Albert au placard, Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
 - Si la manette active est déconnectée, reprendre la partie au tactile dans le menu de pause.
 
 ## Reconstruction et tests

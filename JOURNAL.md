@@ -661,3 +661,7 @@ Deux roues à rayons tournent selon la longueur courbe parcourue. La rotation re
 ## 28 décembre · Ambiance en hauteur
 
 Le bruit de la machine s’éloigne pendant la montée. À la descente, un extrait du bruitage de glisse existant est orienté vers le point d’arrivée. Pas de doublon après reprise. Tests du mixage, des neuf fichiers locaux, des douze trajets et de la campagne jusqu’au retour de Tahiti à quatre cadences réussis.
+
+## 28 décembre · Timi au micro
+
+Après Tahiti, Timi propose une interview facultative en cinq répliques autour du hublot de l’avion et conseille les jumelles sur un gardien restant. Tests réussis pour la collection, la caméra et la scène hors ligne sur la page Android simulée, avec rechargement et contrôle de la sauvegarde. Migration depuis la 1.0 également vérifiée durant cette reprise.

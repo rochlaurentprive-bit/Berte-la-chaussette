@@ -93,6 +93,30 @@ const { chromium } = require("playwright"),
     await tap("Le petit mot de Timi");
     assert.match(await page.innerText("#panel"), /fait la paix/);
     assert.equal((await read()).step, 4);
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({
+        ...JSON.parse(localStorage.berteSave),
+        step: 12,
+        won: [0, 1, 2, 3],
+        pos: [-13.6, 0.05, 4.3],
+      });
+    });
+    await start();
+    await page.tap("#prompt");
+    assert.match(await page.innerText("#panel"), /bouchon/);
+    await tap("Un conseil ?");
+    assert.match(await page.innerText("#panel"), /Mouton de poussière/);
+    await key(0);
+    await page.tap("#prompt");
+    const before = await read();
+    await tap("Le micro de Timi");
+    for (const name of ["Timi", "Berte", "Micheline", "Berte", "Timi"]) {
+      assert.equal(await page.innerText("h2"), name);
+      if (name === "Micheline" && process.argv.includes("--galerie"))
+        await page.screenshot({ path: "/tmp/Timi-micro.jpg", quality: 95 });
+      await key(0);
+    }
+    assert.deepEqual(await read(), before);
     assert.deepEqual(errors, []);
     console.log(
       "Excuses transmises à Timi, trajet au stick et relecture validés",

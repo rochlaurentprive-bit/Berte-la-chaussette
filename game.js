@@ -1504,6 +1504,50 @@ function askTimi() {
       play,
       "talk",
     );
+  if (s.step === 12 && s.timi) {
+    const guardian = foes.find((f) => !s.won.includes(f.id));
+    const buttons = [
+      [
+        "Le micro de Timi",
+        () =>
+          interview([
+            [
+              "Timi",
+              "Ici Téléplacard ! Berte, quand tu as vu le hublot, tu as eu peur de rétrécir comme moi ?",
+            ],
+            ["Berte", "Terriblement. Puis j’ai vu un nuage passer devant."],
+            [
+              "Micheline",
+              "Un nuage ? Bernadette avait encore mis trop de lessive ?",
+            ],
+            ["Berte", "C’était le hublot de l’avion !"],
+            [
+              "Timi",
+              "Note pour le prochain reportage… demander de quel hublot on parle.",
+            ],
+          ]),
+      ],
+    ];
+    if (guardian)
+      buttons.push([
+        "Un conseil ?",
+        () =>
+          say(
+            "Timi",
+            "Pour " + guardian.name + " ? " + guardians[guardian.id].tip,
+          ),
+      ]);
+    buttons.push(["À bientôt", play]);
+    return panel(
+      "Timi le tee-shirt",
+      s.apology === "delivered"
+        ? "<p>Bernadette m’a prêté son micro. J’ai dû grimper sur le bouchon de lessive !</p>"
+        : "<p>Hé, les jumelles ! Une question pour Téléplacard ?</p>",
+      buttons,
+      play,
+      "talk",
+    );
+  }
   panel(
     "Timi le tee-shirt",
     "<p>Hé ! Plus bas ! Voilà. J’étais à ta hauteur, il y a trois ans…</p>",
