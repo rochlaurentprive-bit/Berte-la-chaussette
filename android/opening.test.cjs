@@ -63,6 +63,12 @@ const { chromium } = require("playwright"),
     const lines = await page.evaluate(() => {
       berteSleep();
       berteSleep();
+      // Des événements déjà en file ne doivent pas fermer le dialogue en veille.
+      berteKey(0, true, 3);
+      berteKey(0, false, 3);
+      berteAxes([0, 1, 0, 0, 0, 0, 0, 0, 0, 0], 3);
+      berteBack();
+      dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }));
       berteWake();
       berteWake();
       return window.lines;

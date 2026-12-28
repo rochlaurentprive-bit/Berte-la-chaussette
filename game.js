@@ -121,9 +121,10 @@ let ac,
   tracks = {},
   master,
   space;
+let sleeping = false;
 let audioUnavailable = false;
 function audioStart() {
-  if (audioUnavailable) return;
+  if (audioUnavailable || sleeping || document.hidden) return;
   try {
     openAudio();
   } catch {
@@ -257,7 +258,7 @@ function mix() {
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) narrator.sleep();
-  else narrator.wake();
+  else if (!sleeping) narrator.wake();
   if (document.hidden && mode === "play") pause();
   mix();
 });
@@ -3974,6 +3975,7 @@ function menuKey(i) {
   ]?.focus();
 }
 window.onkeydown = (e) => {
+  if (sleeping || document.hidden) return;
   let c = e.code;
   lastPad = false;
   if (remap) {
@@ -4060,6 +4062,7 @@ function stickDirection(x = 0, y = 0) {
   return Math.abs(x) > Math.abs(y) ? (x < 0 ? 14 : 15) : y < 0 ? 12 : 13;
 }
 function gamepad() {
+  if (sleeping || document.hidden) return;
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
     heldSlider = null;
@@ -5124,6 +5127,11 @@ function frame(t) {
   const elapsed = (t - last) / 1000;
   const dt = Math.min(0.05, elapsed);
   last = t;
+  if (sleeping || document.hidden) {
+    quality.reset();
+    requestAnimationFrame(frame);
+    return;
+  }
   gamepad();
   if (r && touch && !document.hidden && mode === "play") {
     if (quality.sample(elapsed)) resize();

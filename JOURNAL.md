@@ -363,3 +363,7 @@ Sur la plage, Berte présente les deux cadeaux en 3D puis montre en grand celui 
 ## 28 décembre · Paysage sonore de la carte
 
 La relecture depuis la maison fait place aux vagues et à la musique de Tahiti. Les pistes de la maison reprennent au retour au carnet. Tests de mixage et Web Audio réussis sur les neuf fichiers embarqués, avec extinction des pistes précédentes dans les deux sens.
+
+## 28 décembre · Commandes pendant la veille
+
+Les événements Android et les lectures de manette du navigateur ne peuvent plus valider un dialogue en veille. Le rendu est suspendu et le réveil de la voix attend que la page soit visible. Tests du pont Android, des entrées et du flash info réussis, y compris deux mises en veille, des commandes retardées et deux réveils.

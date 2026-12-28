@@ -24,10 +24,12 @@ function trigger(button, pressure) {
   updateButton(button, "analog", pressure > (button.analog ? 0.2 : 0.35));
 }
 window.berteKey = (i, pressed, id = 0) => {
+  if (sleeping || document.hidden) return;
   updateButton(controller(id).buttons[i], "digital", pressed);
   gamepad();
 };
 window.berteAxes = (values, id = 0) => {
+  if (sleeping || document.hidden) return;
   const device = controller(id);
   device.axes = values.slice(0, 4);
   const [x, y, l, r, gas, brake] = values.slice(4);
@@ -51,18 +53,22 @@ window.berteReset = (id) => {
   if (pauseOnDisconnect) pause();
 };
 window.berteBack = () => {
+  if (sleeping || document.hidden) return true;
   if (mode === "home") return false;
   if (mode === "play") pause();
   else menuBack?.();
   return true;
 };
 window.berteSleep = () => {
+  if (sleeping) return;
+  sleeping = true;
   window.berteReset();
   if (mode === "play") pause();
   narrator.sleep();
   ac?.suspend().catch(() => {});
 };
 window.berteWake = () => {
+  sleeping = false;
   if (!document.hidden) narrator.wake();
   ac?.resume().catch(() => {});
 };

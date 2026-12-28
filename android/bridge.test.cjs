@@ -3,6 +3,10 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const state = {
   window: {},
+  document: { hidden: false },
+  sleeping: false,
+  ac: null,
+  narrator: { wake() {}, sleep() {} },
   old: [],
   pad: null,
   lastPad: false,
@@ -76,4 +80,24 @@ assert.equal(pressed(7), false);
 state.mode = "menu";
 reset(5);
 assert.equal(state.pauses, 1);
+state.mode = "play";
+state.window.berteSleep();
+state.window.berteSleep();
+assert.equal(state.pauses, 2);
+for (const hidden of [false, true]) {
+  if (hidden) {
+    state.document.hidden = true;
+    state.window.berteWake();
+  }
+  key(0, true, 5);
+  axes([1, ...neutral.slice(1)], 5);
+  assert.equal(state.pad, null);
+  assert.equal(state.window.berteBack(), true);
+  assert.equal(state.pauses, 2);
+}
+state.document.hidden = false;
+key(3, true, 5);
+assert.equal(pressed(3), true);
+assert.equal(pressed(0), false);
+assert.equal(state.pad.axes[0], 0);
 console.log("OK: simultaneous inputs, disconnect and reconnect");
