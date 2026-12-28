@@ -781,3 +781,7 @@ Micheline pivote à l’arrêt face à son adversaire sans déplacer la caméra.
 ## 28 décembre · Réparation avant le premier dialogue
 
 Dès la confirmation d’une copie toujours identique, le jeu tente de rétablir la sauvegarde principale sans attendre le prochain déplacement. Test hors ligne à Tahiti sur une partie tronquée. La position et les lunettes en attente sont rétablies avant de répondre à la carte postale, la copie reste intacte. Migration de la page 1.0, neuf fichiers audio, commandes et sept suites Node validés dans cette reprise. APK 1.0 inchangé.
+
+## 28 décembre · Conflits après refus de réparation
+
+Trois essais de récupération de la carte après quota simulent une autre fenêtre qui remplace la partie principale, change la copie ou efface les deux. Chaque conflit est détecté sans modifier un octet du stockage externe. Sept suites Node et nouvelle migration 1.0 vers la dernière page de développement réussies.

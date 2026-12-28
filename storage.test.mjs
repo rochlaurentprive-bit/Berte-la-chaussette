@@ -298,3 +298,27 @@ for (const state of [
   assert.deepEqual(loadGame(storage, report), expected);
   assert.equal(report.source, "primary");
 }
+
+// Entre la confirmation de la carte de Tahiti et une nouvelle tentative,
+// une autre fenêtre peut avoir avancé ou effacé l’enquête.
+for (const change of ["primary", "backup", "erase"]) {
+  entries.clear();
+  const pending = { step: 9, pendingGift: "lunettes", pos: [-3, 1.59, -12] };
+  entries.set("berteSave", "{");
+  entries.set("berteBackup", JSON.stringify(pending));
+  const resumed = loadGame(storage, report);
+  assert.equal(report.source, "backup");
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage, resumed, undefined, report).progress, false);
+  blocked.clear();
+  if (change === "erase") entries.clear();
+  else entries.set(
+    change === "primary" ? "berteSave" : "berteBackup",
+    JSON.stringify({ step: 10, gift: "chemise" }),
+  );
+  const external = new Map(entries);
+  const retry = storeGame(storage, resumed, undefined, report);
+  assert.equal(retry.conflict, true);
+  assert.equal(retry.progress, false);
+  assert.deepEqual(entries, external);
+}
