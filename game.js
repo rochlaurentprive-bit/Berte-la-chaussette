@@ -5179,12 +5179,17 @@ window.addEventListener("pointerdown", (e) => {
 });
 let stick = $("stick"),
   stickPointer = null,
+  stickBounds = null,
   sprinting = false;
 function touchSprint(active) {
   if (sprinting === active) return;
   sprinting = active;
   stick.classList.toggle("running", active);
 }
+// Une seule mesure par geste, renouvelée si la WebView change de taille.
+window.addEventListener("resize", () => {
+  stickBounds = null;
+});
 stick.onpointerdown = (e) => {
   if (stickPointer !== null) return;
   stickPointer = e.pointerId;
@@ -5194,16 +5199,19 @@ stick.onpointerdown = (e) => {
 stick.onpointermove = (e) => {
   if (stickPointer !== e.pointerId || !stick.hasPointerCapture(e.pointerId))
     return;
-  let b = stick.getBoundingClientRect(),
+  const b = (stickBounds ??= stick.getBoundingClientRect()),
     x = e.clientX - b.x - b.width / 2,
     y = e.clientY - b.y - b.height / 2,
     distance = Math.hypot(x, y),
-    radius = Math.max(1, b.width * 0.31, distance),
+    radius = Math.max(5, b.width * 0.31),
+    strength = clamp((distance - 4) / (radius - 4), 0, 1),
     travel = Math.max(0, b.width - 4) * 0.275;
   touchSprint(
     !drum && !riding && distance >= b.width * (sprinting ? 0.4 : 0.49),
   );
-  axis = distance < 4 ? [0, 0] : [x / radius, y / radius];
+  // Repartir à zéro au bord de la zone morte, sans saut de vitesse.
+  axis[0] = strength ? (x / distance) * strength : 0;
+  axis[1] = strength ? (y / distance) * strength : 0;
   $("nub").style.transform =
     "translate(" + axis[0] * travel + "px," + axis[1] * travel + "px)";
 };
@@ -5217,6 +5225,7 @@ stick.onlostpointercapture =
 function resetStick() {
   touchSprint(false);
   stickPointer = null;
+  stickBounds = null;
   axis = [0, 0];
   $("nub").style.transform = "";
 }

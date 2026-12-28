@@ -637,3 +637,7 @@ Le bouclier est enregistré dès son activation en campagne. Sa durée, son temp
 ## 28 décembre · Interruptions Android
 
 La perte du focus de la fenêtre met le jeu en pause, même sans interruption de l’activité. Le réveil attend le retour des deux conditions et ne double pas le redémarrage audio. Compilation DEX API 35, quatre états de visibilité, gestes simultanés, reprise manette et sprint à 12/12 vérifiés en simulation. Le volet de notifications reste à essayer sur téléphone.
+
+## 28 décembre · Joystick de précision
+
+Le déplacement commence progressivement au-delà de quatre pixels. La taille du joystick est mesurée une fois par geste et réévaluée au redimensionnement. Contrôle de 101 positions sur trois tailles, du retour à la marche, du rendu adaptatif et de 135 configurations tactiles. La page Android simulée passe les tests de sauvegarde et reprise.

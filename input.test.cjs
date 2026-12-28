@@ -63,13 +63,23 @@ window.checkInputs=()=>{
  if(drag||axis[0]||axis[1]||stickPointer!==null)throw Error("Annulation tactile");
  const originalRect=stick.getBoundingClientRect;
  for(const width of [84,102,115]){
-   stick.getBoundingClientRect=()=>({x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-width)/2,width,height:width});
+   let reads=0;
+   stick.getBoundingClientRect=()=>{reads++;return {x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-width)/2,width,height:width}};
    stick.onpointerdown(finger(22,width*.5));
    if(!sprinting||axis[0]!==1)throw Error("Bord "+width);
    stick.onpointermove(finger(22,width*.35));
    if(sprinting||axis[0]!==1)throw Error("Retour au pas "+width);
    stick.onpointermove(finger(22,1));
    if(axis[0]||sprinting)throw Error("Dérive "+width);
+   for(let n=0;n<=100;n++){
+     const distance=4+(width*.31-4)*n/100;
+     const point=finger(22,distance*.6);point.clientY+=distance*.8;
+     stick.onpointermove(point);
+     if(Math.abs(Math.hypot(...axis)-n/100)>1e-6)throw Error("Départ progressif "+width+" "+n);
+   }
+   if(reads!==1)throw Error("Mesures répétées "+reads);
+   window.dispatchEvent(new Event("resize"));stick.onpointermove(finger(22,10));
+   if(reads!==2)throw Error("Dimensions obsolètes");
    stick.onpointerup(finger(22));
  }
  stick.getBoundingClientRect=originalRect;
