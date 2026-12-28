@@ -869,3 +869,7 @@ Micheline et Berte se rejoignent en deux bonds dans le décor du flash, avec la 
 ## 28 décembre · Les trois choix de fin
 
 Exploration, Téléplacard et carnet tiennent sans défilement sur cinq formats de 360 × 203 à 800 × 380 avec des boutons de 48 px minimum. Navigation horizontale et validation à la manette simulée vérifiées, ainsi que le carnet et l’appel hors ligne.
+
+## 28 décembre · Réveil Android
+
+Une manette détectée via le navigateur pouvait quitter la pause au réveil. Le test reproduisait le défaut avec A. Le pont attend désormais le relâchement pour la manette Web. A et Menu maintenus puis relâchés et réappuyés, changement de manette native, saisie tactile et sept suites Node validés.

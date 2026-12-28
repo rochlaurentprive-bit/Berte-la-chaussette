@@ -106,6 +106,8 @@ window.berteSleep = () => {
 window.berteWake = () => {
   if (!sleeping) return;
   sleeping = false;
+  // Une manette Web peut encore signaler un bouton maintenu avant la veille.
+  waitForRelease = true;
   if (!document.hidden) narrator.wake();
   ac?.resume().catch(() => {});
 };

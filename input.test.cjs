@@ -290,6 +290,22 @@ window.checkInputs=()=>{
  if(mode!=="menu"||!lastPad)throw Error("Première commande de la deuxième manette perdue");
  window.berteKey(3,false,26);play();
  window.berteReset();
+ // Une manette visible via l’API Web peut déjà avoir A ou Menu enfoncé
+ // quand la WebView se réveille, sans nouvel événement du pont Android.
+ const fallback={axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>[fallback]});
+ for(const index of [0,9]){
+   window.berteSleep();
+   fallback.buttons[index].pressed=true;
+   window.berteWake();gamepad();gamepad();
+   if(mode!=="menu")throw Error("Reprise involontaire au réveil "+index);
+   fallback.buttons[index].pressed=false;gamepad();
+   fallback.buttons[index].pressed=true;gamepad();
+   if(mode!=="play")throw Error("Nouvel appui perdu au réveil "+index);
+   fallback.buttons[index].pressed=false;gamepad();
+ }
+ delete navigator.getGamepads;
+ window.berteReset();
  storage=null;
  s.pos=[0,.05,20];
  riding={t:.45};P.y=3;
