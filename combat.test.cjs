@@ -153,6 +153,29 @@ window.checkCombat=(gallery)=>{
    check(health===initialHp&&P.x>f.x+1.5,"esquive "+hz);
    P.set(0,.05,19);combat(.01);
  }
+ // Un bouton qui frôle la chaussette doit passer du bon côté du casque.
+ for(const hz of [20,30,60,120])for(const offset of [-2.2,-1.1,0,1.1,2.2]){
+   const f=foes[1];
+   angle=0;P.set(f.x,.05,f.z+4);combat(.01);
+   f.timer=.001;spell=5;recharge=3;combat(.01);
+   P.x+=offset;cues.length=0;
+   for(let n=0;n<hz;n++)combat(1/hz);
+   const sounds=cues.filter(c=>c.name==="flyby");
+   if(Math.abs(offset)===1.1)check(sounds.length===1&&sounds[0].pan*offset<0&&sounds[0].volume<.33,"frôlement "+[hz,offset]);
+   else check(!sounds.length,"frôlement parasite "+[hz,offset]);
+   P.set(0,.05,19);combat(.01);
+ }
+ // Deux rayons passent à la même distance, une seule réponse sonore.
+ for(const hz of [20,60,120]){
+   P.set(royal.x,.05,royal.z-3);combat(.01);
+   royal.turn=1;royal.timer=.001;spell=5;recharge=3;
+   cues.length=0;
+   for(let n=0;n<hz*1.3;n++)combat(1/hz);
+   const sounds=cues.filter(c=>c.name==="flyby");
+   check(sounds.length===1&&sounds[0].volume>.18,"rayons superposés "+[hz,sounds.length]);
+   P.set(0,.05,19);combat(.01);
+ }
+ spell=0;
  // À la fin de l’esquive, seule la fraction restante subit l’aspiration.
  for(const hz of [20,24,30,60,90,120]){
    const f=foes[1];P.set(f.x,.05,f.z+4);combat(.01);f.timer=.75;prepareWarning(f);

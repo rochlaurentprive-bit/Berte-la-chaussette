@@ -46,6 +46,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 - Dans « Mes indices », glisse sur le texte vers la gauche pour avancer et vers la droite pour revenir. Les boutons L1 et R1 permettent aussi de feuilleter le carnet. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
 - Dans « Mes indices », la page 6 « La preuve » permet de revoir la sortie de Berte et son chaton brodé.
 - Les flèches au sol annoncent les tirs des gardiens. La barre jaune sous la consigne se vide jusqu’au départ du tir. Pendant une esquive, la jauge turquoise indique la protection, puis la jauge jaune la recharge. Décale-toi dès leur apparition. Face au Kraken, saute par-dessus toute la vague pour obtenir un anneau bleu. Ta prochaine frappe réussie enlève un cœur supplémentaire. Le bouclier reste une autre façon de te défendre.
+- Au casque, un souffle court indique le côté où un projectile vient de te frôler. Son volume suit le réglage des effets sonores.
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
 - À Tahiti, suis le fil autour de la valise du retour. Fais un double saut sur les serviettes pour lire la carte postale. Choisis un souvenir pour José puis rejoins la plage pour embarquer. Retourne voir José après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Retourne le voir ensuite pour parler de la paire ou relire la carte de Berte. Après les 24 boutons, le fil indique les gardiens restants.
@@ -98,7 +99,7 @@ Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le spri
 
 Un saut au-dessus d’un bloc évite le choc mais ne donne aucun point. Après cinq chocs, la tentative se termine. Seul le meilleur score d’une course terminée est conservé. Avec 12 anneaux sur 12, Berte porte sa couronne de fleurs dans la maison. Retrouve le Bac à linge pour une interview spéciale.
 
-Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Tu peux revenir aux indices sans changer ta progression.
+Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Au moment où Micheline découvre la destination, « Écouter Albert » donne la parole au pantalon. Tu peux revenir aux indices sans changer ta progression.
 
 ## Course et combat
 

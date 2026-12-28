@@ -5741,6 +5741,7 @@ function combat(dt) {
     fireVolley(f);
     f.timer = guardians[f.id].period - elapsed;
   }
+  let flyby = null;
   for (let i = shots.length - 1; i >= 0; i--) {
     const a = shots[i],
       spec = a.spec;
@@ -5775,10 +5776,26 @@ function combat(dt) {
       a.rotateZ(roll);
       a.rotateY(0.36 * Math.sin(tangent + time * 5));
       if (blocked(a.position.x, a.position.z)) a.life = 0;
-      else
-        hit =
-          dist(a.position.x, a.position.z) < 0.48 + (spec.size || 0.26) &&
-          P.y < 1.22;
+      else {
+        const range = dist(a.position.x, a.position.z);
+        const radius = 0.48 + (spec.size || 0.26);
+        hit = range < radius && P.y < 1.22;
+        // Attendre que le projectile s’éloigne. Un impact ou une parade
+        // de la même salve garde la priorité sur le souffle.
+        if (hit) a.volley.resolved = true;
+        else if (!a.volley.resolved && flight > 0) {
+          if (a.approaching && range > a.range) {
+            const clearance = a.range - radius;
+            if (
+              clearance >= 0 && clearance < 0.78 &&
+              P.y < 1.45 && a.life > 0 &&
+              (!flyby || clearance < flyby.clearance)
+            ) flyby = { shot: a, clearance };
+          }
+          if (range !== a.range) a.approaching = range < a.range;
+          a.range = range;
+        }
+      }
     }
     if (hit || a.life <= 0) {
       scene.remove(a);
@@ -5820,6 +5837,11 @@ function combat(dt) {
       );
       return;
     }
+  }
+  if (flyby && !flyby.shot.volley.resolved) {
+    const { shot, clearance } = flyby;
+    shot.volley.resolved = true;
+    sound("flyby", stereoPan(P, shot.position, angle), 0.32 - 0.25 * clearance);
   }
 }
 let cameraTurn = null;

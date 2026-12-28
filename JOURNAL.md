@@ -713,3 +713,7 @@ Un saut au-dessus de toute la vague donne un anneau bleu et un point de dégâts
 ## 28 décembre · Albert après l’appel
 
 « Écouter Albert » reprend la dernière réplique du manuscrit avec le pantalon animé et Micheline qui baisse les bras. Le choix direct et la relecture restent disponibles. Sur 360 × 203, le cadre des personnages passe de 24 à 76 px de haut. Appel hors ligne testé avec quatre reprises, entrée à Tahiti, relecture sans écriture et campagne directe à quatre cadences.
+
+## 28 décembre · Tirs évités de justesse
+
+Un extrait du souffle existant suit le côté et la proximité du projectile lorsqu’il commence à s’éloigner. Un seul effet par salve, avec priorité aux impacts et aux parades. Tests des deux côtés, tirs lointains, parades et rayons simultanés réussis, ainsi que les cinq revanches, les neuf pistes Web Audio et les 150 configurations tactiles.

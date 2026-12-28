@@ -109,6 +109,7 @@ export const cues = {
   slide: ["foley", 6.46, 1.18, 0.8],
   descent: ["foley", 6.46, 1.18, 1.08],
   swish: ["swish", 0.024, 0.32, 1],
+  flyby: ["swish", 0.024, 0.24, 1.18],
   pop: ["pop", 0, 0.36, 1],
   magic: ["magic", 0, 1.25, 1],
   // Des extraits courts des effets existants laissent entendre la piste suivante.
