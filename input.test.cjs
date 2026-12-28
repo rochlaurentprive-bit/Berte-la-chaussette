@@ -91,13 +91,24 @@ window.checkInputs=()=>{
  stick.onpointermove(finger(11,70));stick.onpointercancel(finger(11));if(sprinting)throw Error("Course persistante");
  stick.onpointerdown(finger(4,40));view.onpointerdown(finger(5));pause();play();
  if(drag||axis[0]||stickPointer!==null)throw Error("Reprise tactile");
-view.onpointerdown(finger(8));
- for(let i=1;i<=12;i++)view.onpointermove(finger(8,i));
+ const beforeDrag=angle;
+ view.onpointerdown(finger(8));
+ for(let i=1;i<=4;i++)view.onpointermove(finger(8,i));
+ if(angle!==beforeDrag)throw Error("Caméra déplacée sous le seuil tactile");
+ for(let i=5;i<=12;i++)view.onpointermove(finger(8,i));
+ if(Math.abs(angle-beforeDrag+12*(cfg.speed+15)*.0001)>1e-8)throw Error("Rotation incomplète");
  view.onpointerup(finger(8,12));
  if(attack>0)throw Error("Frappe pendant un glissement lent");
- view.onpointerdown(finger(9));view.onpointerup(finger(9));
+ view.onpointerdown(finger(9));view.onpointermove(finger(9,3));view.onpointerup(finger(9,3));
  if(attack<=0)throw Error("Frappe sans glissement");
  const device=controller(17);
+ for(const sign of [-1,1])for(let n=0;n<=100;n++){
+   const value=sign*(.2+.8*n/100);
+   device.axes[2]=value;device.axes[3]=-value;gamepad();
+   if(Math.abs(padAxis(2)-sign*n/100)>1e-8||Math.abs(padAxis(3)+sign*n/100)>1e-8)
+     throw Error("Rotation au stick "+value);
+ }
+ device.axes[2]=device.axes[3]=0;
  const chord=(...indexes)=>{for(const [i,b] of device.buttons.entries())b.pressed=indexes.includes(i);gamepad()};
  chord(3,9);
  if(mode!=="menu")throw Error("Carnet refermé par Menu au même instant");

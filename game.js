@@ -5011,8 +5011,10 @@ function padAxis(i) {
     if (Math.max(Math.abs(pad.axes[0]), Math.abs(pad.axes[1])) > 0.2)
       return pad.axes[i];
   }
-  const value = pad.axes[i];
-  return Math.abs(value) > 0.2 ? value : 0;
+  const value = pad.axes[i] || 0;
+  if (Math.abs(value) <= 0.2) return 0;
+  // Faire démarrer la rotation à zéro dès la sortie de la zone morte.
+  return Math.sign(value) * (Math.min(1, Math.abs(value)) - 0.2) / 0.8;
 }
 let menuDirection = null;
 function stickDirection(x = 0, y = 0) {
@@ -5179,17 +5181,22 @@ $("view").onpointerdown = (e) => {
     startX: e.clientX,
     startY: e.clientY,
     // Le premier contact qui réaffiche les commandes ne déclenche pas de frappe.
-    moved: e.pointerType === "touch" && lastPad,
+    ignoreTap: e.pointerType === "touch" && lastPad,
+    moved: false,
   };
   $("view").setPointerCapture(e.pointerId);
 };
 $("view").onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
   if (drum) return swipeDrum(e);
-  let dx = e.clientX - drag.x,
-    dy = e.clientY - drag.y;
-  if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4)
+  if (!drag.moved) {
+    // Un léger tremblement pendant une frappe ne libère pas la caméra du câble.
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4)
+      return;
     drag.moved = true;
+  }
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
   if (dx || dy) {
     cameraTurn = null;
     releaseRailCamera();
@@ -5210,6 +5217,7 @@ $("view").onpointerup = (e) => {
     return;
   }
   if (
+    !drag.ignoreTap &&
     !drag.moved &&
     Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 4
   )

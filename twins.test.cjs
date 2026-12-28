@@ -103,6 +103,8 @@ window.checkTwins=()=>{
          if(hz===30){
            const view=railYaw();
            drag={id:7,x:40,y:60,startX:40,startY:60};
+           $("view").onpointermove({pointerId:7,clientX:43,clientY:62});
+           check(!riding.manual,"Tremblement sur la tyrolienne");
            $("view").onpointermove({pointerId:7,clientX:49,clientY:60});
            drag=null;
            check(riding.manual && angle<view && angle>view-.2,"Saut de vue tactile");

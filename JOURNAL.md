@@ -669,3 +669,7 @@ Après Tahiti, Timi propose une interview facultative en cinq répliques autour 
 ## 28 décembre · Réglages et points de contrôle
 
 La pause rétablissait le volume d’une ancienne fenêtre. Les points de contrôle ne réécrivent désormais les réglages qu’en cas d’échec à réessayer. Régression reproduite puis corrigée sur la page Android simulée. Tests de stockage, reprise après corruption, quota, effacement et menus sur treize écrans réussis.
+
+## 28 décembre · Caméra au doigt et au stick
+
+Le stick droit accélère progressivement dès la sortie de sa zone morte. Un geste de quatre pixels ou moins laisse la vue automatique en place, y compris sur la tyrolienne. Tests réussis sur les deux axes dans les deux sens, 12 trajets, 1 944 vues et un aller-retour avec mise en veille sur la page Android hors ligne.
