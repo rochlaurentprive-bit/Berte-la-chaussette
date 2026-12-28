@@ -197,3 +197,7 @@ Tests réussis sur six formats de 533 × 300 à 1 024 × 768, 18 configurations 
 La course au bord du joystick a deux seuils pour éviter de basculer entre course et marche au moindre mouvement. La frappe maintenue ne se répète qu’à portée et respecte la recharge.
 
 Les quatre gardiens ont été vaincus à 30 et 60 images simulées par seconde. Six et huit pressions distinctes pour les deux premiers. Une pression maintenue pour sept frappes à la gâchette et neuf au tactile. Annulation, pause, deuxième doigt et reprise Android vérifiés.
+
+## 28 décembre · Coût du rendu tactile
+
+Les fenêtres partagent un matériau. Sommets identiques des boîtes regroupés, détails des perles, coutures et petits anneaux simplifiés. À 640 × 360 sous Chromium, la maison passe de 422 940 à 316 468 triangles et de 101 à 92 appels de rendu. Le combat passe de 306 046 à 236 054 triangles et le lagon de 162 580 à 144 552. Comparaison visuelle de trois cadrages à 800 × 380. Ce sont des comptages de géométrie, sans mesure de cadence sur téléphone.

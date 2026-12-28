@@ -1,6 +1,9 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  mergeGeometries,
+  mergeVertices,
+} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 const $ = (s) => document.getElementById(s),
   pi = Math.PI,
   tau = pi * 2,
@@ -251,7 +254,7 @@ function box(p, c, x, y, z, w, h, d, b = 0.08) {
   let key = [w, h, d, b];
   return mesh(
     p,
-    (geo[key] ??= new RoundedBoxGeometry(w, h, d, 1, b)),
+    (geo[key] ??= mergeVertices(new RoundedBoxGeometry(w, h, d, 1, b), 1e-6)),
     c,
     x,
     y,
@@ -259,21 +262,36 @@ function box(p, c, x, y, z, w, h, d, b = 0.08) {
   );
 }
 function ball(p, c, x, y, z, w, h = w, d = w) {
-  let a = mesh(p, (geo.ball ??= new T.SphereGeometry(1, 14, 10)), c, x, y, z);
+  // Conserver la silhouette des personnages, alléger les coutures et grains de sable.
+  const radius = Math.max(w, h, d);
+  const sphere =
+    radius <= 0.08
+      ? (geo.bead ??= new T.SphereGeometry(1, 8, 6))
+      : radius <= 0.16
+        ? (geo.button ??= new T.SphereGeometry(1, 10, 8))
+        : (geo.ball ??= new T.SphereGeometry(1, 14, 10));
+  let a = mesh(p, sphere, c, x, y, z);
   a.scale.set(w, h, d);
   return a;
 }
 function ring(p, c, x, y, z, r, b) {
-  return mesh(p, new T.TorusGeometry(r, b, 9, 40), c, x, y, z);
+  const key = "ring:" + r + ":" + b;
+  const shape = (geo[key] ??= new T.TorusGeometry(
+    r,
+    b,
+    b < 0.055 ? 6 : 9,
+    r <= 0.35 ? 24 : r <= 0.8 ? 32 : 40,
+  ));
+  return mesh(p, shape, c, x, y, z);
 }
 function cord(p, c, points, width) {
   return mesh(
     p,
     new T.TubeGeometry(
       new T.CatmullRomCurve3(points.map((q) => new V(...q))),
-      22,
+      width < 0.04 ? 12 : 22,
       width,
-      7,
+      width < 0.04 ? 5 : 7,
     ),
     c,
     0,
@@ -850,6 +868,7 @@ function scenery() {
       for (let k of [-1, 1])
         box(base, cream, x, 0.04, z + k * 6.43, 14.4, 0.02, 0.08);
     }
+  const windowLight = new T.MeshBasicMaterial({ color: 0xffe6bc });
   for (let i = 0; i < 4; i++) {
     let b = group(base);
     b.rotation.y = (i * pi) / 2;
@@ -857,16 +876,7 @@ function scenery() {
     box(b, wood, 0, 0.7, -30.7, 62, 1.4, 0.36);
     for (let x = -24; x <= 24; x += 12) {
       box(b, cream, x, 7, -30.55, 7, 9, 0.5);
-      box(
-        b,
-        new T.MeshBasicMaterial({ color: 0xffe6bc }),
-        x,
-        7,
-        -30.2,
-        6.5,
-        8.5,
-        0.1,
-      );
+      box(b, windowLight, x, 7, -30.2, 6.5, 8.5, 0.1);
       box(b, cream, x, 7, -30, 0.25, 9, 0.26);
       box(b, cream, x, 7, -30, 7, 0.25, 0.26);
       box(b, wood, x, 2.4, -30, 7.6, 0.38, 1.5);

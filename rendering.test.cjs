@@ -29,7 +29,12 @@ window.sample=()=>{
  const action=frame()
  thread.visible=false;r.render(scene,cam)
  const trailCalls=action.calls-frame().calls
- return {calm,action,trailCalls}
+ for(const particle of spark)particle.visible=false;
+ s.step=9;s.pos=[0,.05,15];place();move(1/60);hud();draw(1/60);
+ const lagoon=frame();
+ s.step=12;s.won=[0,1];place();startDuel(foes[1]);move(1/60);hud();draw(1/60);
+ const battle=frame();
+ return {calm,action,trailCalls,lagoon,battle}
 }`,
         resolveDir: process.cwd(),
       },
@@ -43,6 +48,16 @@ window.sample=()=>{
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => sample());
     console.log(result);
+    // Marges pour les décors sans revenir au coût initial des trois scènes.
+    for (const [scene, draws, faces] of [
+      ["calm", 98, 350000],
+      ["lagoon", 52, 155000],
+      ["battle", 45, 265000],
+    ]) {
+      assert.ok(result[scene].calls <= draws, scene + " trop de lots");
+      assert.ok(result[scene].triangles <= faces, scene + " trop de triangles");
+      assert.ok(result[scene].triangles > 80000, scene + " décor absent");
+    }
     assert.equal(result.trailCalls, 1);
     assert.ok(
       result.action.calls > result.calm.calls &&
