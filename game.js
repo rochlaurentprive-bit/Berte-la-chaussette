@@ -2486,6 +2486,7 @@ function ui() {
   interviewing = false;
   viewingCard = false;
   onAir = false;
+  reunionPart = null;
   if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
   cameraTurn = null;
   $("overlay").hidden = ["play", "home"].includes(mode);
@@ -2890,7 +2891,7 @@ function frameInterview(answer, call = false, withAlbert = false) {
     ? "studio interview reassurance"
     : "studio interview";
 }
-function buildMorning() {
+function morningRoom() {
   const room = new T.Scene(),
     eye = new T.PerspectiveCamera(38, 1, 0.05, 80);
   room.background = new T.Color(0xffc38b);
@@ -2976,6 +2977,10 @@ function buildMorning() {
     }
   }
   batch(set);
+  return {room, eye};
+}
+function buildMorning() {
+  const {room, eye} = morningRoom();
   const reporter = actors[6].clone();
   reporter.visible = true;
   reporter.scale.setScalar(0.83);
@@ -3279,6 +3284,35 @@ function broadcast() {
 }
 let postcardSet = null,
   viewingCard = false;
+function travelCase(parent) {
+  const trunk = group(parent);
+  box(trunk, 0xcf6024, 0, 0.27, 0, 2.32, 0.54, 1.24, 0.12);
+  box(trunk, 0xffb840, 0, 0.5, 0, 2.38, 0.13, 1.28, 0.06);
+  box(trunk, 0x924132, 0, 0.565, 0, 2.19, 0.03, 1.1, 0.01);
+  for (const k of [-1, 1]) {
+    box(trunk, wood, k * 0.81, 0.26, 0, 0.17, 0.5, 1.27, 0.02);
+    box(trunk, gold, k * 0.81, 0.43, 0.65, 0.22, 0.21, 0.05, 0.021);
+  }
+  box(trunk, cream, 0, 0.3, 0.646, 0.76, 0.37, 0.024, 0.01);
+  luggageCode(trunk, 0, 0.3, 0.67, 0.74);
+  return trunk;
+}
+function souvenirModels(room) {
+  const gifts = {};
+  for (const [name, model] of Object.entries(companion.userData.gifts)) {
+    const pivot = group(room),
+      copy = model.clone();
+    copy.visible = true;
+    copy.position.set(
+      0,
+      name === "lunettes" ? -1.15 : -0.69,
+      name === "lunettes" ? -0.54 : 0,
+    );
+    pivot.add(copy);
+    gifts[name] = pivot;
+  }
+  return gifts;
+}
 function makePostcard() {
   const room = new T.Scene(),
     eye = new T.PerspectiveCamera(38, 1, 0.05, 80);
@@ -3331,16 +3365,7 @@ function makePostcard() {
     );
   }
   ball(beach, 0xfff1b1, 0.35, 2.76, -10, 0.63, 0.63, 0.2);
-  const trunk = group(beach, 1.17, 0.02, 0);
-  box(trunk, 0xcf6024, 0, 0.27, 0, 2.32, 0.54, 1.24, 0.12);
-  box(trunk, 0xffb840, 0, 0.5, 0, 2.38, 0.13, 1.28, 0.06);
-  box(trunk, 0x924132, 0, 0.565, 0, 2.19, 0.03, 1.1, 0.01);
-  for (const k of [-1, 1]) {
-    box(trunk, wood, k * 0.81, 0.26, 0, 0.17, 0.5, 1.27, 0.02);
-    box(trunk, gold, k * 0.81, 0.43, 0.65, 0.22, 0.21, 0.05, 0.021);
-  }
-  box(trunk, cream, 0, 0.3, 0.646, 0.76, 0.37, 0.024, 0.01);
-  luggageCode(trunk, 0, 0.3, 0.67, 0.74);
+  travelCase(beach).position.set(1.17, 0.02, 0);
   batch(beach);
   const boat = sailboat.clone();
   boat.visible = true;
@@ -3355,19 +3380,7 @@ function makePostcard() {
   shade.position.set(-1.37, 0.004, 0.21);
   shade.scale.set(1.8, 1, 1.63);
   room.add(shade);
-  const gifts = {};
-  for (const [name, model] of Object.entries(companion.userData.gifts)) {
-    const pivot = group(room),
-      copy = model.clone();
-    copy.visible = true;
-    copy.position.set(
-      0,
-      name === "lunettes" ? -1.15 : -0.69,
-      name === "lunettes" ? -0.54 : 0,
-    );
-    pivot.add(copy);
-    gifts[name] = pivot;
-  }
+  const gifts = souvenirModels(room);
   return { room, eye, guest, gifts, boat, t: 0 };
 }
 function showCard(gift) {
@@ -3844,9 +3857,10 @@ function reunite(part, reviewDone = null) {
     s.reunion = part;
     saveCheckpoint();
   }
+  const continued = reunionPart === "micheline" && part === "berte";
   if (part === "micheline")
-    return say("Micheline", missions[11][4], () => reunite("berte", reviewDone));
-  say(
+    say("Micheline", missions[11][4], () => reunite("berte", reviewDone));
+  else say(
     "Berte",
     s.gift === "lunettes"
       ? "J’ai rapporté des lunettes à José ! Même ses mouches pourront bronzer."
@@ -3858,6 +3872,70 @@ function reunite(part, reviewDone = null) {
     }),
     reviewDone ? "Retour aux indices" : "Affaire classée !",
   );
+  $("panel").className = "studio interview";
+  reunionPart = part;
+  reunionScene ??= makeReunion();
+  const shot = reunionScene;
+  shot.width = 0;
+  if (!continued) shot.t = part === "berte" ? 1.3 : 0;
+  if (shot.color !== hero.userData.color) {
+    if (shot.twins[0]) {
+      shot.room.remove(shot.twins[0]);
+      shot.twins[0].traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    }
+    shot.color = hero.userData.color;
+    shot.twins[0] = sock(shot.room, shot.color, true);
+  }
+  dressBerte(shot.twins[1]);
+  for (const [name, gift] of Object.entries(shot.gifts))
+    gift.visible = name === (s.gift || "chemise");
+}
+let reunionScene, reunionPart = null;
+function makeReunion() {
+  const {room, eye} = morningRoom();
+  const suitcase = travelCase(room);
+  suitcase.position.set(2.64, 0.01, -0.34);
+  suitcase.rotation.y = -0.32;
+  batch(suitcase);
+  const gifts = souvenirModels(room);
+  for (const [name, model] of Object.entries(gifts)) {
+    model.position.set(2.64, name === "lunettes" ? 0.82 : 1.08, -0.22);
+    model.rotation.y = -0.28;
+    model.scale.setScalar(name === "lunettes" ? 1.45 : 1.1);
+  }
+  const twins = [null, sock(room, "#ff88bb", true)];
+  const shades = twins.map(() => {
+    const shade = shadow.clone();
+    shade.visible = true;
+    room.add(shade);
+    return shade;
+  });
+  return {room, eye, twins, shades, gifts};
+}
+function drawReunion(dt) {
+  const shot = reunionScene;
+  const t = shot.t += dt;
+  frameSet(shot, 2.78, 7.9, 1.12);
+  const meet = T.MathUtils.smootherstep(t, 0.05, 1.15);
+  const settle = T.MathUtils.smoothstep(t, 1.15, 1.62);
+  const speaker = reunionPart === "berte" ? 1 : 0;
+  shot.twins.forEach((body, i) => {
+    const side = i ? 1 : -1;
+    const phase = clamp((t - 0.07 * i) / 1.06, 0, 1) * 2;
+    const arc = phase - Math.floor(phase);
+    const lift = 1.34 * arc * (1 - arc);
+    const lean = meet * (0.1 - 0.065 * settle);
+    const {eyes, arms} = body.userData;
+    body.position.set(side * (1.87 - 1.16 * meet + 0.08 * settle), 0.02 + lift, 0);
+    body.rotation.set(0, -side * (0.92 - 0.57 * meet), side * lean);
+    eyes.scale.y = 1 - 0.95 * Math.max(0, 1 - Math.abs((t + 0.13 * i) % 3.5 - 1.18) / 0.12);
+    arms[1-i].rotation.z = -side * (0.88 - 0.44 * meet);
+    arms[i].rotation.z = side * (0.18 + lift + (i === speaker ? 0.25 * (1 + Math.sin(t * 6)) : 0));
+    const shade = shot.shades[i];
+    shade.position.set(body.position.x, 0.018, 0.23);
+    shade.scale.set(1.76 - lift, 1, 1.52 - lift);
+  });
+  r.render(shot.room, shot.eye);
 }
 // Le plateau n'est construit qu'après les retrouvailles, à la première émission.
 let studio = null,
@@ -6948,6 +7026,7 @@ function draw(dt) {
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
   if (onAir) return drawStudio(dt);
+  if (reunionPart) return drawReunion(dt);
   if (watchingProof) return drawProof(dt);
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),

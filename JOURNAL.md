@@ -861,3 +861,7 @@ La grille compacte de l’appel est partagée par le flash et le répondeur. Les
 ## 28 décembre · Retrouvailles après la fermeture du jeu
 
 Les deux répliques finales sont enregistrées et proposées à la reprise près du placard. Le dernier indice permet de les revoir sans modifier la progression. La conclusion tient compte du souvenir de Tahiti. Test hors ligne avec deux rechargements, tactile, manette simulée et relecture, sept suites Node et parcours à 20, 30, 60 et 90 Hz réussis.
+
+## 28 décembre · Les jumelles en 3D
+
+Micheline et Berte se rejoignent en deux bonds dans le décor du flash, avec la valise de Gérard et le cadeau choisi à Tahiti. La transition entre les répliques conserve le mouvement. La relecture tient compte de la tenue de Micheline et du diadème débloqué. Cadrage, ombres et animation testés de 20 à 120 Hz. Réouverture des deux répliques, relecture hors ligne, caméra et confirmation du cadeau validées.

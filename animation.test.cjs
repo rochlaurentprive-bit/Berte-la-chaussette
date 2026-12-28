@@ -165,6 +165,30 @@ window.checkAnimation=()=>{
  check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
  s.gift="chemise";showGift()
  check(!gifts.lunettes.visible&&gifts.chemise.visible,"shirt")
+ const realRender=r.render;
+ r.render=(scene,camera)=>{scene.updateMatrixWorld();camera.updateMatrixWorld()};
+ for(const [hz,gift,color] of [[20,"chemise",0],[30,"lunettes",1],[60,"chemise",1],[120,"lunettes",2]]){
+   s.gift=gift;s.costume=color;s.bestRings=gift==="lunettes"?12:0;costume();
+   const saved=JSON.stringify(s);
+   reunite("micheline",play);
+   const shot=reunionScene;
+   check(shot.color===hero.userData.color&&shot.gifts[gift].visible,"tenue et cadeau");
+   check(!!shot.twins[1].userData.tiare?.visible===(s.bestRings===12),"couronne");
+   for(let n=0;n<2*hz;n++){
+     if(n===hz){const t=shot.t;menuBack();check(shot.t===t,"raccord du bond")}
+     draw(1/hz);
+     const limit=$("panel").getBoundingClientRect().top;
+     for(const [i,twin] of shot.twins.entries()){
+       const face=twin.userData.eyes.getWorldPosition(new V()).project(shot.eye);
+       const y=innerHeight*(1-face.y)/2;
+       check(y>4&&y<limit-4&&Math.abs(face.x)<.9,"visage hors cadre "+hz);
+       check(twin.position.y>=.019&&shot.shades[i].position.x===twin.position.x,"contact au sol");
+     }
+   }
+   check(Math.abs(shot.twins[0].position.x+.79)<1e-6,"position des retrouvailles");
+   menuBack();check(!reunionPart&&mode==="play"&&JSON.stringify(s)===saved,"fin de relecture");
+ }
+ r.render=realRender;
  return true
 }`,
         resolveDir: process.cwd(),
