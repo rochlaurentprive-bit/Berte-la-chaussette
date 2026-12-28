@@ -25,7 +25,7 @@ export const guardians = [
   },
   {
     warning: "Passe entre les rayons !",
-    tip: "Les huit rayons se décalent à chaque salve. Regarde les flèches au sol et vise un espace libre avant de frapper.",
+    tip: "Les huit rayons se décalent à chaque salve. Hors duel, traverse un rayon en pleine esquive pour regagner un cœur !",
     period: 2,
     color: 0xac83ff,
     victory:

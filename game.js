@@ -6032,6 +6032,18 @@ function combat(dt) {
       }
       continue;
     }
+    // Seule l’impulsion de l’esquive peut récupérer un cœur. La protection
+    // après un coup et les délais restaurés au chargement ne comptent pas.
+    if (
+      f.id === 3 && !duel && health < 5 && !a.volley.healed &&
+      !dashStopped && dash > 0.69 && inv > 0
+    ) {
+      a.volley.healed = true;
+      health++;
+      burst(P);
+      sound("ring", stereoPan(P, f, angle), 0.58);
+      saveCheckpoint();
+    }
     if (inv > 0) continue;
     inv = 1;
     health--;

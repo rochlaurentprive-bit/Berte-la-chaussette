@@ -793,3 +793,7 @@ Le jeu redemande le stockage Android après un refus au démarrage. Si la copie 
 ## 28 décembre · Palmiers et bacs du jardin
 
 Les cinq troncs et les bacs bloquent les déplacements. Le guidage, la carte et Berte utilisent les mêmes obstacles. Dix reprises à l’intérieur des obstacles repositionnent Micheline à moins de deux mètres. Caméra, 52 départs des jumelles, 12 trajets sur câble et parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz validés sous Chromium.
+
+## 28 décembre · Esquive royale
+
+Traverser un rayon du Seigneur des orphelines en pleine esquive rapporte un cœur, avec étincelles, signal sonore et sauvegarde immédiate. Maximum cinq cœurs et un soin par salve. Les 24 cas à 20, 30, 60 et 120 Hz couvrent le soin et les exclusions (duel, bouclier, invulnérabilité, reprise et vie pleine). Cinq duels, sept suites Node, 165 dispositions tactiles et migration de la page 1.0 validés.

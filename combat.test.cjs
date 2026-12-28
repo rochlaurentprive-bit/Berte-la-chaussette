@@ -219,6 +219,32 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01);
  }
  spell=0;
+ // Traverser la salve pendant la poussée soigne une seule fois.
+ for(const hz of [20,30,60,120])for(const kind of ["dash","plein","inv","reprise","bouclier","duel"]){
+   const dt=1/hz;
+   P.set(royal.x,.05,royal.z-4);combat(dt);
+   royal.turn=0;royal.timer=.001;combat(dt);
+   health=kind==="plein"?5:kind==="duel"?1:2;
+   const before=health;
+   if(kind==="duel")duel={id:3};
+   angle=Math.PI;axis=[0,0];inv=dash=spell=0;
+   act("dash");
+   if(kind==="bouclier")spell=5;
+   if(kind==="inv"||kind==="reprise"||kind==="duel"){
+     dashStopped=kind==="reprise";
+     if(kind==="inv")dash=0;
+     P.set(royal.x,.05,royal.z-.3);
+   }
+   cues.length=0;
+   for(let i=0;i<hz*.24;i++)kind==="duel"?combat(dt):move(dt);
+   check(health===before+Number(kind==="dash"),"cœur royal "+[hz,kind,health]);
+   if(kind==="dash"){
+     check(loadGame(storage).fight.hearts===3,"soin sauvegardé");
+     check(cues.filter(c=>c.name==="ring").length===1,"double soin");
+   }
+   duel=null;health=5;inv=spell=dash=0;dashStopped=false;angle=0;
+   P.set(0,.05,19);combat(.01);
+ }
  // À la fin de l’esquive, seule la fraction restante subit l’aspiration.
  for(const hz of [20,24,30,60,90,120]){
    const f=foes[1];P.set(f.x,.05,f.z+4);combat(.01);f.timer=.75;prepareWarning(f);
