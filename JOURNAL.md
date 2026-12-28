@@ -423,3 +423,7 @@ Pendant l’annonce d’une attaque, le mixage réduit la musique de combat à 7
 ## 28 décembre · Conseils de Timi en pause
 
 Le menu Pause propose une explication de l’attaque du gardien présent, en campagne et en défi. Les cinq conseils et le retour au même adversaire ont été vérifiés. Les cinq revanches, la préparation de la page Android et les 40 configurations tactiles passent également.
+
+## 28 décembre · Contrôle de la reprise de 18 h 45 UTC
+
+La suite npm sur la copie isolée de 45e91ef a réussi (33 scripts de test et deux étapes de construction). Tests ciblés ensuite sur le carnet, l’aspiration, les reprises de combat, le mixage, les petites résolutions et les conseils. Les contrôles de migration depuis la page 1.0, des entrées et des 1 944 positions de caméra ont réussi. L’APK 1.0 conserve son empreinte. Les essais utilisent Chromium et des commandes simulées. Téléphone et manette physiques restent à vérifier.
