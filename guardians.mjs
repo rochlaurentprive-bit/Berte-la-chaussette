@@ -17,7 +17,7 @@ export const guardians = [
   },
   {
     warning: "Évite l’éventail !",
-    tip: "La reine lance trois mites. Recule pour laisser les trois trajectoires s’écarter, puis passe dans un intervalle.",
+    tip: "La reine lance trois mites puis quatre. Décale-toi pour éviter celle du milieu. Au tour suivant, recule et passe au centre.",
     period: 1.9,
     color: 0xf783db,
     victory:
@@ -33,13 +33,20 @@ export const guardians = [
   },
   {
     warning: "Attention aux tourbillons !",
-    tip: "Les deux peluches reviennent en courbe. Laisse-les se croiser avant de foncer vers le mouton.",
+    tip: "Les peluches se croisent près du mouton, puis plus loin. Quand les grandes boucles apparaissent, rapproche-toi de lui.",
     period: 2.1,
     color: 0xffd484,
     victory:
       "Je me rends ! Mais surtout, pas de balai. J’ai mis trois ans à me faire cette coiffure.",
   },
 ];
+export function warningFor(id, turn = 0) {
+  if (turn % 2) {
+    if (id === 2) return "Recule au centre !";
+    if (id === 4) return "Grandes boucles !";
+  }
+  return guardians[id].warning;
+}
 export function volley(id, turn) {
   switch (id) {
     case 0:
@@ -47,7 +54,9 @@ export function volley(id, turn) {
     case 1:
       return [{ angle: 0, speed: 8.5, size: 0.43 }];
     case 2:
-      return [-0.54, 0, 0.54].map((angle) => ({ angle, speed: 4.6 }));
+      return (turn % 2 ? [-0.92, -0.36, 0.36, 0.92] : [-0.54, 0, 0.54]).map(
+        (angle) => ({ angle, speed: 4.6 }),
+      );
     case 3:
       return Array.from({ length: 8 }, (_, i) => ({
         angle: ((i + (turn % 2) * 0.5) * Math.PI) / 4,
@@ -55,9 +64,9 @@ export function volley(id, turn) {
       }));
     case 4:
       return [-1, 1].map((side) => ({
-        angle: side * 0.65,
+        angle: side * (turn % 2 ? 1.07 : 0.65),
         speed: 4.2,
-        curve: -side * 1.6,
+        curve: -side * (turn % 2 ? 1.85 : 1.6),
       }));
   }
 }

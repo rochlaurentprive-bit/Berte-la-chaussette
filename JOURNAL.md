@@ -471,3 +471,7 @@ Le plan donne une estimation à vitesse de marche, dessine le chemin sélectionn
 ## 28 décembre · L’appel à Gérard
 
 La caméra du téléphone était cachée par un meuble. L’appel passe maintenant de Micheline au lagon puis revient au placard. Option pour préciser le motif fleurs et chatons, retour à la question et réaction de Micheline. Une interruption conserve la réplique. Tests hors ligne sur la page Android avec trois rechargements, tactile et manette, jusqu’au contrôle de Berte. Animation et parcours complet simulé réussis.
+
+## 28 décembre · Salves des gardiens
+
+La reine alterne trois et quatre mites. Les peluches du mouton se croisent à deux distances. Les avertissements et les flèches suivent le prochain tir, même après rechargement pour ces deux gardiens et les huit rayons du Seigneur. Chaque départ a un effet distinct issu des pistes existantes. Tests des cinq combats et revanches, quatre victoires de suite avec reprises et vérification audio hors ligne réussis.

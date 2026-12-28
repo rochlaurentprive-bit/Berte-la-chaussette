@@ -73,6 +73,7 @@ window.checkCombat=(gallery)=>{
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
    check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
+   check(cues.length===2 && cues[1].name===["foam","button","wings","spokes","curl"][f.id],"départ unique "+f.id);
    counts.push(shots.length)
    if(f.id){
      const shape=projectileShape(f.id);
@@ -164,6 +165,18 @@ window.checkCombat=(gallery)=>{
    $("panel").querySelector("button").click();
    check(health===2 && f.hp===f.max-2 && stageBoss===f,"reprise "+f.id);
    check(!shots.length&&!pendingVolley&&f.timer>=1,"temps de réaction "+f.id);
+   if(f.id>=2){
+     check(f.turn===1,"phase après reprise "+f.id);
+     f.timer=.6;combat(.01);hud();
+     check($("boss").textContent.includes(warningFor(f.id,1)),"annonce de phase");
+     const specs=pendingVolley.specs;
+     if(f.id===2)check(specs.length===4&&specs.every(a=>Math.abs(a.angle)>.3),"passage central");
+     if(f.id===3)check(specs[0].angle>0,"rayons décalés");
+     if(f.id===4)check(Math.abs(specs[0].angle)>1,"grandes courbes");
+     f.timer=.001;combat(.01);
+     check(shots.every(a=>specs.includes(a.spec))&&shots.length===specs.length,"annonce fidèle");
+     rememberPosition();check(!s.fight.phase,"nouveau cycle");
+   }
    P.set(0,.05,19);combat(.01);rememberPosition();
    check(!s.fight,"sortie de zone "+f.id);
  }

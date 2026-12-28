@@ -93,9 +93,10 @@ function rememberPosition() {
     health > 0 &&
     stageBoss.hp > 0 &&
     dist(stageBoss.x, stageBoss.z) <= 5.8
-  )
+  ) {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
-  else delete s.fight;
+    if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
+  } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
   if (P.y > ground(P.x, P.z) || vy > 0) s.flight = { vy, jumps };
   else delete s.flight;
@@ -2229,12 +2230,13 @@ function start() {
   opening(play);
 }
 function resumeEncounter(f) {
-  const { hearts, hp } = s.fight;
+  const { hearts, hp, phase = 0 } = s.fight;
   function resume() {
     // Une nouvelle annonce laisse le temps de se repérer, sans tir en vol.
     health = hearts;
     f.hp = hp;
     combat(0);
+    f.turn = phase;
     play();
     hud();
   }
@@ -2256,7 +2258,7 @@ function resumeEncounter(f) {
       " / " +
       f.max +
       "</p><p>" +
-      guardians[f.id].warning +
+      warningFor(f.id, phase) +
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
     [
       ["Reprendre le combat", resume],
@@ -4725,7 +4727,7 @@ touchActions.hit.onpointerup =
     (e) => {
       if (e.pointerId === held.finger) held.finger = null;
     };
-import { guardians, volley, trajectory } from "./guardians.mjs";
+import { guardians, volley, trajectory, warningFor } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
 let warningMarks,
   pendingVolley,
@@ -4971,7 +4973,11 @@ function fireVolley(f) {
     shot.life = 7 / spec.speed;
     shots.push(shot);
   }
-  sound("pop", stereoPan(P, f, angle), 0.82);
+  sound(
+    ["foam", "button", "wings", "spokes", "curl"][f.id],
+    stereoPan(P, f, angle),
+    0.68,
+  );
 }
 function combat(dt) {
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
@@ -5440,7 +5446,9 @@ function hud() {
     const action = dist(x, z) < meleeRange ? "À portée" : "Approche-toi";
     label(
       "boss",
-      (warning ? "<strong>" + guardians[id].warning + "</strong>" : name) +
+      (warning
+        ? "<strong>" + warningFor(id, stageBoss.turn) + "</strong>"
+        : name) +
         "<br><span>" +
         "♥".repeat(hp) +
         "</span> · " +

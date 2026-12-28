@@ -189,3 +189,15 @@ for (const change of [
   { fight: { id: 2, hp: 3, hearts: 5 } },
 ])
   assert.equal(read({ ...phone, ...change }).call, undefined);
+
+for (const phase of [1, 0, 2, "1", null]) {
+  const fight = { id: 3, phase, hp: 6, hearts: 4 };
+  assert.equal(
+    read({ ...fighting, fight }).fight.phase,
+    phase === 1 ? 1 : undefined,
+  );
+  assert.equal(
+    read({ ...fighting, fight: { ...fight, id: 0, hp: 3 } }).fight.phase,
+    undefined,
+  );
+}

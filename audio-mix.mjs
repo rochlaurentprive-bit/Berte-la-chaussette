@@ -89,6 +89,12 @@ export const cues = {
   beacon: ["pop", 0, 0.21, 1.22],
   ring: ["magic", 0, 0.47, 1.05],
   bump: ["foley", 0.492, 0.48, 0.7],
+  // Un seul départ sonore par salve, même pour huit rayons simultanés.
+  foam: ["pop", 0, 0.36, 0.74],
+  button: ["foley", 0.492, 0.28, 1.18],
+  wings: ["swish", 0.024, 0.28, 1.32],
+  spokes: ["magic", 0, 0.34, 0.8],
+  curl: ["swish", 0.024, 0.32, 0.68],
 };
 export function stereoPan(from, to, yaw) {
   const dx = to.x - from.x,

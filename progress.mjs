@@ -86,6 +86,7 @@ export function restoreProgress(raw) {
     fight.hearts > 0
   )
     state.fight = { id: fight.id, hp: fight.hp, hearts: fight.hearts };
+  if (state.fight?.id >= 2 && fight.phase === 1) state.fight.phase = 1;
   const { view, flight } = data;
   if (
     state.pos &&
