@@ -51,14 +51,28 @@ let props = [],
   stageBoss = null;
 let s = { step: 0, coins: [], won: [], costume: 0, side: false },
   cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
+import {restoreProgress} from "./progress.mjs";
+for (const key of ["berteSave", "berteBackup"]) {
+  try {
+    s = restoreProgress(localStorage.getItem(key));
+    break;
+  } catch {}
+}
 try {
-  Object.assign(s, JSON.parse(localStorage.berteSave || "{}"));
   Object.assign(cfg, JSON.parse(localStorage.berteOptions || "{}"));
 } catch {}
-if (s.step === 4 && s.won.includes(0)) s.step = 5;
+
 function save() {
   try {
-    localStorage.berteSave = JSON.stringify(s);
+    const previous = localStorage.berteSave;
+    const updated = JSON.stringify(s);
+    if (previous && previous !== updated) {
+      try {
+        restoreProgress(previous);
+        localStorage.berteBackup = previous;
+      } catch {}
+    }
+    localStorage.berteSave = updated;
     localStorage.berteOptions = JSON.stringify(cfg);
   } catch {}
 }
@@ -1321,6 +1335,7 @@ function pause() {
               [
                 "Effacer",
                 () => {
+                  localStorage.removeItem("berteBackup");
                   localStorage.removeItem("berteSave");
                   location.reload();
                 },

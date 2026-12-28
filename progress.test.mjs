@@ -1,0 +1,16 @@
+import { restoreProgress } from "./progress.mjs";
+import assert from "node:assert/strict";
+const read = (data) => restoreProgress(JSON.stringify(data));
+for (const step of [null, -1, 1.5, 13, "2"])
+  assert.throws(() => read({ step }));
+assert.throws(() => restoreProgress("{"));
+assert.equal(read({ step: 4, won: [0] }).step, 5);
+assert.equal(read({ step: 9, pos: [27, 0, 20] }).pos, undefined);
+assert.deepEqual(
+  read({ step: 2, coins: [1, 1, 2, -1, 24, null] }).coins,
+  [1, 2],
+);
+assert.deepEqual(read({ step: 11, pos: [1, 0, 3] }).pos, [1, 0, 3]);
+assert.deepEqual(read({ step: 3, won: "err" }).won, []);
+assert.equal(read({ step: 9, power: 3 }).power, 0);
+assert.equal(read({ step: 6, power: 1, coins: [0, 1] }).power, 1);
