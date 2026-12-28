@@ -191,3 +191,9 @@ Tests de stockage, de saisie et de récupération réussis. La page Android sous
 Sur le petit écran de 533 × 300, les deux boutons secondaires de l’accueil étaient trop petits. Les menus ont désormais des cibles tactiles d’au moins 48 pixels CSS. Les cinq curseurs affichent leur valeur et tiennent sur deux colonnes.
 
 Tests réussis sur six formats de 533 × 300 à 1 024 × 768, 18 configurations du jeu, réglage au stick et défilement à la croix. Récupération de partie confirmée avec les nouveaux menus.
+
+## 28 décembre · Course et frappe maintenue
+
+La course au bord du joystick a deux seuils pour éviter de basculer entre course et marche au moindre mouvement. La frappe maintenue ne se répète qu’à portée et respecte la recharge.
+
+Les quatre gardiens ont été vaincus à 30 et 60 images simulées par seconde. Six et huit pressions distinctes pour les deux premiers. Une pression maintenue pour sept frappes à la gâchette et neuf au tactile. Annulation, pause, deuxième doigt et reprise Android vérifiés.

@@ -41,6 +41,9 @@ h2{font-size:1.8em;color:#b72159}p{margin:.65em 0;line-height:1.42}article butto
 @media(max-width:470px){.settings{grid-template-columns:1fr}}
 @media(pointer:coarse){nav button,article button{min-width:48px;min-height:48px}article{scroll-padding:12px}#front nav div button{padding:.52em .75em}}
 @media(max-height:380px){.settings{gap:2px 10px;margin:.2em 0}.settings label{height:49px;padding-top:2px}article small{font-size:12px}article.controls{padding:10px 14px}article.controls h2{font-size:1.4em}}
+#stick.running{border-color:#ffda79;box-shadow:0 0 0 4px #ffda7960;background:#29183288}
+#stick.running #nub{background:#ffda79}
+#stick.running::before{content:"Course";position:absolute;top:-26px;left:50%;transform:translateX(-50%);border-radius:12px;color:#ffdf8a;background:#25193ae8;padding:2px 10px;font:bold 13px Nun,sans-serif}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause">❚❚</button></div><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

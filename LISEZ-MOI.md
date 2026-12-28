@@ -71,3 +71,7 @@ Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison,
 Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les cinq victoires et la sauvegarde de la tenue.
 
 Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie » puis ouvre la pause pour enregistrer cette progression. Si les deux copies sont illisibles, « Réessayer » relit le stockage. « Commencer quand même » peut remplacer les données illisibles.
+
+## Course et combat
+
+Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Une pause interrompt l’enchaînement.

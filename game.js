@@ -2685,7 +2685,7 @@ const actions = {
 function help() {
   panel(
     "Commandes",
-    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj ou L3　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj, L3 ou bord du joystick tactile　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT (maintiens RT ou Frappe pour enchaîner)　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
@@ -2962,12 +2962,14 @@ function padAxis(i) {
 function gamepad() {
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
+    held.trigger = false;
     old = [];
     lastPad = false;
     return;
   }
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) lastPad = true;
   let now = pad.buttons.map((b) => b.pressed);
+  if (!now[7]) held.trigger = false;
   if (mode !== "play") {
     const x = pad.axes[0],
       y = pad.axes[1];
@@ -2980,7 +2982,8 @@ function gamepad() {
     if (now[i] && !old[i]) {
       lastPad = true;
       audioStart();
-      if (mode === "play")
+      if (mode === "play") {
+        if (i === 7) held.trigger = true;
         act(
           [
             "jump",
@@ -2997,7 +3000,7 @@ function gamepad() {
             "center",
           ][i],
         );
-      else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
+      } else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
         menuKey(i);
         break;
       }
@@ -3062,7 +3065,13 @@ window.addEventListener("pointerdown", (e) => {
   }
 });
 let stick = $("stick"),
-  stickPointer = null;
+  stickPointer = null,
+  sprinting = false;
+function touchSprint(active) {
+  if (sprinting === active) return;
+  sprinting = active;
+  stick.classList.toggle("running", active);
+}
 stick.onpointerdown = (e) => {
   if (stickPointer !== null) return;
   stickPointer = e.pointerId;
@@ -3076,6 +3085,7 @@ stick.onpointermove = (e) => {
     x = e.clientX - b.x - b.width / 2,
     y = e.clientY - b.y - b.height / 2,
     l = Math.max(36, Math.hypot(x, y));
+  touchSprint(!drum && !riding && l >= b.width * (sprinting ? 0.4 : 0.49));
   axis = Math.hypot(x, y) < 4 ? [0, 0] : [x / l, y / l];
   $("nub").style.transform =
     "translate(" + (x / l) * 34 + "px," + (y / l) * 34 + "px)";
@@ -3088,13 +3098,27 @@ stick.onlostpointercapture =
       resetStick();
     };
 function resetStick() {
+  touchSprint(false);
   stickPointer = null;
   axis = [0, 0];
   $("nub").style.transform = "";
 }
-document
-  .querySelectorAll("[data-a]")
-  .forEach((b) => (b.onpointerdown = () => act(b.dataset.a)));
+document.querySelectorAll("[data-a]").forEach((b) => {
+  b.onpointerdown = (e) => {
+    if (b === touchActions.hit && mode === "play") {
+      if (held.finger != null) return;
+      held.finger = e.pointerId;
+      if (e.isTrusted) b.setPointerCapture(e.pointerId);
+    }
+    act(b.dataset.a);
+  };
+});
+touchActions.hit.onpointerup =
+  touchActions.hit.onpointercancel =
+  touchActions.hit.onlostpointercapture =
+    (e) => {
+      if (e.pointerId === held.finger) held.finger = null;
+    };
 import { guardians, volley, trajectory } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
 let warningMarks, pendingVolley;
@@ -3344,7 +3368,7 @@ function move(dt) {
   let speed =
     dash > 0.69
       ? 16
-      : key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
+      : sprinting || key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
         ? 9
         : 5.7;
   if (dash > 0.69 && !x && !z) z = -1;
@@ -3420,6 +3444,17 @@ function move(dt) {
   dash -= dt;
   inv -= dt;
   combat(dt);
+  // La répétition respecte la cadence normale et ne frappe pas dans le vide.
+  if (
+    mode === "play" &&
+    attack <= 0 &&
+    stageBoss &&
+    dist(stageBoss.x, stageBoss.z) < meleeRange &&
+    (held.finger != null ||
+      (held.trigger && pad?.buttons[7]?.pressed) ||
+      keys[cfg.keys.hit || defaults.hit])
+  )
+    act("hit");
   if (duel || mode !== "play") return;
   if (world.visible)
     stars.forEach((a, i) => {

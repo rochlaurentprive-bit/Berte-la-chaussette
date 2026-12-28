@@ -50,26 +50,35 @@ const assert = require("node:assert/strict");
    if(!objective())return {initial,complete:$("quest").textContent};
    const [x,z,,name]=objective();
    const press=i=>{berteKey(i,true,3);berteKey(i,false,3)};
-   let walk=0,hits=0,damage=0;
+   let walk=0,hits=0,damage=0,presses=0;
+   const foe=foes.find(f=>f.name===name);
+   const touchAttack=type=>touchActions.hit.dispatchEvent(new PointerEvent(type,{pointerId:11,pointerType:"touch",bubbles:true}));
    for(let i=0;i<1800;i++){
      const node=directions(x,z)[0];
      const length=Math.max(.12,dist(node.x,node.z));
      const stop=dist(x,z)<3.5;
      berteAxes([stop?0:(node.x-P.x)/length,stop?0:(node.z-P.z)/length,0,0,0,0,0,0,0,0],3);
-     const oldP=P.clone(),oldHealth=health;
+     const oldP=P.clone(),oldHealth=health,oldHp=foe.hp;
      time+=dt;move(dt);hud();
      walk+=P.distanceTo(oldP);
      if(health<oldHealth)damage+=oldHealth-health;
-     if(stageBoss && dist(stageBoss.x,stageBoss.z)<4 && attack<=0){
-       if(index%2)document.querySelector('[data-a="hit"]').dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",bubbles:true}));
-       else press(7);
-       hits++;
+     if(stageBoss && dist(stageBoss.x,stageBoss.z)<4 && attack<=0 && (index<2||presses===0)){
+       if(index%2){
+         touchAttack("pointerdown");
+         if(index<2)touchAttack("pointerup");
+       }else if(index<2)press(7);
+       else berteKey(7,true,3);
+       presses++;
      }
+     if(foe.hp<oldHp)hits++;
      if(mode==="talk"){
        if(s.won.length!==index+2)throw Error("Défaite "+name);
+       if(index===2)berteKey(7,false,3);
+       if(index===3)touchAttack("pointerup");
+       if(hits!==foe.max||presses!==(index<2?hits:1))throw Error("Cadence "+name+" "+hits+" "+presses);
        berteSleep();
        const saved=JSON.parse(localStorage.berteSave);
-       return {initial,won:saved.won,position:P.toArray(),checkpoint:saved.pos,walk,hits,damage,name};
+       return {initial,won:saved.won,position:P.toArray(),checkpoint:saved.pos,walk,hits,presses,damage,name};
      }
    }
    throw Error("Trajet bloqué "+JSON.stringify({name,P,x,z}));
