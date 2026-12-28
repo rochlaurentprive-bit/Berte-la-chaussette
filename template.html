@@ -132,6 +132,19 @@ article.note{
 /* Dans la WebView, focus() après un geste tactile ne déclenche pas toujours :focus-visible. */
 .padFocus :is(article,nav) :is(button,input):focus{outline:3px solid #b72159;outline-offset:2px;box-shadow:0 0 0 2px #fff6de}
 .padFocus nav button:focus{outline-color:#ffdc84;box-shadow:0 0 0 2px #211c42}
+@media (orientation:landscape) and (max-height:480px){
+ article.visit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;padding:13px 17px;text-align:left}
+ .visit h2{font-size:1.45em}
+ .visit p{margin:0;line-height:1.25}
+ .visit button{margin:0;padding:5px 9px;min-height:48px}
+ .visit p:nth-last-child(4){grid-column:2/-1}
+ .visit button:nth-last-child(3){grid-row:2}
+}
+@media (orientation:landscape) and (max-width:479px){
+ article.visit{width:97vw;gap:5px;padding:9px 11px}
+ .visit h2{font-size:1.15em}
+ .visit button{font-size:13px;padding:3px 6px}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause">❚❚</button></div><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

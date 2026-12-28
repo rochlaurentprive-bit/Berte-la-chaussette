@@ -605,3 +605,7 @@ Maintenir haut ou bas fait défiler les longues listes sans boucler ni valider. 
 ## 28 décembre · Deuxième personnage à l’écran
 
 Les piles de serviettes qui cachaient Berte ou un gardien s’effacent comme les meubles. Sur la plage, les palmiers ne clignotent plus au bord du champ de vision. Cas de masquage reproduit puis corrigé. Tests réussis pour 1 944 angles, 15 contournements, 12 trajets à deux, 47 positions de départ et les cinq combats.
+
+## 28 décembre · Une visite chez José
+
+Après les retrouvailles et la tenue des six boutons, José montre le souvenir choisi et propose de relire la carte ou de parler de la paire. Cinq répliques inédites inspirées du manuscrit. Les jumelles et José prennent la parole à tour de rôle. Contrôle hors ligne du menu sur quatre formats de 360 × 203 à 640 × 360, des deux cadeaux, de la progression inchangée, de la collecte et du retour au jeu par manette. Captures vérifiées à 533 × 300.

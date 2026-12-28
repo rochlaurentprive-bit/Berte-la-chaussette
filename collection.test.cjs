@@ -100,6 +100,31 @@ window.checkCollection=()=>{
  s.medals=[0,1,2,3,4];
  if(!albert.lines()[4][1].includes("cinq étoiles"))throw Error("Réaction aux étoiles");
  delete s.medals;
+ P.set(0,3,1.6);hud();
+ if(focus==="jose")throw Error("José en plein saut");
+ P.y=.05;hero.position.copy(P);positionTwin();hud();
+ for(const gift of ["chemise","lunettes"]){
+   s.gift=gift;showGift();const snapshot=progress(s);
+   act("use");draw(dt);
+   const click=(label)=>{
+     const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);
+     if(!button)throw Error("Choix manquant "+label);
+     button.click();
+   };
+   if(!$("panel").textContent.includes(gift))throw Error("Cadeau de José");
+   click("La carte de Tahiti");draw(dt);
+   if(!viewingCard||postcardSet.gift!==gift)throw Error("Carte de José");
+   click("Retour chez José");draw(dt);
+   if(viewingCard||focus!=="jose")throw Error("Retour de Tahiti");
+   click("Faire la paire ?");
+   for(const voice of ["Micheline","José","Micheline","Berte","José"]){
+     draw(dt);
+     if($("panel").querySelector("h2").textContent!==voice)throw Error("Réplique de "+voice);
+     if(voice==="Berte"&&buddy.userData.arms[1].rotation.z<.8)throw Error("Geste absent");
+     menuBack();
+   }
+   if(mode!=="play"||progress(s)!==snapshot)throw Error("Progrès après la visite");
+ }
  const reporter=neighbours.find(n=>n.mission===6);
  for(const gift of ["lunettes","chemise"]){
    s.gift=gift;

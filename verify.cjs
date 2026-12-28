@@ -56,6 +56,7 @@ run("android/wash.test.cjs", html);
 run("android/opening.test.cjs", html);
 run("android/map.test.cjs", html);
 run("android/gift.test.cjs", html);
+run("android/jose.test.cjs", html);
 run("android/timi.test.cjs", html);
 run("android/encounter.test.cjs", html);
 run("android/rail.test.cjs", html);

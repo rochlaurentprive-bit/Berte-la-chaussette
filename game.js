@@ -2296,7 +2296,10 @@ function panel(title, body, buttons, back, type = "menu") {
   ui();
   menuBack = back;
   let p = $("panel");
-  p.className = "";
+  p.className =
+    type === "talk" && focus === "jose" && s.step === 12 && s.side
+      ? "visit"
+      : "";
   p.innerHTML = "<h2>" + title + "</h2>" + body;
   for (let [label, cb] of buttons) {
     let b = document.createElement("button");
@@ -3059,7 +3062,7 @@ function drawCard(dt) {
   }
   r.render(room, eye);
 }
-function reviewCard(done) {
+function reviewCard(done, button = "Retour aux indices") {
   const gift = s.gift || "chemise";
   say(
     "Carte de Berte",
@@ -3067,7 +3070,7 @@ function reviewCard(done) {
       ? "Micheline, j’ai rapporté des lunettes à José. Deux verres pour lui, mais combien pour toutes ses mouches ?"
       : "Chère Micheline, j’ai trouvé une chemise à fleurs pour José. Ses mouches vont se croire en vacances !",
     done,
-    "Retour aux indices",
+    button,
   );
   showCard(gift);
 }
@@ -3269,6 +3272,41 @@ function interview(lines, index = 0) {
     index + 1 === lines.length ? play : () => interview(lines, index + 1),
   );
 }
+function visitJose() {
+  const glasses = s.gift === "lunettes";
+  panel(
+    "José",
+    glasses
+      ? "<p>Merci pour les lunettes, Berte ! Mes mouches font la queue pour les essayer.</p>"
+      : "<p>Merci pour la chemise, Berte ! Mes mouches ont pris les fleurs pour un jardin.</p>",
+    [
+      [
+        "Faire la paire ?",
+        () =>
+          interview([
+            [
+              "Micheline",
+              "José… Quand Berte a disparu, j’ai dit que je risquais de faire la paire avec toi.",
+            ],
+            ["José", "Je sais. J’étais juste derrière la pile de serviettes."],
+            [
+              "Micheline",
+              "Pardon. J’avais peur de ne plus jamais revoir ma sœur.",
+            ],
+            ["Berte", "Et si on sortait tous les trois ?"],
+            [
+              "José",
+              "D’accord. Mais qui se charge de trouver un troisième pied à Timéo ?",
+            ],
+          ]),
+      ],
+      ["La carte de Tahiti", () => reviewCard(visitJose, "Retour chez José")],
+      ["À bientôt", play],
+    ],
+    play,
+    "talk",
+  );
+}
 function interact() {
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
@@ -3278,13 +3316,7 @@ function interact() {
   if (focus === "rail") {
     return boardRail(rails.find((a) => dist(a.x, a.z) < 1.9));
   }
-  if (focus === "jose" && s.step === 12 && s.side)
-    return say(
-      "José",
-      s.gift === "lunettes"
-        ? "Mes mouches n’ont jamais été aussi élégantes. Merci pour les lunettes !"
-        : "Tu crois que les fleurs de ma chemise vont attirer d’autres mouches ?",
-    );
+  if (focus === "jose" && s.step === 12 && s.side) return visitJose();
   if (focus === "jose")
     return say(
       "José",
@@ -5859,7 +5891,7 @@ function hud() {
         Math.abs(P.y - ground(main[0], main[1])) < 1.15
       : d < 2.55 && Math.abs(P.y - h) < 1.15;
   focus =
-    world.visible && dist(0, 0) < 2
+    world.visible && dist(0, 0) < 2 && P.y < 1.3
       ? "jose"
       : nearMain && s.step !== 4 && s.step !== 12
         ? "main"
@@ -6174,7 +6206,9 @@ function draw(dt) {
     aim.y -= buddy.visible ? 0.78 : 0.53;
     distance = buddy.visible ? 6.8 : 6.1;
   }
-  animateHero(dt, talk);
+  const atJose = talk && focus === "jose";
+  const speaking = atJose ? $("panel").firstElementChild?.textContent : null;
+  animateHero(dt, talk && (!atJose || speaking === "Micheline"));
   if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
   let elevation = updateCombatView(dt, aim);
@@ -6209,7 +6243,11 @@ function draw(dt) {
         innerHeight,
       );
     }
-    const height = buddy.visible ? 3.9 : 3.2;
+    const height = atJose && buddy.visible ? 3.42 : buddy.visible ? 3.9 : 3.2;
+    if (atJose && buddy.visible) {
+      aim.x = (P.x + buddy.position.x) / 3;
+      aim.z = (P.z + buddy.position.z) / 3;
+    }
     distance = washer
       ? 10.5
       : Math.max(4.6, (height * innerHeight) / dialogueSpace);
@@ -6255,6 +6293,14 @@ function draw(dt) {
     witness.rotation.y += 0.55 * Math.atan2(Math.sin(delta), Math.cos(delta));
   }
   companion.rotation.y = Math.atan2(P.x, P.z);
+  if (atJose) {
+    const toward = Math.atan2(cam.position.x, cam.position.z);
+    const turn = toward - companion.rotation.y;
+    companion.rotation.y += 0.6 * Math.atan2(Math.sin(turn), Math.cos(turn));
+    if (speaking === "Berte" && buddy.visible)
+      buddy.userData.arms[1].rotation.z = 1.08 + 0.2 * Math.sin(time * 5);
+  }
+  companion.rotation.z = speaking === "José" ? 0.075 * Math.sin(time * 5) : 0;
   timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
   drawBubbles();
   drawSparks();
