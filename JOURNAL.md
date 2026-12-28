@@ -817,3 +817,7 @@ L’adaptateur conserve les changements de la croix et des gâchettes regroupés
 ## 28 décembre · Dernière fraction de l’esquive
 
 Le test à 20 Hz reproduisait un soin perdu à 4,82 m du Seigneur. Le calcul tient maintenant compte du déplacement réel de la dernière fraction d’image. Une esquive bloquée au bord du terrain ne soigne plus. 32 scénarios de combat à quatre fréquences et les cinq duels passent. Parcours jusqu’à l’étape 12 rejoué de 20 à 90 Hz, sept suites Node et DEX vérifiés. Empreinte de l’APK 1.0 inchangée.
+
+## 28 décembre · Contrôle intégré de eb4652c
+
+La page Android hors ligne reprend et réenregistre une partie créée avec la page extraite de l’APK 1.0. Les 165 configurations tactiles passent, ainsi que les tests caméra et commandes. Les scènes de référence restent sous les limites de rendu avec 92 appels de dessin au calme, 48 au lagon et 40 en combat. Ces mesures sous Chromium ne permettent pas de prédire les images par seconde sur téléphone.
