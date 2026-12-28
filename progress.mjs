@@ -121,7 +121,7 @@ export function restoreProgress(raw) {
   if (state.fight?.id >= 2 && fight.phase === 1) state.fight.phase = 1;
   if (state.fight) {
     // La durée dépend du pouvoir au lancement du bouclier, pas à la reprise.
-    const { spell, recharge, inv } = fight;
+    const { spell, recharge, inv, attack, dash } = fight;
     if (
       [2, 3].includes(recharge) &&
       Number.isFinite(spell) &&
@@ -131,6 +131,10 @@ export function restoreProgress(raw) {
       state.fight.spell = spell;
       state.fight.recharge = recharge;
     }
+    if (Number.isFinite(attack) && attack > 0 && attack <= 0.46)
+      state.fight.attack = attack;
+    if (Number.isFinite(dash) && dash > 0 && dash <= 0.9)
+      state.fight.dash = dash;
     if (Number.isFinite(inv) && inv > 0 && inv <= 1) state.fight.inv = inv;
   }
   const { view, flight } = data;

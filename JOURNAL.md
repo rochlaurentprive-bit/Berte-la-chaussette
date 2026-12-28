@@ -673,3 +673,7 @@ La pause rétablissait le volume d’une ancienne fenêtre. Les points de contr�
 ## 28 décembre · Caméra au doigt et au stick
 
 Le stick droit accélère progressivement dès la sortie de sa zone morte. Un geste de quatre pixels ou moins laisse la vue automatique en place, y compris sur la tyrolienne. Tests réussis sur les deux axes dans les deux sens, 12 trajets, 1 944 vues et un aller-retour avec mise en veille sur la page Android hors ligne.
+
+## 28 décembre · Délais de combat
+
+Une fermeture ne redonne plus immédiatement la frappe ni l’esquive. La reprise garde le délai et la protection sans rejouer le déplacement. Valeurs corrompues écartées. Tests de progression, cinq gardiens, cinq revanches et deux rechargements hors ligne du Kraken réussis.

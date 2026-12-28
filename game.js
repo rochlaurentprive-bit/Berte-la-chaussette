@@ -36,6 +36,7 @@ let scene,
   attack = 0,
   spell = 0,
   dash = 0,
+  dashStopped = false,
   focus = null,
   region = "",
   pad = null,
@@ -100,6 +101,8 @@ function rememberPosition() {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
     if (spell > 0) Object.assign(s.fight, { spell, recharge });
     if (inv > 0) s.fight.inv = inv;
+    if (attack > 0) s.fight.attack = attack;
+    if (dash > 0) s.fight.dash = dash;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
@@ -2486,6 +2489,11 @@ function resumeEncounter(f) {
     spell = s.fight.spell ?? 0;
     recharge = s.fight.recharge ?? 3;
     inv = s.fight.inv ?? 0;
+    attack = s.fight.attack ?? 0;
+    dash = s.fight.dash ?? 0;
+    // Le stick a été relâché pendant la fermeture. Garder le délai sans
+    // projeter la joueuse dans une nouvelle direction à la reprise.
+    dashStopped = dash > 0.69;
     f.hp = hp;
     combat(0);
     f.turn = phase;
@@ -4808,6 +4816,7 @@ function act(k) {
     sound("leap", 0, 0.62);
   }
   if (k === "dash" && dash <= 0) {
+    dashStopped = false;
     dash = 0.9;
     inv = Math.max(inv, 0.32);
     sound("swish");
@@ -5434,7 +5443,7 @@ function showSuction(f, charge) {
   dustFlow.instanceMatrix.needsUpdate = true;
 }
 // L’esquive occupe les 210 premières millisecondes de sa recharge.
-const dashSlice = (dt) => clamp(dash - 0.69, 0, dt);
+const dashSlice = (dt) => dashStopped ? 0 : clamp(dash - 0.69, 0, dt);
 function suction(dt) {
   const f = stageBoss;
   if (

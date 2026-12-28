@@ -241,11 +241,14 @@ for (const hz of [20, 24, 30, 45, 60, 90, 120, 144]) {
 
 for (const recharge of [2, 3]) {
   for (const spell of [0.1, recharge, recharge + 1.75, recharge + 2]) {
-    const fight = { ...fighting.fight, recharge, spell, inv: 0.25 };
+    const fight = { ...fighting.fight, recharge, spell, inv: 0.25, attack: 0.46, dash: 0.9 };
     assert.deepEqual(read({ ...fighting, fight }).fight, fight);
   }
 }
 for (const bad of [
+  { attack: 0.47, dash: 0.91 },
+  { attack: "0.25", dash: "0.3" },
+  { attack: -1, dash: 0 },
   { recharge: 1, spell: 3, inv: 2 },
   { recharge: 2, spell: 5, inv: -1 },
   { recharge: 3, spell: "4", inv: "1" },

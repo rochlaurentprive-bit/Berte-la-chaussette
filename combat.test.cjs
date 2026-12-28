@@ -199,15 +199,22 @@ window.checkCombat=(gallery)=>{
    s={step:4,pos:[f.x,.05,f.z+(f.id===3?-3:3)],coins:[],won:[]};
    place();play();combat(.01);
    f.hp-=2;health=2;f.timer=.01;combat(.02);
-   recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;
+   recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;attack=.31;dash=.79;
    rememberPosition();
    check(s.fight?.id===f.id,"identité du gardien "+f.id);
    s=restoreProgress(JSON.stringify(s));
-   spell=inv=0;recharge=3;
+   spell=inv=attack=dash=0;recharge=3;
    place();resumeEncounter(f);
    $("panel").querySelector("button").click();
    check(inv===.21&&spell===(f.id%2?1.5:4.25)&&shieldTime()===(f.id%2?0:1.25),"bouclier restauré "+f.id);
-   spell=inv=0;
+   const before=P.clone();
+   act("hit");act("dash");
+   check(attack===.31&&dash===.79&&dashSlice(.05)===0,"délais restaurés "+f.id);
+   move(.05);
+   check(P.distanceTo(before)<1e-6&&attack<.31&&dash<.79,"impulsion rejouée "+f.id);
+   attack=spell=inv=dash=0;
+   act("dash");check(dashSlice(.05)===.05,"esquive suivante "+f.id);
+   inv=dash=0;
    check(health===2 && f.hp===f.max-2 && stageBoss===f,"reprise "+f.id);
    check(!shots.length&&!pendingVolley&&f.timer>=1,"temps de réaction "+f.id);
    if(f.id>=2){
