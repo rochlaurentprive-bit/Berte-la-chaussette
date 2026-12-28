@@ -220,14 +220,16 @@ window.checkCombat=(gallery)=>{
  }
  spell=0;
  // Traverser la salve pendant la poussée soigne une seule fois.
- for(const hz of [20,30,60,120])for(const kind of ["dash","plein","inv","reprise","bouclier","duel"]){
+ for(const hz of [20,30,60,120])for(const kind of ["dash","limite","plein","inv","reprise","bouclier","duel","immobile"]){
    const dt=1/hz;
-   P.set(royal.x,.05,royal.z-4);combat(dt);
-   royal.turn=0;royal.timer=.001;combat(dt);
+   P.set(royal.x,.05,royal.z-(kind==="limite"?4.82:4));combat(dt);
+   if(kind==="immobile"){P.set(28,.05,royal.z);combat(dt)}
+   royal.turn=0;royal.timer=dt;combat(dt);
+   if(kind==="immobile")for(let i=0;i<Math.floor(.77*hz);i++)combat(dt);
    health=kind==="plein"?5:kind==="duel"?1:2;
    const before=health;
    if(kind==="duel")duel={id:3};
-   angle=Math.PI;axis=[0,0];inv=dash=spell=0;
+   angle=kind==="immobile"?-Math.PI/2:Math.PI;axis=[0,0];inv=dash=spell=0;
    act("dash");
    if(kind==="bouclier")spell=5;
    if(kind==="inv"||kind==="reprise"||kind==="duel"){
@@ -236,9 +238,14 @@ window.checkCombat=(gallery)=>{
      P.set(royal.x,.05,royal.z-.3);
    }
    cues.length=0;
-   for(let i=0;i<hz*.24;i++)kind==="duel"?combat(dt):move(dt);
-   check(health===before+Number(kind==="dash"),"cœur royal "+[hz,kind,health]);
-   if(kind==="dash"){
+   for(let i=0;i<hz*.24;i++){
+     if(kind==="duel")combat(dt,true);
+     else move(dt);
+   }
+   if(kind==="immobile")check(P.x===28&&shots.length<8,"rayon intercepté au bord");
+   const success=kind==="dash"||kind==="limite";
+   check(health===before+Number(success),"cœur royal "+[hz,kind,health]);
+   if(success){
      check(loadGame(storage).fight.hearts===3,"soin sauvegardé");
      check(cues.filter(c=>c.name==="ring").length===1,"double soin");
    }

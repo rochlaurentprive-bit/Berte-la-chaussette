@@ -813,3 +813,7 @@ Quand la machine passe derrière la caméra, ses aigus diminuent progressivement
 ## 28 décembre · Appuis brefs de la manette Android
 
 L’adaptateur conserve les changements de la croix et des gâchettes regroupés dans un même événement Android. Seule la dernière position des sticks est envoyée en l’absence de transition. Une séquence synthétique Java rejouée dans le pont JavaScript conserve une diagonale et deux pressions distinctes avec retour au repos. Compilation Android 35 et DEX API 26 réussis. Sur la page hors ligne, 165 dispositions, migration 1.0 et trajet des jumelles après veille validés. Manette physique à vérifier.
+
+## 28 décembre · Dernière fraction de l’esquive
+
+Le test à 20 Hz reproduisait un soin perdu à 4,82 m du Seigneur. Le calcul tient maintenant compte du déplacement réel de la dernière fraction d’image. Une esquive bloquée au bord du terrain ne soigne plus. 32 scénarios de combat à quatre fréquences et les cinq duels passent. Parcours jusqu’à l’étape 12 rejoué de 20 à 90 Hz, sept suites Node et DEX vérifiés. Empreinte de l’APK 1.0 inchangée.

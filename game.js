@@ -5972,7 +5972,7 @@ function guardianPose(f, charge = 0, sinceShot = Infinity) {
   const strength = Math.max(charge * charge, release * release);
   f.a.children[0].morphTargetInfluences[0] = idle + (1 - idle) * strength;
 }
-function combat(dt) {
+function combat(dt, dashMoved = false) {
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
   const last = stageBoss;
   stageBoss = null;
@@ -6105,7 +6105,7 @@ function combat(dt) {
     // après un coup et les délais restaurés au chargement ne comptent pas.
     if (
       f.id === 3 && !duel && health < 5 && !a.volley.healed &&
-      !dashStopped && dash > 0.69 && inv > 0
+      dashMoved && inv > 0
     ) {
       a.volley.healed = true;
       health++;
@@ -6341,7 +6341,9 @@ function move(dt) {
   spell -= dt;
   dash -= dt;
   inv -= dt;
-  combat(dt);
+  // Compter la dernière fraction de poussée même si le délai vient de
+  // franchir 0,69 s. Contre un obstacle, le délai seul ne suffit pas.
+  combat(dt, evading > 1e-8 && walked > 0.001);
   // La répétition respecte la cadence normale et ne frappe pas dans le vide.
   if (
     mode === "play" &&
