@@ -109,6 +109,20 @@ window.checkCamera=()=>{
  check(!washer.object.visible,"gardien caché par le meuble");
  stageBoss=null;positionCamera(pairAim,0,8,.2);
  check(washer.object.visible,"meuble absent après combat");
+ // En regardant vers le téléphone, la couronne ne doit pas masquer les jumelles.
+ const royal=foes[3],body=royal.a.children[0];
+ P.set(18,.05,18);cam.position.set(26,2,18);clearView();
+ check(royal.a.visible && !body.visible,"couronne au premier plan");
+ cam.position.y=14;clearView();
+ check(body.visible,"couronne sous la ligne de vue");
+ cam.position.set(28.7,2,18);P.z=27;clearView();
+ check(body.visible,"couronne hors axe");
+ buddy.visible=true;buddy.position.set(18,.05,18);clearView();
+ check(!body.visible,"Berte masquée par la couronne");
+ buddy.visible=false;P.set(18,.05,18);clearView();
+ P.x=19;combat(.01);clearView();
+ check(stageBoss===royal && body.visible,"combat invisible après masquage");
+ P.set(0,.05,19);combat(.01);
  for(const layers of [1,3]){
    const pile=props.find(o=>o.parent===world&&o.userData.stackHeight===layers*.53);
    const {x,z}=pile.position;

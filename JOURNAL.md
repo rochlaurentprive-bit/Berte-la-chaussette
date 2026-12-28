@@ -765,3 +765,7 @@ L’esquive conserve ses 3,36 m avec un stick peu incliné. La marche qui suit r
 ## 28 décembre · Le répondeur de Timéo
 
 Après les retrouvailles, le téléphone rejoue sur le plateau un message inédit de Gérard et Berte suivi de la réaction des jumelles. Le ressac accompagne seulement l’enregistrement. Deux profils supplémentaires pour la voix française locale. Trois formats d’écran contrôlés, tactile et manette simulés hors ligne, progression inchangée. Téléplacard, neuf pistes, sept suites Node et 52 départs de Berte autour des témoins validés.
+
+## 28 décembre · Gardiens au premier plan
+
+Hors combat, un gardien situé entre la caméra et l’une des sœurs peut s’effacer visuellement. Sa présence logique est conservée et le début du combat le réaffiche immédiatement. Vérifications de la couronne de face, de côté, en hauteur et devant Berte, des 1 944 orientations et des budgets de rendu réussies.

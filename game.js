@@ -1958,6 +1958,13 @@ function monster(x, z, name, c, id) {
     }
   face(a, 1.45, 1.01, 2.55);
   batch(a, dressGuardian(a, id, c));
+  const body = a.children[0];
+  body.geometry.computeBoundingBox();
+  const { min, max } = body.geometry.boundingBox;
+  a.userData.outline = {
+    radius: Math.max(-min.x, max.x, -min.z, max.z),
+    height: max.y,
+  };
   foes.push({ x, z, name, id, a, hp: 5 + id, max: 5 + id, timer: 1 });
 }
 // Une empreinte douce au sol sans calculer de carte d’ombres sur mobile.
@@ -6525,6 +6532,11 @@ function clearView() {
     if (t <= 0) return false;
     const height = y + (cam.position.y - y) * t - ob.position.y;
     const distSq = (x - dx * t) ** 2 + (z - dz * t) ** 2;
+    if (ob.userData.outline) {
+      const { radius, height: top } = ob.userData.outline;
+      const margin = ob.children[0].visible ? 0 : 0.22;
+      return height < top + margin && distSq < (radius + margin) ** 2;
+    }
     // Attendre un dégagement franc avant de réafficher le palmier.
     if (ob.userData.palm) {
       const margin = ob.visible ? 0 : 0.18;
@@ -6539,6 +6551,16 @@ function clearView() {
       return height > -0.4 && height < 1.92 && distSq < 1.9;
     // Une serviette isolée reste visible sous le regard des personnages.
     return t > 0.1 && height < ob.userData.stackHeight + 0.18 && distSq < 3.61;
+  }
+  // Masquer seulement le maillage. La présence du groupe commande la carte
+  // et le déclenchement du combat, même quand le gardien est au premier plan.
+  if (world.visible) {
+    for (const foe of foes) {
+      const { a } = foe;
+      if (!a.visible) continue;
+      a.children[0].visible = foe === stageBoss ||
+        (!obscures(a) && !(partner && obscures(a, partner.position)));
+    }
   }
   for (const ob of props)
     if (ob.parent.visible)
