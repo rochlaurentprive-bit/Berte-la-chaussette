@@ -38,10 +38,39 @@ window.checkAnimation=()=>{
    const [x,z]=missions[stage];
    P.set(x,ground(x,z),z+.8);
    hud();act("use");draw(.03);
-   const target=actors[stage].position.clone();target.y+=stage===2?.08:.28;
-   check(mode==="talk" && Math.abs(cam.position.distanceTo(target)-3.5)<.01,"inspection "+stage);
+   check(mode==="talk","inspection "+stage);
+   if(stage===2){
+     // La distance varie avec la hauteur des choix. Contrôler ce que le joueur voit.
+     function size(){
+       const top=$("panel").getBoundingClientRect().top;
+       const points=[];
+       for(let n=0;n<24;n++){
+         const theta=n*Math.PI/12;
+         const point=actors[2].localToWorld(new V(.4*Math.cos(theta),.65+.4*Math.sin(theta),.16)).project(cam);
+         const y=(1-point.y)*innerHeight/2;
+         check(Math.abs(point.x)<1&&y>0&&y<top&&Math.abs(point.z)<1,"élastique masqué "+[y,top]);
+         points.push(y);
+       }
+       return Math.max(...points)-Math.min(...points);
+     }
+     const initial=size();
+     $("panel").querySelectorAll("button")[1].click();draw(.03);
+     check(size()>initial*1.3,"agrandissement du fil");
+     const render=r.render;
+     r.render=()=>{scene.updateMatrixWorld();cam.updateMatrixWorld()};
+     for(let n=0;n<8;n++){
+       const yaw=n*Math.PI/4;
+       P.set(x+.8*Math.sin(yaw),ground(x,z),z+.8*Math.cos(yaw));
+       draw(.03);check(size()>initial*1.3,"approche du fil "+n);
+     }
+     r.render=render;
+   }else{
+     const target=actors[stage].position.clone();target.y+=.28;
+     check(Math.abs(cam.position.distanceTo(target)-3.5)<.01,"inspection "+stage);
+   }
    check(hero.visible && shadow.visible,"restauration après inspection");
-   play();
+   play();draw(.03);
+   check(!cam.view?.enabled && !comparingThread,"fin du gros plan "+stage);
  }
  s.step=0;P.copy(snapshot);hud();
  for(const power of [0,2]){

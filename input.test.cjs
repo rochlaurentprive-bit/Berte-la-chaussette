@@ -251,6 +251,22 @@ window.checkInputs=()=>{
  if(JSON.parse(afterBook).pos[2]!==16)throw Error("Position avant carnet");
  tripMap();menuBack();
  if(entries.get("berteSave")!==afterBook)throw Error("Sauvegarde réécrite dans le carnet");
+ // Le point de contrôle doit réparer un réglage refusé, puis cesser de
+ // réécrire le volume à chaque sauvegarde de position.
+ play();
+ const write=storage.setItem;
+ storage.setItem=(k,v)=>{if(k==="berteOptions")throw Error("Quota");write(k,v)};
+ options();
+ $("theme").value=27;$("theme").oninput();
+ if(saveStatus.settings||!$("settingsNotice").textContent.includes("non enregistrés"))throw Error("Quota silencieux");
+ play();saveCheckpoint();
+ if(saveStatus.settings||!saveStatus.progress)throw Error("État de sauvegarde partielle");
+ storage.setItem=write;
+ saveCheckpoint();
+ if(!saveStatus.settings||readOptions(storage).theme!==27)throw Error("Réglage perdu après quota");
+ entries.set("berteOptions",JSON.stringify({theme:64}));
+ P.z=17;saveCheckpoint();
+ if(readOptions(storage).theme!==64||loadGame(storage).pos[2]!==17)throw Error("Ancien volume rétabli");
  return true;
 
 }`,

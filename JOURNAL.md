@@ -689,3 +689,7 @@ Micheline peut comparer le fil ou poursuivre directement l’enquête. Trois mai
 ## 28 décembre · Écoute de proximité
 
 Au gros plan, le bruit de Bernadette descend à 32 % du niveau de dialogue et ses aigus s’atténuent de 14 dB. Sur le câble, le filtre suit la hauteur jusqu’à −8 dB. La musique et la narration restent hors du filtre. Neuf pistes locales décodées, retour du niveau normal contrôlé dans Web Audio. Tests hors ligne du fil et du câble, migration de la page 1.0, sept suites Node et compilation DEX API 35 réussis. Pas de mesure sur appareil physique.
+
+## 28 décembre · Contrôles de régression
+
+L’ancien contrôle de distance fixe échouait avec le cadrage adaptatif. Le test vérifie désormais le contour de l’élastique au-dessus du texte, son agrandissement depuis huit directions et la sortie du gros plan. Vérification supplémentaire du volume après refus temporaire d’écriture, nouvel essai puis modification externe. Animation, commandes, affichage et sept suites Node réussis.
