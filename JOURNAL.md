@@ -455,3 +455,7 @@ Poteaux décalés, cercles et chevrons au sol, destination visible avant le dép
 ## 28 décembre · Bilan de la reprise de 19 h UTC
 
 Les 35 scripts de vérification ont réussi sur plusieurs états successifs du projet, avec relance après correction du test de collection. Les derniers changements ont fait l’objet de tests ciblés, dont la traversée hors ligne. Reproduction à l’octet près de la page Android testée. Le parcours de Timi, les deux reprises du Kraken et le cadeau de Tahiti sont vérifiés en simulation. Pas de test sur téléphone physique. APK 1.0 inchangé.
+
+## 28 décembre · Détour avant embarquement
+
+La sélection et l’annulation sur le plan sont enregistrées immédiatement. La reprise vérifie l’étape, la cible et le câble avant de rétablir le fil. Un changement d’objectif ou l’embarquement clôt le détour. Tests de progression et stockage réussis, deux trajets avec rechargement avant le départ et douze traversées simulées.

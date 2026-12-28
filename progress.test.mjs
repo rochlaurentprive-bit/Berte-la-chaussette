@@ -153,3 +153,28 @@ for (const change of [
   { ride: { id: 2, t: "1" } },
 ])
   assert.equal(read({ ...cable, ...change }).ride, undefined);
+
+const via = {
+  step: 1,
+  pos: [0, 0.05, 20],
+  detour: { id: 0, step: 1, x: -14, z: -13 },
+};
+assert.deepEqual(read(via).detour, via.detour);
+for (const change of [
+  { id: -1 },
+  { id: 4 },
+  { id: "0" },
+  { x: 29 },
+  { z: null },
+  { step: 2 },
+])
+  assert.equal(
+    read({ ...via, detour: { ...via.detour, ...change } }).detour,
+    undefined,
+  );
+for (const step of [9, 10])
+  assert.equal(
+    read({ ...via, step, detour: { ...via.detour, step } }).detour,
+    undefined,
+  );
+assert.equal(read({ ...via, pos: null }).detour, undefined);

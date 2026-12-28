@@ -105,7 +105,12 @@ window.checkTwins=()=>{
    s.step=step;s.pos=pos;delete s.view;place();play();hud();
    tripMap();choose("Tyrolienne");
    check(shortcut?.rail===rails[index],"Mauvais câble "+step);
+   const resume=()=>{s=loadGame(storage,loadReport);place();start();hud()};
+   resume();
+   check(shortcut?.rail===rails[index]&&guideTarget()===shortcut.via,"Détour perdu à la reprise");
    tripMap();choose("Me guider");
+   resume();
+   check(!s.detour&&!shortcut,"Détour annulé réapparu");
    check(guideTarget()===missions[step],"Annulation du détour");
    tripMap();choose("Tyrolienne");
    cameraTurn=null;angle=0;
@@ -123,6 +128,7 @@ window.checkTwins=()=>{
      time+=1/30;move(1/30);
    }
    axis=[0,0];
+   check(!s.detour,"Détour après arrivée");
    check(boarded && !shortcut && focus==="main" && s.step===step,"Trajet incomplet "+step+" "+P.toArray());
    check(!cableOption(objective(),2),"Câble proposé à destination");
  }

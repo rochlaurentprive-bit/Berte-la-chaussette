@@ -71,6 +71,17 @@ let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
 function save() {
+  if (
+    s.detour &&
+    (s.detour.step !== s.step ||
+      s.ride ||
+      s.fight ||
+      s.spin ||
+      (shortcut && shortcut.target !== objective()))
+  ) {
+    delete s.detour;
+    shortcut = null;
+  }
   saveStatus = storeGame(storage, s, cfg, loadReport);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
@@ -2017,6 +2028,7 @@ function resize() {
 window.onresize = resize;
 function place() {
   optionalTarget = null;
+  shortcut = null;
   combatView = 0;
   combatOffset.set(0, 0, 0);
   riding = null;
@@ -2046,6 +2058,20 @@ function place() {
   if (buddy.visible) positionTwin();
   vy = flight?.vy ?? 0;
   jumps = flight?.jumps ?? 0;
+  if (s.detour) {
+    const { id, x, z, step } = s.detour;
+    const target = objective();
+    if (
+      !relocated &&
+      world.visible &&
+      step === s.step &&
+      target?.[0] === x &&
+      target?.[1] === z &&
+      rails[id]
+    )
+      shortcut = railGuide(rails[id], target);
+    else delete s.detour;
+  }
   health = 5;
   costume();
   stageBoss = null;
@@ -3530,10 +3556,29 @@ function endDuel(outcome) {
 }
 // Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
 let shortcut = null;
+function railGuide(rail, target) {
+  return {
+    rail,
+    target,
+    via: [rail.x, rail.z, "Rejoins la tyrolienne", "Tyrolienne"],
+  };
+}
+function chooseRoute(option) {
+  shortcut = option;
+  if (option) {
+    const [x, z] = option.target;
+    s.detour = { id: rails.indexOf(option.rail), step: s.step, x, z };
+  } else delete s.detour;
+  saveCheckpoint();
+  play();
+  centerCamera();
+}
 function guideTarget() {
   const target = objective();
-  if (shortcut && (target !== shortcut.target || !world.visible))
+  if (shortcut && (target !== shortcut.target || !world.visible)) {
     shortcut = null;
+    delete s.detour;
+  }
   return shortcut?.via ?? target;
 }
 function cableOption(target, length) {
@@ -3558,11 +3603,7 @@ function cableOption(target, length) {
     const total = pathLength(before) + cost + pathLength(after, arrival);
     if (total >= best) continue;
     best = total;
-    option = {
-      rail,
-      target,
-      via: [rail.x, rail.z, "Rejoins la tyrolienne", "Tyrolienne"],
-    };
+    option = railGuide(rail, target);
   }
   return option;
 }
@@ -3599,30 +3640,8 @@ function tripMap() {
       "</small></div>",
     [
       ["Retour", book],
-      ...(target
-        ? [
-            [
-              "Me guider",
-              () => {
-                shortcut = null;
-                play();
-                centerCamera();
-              },
-            ],
-          ]
-        : []),
-      ...(option
-        ? [
-            [
-              "Tyrolienne",
-              () => {
-                shortcut = option;
-                play();
-                centerCamera();
-              },
-            ],
-          ]
-        : []),
+      ...(target ? [["Me guider", () => chooseRoute(null)]] : []),
+      ...(option ? [["Tyrolienne", () => chooseRoute(option)]] : []),
     ],
     book,
   );
@@ -5824,6 +5843,7 @@ function followTwin(dt) {
 function boardRail(rail, t = 0) {
   if (!rail || riding) return;
   shortcut = null;
+  delete s.detour;
   if (!t) saveCheckpoint();
   const heading = Math.atan2(rail.u - rail.x, rail.v - rail.z);
   const relative = Math.atan2(

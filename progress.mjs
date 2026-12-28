@@ -1,4 +1,4 @@
-import { validRide } from "./cables.mjs";
+import { validRide, rails } from "./cables.mjs";
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
@@ -110,5 +110,17 @@ export function restoreProgress(raw) {
     if (data.ride.manual === true) state.ride.manual = true;
     delete state.flight;
   }
+  const route = data.detour;
+  if (
+    state.pos &&
+    !state.ride &&
+    !state.spin &&
+    !state.fight &&
+    ![9, 10].includes(step) &&
+    route?.step === step &&
+    bounded(route.id, rails.length - 1) &&
+    [route.x, route.z].every((n) => Number.isFinite(n) && Math.abs(n) <= 28)
+  )
+    state.detour = { id: route.id, step, x: route.x, z: route.z };
   return state;
 }
