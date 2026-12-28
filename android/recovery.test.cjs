@@ -88,6 +88,32 @@ const fs = require("node:fs");
     await page.getByText("Réessayer la sauvegarde", { exact: true }).tap();
     assert.equal(await page.locator("[role=alert]").count(), 0);
     assert.equal(await page.evaluate(() => localStorage.berteSave), primary);
+    // Simuler le stockage qui ignore la suppression de la seconde copie.
+    await page.evaluate(() => {
+      const remove = Storage.prototype.removeItem;
+      window.enableErase = () => (Storage.prototype.removeItem = remove);
+      Storage.prototype.removeItem = function (k) {
+        if (k !== "berteBackup") return remove.call(this, k);
+      };
+    });
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    await tap("Recommencer");
+    await tap("Effacer");
+    assert.match(await page.innerText("h2"), /Effacement impossible/);
+    assert.equal(await page.evaluate(() => localStorage.berteSave), primary);
+    await tap("Retour");
+    await page.evaluate(() => enableErase());
+    await tap("Recommencer");
+    await tap("Effacer");
+    await page.getByRole("button", { name: /Jouer/ }).waitFor();
+    assert.ok(
+      await page.evaluate(
+        () =>
+          !localStorage.berteSave &&
+          !localStorage.berteBackup &&
+          !!localStorage.berteOptions,
+      ),
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Reprise Android après corruption et restauration des souvenirs validées",

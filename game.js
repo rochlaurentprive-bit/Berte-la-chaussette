@@ -57,7 +57,7 @@ import {
   readOptions,
   loadGame,
   storeGame,
-  currentSave,
+  eraseGame,
   storeOptions,
   defaults,
   assignable,
@@ -4129,10 +4129,7 @@ function pause() {
                 "Effacer",
                 () => {
                   try {
-                    if (!currentSave(storage, loadReport))
-                      return saveConflict();
-                    storage.removeItem("berteBackup");
-                    storage.removeItem("berteSave");
+                    if (!eraseGame(storage, loadReport)) return saveConflict();
                     location.reload();
                   } catch {
                     panel(

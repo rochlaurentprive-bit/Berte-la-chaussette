@@ -163,3 +163,45 @@ assert.equal(JSON.parse(entries.get("berteBackup")).pendingGift, "chemise");
 assert.equal(storeGame(temporary, { step: 11 }, cfg, report).progress, false);
 entries.set("berteSave", '{"step":12}');
 assert.equal(storeGame(storage, island, cfg, report).conflict, true);
+
+// Une suppression refusée ou ignorée conserve la dernière partie jouable.
+import { eraseGame } from "./storage.mjs";
+assert.equal(storeOptions(silent, { ...cfg, theme: 37 }), false);
+for (const primary of ['{"step":8}', "!"]) {
+  const valid = primary !== "!";
+  const keep = valid ? "berteSave" : "berteBackup";
+  for (const failure of ["ignore", "throw"]) {
+    entries.set("berteSave", primary);
+    entries.set("berteBackup", '{"step":7}');
+    loadGame(storage, report);
+    const flaky = {
+      ...storage,
+      removeItem(key) {
+        if (key !== keep) entries.delete(key);
+        else if (failure === "throw") throw Error("indisponible");
+      },
+    };
+    assert.throws(() => eraseGame(flaky, report));
+    assert.equal(loadGame(storage).step, valid ? 8 : 7);
+    assert.equal(
+      eraseGame({ ...storage, removeItem: (k) => entries.delete(k) }, report),
+      true,
+    );
+    assert.equal(entries.has("berteSave") || entries.has("berteBackup"), false);
+    assert.ok(entries.has("berteOptions"));
+  }
+}
+loadGame(storage, report);
+entries.set("berteSave", '{"step":11}');
+assert.equal(
+  eraseGame(
+    {
+      ...storage,
+      removeItem() {
+        assert.fail();
+      },
+    },
+    report,
+  ),
+  false,
+);

@@ -487,3 +487,7 @@ Android 11 et suivants utilisent WindowInsetsController. Les gestes de bord rév
 ## 28 décembre · Bilan de 19 h 15 UTC
 
 La page extraite de l’APK 1.0 a créé une partie que la page Android de développement a relue puis enregistrée avec copie de secours. Ce contrôle rejoint la suite de vérification. La reconstruction du HTML est identique à l’octet près. Tests ciblés au fil des commits, dont récupération après corruption, pause, déconnexion, 80 dispositions tactiles, entretien d’ouverture et cadeau de Tahiti. APK 1.0 inchangé. Pas d’installation sur téléphone ni de nouvelle version publiée.
+
+## 28 décembre · Échecs silencieux du stockage
+
+L’effacement vérifie chaque suppression et conserve la copie lisible pour la fin. Une suppression ignorée laisse la partie disponible et permet un nouvel essai. Les réglages sont relus après écriture. Tests unitaires et page Android simulée avec corruption, quota, refus d’effacement, nouvel essai et conservation des réglages réussis.

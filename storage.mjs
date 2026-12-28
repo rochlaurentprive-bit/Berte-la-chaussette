@@ -156,11 +156,32 @@ export function storeGame(storage, state, options, report) {
   return { progress, settings: storeOptions(storage, options) };
 }
 
+// Effacer la copie lisible en dernier, même après une récupération partielle.
+// Le rapport suit chaque suppression vérifiée pour permettre un nouvel essai.
+export function eraseGame(storage, report) {
+  if (!currentSave(storage, report)) return false;
+  const keys = validSave(report.primary)
+    ? ["berteBackup", "berteSave"]
+    : ["berteSave", "berteBackup"];
+  for (const key of keys) {
+    if (!currentSave(storage, report)) return false;
+    storage.removeItem(key);
+    if (storage.getItem(key) != null)
+      throw new Error("Effacement non confirmé");
+    if (key === "berteSave") report.primary = null;
+    else report.backup = null;
+  }
+  delete report.pendingBackup;
+  return currentSave(storage, report);
+}
+
 export function storeOptions(storage, options) {
   try {
     const serialized = JSON.stringify(options);
-    if (storage.getItem("berteOptions") !== serialized)
+    if (storage.getItem("berteOptions") !== serialized) {
       storage.setItem("berteOptions", serialized);
+      return storage.getItem("berteOptions") === serialized;
+    }
     return true;
   } catch {
     return false;
