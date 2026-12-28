@@ -649,3 +649,7 @@ Une rotation de la caméra suivie d’une fermeture pendant l’embarquement pou
 ## 28 décembre · Recentrage en vol
 
 R3, C ou un toucher sur le pourcentage ramènent progressivement la vue vers l’arrivée. À deux, le cadrage de trois quarts sépare les visages. Chevauchement corrigé à 360 pixels. Tests réussis pour 150 configurations, le trajet tactile aller-retour avec veille et reprise, les quatre directions, la caméra en solo et les commandes mixtes.
+
+## 28 décembre · Poulies des jumelles
+
+Deux roues à rayons tournent selon la longueur courbe parcourue. La rotation reste identique au rechargement. Une pile de serviettes de Tahiti décalait le câble dans la maison de 48 cm à une extrémité. Les deux décors sont maintenant isolés à la construction. Vérification des 26 points de câble, de 12 traversées et du rendu mobile. Capture en vol à 940 × 505 avec 70 appels de rendu.

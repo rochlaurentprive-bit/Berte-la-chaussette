@@ -1995,6 +1995,9 @@ function init() {
   sun.shadow.normalBias = 0.035;
   sun.shadow.bias = -0.00045;
   scenery();
+  // Les serviettes de Tahiti sont déjà construites. Leur hauteur ne doit
+  // pas déplacer les mâts et câbles de la maison avant le premier place().
+  ocean.visible = false;
   extras();
   [0, 1, 2, 6, 7, 8, 9, 10, 11].forEach(npc);
   monster(-18, 16, "Kraken de mousse", 0x9075df, 0);
@@ -6441,7 +6444,22 @@ requestAnimationFrame(frame);
 import { cables, rails, boardingEnd } from "./cables.mjs";
 let riding = null,
   buddy;
-const cableHeight = 2.38;
+const cableHeight = 2.38,
+  wheelRadius = 0.23,
+  cableRadius = 0.055;
+// La distance parcourue le long du câble tient compte de sa courbure.
+// Cet échantillonnage unique évite de cumuler une erreur à chaque image.
+function cableDistances(rail) {
+  const distances = new Float32Array(65);
+  const run = Math.hypot(rail.u - rail.x, rail.v - rail.z) / 64;
+  let prev = railHeight(rail, 0);
+  for (let i = 1; i <= 64; i++) {
+    const y = railHeight(rail, i / 64);
+    distances[i] = distances[i - 1] + Math.hypot(run, y - prev);
+    prev = y;
+  }
+  return distances;
+}
 let trolley, twinTrolley;
 function createTrolley(scale) {
   const rig = group(world);
@@ -6461,15 +6479,32 @@ function createTrolley(scale) {
       0.057,
     );
   }
-  ring(rig, ink, 0, cableHeight, 0, 0.2, 0.077);
-  ring(rig, gold, 0, cableHeight, 0, 0.158, 0.04);
-  ball(rig, 0xff725d, 0, 2.16, 0.01, 0.125);
+  const paint = scale === 1 ? 0xea476f : 0x148e94;
+  for (const side of [-1, 1]) {
+    box(rig, paint, side * 0.132, 2.405, 0, 0.05, 0.61, 0.115, 0.023);
+    ball(rig, gold, side * 0.153, 2.665, 0, 0.04, 0.074, 0.074);
+  }
+  ball(rig, paint, 0, 2.16, 0, 0.166, 0.115, 0.09);
+  batch(rig);
+  const wheel = group(rig, 0, cableHeight + wheelRadius + cableRadius, 0);
+  ring(wheel, ink, 0, 0, 0, wheelRadius - 0.047, 0.047).rotation.y = pi / 2;
+  ring(wheel, gold, 0, 0, 0, 0.153, 0.022).rotation.y = pi / 2;
+  for (let i = 0; i < 3; i++)
+    box(wheel, cream, 0, 0, 0, 0.053, 0.32, 0.034, 0.012).rotation.x =
+      (i * pi) / 3;
+  ball(wheel, paint, 0, 0, 0, 0.13, 0.08, 0.08);
+  rig.userData.wheel = batch(wheel);
   rig.visible = false;
-  return batch(rig);
+  return rig;
 }
-function mountTrolley(trolley, rider) {
+function mountTrolley(trolley, rider, t) {
   trolley.position.copy(rider.position);
   trolley.rotation.y = rider.rotation.y;
+  const travel = t * 64,
+    i = Math.min(63, Math.floor(travel));
+  const lengths = riding.distances;
+  const distance = T.MathUtils.lerp(lengths[i], lengths[i + 1], travel - i);
+  trolley.userData.wheel.rotation.x = distance / wheelRadius;
   trolley.visible = true;
 }
 function extras() {
@@ -6486,7 +6521,7 @@ function extras() {
         z + (v - z) * t,
       ];
     });
-    cord(decor, 0x904039, points, 0.055);
+    cord(decor, 0x904039, points, cableRadius);
     for (let [a, b] of [
       [x, z],
       [u, v],
@@ -6495,9 +6530,9 @@ function extras() {
       const dock = group(decor, a, ground(a, b), b);
       dock.rotation.y =
         Math.atan2(u - x, v - z) + (a === x && b === z ? 0 : pi);
-      box(dock, wood, -1.33, 1.3, 0, 0.18, 2.6, 0.18);
-      box(dock, teal, -0.66, 2.58, 0, 1.62, 0.16, 0.23);
-      ball(dock, gold, -1.33, 2.73, 0, 0.18);
+      box(dock, wood, -1.33, 1.56, 0, 0.18, 3.12, 0.18);
+      box(dock, teal, -0.66, 3.09, 0, 1.62, 0.16, 0.23);
+      ball(dock, gold, -1.33, 3.24, 0, 0.18);
       ring(dock, gold, 0, 0.012, 0, 1.08, 0.04).rotation.x = pi / 2;
       for (const sign of [-1, 1]) {
         box(
@@ -6681,6 +6716,7 @@ function boardRail(rail, t = 0) {
   );
   riding = {
     ...rail,
+    distances: cableDistances(rail),
     arc: (relative < 0 ? -1 : 1) * 1.25 - relative,
     manual: false,
     id: rails.indexOf(rail),
@@ -6720,11 +6756,12 @@ function travel(dt) {
     hero.position.copy(P);
     hero.rotation.y = Math.atan2(a.u - a.x, a.v - a.z);
     shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
-    mountTrolley(trolley, hero);
+    mountTrolley(trolley, hero, a.t);
     if (buddy.visible) {
-      railPoint(buddy.position, a, a.twin, Math.max(0, a.t - 0.07));
+      const twinT = Math.max(0, a.t - 0.07);
+      railPoint(buddy.position, a, a.twin, twinT);
       buddy.rotation.y = hero.rotation.y;
-      mountTrolley(twinTrolley, buddy);
+      mountTrolley(twinTrolley, buddy, twinT);
     }
     if (a.t >= 1) {
       riding = null;

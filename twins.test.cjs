@@ -22,9 +22,20 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 window.checkTwins=()=>{
+ const geometry=[],originalCord=cord;
+ cord=(parent,color,points,radius)=>{
+    if(color===0x904039)geometry.push(points);
+    return originalCord(parent,color,points,radius);
+ };
  const entries=new Map();storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};loadGame(storage,loadReport);window.sounds={};init();play();
  s={step:12,won:[0,1,2,3,4],coins:[],side:false};
  const check=(ok,message)=>{if(!ok)throw Error(message)};
+ cord=originalCord;
+ check(geometry.length===2,"deux câbles");
+ geometry.forEach((points,i)=>points.forEach(([x,y,z],k)=>{
+   const expected=railHeight(cables[i],k/(points.length-1))+cableHeight;
+   check(Math.abs(y-expected)<1e-6,"écart câble et chariot "+[i,x,z,y-expected]);
+ }));
  let crossings=0,rides=0,starts=0;
  const witnesses=[[0,0],timi.at,...neighbours.map(({mission,at})=>at??missions[mission])];
  for(const [x,z] of witnesses){
@@ -100,9 +111,15 @@ window.checkTwins=()=>{
          check(mode==="menu"&&s.pos.every((n,i)=>n===saved[i]),"Reprise en plein vol");
          check(s.ride?.id===rails.indexOf(rail)&&s.ride.t===riding.t,"Sens du câble");
          const point=P.clone(),fraction=riding.t;
+         const wheel=trolley.userData.wheel, second=twinTrolley.userData.wheel;
+         const turns=wheel.rotation.x;
+         check(turns>second.rotation.x && second.rotation.x>0,"rotation des poulies");
+         check(Math.abs(turns*wheelRadius-riding.t*Math.hypot(rail.u-rail.x,rail.v-rail.z))>.1,"courbure du câble");
+         check(wheel.children.length===1&&second.children.length===1,"lots des poulies");
          s=loadGame(storage,loadReport);place();start();
          check(mode==="play" && riding?.t===fraction && P.distanceTo(point)<.001,"Reprise sur le câble");
          check(trolley.visible && twinTrolley.visible,"Chariots à la reprise");
+         check(wheel.rotation.x===turns,"poulie à la reprise");
        }
      }
      check(!s.ride && !trolley.visible && !twinTrolley.visible && !$("book").hidden && !$("mobile").hidden,"Fin du trajet");
