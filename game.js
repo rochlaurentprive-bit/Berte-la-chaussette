@@ -159,6 +159,7 @@ function mix() {
     combat: !!stageBoss,
     spin: !!drum,
     talk: mode === "talk",
+    menu: mode === "menu",
     hidden: document.hidden,
     settings: cfg,
   });

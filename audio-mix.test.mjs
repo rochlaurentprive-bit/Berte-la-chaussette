@@ -15,6 +15,12 @@ assert.ok(mix({ step: 10 }).targets.wave > 0);
 assert.ok(mix({ step: 11 }).targets.island > 0);
 assert.ok(mix({ step: 12 }).targets.theme > 0);
 assert.ok(mix({ talk: true }).targets.theme < mix().targets.theme);
+for (const scene of [{}, { combat: true }, { spin: true }, { step: 9 }]) {
+  const normal = mix(scene).targets;
+  const menu = mix({ ...scene, menu: true }).targets;
+  for (const track of Object.keys(normal))
+    assert.ok(Math.abs(menu[track] - normal[track] * 0.65) < 1e-8);
+}
 assert.ok(mix({ spin: true }).targets.battle > 0);
 assert.equal(mix({ spin: true }).washPan, 0);
 assert.ok(mix({ spin: true }).wet > mix().wet);

@@ -6,13 +6,14 @@ export function levels({
   combat,
   spin,
   talk,
+  menu,
   hidden,
   settings,
 }) {
   const beach = step === 9 || step === 10;
   const action = combat || spin;
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
-  const gain = hidden ? 0 : talk ? 0.46 : 1;
+  const gain = hidden ? 0 : talk ? 0.46 : menu ? 0.65 : 1;
   const volume = settings.ambient * gain;
   const x = -18 - (position?.x ?? 0),
     z = -3.3 - (position?.z ?? 0);
