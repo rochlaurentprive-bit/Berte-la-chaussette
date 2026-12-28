@@ -385,3 +385,9 @@ Parcours des 12 étapes au stick simulé, sauvegarde et restauration testés. Te
 ## 28 décembre · Changement de manette
 
 Si le premier stick reste incliné lors du passage au tactile, la première commande d’une seconde manette est maintenant acceptée. Tests réussis avec deux identifiants Android simulés, déconnexion sélective et ouverture immédiate du carnet.
+
+## 28 décembre · Contrôle de la reprise de 18 h 30 UTC
+
+Suite npm complète réussie sur la copie correspondant à 1fb8dd9 (32 scripts de test et deux étapes de construction). Pour les ajouts suivants, contrôles ciblés du parcours, de la caméra, des entrées, de Timi et des données. La page issue de l’APK 1.0 a produit une sauvegarde relue par la page de développement dans Chromium. Captures de Timi et Bernadette contrôlées au format 533 × 300.
+
+Empreinte de l’APK 1.0 inchangée. Pas de construction signée. Les essais en WebView sur appareil et avec manette physique restent à faire.
