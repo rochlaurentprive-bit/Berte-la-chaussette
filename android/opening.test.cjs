@@ -101,10 +101,25 @@ const { chromium } = require("playwright"),
     }
     await tap("Et hier soir ?");
     assert.match(await page.innerText("#panel"), /Timi/);
+    async function resume(part, text) {
+      const saved = await state();
+      assert.equal(JSON.parse(saved).intro, part);
+      await page.reload();
+      assert.match(await page.innerText("#start"), /Flash info/);
+      await page.tap("#start");
+      assert.match(await page.innerText("#panel"), text);
+      assert.equal(await state(), saved);
+    }
+    await resume("evening", /Timi/);
+    await tap("Et Timi ?");
+    await resume("timi", /trois ans/);
     await key(0);
-    assert.match(await page.innerText("#panel"), /José/);
+    await resume("reply", /José/);
     await tap("Mener l’enquête");
     await page.locator("#hud").waitFor({ state: "visible" });
+    const initial = JSON.parse(await state());
+    assert.equal(initial.intro, undefined);
+    assert.deepEqual(initial.pos, [0, 0.05, 20]);
     await page.evaluate(() => {
       berteSleep();
       localStorage.berteSave = JSON.stringify({

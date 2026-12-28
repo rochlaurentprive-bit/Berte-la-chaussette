@@ -299,3 +299,9 @@ for (const id of [0, 1, 2]) {
     );
   }
 }
+for (const intro of ["evening", "timi", "reply"]) {
+  assert.equal(read({ step: 0, intro }).intro, intro);
+  assert.equal(read({ step: 0, intro, pos: [1, 0, 3] }).intro, undefined);
+  assert.equal(read({ step: 1, intro }).intro, undefined);
+}
+assert.equal(read({ step: 0, intro: "other" }).intro, undefined);

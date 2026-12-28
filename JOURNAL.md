@@ -837,3 +837,7 @@ Le bouclier peut renvoyer les deux peluches au croisement des boucles. Leur reto
 ## 28 décembre · Le placard royal
 
 Douze piles de serviettes et six tiroirs à poignées garnissent les deux étagères. Le rangement reste dans le volume de collision initial et disparaît avec le meuble devant la caméra. Les coutures plates économisent 7 620 triangles sur le premier essai. Vue de référence à 94 appels et 321 792 triangles, lagon à 48 et 152 182. Rendu, caméra et limites de géométrie validés. Les parcours des quatre gardiens optionnels et la reprise du Kraken ont réussi sur la page précédente.
+
+## 28 décembre · Le flash de 6 h 30
+
+Après « Et hier soir ? », une question facultative revient sur Timi, trois ans avant la disparition. Les réponses de Micheline sont enregistrées avant affichage et l’accueil indique le flash en cours. Trois rechargements hors ligne ont retrouvé la bonne réplique. Le premier départ enregistre la position, la relecture dans le carnet laisse la partie intacte. Sept suites Node et parcours à quatre fréquences validés.

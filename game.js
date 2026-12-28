@@ -2461,6 +2461,7 @@ window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
 function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
+  if (s.intro) return "Flash info · 6 h 30";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
   if (s.ride) return "Sur le fil";
@@ -2646,7 +2647,7 @@ function start() {
   }
   if (s.step === 9 && s.pendingGift) return previewGift();
   if (s.step || s.pos) return play();
-  opening(play);
+  opening();
 }
 function resumeEncounter(f) {
   const {
@@ -2712,7 +2713,19 @@ function resumeEncounter(f) {
 }
 let morning = null,
   interviewing = false;
-function opening(done) {
+function opening(reviewDone = null) {
+  // Le carnet peut rejouer le reportage sans modifier la partie.
+  function mark(part) {
+    if (reviewDone || s.intro === part) return;
+    s.intro = part;
+    save();
+  }
+  function done() {
+    if (reviewDone) return reviewDone();
+    delete s.intro;
+    saveCheckpoint();
+    play();
+  }
   function question() {
     panel(
       "Téléplacard • 06 h 30",
@@ -2727,14 +2740,27 @@ function opening(done) {
     frameInterview(false);
   }
   function evening() {
+    mark("evening");
+    panel(
+      "Micheline",
+      "<p>Hier soir, la maman de Timéo nous a mises dans la machine. Depuis que Timi le tee-shirt a rétréci, on se méfie du programme coton !</p>",
+      [["Suite  ›", reply], ["Et Timi ?", timiStory]],
+      reply,
+      "talk",
+    );
+    frameInterview(true);
+  }
+  function timiStory() {
+    mark("timi");
     say(
       "Micheline",
-      "Hier soir, la maman de Timéo nous a mises dans la machine. Depuis que Timi le tee-shirt a rétréci, on se méfie du programme coton !",
+      "Il y a trois ans, Monsieur le Bac à linge ! Timi est entré avec nous. À la sortie, on a dû le chercher dans la manche du pyjama de Timéo.",
       reply,
     );
     frameInterview(true);
   }
   function reply() {
+    mark("reply");
     say(
       "Micheline",
       "Si je ne retrouve pas ma jumelle, je vais devoir faire la paire avec José, la chaussette à imprimé mouche ! Ou finir à la poubelle…",
@@ -2742,6 +2768,11 @@ function opening(done) {
       s.step ? "Retour aux indices" : "Mener l’enquête",
     );
     frameInterview(true);
+  }
+  if (!reviewDone) {
+    if (s.intro === "evening") return evening();
+    if (s.intro === "timi") return timiStory();
+    if (s.intro === "reply") return reply();
   }
   question();
 }
