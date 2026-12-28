@@ -2477,15 +2477,23 @@ function start() {
         [
           recovered ? "Reprendre la copie" : "Commencer quand même",
           () => {
-            // Une panne de lecture au lancement peut déjà être terminée.
-            if (!recovered) {
-              const retry = {};
-              const restored = loadGame(storage, retry);
-              if (retry.source === "primary" || retry.source === "backup") {
-                s = restored;
-                loadReport = retry;
-                return start();
-              }
+            // Entre l’alerte et la confirmation, la partie principale peut
+            // redevenir lisible ou une autre fenêtre peut remplacer la copie.
+            const retry = {};
+            const restored = loadGame(storage, retry);
+            if (retry.source === "primary" || retry.source === "backup") {
+              const sameCopy = recovered && retry.source === "backup" &&
+                retry.backup === loadReport.backup;
+              s = restored;
+              loadReport = retry;
+              if (!sameCopy) return start();
+            } else if (recovered && retry.source === "empty") {
+              return panel(
+                "Copie effacée",
+                "<p>La partie a été effacée depuis cette alerte. Recharge le jeu pour actualiser l’accueil.</p>",
+                [["Recharger", () => location.reload()]],
+                back,
+              );
             }
             loadReport.source = "accepted";
             start();

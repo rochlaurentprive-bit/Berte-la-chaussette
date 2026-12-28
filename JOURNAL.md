@@ -753,3 +753,7 @@ La caméra et l’éclairage réutilisent leurs vecteurs et couleurs. Les 42 bul
 ## 28 décembre · Conflit pendant un nouvel essai
 
 Un test reproduit un score local de 9/12 en attente puis un 12/12 enregistré ailleurs. Le nouvel essai conserve le 12/12, avertit et retire le bouton d’écriture. Les cinq revanches, la collecte des 24 boutons, les quatre gardiens facultatifs avec rechargement et la sortie d’une revanche interrompue passent dans Chromium.
+
+## 28 décembre · Vérification à la reprise
+
+Au clic sur « Reprendre la copie », le jeu relit les deux emplacements. Une principale redevenue accessible est prioritaire. Un changement de copie entraîne une nouvelle confirmation et un effacement est signalé. Scénarios de lecture temporairement impossible, remplacement et suppression entre deux écrans, quota et conservation des souvenirs validés sur la page Android dans Chromium.

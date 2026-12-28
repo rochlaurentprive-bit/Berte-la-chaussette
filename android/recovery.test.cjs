@@ -51,6 +51,10 @@ const fs = require("node:fs");
     await page.addInitScript(() => {
       const get = Storage.prototype.getItem;
       Storage.prototype.getItem = function (key) {
+        if (key === "berteSave" && this.failPrimary === "yes") {
+          delete this.failPrimary;
+          throw Error("Stockage en cours de démarrage");
+        }
         if (key === "berteBackup" && this.failOnce === "yes") {
           delete this.failOnce;
           throw Error("Lecture indisponible");
@@ -136,6 +140,34 @@ const fs = require("node:fs");
           !!localStorage.berteOptions,
       ),
     );
+    // Une copie affichée n’est plus forcément celle qui existe au clic.
+    await page.evaluate(() => {
+      localStorage.berteBackup = JSON.stringify({ step: 1, coins: [0] });
+    });
+    await page.reload();
+    await page.tap("#start");
+    await page.evaluate(() => {
+      localStorage.berteBackup = JSON.stringify({ step: 3, coins: [0, 1, 2] });
+    });
+    await tap("Reprendre la copie");
+    assert.match(await page.innerText("#panel"), /3 boutons/);
+    await page.evaluate(() => localStorage.removeItem("berteBackup"));
+    await tap("Reprendre la copie");
+    assert.match(await page.innerText("h2"), /effacée/);
+    assert.equal(await page.evaluate(() => localStorage.getItem("berteSave")), null);
+    // Une panne passagère de la principale ne doit pas ramener à l’étape 1.
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({ step: 12, gift: "chemise" });
+      localStorage.berteBackup = JSON.stringify({ step: 1 });
+      localStorage.failPrimary = "yes";
+    });
+    await page.reload();
+    await page.tap("#start");
+    await tap("Reprendre la copie");
+    await page.tap("#pause");
+    assert.match(await page.innerText("h2"), /Pause/);
+    assert.equal(await page.locator("[role=alert]").count(), 0);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.berteSave).gift), "chemise");
     assert.deepEqual(errors, []);
     console.log(
       "Reprise Android après corruption et restauration des souvenirs validées",
