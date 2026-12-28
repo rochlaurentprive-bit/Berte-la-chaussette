@@ -225,3 +225,9 @@ Tests de validation des données, parcours complet et android/spin.test.cjs réu
 Le prochain anneau est annoncé par son côté et par un bouton doré au tactile. La croix déplace d’une piste par pression. Le joystick reste libre. Le test a repéré et permis de corriger un chevauchement lié au placement des boutons Android.
 
 Les douze passages ont été franchis sans choc par pressions tactiles. La croix a permis de terminer après la reprise. Les 24 configurations tactiles et le parcours au stick sont validés sous Chromium.
+
+## 28 décembre · Mise en scène de l’essorage
+
+Pistes contrastées, marquages mobiles, balises de lumière, chevrons sous les anneaux et obstacles barrés. Micheline balance les bras, les lève en sautant et réagit aux chocs. Une ombre matérialise sa position au sol.
+
+Test du saut, des articulations, du déplacement de la piste et de la reprise réussi. 23 appels de rendu au départ sous Chromium, sur une vue de 568 × 320.

@@ -4371,7 +4371,7 @@ function createSpinSet() {
   let room = new T.Scene(),
     roller = group(room, 0, 4, 0),
     obstacles = [];
-  room.background = new T.Color(0x58418f);
+  room.background = new T.Color(0xc7b3f6);
   room.fog = new T.Fog(0x9b85dd, 8, 36);
   let light = new T.DirectionalLight(0xffefd8, 2.1);
   light.position.set(-5, 9, 3);
@@ -4404,25 +4404,96 @@ function createSpinSet() {
   }
   for (let i = 0; i < 14; i++)
     ring(roller, 0xb6dfef, 0, 0, 6 - i * 3, 4.91, 0.094);
+  const glow = new T.MeshBasicMaterial({ color: 0xffedbd });
+  for (let j = 0; j < 8; j++) {
+    const a = (j * pi) / 4;
+    for (let k = 0; k < 6; k++)
+      box(
+        roller,
+        glow,
+        4.76 * Math.sin(a),
+        4.76 * Math.cos(a),
+        2 - k * 6,
+        0.16,
+        0.16,
+        1.35,
+        0.065,
+      );
+  }
   batch(roller);
-  box(room, 0x88befc, 0, -0.24, -13, 6.65, 0.43, 44);
-  for (let x of [-3, -1, 1, 3]) box(room, 0xffdbff, x, 0, -13, 0.07, 0.07, 44);
-  let body = batch(sock(room));
+  const track = group(room);
+  for (const i of [-1, 0, 1])
+    box(
+      track,
+      i === 0 ? 0x687bb5 : 0x556698,
+      i * 2,
+      -0.24,
+      -13,
+      1.99,
+      0.43,
+      44,
+    );
+  for (const x of [-3, -1, 1, 3])
+    box(track, 0xc8f6ff, x, 0, -13, 0.061, 0.061, 44);
+  for (const side of [-1, 1]) {
+    box(track, 0x2a417d, side * 3.15, -0.05, -13, 0.31, 0.44, 44);
+    box(track, glow, side * 3.14, 0.17, -13, 0.12, 0.047, 44);
+  }
+  batch(track);
+  const tread = group(room);
+  for (let k = 0; k < 30; k++)
+    for (const x of [-2.84, 2.84])
+      box(tread, 0xffdaab, x, 0.012, 7 - k * 1.5, 0.056, 0.02, 0.6, 0.01);
+  batch(tread);
+  const footprint = shadow.clone();
+  room.add(footprint);
+  let body = sock(room, hero.userData.color, true);
   body.rotation.y = pi;
   for (let i = 0; i < 12; i++) {
     let a = group(room, 0, 0, -12 - i * 10);
     let safe = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1][i];
     for (let x = -1; x <= 1; x++) {
       if (x === safe) {
-        ring(a, gold, x * 2, 1, 0, 0.49, 0.09);
+        ring(a, gold, x * 2, 1, 0, 0.59, 0.105);
+        ring(a, glow, x * 2, 1, 0.075, 0.59, 0.026);
+        for (const k of [-1, 1])
+          for (let j = 0; j < 3; j++)
+            box(
+              a,
+              glow,
+              x * 2 + 0.27 * k,
+              0.031,
+              0.65 + j * 0.6,
+              0.67,
+              0.045,
+              0.13,
+              0.018,
+            ).rotation.y = -k * 0.52;
         continue;
       }
       box(a, "#dd4581", x * 2, 0.55, 0, 1.81, 1.12, 1.2, 0.27);
       box(a, cream, x * 2, 0.59, 0, 1.83, 0.15, 1.23);
+      for (const k of [-1, 1]) {
+        box(a, 0xaa275e, x * 2 + k * 0.56, 0.56, 0.625, 0.15, 1, 0.044, 0.02);
+        box(a, cream, x * 2 + k * 0.56, 0.56, 0.658, 0.064, 0.8, 0.02, 0.01);
+      }
+      ball(a, 0x931847, x * 2, 0.59, 0.64, 0.24, 0.24, 0.05);
+      for (const k of [-1, 1])
+        box(
+          a,
+          cream,
+          x * 2,
+          0.59,
+          0.705,
+          0.31,
+          0.057,
+          0.032,
+          0.014,
+        ).rotation.z = (k * pi) / 4;
     }
     obstacles.push({ a: batch(a), safe, passed: false });
   }
-  return { room, roller, obstacles, body };
+  return { room, roller, obstacles, body, tread, footprint };
 }
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
   play();
@@ -4462,7 +4533,20 @@ function spinFrame(dt) {
   d.y = Math.max(0, d.y + vy * dt);
   if (d.y === 0) jumps = vy = 0;
   d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
-  d.body.rotation.z = steer * 0.12;
+  const stride = d.t * 12;
+  const airborne = d.y > 0;
+  const recoil = Math.max(0, (d.hitUntil ?? 0) - d.t) / 0.32;
+  d.body.rotation.z = steer * 0.12 + recoil * 0.2 * Math.sin(recoil * tau);
+  d.body.rotation.x = -0.08 + recoil * 0.33;
+  d.body.userData.arms.forEach((arm, i) => {
+    const side = i ? 1 : -1;
+    arm.rotation.z = side * (airborne ? 1.2 : 0.1);
+    arm.rotation.x = side * (airborne ? 0.13 : 0.78 * Math.sin(stride));
+  });
+  d.footprint.position.set(d.x, 0.036, 0);
+  const size = 1.74 + Math.min(d.y, 3) * 0.3;
+  d.footprint.scale.set(size, 1, size);
+  d.tread.position.z = (d.t * 7) % 1.5;
   let distance = d.t * 7;
   for (let [i, o] of d.obstacles.entries()) {
     let z = distance - 12 - i * 10;
@@ -4472,6 +4556,7 @@ function spinFrame(dt) {
       o.passed = true;
       if (Math.abs(o.safe * 2 - d.x) > 0.95 && d.y < 1.07) {
         d.miss++;
+        d.hitUntil = d.t + 0.32;
         vibrate();
         sound("swish", d.x * 0.27);
       } else sound("magic", o.safe * 0.58);

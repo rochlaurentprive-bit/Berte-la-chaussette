@@ -52,6 +52,18 @@ window.drive=(target,success,hz,method="stick")=>{
  return JSON.parse(localStorage.berteSave);
 };
 window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.checkMotion=()=>{
+ const d=drum;
+ spinFrame(1/30);
+ const start=d.tread.position.z;
+ const arm=d.body.userData.arms[0];
+ const step=arm.rotation.x;
+ const calls=r.info.render.calls;
+ act("jump");spinFrame(.04);
+ if(arm.rotation.x===step||Math.abs(arm.rotation.z)<1||start===d.tread.position.z||d.body.position.y<.2||d.footprint.position.y>.1)throw Error("Animation du saut");
+ if(calls>32)throw Error("Coût du tambour "+calls);
+ return calls;
+};
 window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacles.filter(o=>o.passed).length,miss:drum?.miss,x:drum?.x});
 `;
     const js = require("esbuild").buildSync({
@@ -84,6 +96,10 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
     await seed();
+    console.log(
+      "Appels de rendu du tambour",
+      await page.evaluate(() => checkMotion()),
+    );
     await page.evaluate(() => drive(2, false, 30));
     const halfway = await page.evaluate(() => drive(6, true, 60));
     assert.equal(halfway.spin.miss, 2);
