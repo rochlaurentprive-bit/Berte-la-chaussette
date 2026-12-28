@@ -649,7 +649,7 @@ function texture() {
 // Seules les matières opaques du jeu partagent un matériau par texture.
 // Les couleurs restent en espace linéaire, y compris sur les tissus sombres.
 const palettes = new Map();
-function batch(root) {
+function batch(root, pose = null) {
   root.updateWorldMatrix(true, true);
   const inv = root.matrixWorld.clone().invert(),
     batches = new Map();
@@ -657,6 +657,14 @@ function batch(root) {
     if (!a.isMesh) return;
     const g = a.geometry.clone();
     g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, a.matrixWorld));
+    if (pose) {
+      // La seconde pose partage les indices et les couleurs de la première.
+      const posed = g.clone();
+      const transform = pose.get(a);
+      if (transform) posed.applyMatrix4(transform);
+      g.morphAttributes.position = [posed.attributes.position];
+      g.morphAttributes.normal = [posed.attributes.normal];
+    }
     let material = a.material;
     if (
       material.isMeshStandardMaterial &&
@@ -1749,6 +1757,15 @@ function npc(i) {
 }
 // Les détails de costume restent dans le maillage du gardien, sans rendu séparé.
 function dressGuardian(a, id, c) {
+  const pose = new Map();
+  // Articuler ensemble les pièces ajoutées depuis le début du geste.
+  function hinge(start, x, y, z, rotation) {
+    const transform = new T.Matrix4()
+      .makeTranslation(x, y, z)
+      .multiply(rotation)
+      .multiply(new T.Matrix4().makeTranslation(-x, -y, -z));
+    for (const part of a.children.slice(start)) pose.set(part, transform);
+  }
   const ice = 0xaff5ff,
     coral = 0xff7158,
     brass = 0xf5b744,
@@ -1756,6 +1773,7 @@ function dressGuardian(a, id, c) {
   if (id === 0) {
     // Tentacules retroussés et ventouses de savon.
     for (const k of [-1, 1]) {
+      const arm = a.children.length;
       cord(
         a,
         c,
@@ -1774,6 +1792,7 @@ function dressGuardian(a, id, c) {
       ])
         ball(a, ice, k * x, y, 0.61, 0.1, 0.105, 0.049);
       ball(a, ice, k * 1.88, 1.38, 0.32, 0.218);
+      hinge(arm, k * 0.79, 0.45, 0, new T.Matrix4().makeRotationZ(k * 0.62));
     }
     for (const [x, y, size] of [
       [-0.45, 2.36, 0.32],
@@ -1800,6 +1819,7 @@ function dressGuardian(a, id, c) {
     }
     box(a, ink, 0, 2.42, 0, 1.06, 0.32, 0.62, 0.16);
     box(a, coral, 0, 2.62, 0.05, 0.64, 0.15, 0.44);
+    const hose = a.children.length;
     cord(
       a,
       ink,
@@ -1814,6 +1834,7 @@ function dressGuardian(a, id, c) {
     );
     box(a, 0x304566, 0.28, 0.23, 1.85, 1.82, 0.36, 0.62, 0.14);
     box(a, ice, 0.28, 0.24, 2.15, 1.44, 0.08, 0.06);
+    hinge(hose, -1, 0.89, 0.27, new T.Matrix4().makeRotationX(-0.39));
   } else if (id === 2) {
     // Motifs en yeux de paon et antennes perlées.
     for (const k of [-1, 1]) {
@@ -1828,6 +1849,7 @@ function dressGuardian(a, id, c) {
         0.055,
       );
       ball(a, gold, k * 0.98, 3.04, 0.1, 0.135);
+      const wing = a.children.length;
       for (const [x, y, w, h, tilt] of [
         [1.62, 1.86, 0.81, 1.42, 0.58],
         [1.52, 0.83, 0.61, 0.94, 1.12],
@@ -1843,6 +1865,7 @@ function dressGuardian(a, id, c) {
       ])
         ball(a, color, k * 1.99, 2.32, z, r, r, 0.06);
       ball(a, plum, k * 1.9, 0.64, -0.07, 0.19, 0.19, 0.07);
+      hinge(wing, k * 0.74, 1.38, -0.38, new T.Matrix4().makeRotationY(k * 0.97));
     }
   } else if (id === 3) {
     // Couronne, manteau doublé et fermoir en bouton.
@@ -1860,23 +1883,28 @@ function dressGuardian(a, id, c) {
       );
     ball(a, brass, 0, 0.52, 1.11, 0.28, 0.28, 0.08);
     for (const k of [-1, 1]) ball(a, ink, k * 0.094, 0.52, 1.19, 0.047);
+    const crown = a.children.length;
     ring(a, gold, 0, 2.36, 0, 0.91, 0.16).rotation.x = pi / 2;
     for (let k = -1; k <= 1; k++) {
       mesh(a, new T.ConeGeometry(0.38, 0.83, 6), gold, k * 0.54, 2.8, 0.42);
       ball(a, k === 0 ? coral : ice, k * 0.54, 3.21, 0.42, 0.13);
     }
+    hinge(crown, 0, 2.36, 0, new T.Matrix4().makeRotationY(0.65));
   } else {
     // Cornes enroulées et pattes du mouton de poussière.
     for (const k of [-1, 1]) {
       ball(a, ink, k * 0.61, 0.14, 0.32, 0.34, 0.26, 0.35);
+      const ear = a.children.length;
       ball(a, cream, k * 1.21, 1.69, 0.34, 0.41, 0.28, 0.22).rotation.z =
         k * 0.32;
+      hinge(ear, k * 0.99, 1.69, 0.34, new T.Matrix4().makeRotationZ(-k * 1.1));
       ring(a, brass, k * 1.16, 2.05, 0.52, 0.37, 0.14);
       ball(a, wood, k * 1.16, 2.05, 0.52, 0.23, 0.23, 0.12);
     }
     for (let k = -1; k <= 1; k++)
       ball(a, cream, k * 0.47, 2.38 - 0.12 * Math.abs(k), 0.51, 0.39);
   }
+  return pose;
 }
 function monster(x, z, name, c, id) {
   let a = group(world, x, 0, z);
@@ -1896,8 +1924,8 @@ function monster(x, z, name, c, id) {
       );
     }
   face(a, 1.45, 1.01, 2.55);
-  dressGuardian(a, id, c);
-  foes.push({ x, z, name, id, a: batch(a), hp: 5 + id, max: 5 + id, timer: 1 });
+  batch(a, dressGuardian(a, id, c));
+  foes.push({ x, z, name, id, a, hp: 5 + id, max: 5 + id, timer: 1 });
 }
 // Une empreinte douce au sol sans calculer de carte d’ombres sur mobile.
 function contactShadows() {
@@ -5570,6 +5598,15 @@ function fireVolley(f) {
     0.68,
   );
 }
+// La pose atteint son maximum au départ du tir, puis se relâche en 180 ms.
+function guardianPose(f, charge = 0, sinceShot = Infinity) {
+  const wings = f.id === 2;
+  const idle =
+    (wings ? 0.31 : 0.1) * (1 + Math.sin(time * (wings ? 11 : 3) + f.id));
+  const release = clamp(1 - sinceShot / 0.18, 0, 1);
+  const strength = Math.max(charge * charge, release * release);
+  f.a.children[0].morphTargetInfluences[0] = idle + (1 - idle) * strength;
+}
 function combat(dt) {
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
   const last = stageBoss;
@@ -5581,6 +5618,7 @@ function combat(dt) {
       f.a.rotation.y = Math.atan2(P.x - f.x, P.z - f.z);
       f.a.position.y = 0.23 + 0.17 * Math.sin(time * 3 + f.id);
       f.a.scale.setScalar(1);
+      guardianPose(f);
       if (d > 5.8) continue;
       if (!stageBoss || d < dist(stageBoss.x, stageBoss.z)) stageBoss = f;
     }
@@ -5595,6 +5633,7 @@ function combat(dt) {
   // Le gardien se ramasse avant son attaque, même si le son est coupé.
   const charge = clamp(1 - f.timer / 0.75, 0, 1);
   f.a.scale.set(1 + charge * 0.12, 1 - charge * 0.21, 1 + charge * 0.12);
+  guardianPose(f, charge, guardians[f.id].period - f.timer);
   if (charge > 0) {
     if (!pendingVolley) prepareWarning(f);
     warningMarks.material.opacity = 0.85 + 0.15 * charge;

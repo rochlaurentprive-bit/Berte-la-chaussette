@@ -51,6 +51,15 @@ window.checkCombat=(gallery)=>{
  for(const {a} of foes){
    check(a.children.length===1,"un seul maillage par gardien");
    const g=a.children[0].geometry;
+   const posed=g.morphAttributes.position[0],rest=g.attributes.position;
+   check(posed.count===rest.count&&g.morphAttributes.normal[0].count===rest.count,"pose incomplète");
+   let moving=0;
+   for(let i=0;i<posed.count;i++){
+     const offset=new V().fromBufferAttribute(posed,i).distanceTo(new V().fromBufferAttribute(rest,i));
+     check(Number.isFinite(offset)&&offset<2.5,"articulation hors limites");
+     if(offset>.05)moving++;
+   }
+   check(moving>100&&moving<rest.count*.65,"articulation absente ou corps déplacé");
    triangles+=g.index.count/3;
    g.computeBoundingBox();
    const size=g.boundingBox.getSize(new V());
@@ -84,9 +93,11 @@ window.checkCombat=(gallery)=>{
    const countdown=()=>Number($("boss").style.getPropertyValue("--warning"));
    const track=$("boss").querySelector("strong");
    check(countdown()>.9 && getComputedStyle(track,"::after").height==="4px","repère de salve absent");
-   const initial=countdown();
+   const pose=()=>f.a.children[0].morphTargetInfluences[0];
+   const initial=countdown(),early=pose();
    f.timer=.36;combat(.01);hud();
    check(countdown()<initial && countdown()<=.5 && $("boss").querySelector("strong")===track,"décompte sans recréer le texte");
+   check(pose()>early&&pose()<1,"préparation du geste "+f.id);
    const locked=pendingVolley.direction;
    P.x+=1.5;combat(.01);
    check(pendingVolley.direction===locked,"cible verrouillée")
@@ -94,6 +105,9 @@ window.checkCombat=(gallery)=>{
    P.x=f.x;
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
+   check(pose()===1,"pose au départ "+f.id);
+   guardianPose(f,0,.09);const half=pose();
+   guardianPose(f,0,.18);check(half<1&&half>pose(),"relâchement "+f.id);
    hud();check(!$("boss").querySelector("strong"),"décompte persistant");
    check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
    check(cues.length===2 && cues[1].name===["foam","button","wings","spokes","curl"][f.id],"départ unique "+f.id);
@@ -286,6 +300,16 @@ window.checkCombat=(gallery)=>{
  lens.position.set(0,5,19);lens.lookAt(0,1.5,0);
  r.render(studio,lens);
  const photo=$("view").toDataURL("image/jpeg",.94),calls=r.info.render.calls;
+ const frames=[];
+ if(gallery==="motion")for(let n=0;n<48;n++){
+   time=n/24;
+   for(const f of foes){
+     const t=(time+2-f.id*.12)%2;
+     guardianPose(f,clamp((t-.45)/.75,0,1)*(t<=1.2),t>=1.2?t-1.2:Infinity);
+   }
+   r.render(studio,lens);
+   frames.push($("view").toDataURL("image/jpeg",.94));
+ }
  for(const f of foes) studio.remove(f.a);
  studio.background=new T.Color(0x302049);
  for(const id of [1,2,3,4]){
@@ -295,7 +319,7 @@ window.checkCombat=(gallery)=>{
  }
  r.render(studio,lens);
  check(r.info.render.calls===4,"un appel par projectile");
- return {counts,photo,calls,ammo:$("view").toDataURL("image/jpeg",.94)};
+ return {counts,photo,calls,frames,ammo:$("view").toDataURL("image/jpeg",.94)};
 }`,
         resolveDir: process.cwd(),
       },
@@ -307,14 +331,15 @@ window.checkCombat=(gallery)=>{
       fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
     );
     await p.addScriptTag({ content: js });
-    const { counts, photo, calls, ammo } = await p.evaluate(
+    const { counts, photo, calls, frames, ammo } = await p.evaluate(
       (show) => window.checkCombat(show),
-      gallery,
+      process.argv.includes("--motion") && gallery ? "motion" : gallery,
     );
     console.log(counts);
     assert.deepEqual(counts, [1, 1, 3, 8, 2]);
     if (gallery) {
       assert.equal(calls, 5);
+      frames.forEach((frame,n)=>fs.writeFileSync("/tmp/berte-pose-"+n+".jpg",Buffer.from(frame.split(",")[1],"base64")));
       fs.writeFileSync("/tmp/tirs-berte.jpg", Buffer.from(ammo.split(",")[1],"base64"));
       fs.writeFileSync(
         "/tmp/gardiens-berte.jpg",

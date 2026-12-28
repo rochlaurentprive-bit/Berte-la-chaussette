@@ -677,3 +677,7 @@ Le stick droit accélère progressivement dès la sortie de sa zone morte. Un ge
 ## 28 décembre · Délais de combat
 
 Une fermeture ne redonne plus immédiatement la frappe ni l’esquive. La reprise garde le délai et la protection sans rejouer le déplacement. Valeurs corrompues écartées. Tests de progression, cinq gardiens, cinq revanches et deux rechargements hors ligne du Kraken réussis.
+
+## 28 décembre · Gestes des gardiens
+
+Le Kraken lève les tentacules, Aspirator sa brosse, la Reine replie ses ailes, le Seigneur tourne sa couronne et le Mouton rabat ses oreilles. Le geste culmine à la salve et se relâche en 180 ms. Tests de géométrie, cadence et parcours des quatre gardiens facultatifs réussis hors ligne. Cinq appels de rendu pour la galerie et 40 en arène de test. Aperçu reproductible avec `node combat.test.cjs --galerie --motion`.
