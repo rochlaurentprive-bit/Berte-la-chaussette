@@ -440,6 +440,43 @@ function tree(p, x, z) {
   for (let i = -1; i < 2; i++) ball(a, 0x834326, i * 0.43, 4.7, 0.34, 0.31);
   props.push(batch(a));
 }
+const furniture = [];
+function registerFurniture(object) {
+  batch(object);
+  const box = new T.Box3().setFromObject(object);
+  furniture.push({ object, box });
+}
+function blocked(x, z) {
+  if (!world.visible) return false;
+  const margin = 0.4;
+  return furniture.some(
+    ({ box: { min, max } }) =>
+      x > min.x - margin &&
+      x < max.x + margin &&
+      z > min.z - margin &&
+      z < max.z + margin,
+  );
+}
+// Sur les versions précédentes on pouvait sauvegarder dans une étagère.
+function safeSpawn() {
+  if (!blocked(P.x, P.z)) return;
+  for (let i = 1; i <= 24; i++) {
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const x = P.x + dx * i * 0.25,
+        z = P.z + dz * i * 0.25;
+      if (Math.abs(x) <= 28 && Math.abs(z) <= 28 && !blocked(x, z)) {
+        P.set(x, ground(x, z), z);
+        return;
+      }
+    }
+  }
+  P.set(0, 0.05, 20);
+}
 function washer() {
   let a = group(world, -18, 0, -3.3);
   box(a, 0x7ad4c4, 0, 4, 0, 7.6, 8, 4, 0.48);
@@ -461,7 +498,7 @@ function washer() {
     );
   face(a, 6.83, 2, 3.7);
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
-  props.push(batch(a));
+  registerFurniture(a);
 }
 function scenery() {
   world = group(scene);
@@ -521,8 +558,10 @@ function scenery() {
     }
   }
   for (let x of [-7, 7]) {
-    box(base, wood, x, 4, 24, 0.7, 8, 9);
-    for (let y of [2, 5, 7.8]) box(base, wood, x, y, 24, 3, 0.29, 9);
+    const shelf = group(world);
+    box(shelf, wood, x, 4, 24, 0.7, 8, 9);
+    for (let y of [2, 5, 7.8]) box(shelf, wood, x, y, 24, 3, 0.29, 9);
+    registerFurniture(shelf);
   }
   for (let z of [11, -10]) {
     cord(
@@ -562,7 +601,7 @@ function scenery() {
     [11, -19],
     [26, -12],
     [-4, 4],
-    [22, 22],
+    [26, 24],
     [-13, -18],
   ]) {
     stack(world, x, z, 3);
@@ -573,14 +612,18 @@ function scenery() {
     box(b, colors[i], 0, 1.15, 0, 2.1, 2.3, 2.2, 0.27);
     ring(b, cream, 0, 1.15, 1.1, 0.58, 0.09);
   }
-  box(base, 0xffb755, 18, 0.75, 22, 10, 1.5, 5, 0.65);
-  box(base, 0xa55530, 18, 3.3, 24, 10, 6, 1, 0.65);
+  const suitcase = group(world),
+    sofa = group(world);
+  box(suitcase, 0xffb755, 18, 0.75, 22, 10, 1.5, 5, 0.65);
+  box(suitcase, 0xa55530, 18, 3.3, 24, 10, 6, 1, 0.65);
   for (let i of [-1, 1])
-    box(base, 0xffbc53, 18 + i * 3, 3.3, 23.45, 0.62, 6, 0.22);
-  box(base, "#ce7495", 0, 1, -23, 10, 2, 5, 0.7);
-  box(base, "#98456d", 0, 2, -25, 10, 4, 1, 0.45);
+    box(suitcase, 0xffbc53, 18 + i * 3, 3.3, 23.45, 0.62, 6, 0.22);
+  box(sofa, "#ce7495", 0, 1, -23, 10, 2, 5, 0.7);
+  box(sofa, "#98456d", 0, 2, -25, 10, 4, 1, 0.45);
   for (let i of [-1, 1])
-    box(base, "#f78ca0", i * 5, 1.3, -23, 1.45, 2.6, 5, 0.5);
+    box(sofa, "#f78ca0", i * 5, 1.3, -23, 1.45, 2.6, 5, 0.5);
+  registerFurniture(suitcase);
+  registerFurniture(sofa);
   batch(base);
   washer();
   box(ocean, 0x31bfd3, 0, -0.47, 0, 170, 0.45, 170);
@@ -827,7 +870,7 @@ function init() {
   [0, 1, 2, 6, 7, 8, 9, 10, 11].forEach(npc);
   monster(-18, 16, "Kraken de mousse", 0x9075df, 0);
   monster(18, 0, "Aspirator 3000", 0x53769d, 1);
-  monster(0, -24, "Reine des mites", 0xc269aa, 2);
+  monster(8, -24, "Reine des mites", 0xc269aa, 2);
   monster(24, 18, "Seigneur des orphelines", 0x673771, 3);
   monster(-24, -12, "Mouton de poussière", 0x997d89, 4);
   for (let i = 0; i < 24; i++) {
@@ -939,6 +982,7 @@ function place() {
   actors[0].visible = s.step < 11;
   actors[11].visible = s.step >= 11;
   P.set(...(s.pos || [0, 0.05, 20]));
+  safeSpawn();
   hero.position.copy(P);
   angle = 0;
   vy = 0;
@@ -1768,15 +1812,7 @@ function move(dt) {
   let nx = clamp(P.x + dx * dt * speed, -b, b),
     nz = clamp(P.z + dz * dt * speed, -b, b);
   function free(x, z) {
-    return (
-      ground(x, z) <= P.y + 0.12 &&
-      (!world.visible ||
-        !(
-          (Math.abs(x + 18) < 4 && Math.abs(z + 3.3) < 2.4) ||
-          (Math.abs(x) < 5.4 && Math.abs(z + 23) < 2.8) ||
-          (Math.abs(x - 18) < 5.4 && Math.abs(z - 22) < 2.8)
-        ))
-    );
+    return ground(x, z) <= P.y + 0.12 && !blocked(x, z);
   }
   if (free(nx, P.z)) P.x = nx;
   if (free(P.x, nz)) P.z = nz;
@@ -1945,6 +1981,42 @@ function hud() {
     a.visible = d > 1;
   });
 }
+const sight = new T.Ray(),
+  hitPoint = new V();
+function positionCamera(aim, yaw, distance, elevation) {
+  const dx = Math.sin(yaw),
+    dz = Math.cos(yaw);
+  const reach = distance * Math.cos(elevation);
+  let horizontal = reach;
+  if (world.visible) {
+    // Raccourcir le rayon sans modifier la direction du stick près d'un mur.
+    const limit = (origin, axis) =>
+      Math.abs(axis) < 1e-8
+        ? Infinity
+        : (Math.sign(axis) * 29.25 - origin) / axis;
+    horizontal = Math.min(reach, limit(aim.x, dx), limit(aim.z, dz));
+  }
+  const lift = Math.hypot(
+    distance * Math.sin(elevation),
+    0.75 * (reach - horizontal),
+  );
+  cam.position.set(
+    aim.x + dx * horizontal,
+    aim.y + lift,
+    aim.z + dz * horizontal,
+  );
+  if (!world.visible) return;
+  sight.origin.copy(P);
+  sight.origin.y += 0.95;
+  sight.direction.subVectors(cam.position, sight.origin).normalize();
+  const lengthSq = cam.position.distanceToSquared(sight.origin);
+  for (const { object, box } of furniture) {
+    object.visible = !(
+      sight.intersectBox(box, hitPoint) &&
+      hitPoint.distanceToSquared(sight.origin) <= lengthSq
+    );
+  }
+}
 function draw(dt) {
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
@@ -1966,16 +2038,7 @@ function draw(dt) {
     aim.y -= 0.53;
     distance = 6.1;
   }
-  cam.position.set(
-    aim.x + distance * Math.sin(a) * Math.cos(pitch),
-    aim.y + distance * Math.sin(pitch),
-    aim.z + distance * Math.cos(a) * Math.cos(pitch),
-  );
-  if (world.visible) {
-    cam.position.x = clamp(cam.position.x, -29, 29);
-    cam.position.z = clamp(cam.position.z, -29, 29);
-    if (cam.position.distanceTo(aim) < 5) cam.position.y += 3;
-  }
+  positionCamera(aim, a, distance, pitch);
   cam.lookAt(aim);
   let vec = cam.position.clone().sub(aim);
   for (let ob of props) {
@@ -1983,9 +2046,8 @@ function draw(dt) {
       point = aim.clone().addScaledVector(vec, u);
     ob.visible = !(
       u > 0.1 &&
-      Math.hypot(point.x - ob.position.x, point.z - ob.position.z) <
-        (ob.position.x === -18 && ob.position.z === -3.3 ? 4 : 1.9) &&
-      point.y < (ob.position.z === -3.3 ? 8 : 2)
+      Math.hypot(point.x - ob.position.x, point.z - ob.position.z) < 1.9 &&
+      point.y < 2
     );
   }
   for (let i in actors) {

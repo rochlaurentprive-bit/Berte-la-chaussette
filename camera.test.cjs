@@ -1,0 +1,88 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const js = require("esbuild").buildSync({
+      stdin: {
+        contents:
+          fs.readFileSync("game.js", "utf8") +
+          `
+window.checkCamera=()=>{
+ init();play();
+ function check(ok,message){if(!ok)throw Error(message)}
+ check(furniture.length===5,"missing furniture")
+ for(const {position:p} of stars){
+   check(!blocked(p.x,p.z),"inaccessible button "+p.toArray())
+   check(Math.abs(p.x)<=28 && Math.abs(p.z)<=28,"out of bounds")
+ }
+ for(const f of foes) check(!blocked(f.x,f.z),f.name)
+ for(const [i,[x,z]] of missions.entries())if(i!==9&&i!==10)
+   check(!blocked(x,z),"mission "+i)
+ for(const [x,z] of [[-18,-3],[7,24],[-7,24],[0,-23],[18,22]]){
+   check(blocked(x,z),"solid")
+   P.set(x,.05,z);safeSpawn()
+   check(!blocked(P.x,P.z),"invalid corrected spawn")
+ }
+ P.set(4,.05,24);keys={KeyD:true}
+ for(let i=0;i<30;i++)move(1/60)
+ check(P.x>5 && P.x<=5.1,"shelf collision "+P.x)
+ keys={}
+ let count=0
+ for(const x of [-28,0,28])for(const z of [-28,0,28]){
+   P.set(x,.05,z)
+   const aim=P.clone();aim.y+=1
+   for(let i=0;i<72;i++)for(let tilt of [.12,.38,1.15]){
+     const yaw=i*pi/36
+     positionCamera(aim,yaw,8.1,tilt)
+     const v=cam.position.clone().sub(aim)
+     check(Math.abs(cam.position.x)<=29.251&&Math.abs(cam.position.z)<=29.251,"wall")
+     check(Math.abs(v.x*Math.cos(yaw)-v.z*Math.sin(yaw))<1e-6,"yaw")
+     check(v.length()>4.6,"distance")
+     count++
+   }
+ }
+ for(const {object,box} of furniture){
+   const center=box.getCenter(new V())
+   P.set(center.x,.05,box.min.z-1)
+   const aim=P.clone();aim.y+=1
+   positionCamera(aim,0,8,.2);check(!object.visible,"occlusion")
+   positionCamera(aim,pi,8,.2);check(object.visible,"restore")
+ }
+ ocean.visible=true;world.visible=false
+ check(!blocked(7,24),"island")
+ return [stars.length,foes.length,count]
+}`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await p.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await p.addScriptTag({ content: js });
+    const result = await p.evaluate(() => window.checkCamera());
+    console.log(result);
+    assert.deepEqual(result,[24,5,1944]);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

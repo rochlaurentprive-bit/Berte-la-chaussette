@@ -25,3 +25,11 @@ Défaut reproduit puis corrigé : un mouvement de stick libérait une gâchette 
 Vérifications réussies : compilation Java et DEX (API 35, minimum 26), bridge.test.cjs, progress.test.mjs, compilation web, page Android préparée puis testée via android/test.cjs avec le chemin HTML en argument (déconnexion, reprise tactile, reconnexion et sauvegarde), path-test.cjs jusqu’à l’épilogue. Événements simulés, aucune manette physique testée. Aucun APK publié.
 
 Prochaine priorité : caméra et collisions, en particulier près des murs et des grands meubles.
+
+## Caméra et collisions des grands meubles
+
+La caméra conserve sa direction en approchant des murs et se relève progressivement. Les deux étagères, la machine, le canapé et la valise utilisent leurs dimensions 3D pour les collisions et disparaissent quand ils masquent le personnage. Une ancienne sauvegarde prise dans un meuble replace Micheline à proximité. Deux boutons situés dans la valise et la Reine des mites dans le canapé ont été déplacés en conservant leurs identifiants.
+
+Tests réussis : camera.test.cjs (1 944 cas de caméra, masquage et retour des cinq meubles, anciennes positions, collision en marchant, centres des 24 boutons et cinq adversaires hors des meubles), progress.test.mjs, android/bridge.test.cjs, hud.test.cjs et path-test.cjs jusqu’à l’épilogue. Compilation web et préparation HTML Android réussies. Aucun APK publié.
+
+Prochaine priorité : tester les trajets entre objectifs avec les déplacements et sauts du jeu, sans repositionnement automatique entre missions.
