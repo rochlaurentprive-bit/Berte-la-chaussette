@@ -243,3 +243,9 @@ Tests de mixage et de décodage des neuf pistes réussis sous Chromium. Séquenc
 Après l’essorage, un travelling 3D montre Berte avec le linge propre puis le chaton brodé sur sa pointe. Il est possible de passer la scène immédiatement et de la revoir depuis le sixième indice.
 
 Essais de reprise après victoire, relecture sans changement de sauvegarde et retour à la bonne page réussis. Cadrage vérifié à 533 × 300 et 800 × 380. Le parcours au stick atteint toujours les retrouvailles.
+
+## 28 décembre · Les motifs des chaussettes
+
+José porte désormais une mouche sur la pointe. Le chaton de Berte et de Micheline reprend les détails du gros plan de Bernadette. Les deux motifs ont été contrôlés en images.
+
+Suite complète réussie avant les derniers changements visuels. Après ces changements, tests ciblés réussis pour le rendu, les animations, l’essorage, les 24 configurations tactiles, les menus, le parcours au stick et les 24 objets. Nouveau test sur la page Android sous Chromium sans accès externe à 533 × 300 pour vérifier que la relecture du sixième indice conserve la sauvegarde. Aucun essai sur téléphone physique.

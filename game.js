@@ -360,7 +360,65 @@ function flower(p, x, y, z, f) {
     );
   ball(p, gold, x, y, z + 0.04, f * 0.7);
 }
-function sock(p, color = "#ff5287", animated = false) {
+function embroiderKitten(a) {
+  ball(a, cream, 0, 0.33, 0.914, 0.19, 0.149, 0.046);
+  for (let k of [-1, 1]) {
+    mesh(a, new T.ConeGeometry(0.077, 0.134, 4), cream, k * 0.118, 0.46, 0.91);
+    ball(a, ink, k * 0.074, 0.348, 0.96, 0.019);
+  }
+  ball(a, pink, 0, 0.302, 0.96, 0.023);
+  for (const side of [-1, 1]) {
+    const inner = mesh(
+      a,
+      new T.ConeGeometry(0.035, 0.08, 4),
+      0xf78e98,
+      side * 0.12,
+      0.455,
+      0.962,
+    );
+    inner.scale.z = 0.3;
+    for (const k of [-1, 1])
+      cord(
+        a,
+        0x714459,
+        [
+          [side * 0.112, 0.303 + k * 0.011, 0.958],
+          [side * 0.149, 0.306 + k * 0.018, 0.953],
+          [side * 0.215, 0.303 + k * 0.031, 0.924],
+        ],
+        0.004,
+      );
+    cord(
+      a,
+      0x633752,
+      [
+        [0, 0.284, 0.966],
+        [side * 0.023, 0.263, 0.963],
+        [side * 0.049, 0.276, 0.961],
+      ],
+      0.0045,
+    );
+    ball(a, cream, side * 0.074 - 0.005, 0.355, 0.978, 0.0045);
+  }
+}
+function embroiderFly(a) {
+  for (const k of [-1, 1]) {
+    ball(a, ink, k * 0.114, 0.35, 0.917, 0.135, 0.071, 0.028).rotation.z =
+      k * 0.64;
+    ball(a, 0xc4f4ff, k * 0.114, 0.35, 0.937, 0.117, 0.053, 0.025).rotation.z =
+      k * 0.64;
+    ball(a, cream, k * 0.134, 0.369, 0.958, 0.046, 0.021, 0.012).rotation.z =
+      k * 0.64;
+  }
+  ball(a, ink, 0, 0.302, 0.952, 0.081, 0.135, 0.037);
+  ball(a, 0x57446e, 0, 0.292, 0.979, 0.053, 0.076, 0.014);
+  ball(a, ink, 0, 0.424, 0.95, 0.099, 0.078, 0.036);
+  for (const k of [-1, 1]) {
+    ball(a, 0xe5556a, k * 0.049, 0.434, 0.978, 0.042, 0.047, 0.02);
+    ball(a, cream, k * 0.049 - 0.01, 0.448, 0.996, 0.011);
+  }
+}
+function sock(p, color = "#ff5287", animated = false, motif = "chaton") {
   let a = group(p);
   ball(a, color, 0, 0.33, 0.23, 0.439, 0.33, 0.72);
   box(a, color, 0, 0.92, 0, 0.82, 1.58, 0.78, 0.34);
@@ -423,20 +481,17 @@ function sock(p, color = "#ff5287", animated = false) {
   box(a, 0xca6533, 0.26, 0.64, -0.51, 0.56, 0.24, 0.1);
   ball(a, gold, 0.26, 0.55, -0.58, 0.055);
   flower(a, -0.24, 0.71, -0.396, 0.069);
-  ball(a, cream, 0, 0.33, 0.914, 0.19, 0.149, 0.046);
-  for (let k of [-1, 1]) {
-    mesh(a, new T.ConeGeometry(0.077, 0.134, 4), cream, k * 0.118, 0.46, 0.91);
-    ball(a, ink, k * 0.074, 0.348, 0.96, 0.019);
-  }
-  ball(a, pink, 0, 0.302, 0.96, 0.023);
-  for (let i = 0; i < 5; i++)
-    flower(
-      a,
-      Math.sin(i * 1.25) * 0.458,
-      1.66,
-      Math.cos(i * 1.25) * 0.46,
-      0.062,
-    );
+  if (motif === "chaton") embroiderKitten(a);
+  else embroiderFly(a);
+  if (motif === "chaton")
+    for (let i = 0; i < 5; i++)
+      flower(
+        a,
+        Math.sin(i * 1.25) * 0.458,
+        1.66,
+        Math.cos(i * 1.25) * 0.46,
+        0.062,
+      );
   ring(arms[0], gold, -0.64, 0.87, 0.13, 0.177, 0.034);
   box(arms[0], wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
   if (animated) {
@@ -1600,7 +1655,7 @@ function contactShadows() {
   }
 }
 function jose() {
-  const a = sock(world, "#8ad6a1");
+  const a = sock(world, "#8ad6a1", false, "mouche");
   // Les mouches sur le revers distinguent José des jumelles.
   for (let i = 0; i < 6; i++) {
     const motif = group(a);
@@ -2065,41 +2120,7 @@ function buildProof() {
   box(linens, "#74c7cf", 0, -0.2, 0, 8, 0.4, 4, 0.12);
   batch(linens);
   const berte = sock(room, "#ff88bb", true);
-  const stitches = group(berte);
-  for (const side of [-1, 1]) {
-    const inner = mesh(
-      stitches,
-      new T.ConeGeometry(0.035, 0.08, 4),
-      0xf78e98,
-      side * 0.12,
-      0.455,
-      0.962,
-    );
-    inner.scale.z = 0.3;
-    for (const k of [-1, 1])
-      cord(
-        stitches,
-        0x714459,
-        [
-          [side * 0.112, 0.303 + k * 0.011, 0.958],
-          [side * 0.149, 0.306 + k * 0.018, 0.953],
-          [side * 0.215, 0.303 + k * 0.031, 0.924],
-        ],
-        0.004,
-      );
-    cord(
-      stitches,
-      0x633752,
-      [
-        [0, 0.284, 0.966],
-        [side * 0.023, 0.263, 0.963],
-        [side * 0.049, 0.276, 0.961],
-      ],
-      0.0045,
-    );
-    ball(stitches, cream, side * 0.074 - 0.005, 0.355, 0.978, 0.0045);
-  }
-  batch(stitches);
+
   const shade = shadow.clone();
   shade.position.set(0, 0.01, 0.44);
   shade.scale.set(1.54, 1, 1.35);
