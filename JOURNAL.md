@@ -213,3 +213,9 @@ Le premier parcours a buté sur la nouvelle collision de la valise. Le test suit
 Berte trouve une carte postale sur la pile de serviettes. Un rappel de double saut apparaît à proximité. Au moment d’embarquer, la caméra cadre un hydravion animé par la houle, avec hélice mobile. Le cadrage s’adapte au texte sur les petits écrans. La poche de Gérard, les deux souvenirs et les retrouvailles sont préservés.
 
 Les 21 tests de la suite ont réussi après les corrections de plage. Après ajout de l’hydravion, vérifications ciblées des animations, du rendu, du parcours jusqu’à l’étape 12, des menus et des commandes tactiles. Nouveau test d’embarquement sur la page Android à 533 × 300, 640 × 360 et 800 × 380, avec retour et rechargement à la maison. Captures contrôlées sous Chromium. APK 1.0 inchangé, aucun APK intermédiaire publié.
+
+## 28 décembre · Reprise dans le tambour
+
+L’essorage conserve le dernier passage, les chocs et la position latérale. Après fermeture, on peut continuer ou recommencer. La victoire et le choix du mode histoire persistent jusqu’au témoignage de Bernadette. Une nouvelle tentative réutilise le décor 3D.
+
+Tests de validation des données, parcours complet et android/spin.test.cjs réussis sous Chromium. Veille à six passages après deux chocs, reprise à trois cœurs, victoire à 30 Hz, défaite à 60 Hz, nouvel essai et mode histoire vérifiés.

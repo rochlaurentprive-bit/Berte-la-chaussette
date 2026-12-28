@@ -1979,6 +1979,7 @@ function start() {
         [["Réessayer", () => location.reload()]],
       );
     }
+  if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step || s.pos) return play();
   say(
     "Téléplacard • 06 h 30",
@@ -1995,6 +1996,7 @@ function start() {
 function next() {
   sound("magic");
   burst(P);
+  delete s.spin;
   s.step++;
   s.pos = P.toArray();
   if (s.step === 12) {
@@ -2669,13 +2671,23 @@ function pause() {
       ],
       play,
     );
-  if (drum)
+  if (drum) {
+    save();
     return panel(
       "Pause",
-      "<p>Essorage en cours</p>",
-      [["Reprendre", play]],
+      "<p>Essorage · " +
+        s.spin.passed +
+        " / 12</p>" +
+        (saveStatus.progress
+          ? ""
+          : "<p role='alert'>Sauvegarde impossible. Garde la partie ouverte.</p>"),
+      [
+        ["Reprendre", play],
+        ...(!saveStatus.progress ? [["Réessayer la sauvegarde", pause]] : []),
+      ],
       play,
     );
+  }
   if (mode === "play") {
     saveCheckpoint();
   }
@@ -4289,8 +4301,54 @@ function radar(target) {
   ctx.fill();
 }
 let drum = null;
-function beginSpin() {
-  play();
+let spinSet = null;
+function spinResult() {
+  say("Bernadette", missions[5][4], next);
+}
+function spinLoss() {
+  const leave = () => {
+    delete s.spin;
+    save();
+    play();
+  };
+  panel(
+    "Quel essorage !",
+    "<p>Aligne-toi avec les anneaux dorés ou saute par-dessus les blocs.</p>",
+    [
+      ["Réessayer", beginSpin],
+      [
+        "Mode histoire",
+        () => {
+          s.spin.story = true;
+          save();
+          spinResult();
+        },
+      ],
+      ["Sortir du tambour", leave],
+    ],
+    leave,
+  );
+}
+function resumeSpin() {
+  const state = s.spin;
+  if (state.miss === 5) return state.story ? spinResult() : spinLoss();
+  if (state.passed === 12) return spinResult();
+  const resume = () => beginSpin(state);
+  panel(
+    "Le tambour infernal",
+    "<p>" +
+      state.passed +
+      " / 12 passages franchis · " +
+      (5 - state.miss) +
+      " cœurs</p>",
+    [
+      ["Continuer l’essorage", resume],
+      ["Repartir du début", beginSpin],
+    ],
+    resume,
+  );
+}
+function createSpinSet() {
   let room = new T.Scene(),
     roller = group(room, 0, 4, 0),
     obstacles = [];
@@ -4345,7 +4403,17 @@ function beginSpin() {
     }
     obstacles.push({ a: batch(a), safe, passed: false });
   }
-  drum = { room, roller, obstacles, body, t: 0, x: 0, y: 0, miss: 0 };
+  return { room, roller, obstacles, body };
+}
+function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
+  play();
+  spinSet ??= createSpinSet();
+  for (const [i, obstacle] of spinSet.obstacles.entries())
+    obstacle.passed = i < state.passed;
+  const t = state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0;
+  s.spin = { ...state };
+  saveCheckpoint();
+  drum = { ...spinSet, t, x: state.x, y: 0, miss: state.miss };
   vy = jumps = 0;
   $("radar").hidden = $("book").hidden = true;
   hideControl("prompt", true);
@@ -4383,6 +4451,8 @@ function spinFrame(dt) {
         vibrate();
         sound("swish", d.x * 0.27);
       } else sound("magic", o.safe * 0.58);
+      s.spin = { passed: i + 1, miss: d.miss, x: d.x };
+      save();
     }
   }
   label(
@@ -4408,17 +4478,7 @@ function spinFrame(dt) {
     vy = jumps = 0;
     $("radar").hidden = $("book").hidden = false;
     document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));
-    let finish = () => say("Bernadette", missions[5][4], next);
-    if (d.miss >= 5)
-      panel(
-        "Quel essorage !",
-        "<p>Aligne-toi avec les anneaux dorés ou saute par-dessus les blocs.</p>",
-        [
-          ["Réessayer", beginSpin],
-          ["Mode histoire", finish],
-        ],
-        finish,
-      );
-    else finish();
+    if (d.miss >= 5) spinLoss();
+    else spinResult();
   }
 }

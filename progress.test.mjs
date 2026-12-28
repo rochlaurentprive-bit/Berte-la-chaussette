@@ -38,3 +38,28 @@ assert.equal(
     .costume,
   4,
 );
+
+const spin = { passed: 6, miss: 2, x: -2.35 };
+assert.deepEqual(read({ step: 5, spin }).spin, spin);
+assert.equal(read({ step: 6, spin }).spin, undefined);
+for (const invalid of [
+  { passed: 13 },
+  { passed: 1 },
+  { passed: 2.5 },
+  { miss: 6 },
+  { x: 2.37 },
+  { x: null },
+]) {
+  assert.equal(
+    read({ step: 5, spin: { ...spin, ...invalid } }).spin,
+    undefined,
+  );
+}
+assert.equal(
+  read({ step: 5, spin: { ...spin, story: true } }).spin.story,
+  undefined,
+);
+assert.equal(
+  read({ step: 5, spin: { ...spin, miss: 5, story: true } }).spin.story,
+  true,
+);

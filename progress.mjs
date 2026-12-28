@@ -22,6 +22,17 @@ export function restoreProgress(raw) {
     power:
       bounded(data.power, 3) && data.power * 2 <= coins.length ? data.power : 0,
   };
+  // Un passage est validé une seule fois, même après fermeture de la WebView.
+  const spin = data.spin;
+  if (
+    step === 5 &&
+    bounded(spin?.passed, 12) &&
+    bounded(spin.miss, Math.min(5, spin.passed)) &&
+    Number.isFinite(spin.x) &&
+    Math.abs(spin.x) <= 2.36
+  )
+    state.spin = { passed: spin.passed, miss: spin.miss, x: spin.x };
+  if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   const medals = ids(data.medals, 4).filter((i) => won.includes(i));
   if (step === 12 && medals.length) {
     state.medals = medals;
