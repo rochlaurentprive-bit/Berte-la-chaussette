@@ -641,3 +641,7 @@ La perte du focus de la fenêtre met le jeu en pause, même sans interruption de
 ## 28 décembre · Joystick de précision
 
 Le déplacement commence progressivement au-delà de quatre pixels. La taille du joystick est mesurée une fois par geste et réévaluée au redimensionnement. Contrôle de 101 positions sur trois tailles, du retour à la marche, du rendu adaptatif et de 135 configurations tactiles. La page Android simulée passe les tests de sauvegarde et reprise.
+
+## 28 décembre · Départ des jumelles
+
+Une rotation de la caméra suivie d’une fermeture pendant l’embarquement pouvait déplacer Berte à la reprise. Sa position initiale est conservée pendant la transition uniquement, avec contrôle des coordonnées. Défaut reproduit puis corrigé sur les quatre départs. Les tests de progression et les douze traversées à deux passent.

@@ -114,6 +114,17 @@ window.checkTwins=()=>{
      rides++;
    }
  }
+ // Une caméra tournée après le départ ne doit pas replacer Berte à l’opposé.
+ for (const rail of rails){
+   s={step:12,pos:[rail.x,.05,rail.z],won:[0,1,2,3,4],coins:[]};
+   place();play();hud();act("use");
+   travel(.12);releaseRailCamera();angle+=pi;
+   const twin=buddy.position.clone(),player=P.clone();
+   saveCheckpoint();s=loadGame(storage,loadReport);place();start();
+   check(riding?.manual&&P.distanceTo(player)<1e-6,"reprise manuelle au départ");
+   check(buddy.position.distanceTo(twin)<1e-6,"Berte déplacée au départ");
+   travel(3);
+ }
  // Aller vers le témoin puis retour vers le placard en suivant le fil.
  const choose=label=>{const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);check(button,"Trajet absent "+label);button.click()};
  for(const [step,pos,index] of [[1,[0,.05,20],0],[11,[-14,.05,-13],2]]){

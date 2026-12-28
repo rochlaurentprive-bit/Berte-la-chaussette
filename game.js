@@ -111,6 +111,8 @@ function saveCheckpoint() {
   } else if (riding && riding.id != null && riding.t > 0) {
     s.ride = { id: riding.id, t: riding.t };
     if (riding.manual) s.ride.manual = true;
+    if (buddy.visible && riding.t < boardingEnd)
+      s.ride.twin = riding.twin.toArray();
     s.view = { yaw: angle % tau, pitch };
   } else if (P && !riding && !drum) {
     delete s.ride;
@@ -2381,12 +2383,13 @@ function start() {
       );
     }
   if (s.ride) {
-    const { id, t, manual } = s.ride;
+    const { id, t, manual, twin } = s.ride;
     const rail = rails[id];
     delete s.ride;
     if (world.visible && rail && dist(rail.x, rail.z) < 1.9) {
       boardRail(rail, t);
       riding.manual = manual === true;
+      if (twin && !blocked(twin[0], twin[2])) riding.twin.fromArray(twin);
       travel(0);
       play();
       hud();
@@ -6425,7 +6428,7 @@ function frame(t) {
 }
 ui();
 requestAnimationFrame(frame);
-import { cables, rails } from "./cables.mjs";
+import { cables, rails, boardingEnd } from "./cables.mjs";
 let riding = null,
   buddy;
 const cableHeight = 2.38;
@@ -6693,7 +6696,7 @@ function railHeight(rail, t) {
   );
 }
 function railPoint(out, rail, start, t) {
-  const blend = T.MathUtils.smoothstep(rail.t, 0, 0.23);
+  const blend = T.MathUtils.smoothstep(rail.t, 0, boardingEnd);
   const x = rail.x + (rail.u - rail.x) * t,
     z = rail.z + (rail.v - rail.z) * t;
   out.set(x, railHeight(rail, t), z).lerp(start, 1 - blend);

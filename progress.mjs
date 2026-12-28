@@ -1,4 +1,4 @@
-import { validRide, rails } from "./cables.mjs";
+import { validRide, rails, boardingEnd } from "./cables.mjs";
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
@@ -155,6 +155,19 @@ export function restoreProgress(raw) {
   if (validRide(data.ride, state)) {
     state.ride = { id: data.ride.id, t: data.ride.t };
     if (data.ride.manual === true) state.ride.manual = true;
+    const twin = data.ride.twin;
+    if (
+      step === 12 &&
+      data.ride.t < boardingEnd &&
+      Array.isArray(twin) &&
+      twin.length === 3 &&
+      twin.every(Number.isFinite) &&
+      Math.max(Math.abs(twin[0]), Math.abs(twin[2])) <= 28 &&
+      twin[1] >= 0 &&
+      twin[1] <= 8 &&
+      Math.hypot(twin[0] - p[0], twin[2] - p[2]) <= 6
+    )
+      state.ride.twin = twin;
     delete state.flight;
   }
   if (

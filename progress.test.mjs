@@ -257,3 +257,24 @@ for (const bad of [
     fighting.fight,
   );
 }
+
+const board = { ...cable, ride: { id: 2, t: 0.08, twin: [-12.3, 0.05, -13] } };
+assert.deepEqual(read(board).ride, board.ride);
+for (const twin of [
+  null,
+  [],
+  [1, 2, 3],
+  [-13, -1, -13],
+  [-13, 9, -13],
+  [-13, "0", -13],
+]) {
+  assert.deepEqual(read({ ...board, ride: { ...board.ride, twin } }).ride, {
+    id: 2,
+    t: 0.08,
+  });
+}
+assert.equal(read({ ...board, step: 8 }).ride.twin, undefined);
+assert.equal(
+  read({ ...board, ride: { ...board.ride, t: 0.23 } }).ride.twin,
+  undefined,
+);
