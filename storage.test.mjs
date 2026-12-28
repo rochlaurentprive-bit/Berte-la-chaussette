@@ -260,6 +260,7 @@ for (const primary of [null, "!"]) {
 // Une restauration depuis la copie de secours doit conserver les nouvelles
 // étapes fines, même si la réparation de la partie principale échoue une fois.
 for (const state of [
+  { step: 0, intro: "timi" },
   {
     step: 4,
     pos: [-18, 0.05, 19],
@@ -283,7 +284,7 @@ for (const state of [
   loadGame(storage, report);
   storeGame(storage, state, undefined, report);
   const expected = loadGame(storage);
-  const field = state.fight ? "fight" : state.spin ? "spin" : "call";
+  const field = state.intro ? "intro" : state.fight ? "fight" : state.spin ? "spin" : "call";
   assert.deepEqual(expected[field], state[field]);
   storeGame(storage, { step: state.step + 1 }, undefined, report);
   entries.set("berteSave", "{");
@@ -322,3 +323,57 @@ for (const change of ["primary", "backup", "erase"]) {
   assert.equal(retry.progress, false);
   assert.deepEqual(entries, external);
 }
+
+// Une seconde fenêtre peut intervenir entre la vérification de la partie
+// principale et la rotation. Ne pas recréer une copie après un effacement.
+for (const change of ["erase", "advance"]) {
+  entries.clear();
+  entries.set("berteSave", JSON.stringify({ step: 6 }));
+  entries.set("berteBackup", JSON.stringify({ step: 5 }));
+  loadGame(storage, report);
+  const other = new Map();
+  if (change === "advance") {
+    other.set("berteSave", JSON.stringify({ step: 8 }));
+    other.set("berteBackup", JSON.stringify({ step: 7 }));
+  }
+  const race = {
+    ...storage,
+    getItem(key) {
+      const value = storage.getItem(key);
+      if (key === "berteBackup") {
+        entries.clear();
+        for (const pair of other) entries.set(...pair);
+      }
+      return value;
+    },
+  };
+  const result = storeGame(race, { step: 7 }, cfg, report);
+  assert.equal(result.conflict, true, change);
+  assert.equal(result.progress, false);
+  assert.deepEqual(entries, other);
+}
+
+// Si la dernière vérification tombe en panne, la principale déjà relue
+// reste valide et la copie attend une nouvelle tentative, sans faux conflit.
+entries.clear();
+entries.set("berteSave", JSON.stringify({ step: 0, intro: "evening" }));
+entries.set("berteBackup", JSON.stringify({ step: 0 }));
+loadGame(storage, report);
+let checking = false;
+const flaky = {
+  ...storage,
+  getItem(key) {
+    if (key === "berteBackup") checking = true;
+    else if (checking && key === "berteSave") throw Error("Stockage indisponible");
+    return storage.getItem(key);
+  },
+};
+const afterReply = { step: 0, intro: "reply" };
+const interrupted = storeGame(flaky, afterReply, undefined, report);
+assert.equal(interrupted.progress, true);
+assert.equal(report.conflict, false);
+assert.equal(JSON.parse(report.pendingBackup).intro, "evening");
+assert.equal(loadGame(storage).intro, "reply");
+assert.equal(storeGame(storage, afterReply, undefined, report).progress, true);
+assert.equal(report.pendingBackup, undefined);
+assert.equal(JSON.parse(entries.get("berteBackup")).intro, "evening");

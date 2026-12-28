@@ -849,3 +849,7 @@ Le souffle d’un tir suit sa trajectoire de part et d’autre du passage, courb
 ## 28 décembre · Invite manette sur petit écran
 
 À 360 px, l’action manette occupait plusieurs lignes dans l’espace réservé entre les boutons tactiles. Elle est désormais centrée en bas sur la largeur disponible. Le rappel général disparaît devant l’action et revient quand on s’éloigne. Les 165 configurations tactiles et 60 configurations manette passent sans chevauchement, sans réécriture du HUD au repos.
+
+## 28 décembre · Conflits pendant la rotation de la copie
+
+La vérification avant écriture de la copie empêche de recréer une partie effacée ou d’écraser une copie plus récente si une autre fenêtre intervient pendant la lecture de secours. Les deux conflits reproduits sont détectés. En cas de simple panne de lecture, la copie est réessayée sans perdre la principale. Restauration du passage sur Timi après refus de quota et sept suites Node validées.
