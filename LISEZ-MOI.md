@@ -13,6 +13,7 @@ La sauvegarde automatique utilise le stockage local du navigateur. Conserver le 
 | Marcher | ZQSD, WASD ou flèches | Stick gauche ou croix directionnelle |
 | Courir | Maj | L3 maintenu |
 | Caméra | Faire glisser | Stick droit |
+| Tourner de 45°, changer de piste ou feuilleter les indices | — | LB / RB ou L1 / R1 |
 | Recentrer sur le trajet ou le gardien | C | R3 |
 | Saut et double saut | Espace | A / Croix |
 | Parler ou examiner | E | X / Carré |

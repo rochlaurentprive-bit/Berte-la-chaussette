@@ -2264,7 +2264,9 @@ let keys = {},
   remap = null;
 let watchingProof = false,
   dialogueSpace = 0;
+let flipNote = null;
 function ui() {
+  flipNote = null;
   heldSlider = null;
   dialogueSpace = 0;
   watchingProof = false;
@@ -2846,6 +2848,12 @@ function readNotes(index = s.step - 1, back = book) {
     buttons,
     back,
   );
+  flipNote = (delta) => {
+    const nextPage = index + delta;
+    if (nextPage < 0 || nextPage >= pages.length) return;
+    sound("swish", delta * 0.35, 0.36);
+    readNotes(nextPage, back);
+  };
 }
 function broadcast() {
   panel(
@@ -4374,7 +4382,7 @@ const actions = {
 function help() {
   panel(
     "Commandes",
-    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj, L3 ou bord du joystick tactile　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT (maintiens RT ou Frappe pour enchaîner)　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>L1 / R1 • Tourner de 45°, changer de piste ou feuilleter les indices<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj, L3 ou bord du joystick tactile　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT (maintiens RT ou Frappe pour enchaîner)　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
@@ -4768,6 +4776,11 @@ function gamepad() {
   }
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) takeController();
   let now = pad.buttons.map((b) => b.pressed);
+  if (mode === "play" && drum) {
+    // Fusionner croix et boutons de tranche pour éviter une double commande.
+    now[14] ||= now[4];
+    now[15] ||= now[5];
+  }
   if (!now[7]) held.trigger = false;
   const direction = stickDirection(pad.axes[0], pad.axes[1]);
   if (
@@ -4790,6 +4803,8 @@ function gamepad() {
           const from = drum.target ?? Math.round(drum.x / 2);
           drum.target = clamp(from + (i === 14 ? -1 : 1), -1, 1);
         }
+        if ((i === 4 || i === 5) && !drum && !riding && now[4] !== now[5])
+          stepCamera(i === 4 ? 1 : -1);
         if (i === 7) held.trigger = true;
         act(
           [
@@ -4807,6 +4822,9 @@ function gamepad() {
             "center",
           ][i],
         );
+      } else if (flipNote && (i === 4 || i === 5)) {
+        if (now[4] !== now[5]) flipNote(i === 4 ? -1 : 1);
+        break;
       } else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
         const el = document.activeElement;
         heldSlider =
@@ -5310,6 +5328,17 @@ function combat(dt) {
   }
 }
 let cameraTurn = null;
+function stepCamera(direction) {
+  // Deux pressions rapides gardent leur amplitude sans saut de caméra.
+  const target = cameraTurn?.side ? cameraTurn.from + cameraTurn.delta : angle;
+  cameraTurn = {
+    from: angle,
+    tilt: pitch,
+    delta: clamp(target - angle + (direction * pi) / 4, -pi, pi),
+    side: true,
+    t: 0,
+  };
+}
 function centerCamera() {
   if (mode !== "play" || riding || drum) return;
   const target = stageBoss ? null : guideTarget();
@@ -5348,7 +5377,7 @@ function turnCamera(dt) {
   turn.t = Math.min(1, turn.t + dt / 0.36);
   const ease = turn.t * turn.t * (3 - 2 * turn.t);
   angle = turn.from + turn.delta * ease;
-  pitch = turn.tilt + (0.38 - turn.tilt) * ease;
+  if (!turn.side) pitch = turn.tilt + (0.38 - turn.tilt) * ease;
   if (turn.t === 1) cameraTurn = null;
 }
 function move(dt) {

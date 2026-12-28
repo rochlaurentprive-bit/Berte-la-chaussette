@@ -561,3 +561,7 @@ Cinq sternes de papier survolent le voilier dans un seul maillage de 70 triangle
 ## 28 décembre · Dernier coup enregistré
 
 En campagne, les points de vie des deux adversaires sont enregistrés dès chaque coup, avant la pause ou la veille. Vérification sur la page Android hors ligne du Kraken avant ouverture du carnet, deux reprises et repli réussis. Tests des cinq gardiens, des duels et du parcours des quatre combats facultatifs réussis.
+
+## 28 décembre · Boutons de tranche
+
+L1 et R1 orientent la caméra par pas de 45° en gardant son inclinaison, changent de piste dans le tambour et feuillettent les indices découverts. Tests à 20, 30 et 60 Hz, double appui, priorité du stick droit, limites du carnet, campagne et sprint 12/12 réussis.

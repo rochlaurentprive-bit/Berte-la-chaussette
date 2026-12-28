@@ -51,7 +51,7 @@ window.verifyRace=()=>{
    }else{
      const delta=lane-(drum.target??Math.round(drum.x/2));
      for(let i=0;i<Math.abs(delta);i++){
-       const key=delta>0?15:14;
+       const key=touch===null?(delta>0?5:4):(delta>0?15:14);
        berteKey(key,true,9);berteKey(key,false,9);
      }
    }
@@ -109,7 +109,7 @@ window.verifyRace=()=>{
  check(saved().bestRings===undefined,"défaite récompensée");
  choose("Réessayer");
  const durations=[];
- for(const [hz,touch] of [[20,true],[30,false],[60,true]]){
+ for(const [hz,touch] of [[20,true],[30,false],[60,true],[60,null]]){
     durations.push(run(hz,touch,true));
     check($("panel").textContent.includes("12 / 12"),"score "+hz);
     check(loadGame(storage).bestRings===12,"record perdu");
