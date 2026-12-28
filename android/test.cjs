@@ -2,10 +2,17 @@ const { chromium } = require("playwright");
 const { execFileSync } = require("node:child_process");
 const assert = require("node:assert");
 (async () => {
-  const prepared = process.argv[2];
-  const body = prepared
+  const upgrade = process.argv[2] === "--upgrade" ? process.argv[3] : null;
+  if (process.argv[2] === "--upgrade" && !upgrade)
+    throw new Error("Page HTML de développement manquante");
+  const prepared = upgrade ? null : process.argv[2];
+  const archive = require("node:path").join(
+    __dirname,
+    "../downloads/Berte-1.0.apk",
+  );
+  let body = prepared
     ? require("fs").readFileSync(prepared)
-    : execFileSync("unzip", ["-p", "Berte-1.0.apk", "assets/index.html"], {
+    : execFileSync("unzip", ["-p", archive, "assets/index.html"], {
         maxBuffer: 24e6,
       });
   const browser = await chromium.launch({
@@ -30,6 +37,21 @@ const assert = require("node:assert");
   await p.tap("#start");
   await p.tap("#panel button");
   await p.tap("#panel button");
+  if (upgrade) {
+    await p.evaluate(() => berteAxes([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    await p.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let count = 0;
+          function walk() {
+            if (++count < 9) requestAnimationFrame(walk);
+            else resolve(true);
+          }
+          requestAnimationFrame(walk);
+        }),
+    );
+    await p.evaluate(() => berteReset());
+  }
   await p.tap("[data-a=jump]");
   if (prepared) {
     await p.evaluate(() => {
@@ -63,9 +85,31 @@ const assert = require("node:assert");
   assert.equal(await p.innerText("h2"), "Pause");
   await p.reload();
   assert.match(await p.innerText("#start"), /Continuer/);
+  if (upgrade) {
+    const read = () => p.evaluate(() => JSON.parse(localStorage.berteSave));
+    const before = await read();
+    assert.ok(Array.isArray(before.pos) && before.pos[0] > 0);
+    body = require("fs").readFileSync(upgrade);
+    await p.reload();
+    assert.match(await p.innerText("#start"), /Continuer/);
+    await p.tap("#start");
+    await p.evaluate(() => berteSleep());
+    assert.equal(await p.innerText("h2"), "Pause");
+    const after = await read();
+    assert.equal(after.step, before.step);
+    assert.deepEqual(after.coins, before.coins);
+    assert.deepEqual(after.won, before.won);
+    assert.equal(after.pos[0], before.pos[0]);
+    assert.equal(after.pos[2], before.pos[2]);
+    assert.ok(after.view);
+    assert.ok(await p.evaluate(() => !!localStorage.berteBackup));
+    console.log(
+      "Sauvegarde créée par la page 1.0 relue et enregistrée par la page de développement",
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
-    prepared ? "Android HTML" : "APK",
+    prepared ? "Android HTML" : "Page extraite de l’APK 1.0",
     "OK: touch, controller, pause, resume, local save",
   );
   await browser.close();

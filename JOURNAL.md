@@ -345,3 +345,7 @@ Tests réussis pour la sélection des voix simulées, la veille, les erreurs aud
 En paysage sur écran bas, le carnet présente le départ et la destination au-dessus des quatre commandes principales. La croix suit les colonnes. Changer la tenue met son nom à jour sans perdre la sélection ni remonter le carnet.
 
 Page Android testée sur trois tailles en maison, à Tahiti et après la collection. Les quatre boutons restent accessibles à 533 × 300. Deux changements de tenue successifs à la manette ont conservé le focus et enregistré la couleur choisie. Tests des entrées, des duels et des 24 boutons réussis.
+
+## 28 décembre · Reprise de la version 1.0
+
+Le test Android retrouve l’APK archivé dans downloads. L’option --upgrade charge son HTML puis la page de développement dans le même stockage Chromium. Étape, boutons, victoires, coordonnées horizontales et création de la copie de secours vérifiés. Il s’agit d’un contrôle du format de sauvegarde. La mise à jour signée sur téléphone reste à tester. Empreinte 1.0 inchangée.

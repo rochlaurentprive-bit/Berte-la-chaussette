@@ -93,3 +93,14 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 ## Course et combat
 
 Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Une pause interrompt l’enchaînement.
+
+## Vérifier la reprise depuis la version 1.0
+
+Après `node build.cjs`, lance ces commandes depuis la racine du dépôt.
+
+```sh
+node android/package.cjs /tmp/berte-android.html
+node android/test.cjs --upgrade /tmp/berte-android.html
+```
+
+Chromium ouvre la page extraite de `downloads/Berte-1.0.apk`, enregistre une partie puis charge la page de développement à la même adresse locale. Le test compare l’étape, les boutons, les victoires et la position au sol. Il contrôle aussi la création de la copie de secours. L’installation par-dessus la version signée reste à vérifier sur Android.
