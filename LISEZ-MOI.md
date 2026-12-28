@@ -90,6 +90,14 @@ Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les
 
 Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie » puis ouvre la pause pour enregistrer cette progression. Si les deux copies sont illisibles, « Réessayer » relit le stockage. « Commencer quand même » peut remplacer les données illisibles.
 
+## Le sprint de Berte sur la branche Android 1.1
+
+Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée ou donne une impulsion sur la croix par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
+
+Un saut au-dessus d’un bloc évite le choc mais ne donne aucun point. Après cinq chocs, la tentative se termine. Seul le meilleur score d’une course terminée est conservé. Avec 12 anneaux sur 12, Berte porte sa couronne de fleurs dans la maison. Retrouve le Bac à linge pour une interview spéciale.
+
+Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Tu peux revenir aux indices sans changer ta progression.
+
 ## Course et combat
 
 Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Une pause interrompt l’enchaînement.
