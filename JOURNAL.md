@@ -809,3 +809,7 @@ Après le quiz des témoins, José rejoint les jumelles sur le plateau et répon
 ## 28 décembre · Son de la buanderie
 
 Quand la machine passe derrière la caméra, ses aigus diminuent progressivement de 6 dB au maximum. Le niveau des pistes reste constant. Le filtre de gros plan garde la priorité et le tambour conserve son mixage. Tour complet par pas de 1°, sept suites Node, décodage des neuf fichiers, mesures du filtre et reprise audio sous Chromium réussis.
+
+## 28 décembre · Appuis brefs de la manette Android
+
+L’adaptateur conserve les changements de la croix et des gâchettes regroupés dans un même événement Android. Seule la dernière position des sticks est envoyée en l’absence de transition. Une séquence synthétique Java rejouée dans le pont JavaScript conserve une diagonale et deux pressions distinctes avec retour au repos. Compilation Android 35 et DEX API 26 réussis. Sur la page hors ligne, 165 dispositions, migration 1.0 et trajet des jumelles après veille validés. Manette physique à vérifier.

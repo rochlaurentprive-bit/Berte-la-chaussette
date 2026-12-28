@@ -12,6 +12,7 @@ else
   javac -source 8 -target 8 -bootclasspath "$api" -d "$out" "${sources[@]}"
 fi
 java -cp "$out" fr.plouflesbains.berte.PadMappingTest
+java -cp "$out" fr.plouflesbains.berte.PadMappingTest batch | node android/tests/batched-input.cjs
 java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib "$api" \
   --output "$out" "$out"/fr/plouflesbains/berte/{GameActivity*,PadMapping}.class
 test -s "$out/classes.dex"

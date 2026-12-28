@@ -109,21 +109,44 @@ public final class GameActivity extends Activity implements InputManager.InputDe
   int[] axes = device == null ? PadMapping.STANDARD : PadMapping.axes(
     hasAxis(device, MotionEvent.AXIS_Z), hasAxis(device, MotionEvent.AXIS_RZ),
     hasAxis(device, MotionEvent.AXIS_RX), hasAxis(device, MotionEvent.AXIS_RY));
-  StringBuilder b = new StringBuilder("window.berteAxes?.([");
-  for (int i = 0; i < axes.length; i++) {
-   int axis = axes[i];
-   float raw = e.getAxisValue(axis);
-   // Le seuil du stick ne doit pas filtrer la croix ou les gâchettes.
-   if (i < 4 && device != null) {
-    InputDevice.MotionRange range = device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK);
-    if (range != null) raw = i < 2
-      ? PadMapping.stick(raw, range.getFlat())
-      : PadMapping.camera(raw, range.getFlat());
+  int count = e.getHistorySize();
+  MotionBatch batch = new MotionBatch() {
+   @Override float read(int i, int sample) {
+    int axis = axes[i];
+    float raw = sample == count ? e.getAxisValue(axis) : e.getHistoricalAxisValue(axis, sample);
+    if (i < 4 && device != null) {
+     InputDevice.MotionRange range = device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK);
+     if (range != null) raw = i < 2
+       ? PadMapping.stick(raw, range.getFlat())
+       : PadMapping.camera(raw, range.getFlat());
+    }
+    return raw;
    }
-   b.append(PadMapping.value(raw)).append(",");
-  }
-  js(b.append("],").append(e.getDeviceId()).append(")").toString());
+  };
+  js(batch.command(e.getDeviceId(), count));
   return true;
+ }
+
+ // Android peut regrouper un appui et son relâchement dans un seul MOVE.
+ // Garder les transitions de la croix et des gâchettes dans un seul appel JS.
+ static abstract class MotionBatch {
+  abstract float read(int index, int sample);
+  private boolean changed(int h) {
+   for (int i = 4; i < PadMapping.STANDARD.length; i++)
+    if (PadMapping.band(i, read(i,h)) != PadMapping.band(i, read(i,h+1))) return true;
+   return false;
+  }
+  final String command(int id, int count) {
+   StringBuilder b = new StringBuilder();
+   for (int h = 0; h <= count; h++) {
+    if (h < count && !changed(h)) continue;
+    b.append("window.berteAxes?.([");
+    for (int i = 0; i < PadMapping.STANDARD.length; i++)
+     b.append(PadMapping.value(read(i,h))).append(",");
+    b.append("],").append(id).append(");");
+   }
+   return b.toString();
+  }
  }
 
  private static boolean hasAxis(InputDevice device, int axis) {
@@ -169,6 +192,15 @@ final class PadMapping {
  private static final int[] ROTATION = layout(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY);
  static int[] axes(boolean z, boolean rz, boolean rx, boolean ry) {
   return !(z && rz) && rx && ry ? ROTATION : STANDARD;
+ }
+ // Même hystérésis que berteAxes dans bridge.js. Entre les deux seuils,
+ // la WebView maintient l’état précédent, y compris pour une diagonale.
+ static int band(int index, float raw) {
+  float v = value(raw);
+  if (index >= 6) return v > .35f ? 2 : v > .2f ? 1 : 0;
+  float magnitude = Math.abs(v);
+  int level = magnitude > .5f ? 2 : magnitude > .3f ? 1 : 0;
+  return v < 0 ? -level : level;
  }
  static float stick(float raw, float flat) {
   // Ignorer les seuils incohérents de certains pilotes. Le jeu conserve

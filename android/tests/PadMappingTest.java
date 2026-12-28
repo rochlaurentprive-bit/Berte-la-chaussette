@@ -54,6 +54,41 @@ public final class PadMappingTest {
     check(PadMapping.stick(sign * .31f, invalid) == sign * .31f);
   }
   check(PadMapping.stick(Float.NaN, .25f) == 0f);
+  for (int axis = 4; axis < 10; axis++) {
+   check(PadMapping.band(axis, Float.NaN) == 0);
+   boolean hat = axis < 6;
+   float low = hat ? .3f : .2f, high = hat ? .5f : .35f;
+   for (int sign : new int[]{-1, 1}) {
+    int direction = hat || sign > 0 ? sign : 0;
+    check(PadMapping.band(axis, sign * low) == 0);
+    check(PadMapping.band(axis, sign * Math.nextUp(low)) == direction);
+    check(PadMapping.band(axis, sign * high) == direction);
+    check(PadMapping.band(axis, sign * Math.nextUp(high)) == 2 * direction);
+    check(PadMapping.band(axis, sign) == 2 * direction);
+   }
+  }
+  float[][] samples = new float[7][10];
+  GameActivity.MotionBatch batch = new GameActivity.MotionBatch() {
+   @Override float read(int axis, int h) { return samples[h][axis]; }
+  };
+  String rest = batch.command(7,0);
+  check(batch.command(7,6).equals(rest));
+  // Le stick seul ne rejoue pas les anciens déplacements.
+  samples[1][0] = .6f;
+  check(batch.command(7,6).equals(rest));
+  samples[1][0] = 0;
+  samples[0][4] = samples[1][4] = -1;
+  samples[0][5] = samples[1][5] = 1;
+  samples[2][7] = .8f;
+  samples[3][7] = .3f;
+  samples[5][8] = 1;
+  String command = batch.command(7,6);
+  check(command.split(";").length == 6);
+  check(command.endsWith(rest));
+  if (args.length > 0) {
+   System.out.print(command);
+   return;
+  }
   System.out.println("16 boutons, 4 diagonales, croix dédiée, 2 dispositions, bornes et zones mortes validés");
  }
 }
