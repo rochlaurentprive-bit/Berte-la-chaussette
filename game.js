@@ -2462,6 +2462,7 @@ window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
 function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
+  if (s.reunion) return "Retrouvailles";
   if (s.intro) return "Flash info · 6 h 30";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
@@ -2647,6 +2648,14 @@ function start() {
     delete s.call;
   }
   if (s.step === 9 && s.pendingGift) return previewGift();
+  if (s.reunion) {
+    const [x, z] = missions[11];
+    if (dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15) {
+      focus = "main";
+      return reunite(s.reunion);
+    }
+    delete s.reunion;
+  }
   if (s.step || s.pos) return play();
   opening();
 }
@@ -3181,6 +3190,11 @@ function readNotes(index = s.step - 1, back = book) {
     buttons.push([
       "Relire la carte",
       () => reviewCard(() => readNotes(index, back)),
+    ]);
+  if (index === 11)
+    buttons.push([
+      "Revoir les retrouvailles",
+      () => reunite("micheline", () => readNotes(index, back)),
     ]);
   if (index > 0)
     buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
@@ -3822,20 +3836,28 @@ function interact() {
   if (s.step === 9) return postcard();
   if (s.step === 8) return callGerard();
   if (s.step === 10) return say(who, line, next, "Retour à la maison");
-  if (s.step === 11)
-    return say(who, line, () =>
-      say(
-        "Berte",
-        s.gift === "lunettes"
-          ? "J’ai rapporté des lunettes à José ! Même ses mouches pourront bronzer."
-          : "J’ai rapporté un souvenir à José… une chemise à fleurs !",
-        () => {
-          next();
-          ending();
-        },
-      ),
-    );
+  if (s.step === 11) return reunite("micheline");
   reply();
+}
+function reunite(part, reviewDone = null) {
+  if (!reviewDone && s.reunion !== part) {
+    s.reunion = part;
+    saveCheckpoint();
+  }
+  if (part === "micheline")
+    return say("Micheline", missions[11][4], () => reunite("berte", reviewDone));
+  say(
+    "Berte",
+    s.gift === "lunettes"
+      ? "J’ai rapporté des lunettes à José ! Même ses mouches pourront bronzer."
+      : "J’ai rapporté un souvenir à José… une chemise à fleurs !",
+    reviewDone || (() => {
+      delete s.reunion;
+      next();
+      ending();
+    }),
+    reviewDone ? "Retour aux indices" : "Affaire classée !",
+  );
 }
 // Le plateau n'est construit qu'après les retrouvailles, à la première émission.
 let studio = null,
@@ -4174,7 +4196,11 @@ function livePanel(speaker, title, line, buttons, back) {
 function ending() {
   panel(
     "Affaire classée !",
-    "<p>Plouf-les-Bains retrouve enfin la paire. Bernadette est blanchie et José lance la mode des mouches tropicales.</p><p>✦ " +
+    "<p>Plouf-les-Bains retrouve enfin la paire. Bernadette est blanchie et José " +
+      (s.gift === "lunettes"
+        ? "cherche six paires de lunettes pour ses mouches."
+        : "lance la mode des mouches tropicales.") +
+      "</p><p>✦ " +
       s.coins.length +
       " / 24 boutons　 •　" +
       s.won.length +

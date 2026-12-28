@@ -192,6 +192,10 @@ export function restoreProgress(raw) {
     ["question", "describe", "reveal", "reaction", "albert"].includes(data.call)
   )
     state.call = data.call;
+  if (
+    step === 11 && state.pos && !state.fight && !state.ride &&
+    ["micheline", "berte"].includes(data.reunion)
+  ) state.reunion = data.reunion;
   const route = data.detour;
   if (
     state.pos &&

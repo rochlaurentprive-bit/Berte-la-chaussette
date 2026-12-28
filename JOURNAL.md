@@ -857,3 +857,7 @@ La vérification avant écriture de la copie empêche de recréer une partie eff
 ## 28 décembre · Interview sur écran de 360 × 203
 
 La grille compacte de l’appel est partagée par le flash et le répondeur. Les quatre écrans de l’ouverture gardent les choix visibles sur 48 px de haut au minimum. Reprises aux trois répliques, relecture, répondeur de Gérard, carte de José, 225 dispositions et migration de la page 1.0 validés. Deux assemblages identiques de la page Android, sans permission Internet. DEX API 26 compilé avec Android 35. Aucun APK intermédiaire signé.
+
+## 28 décembre · Retrouvailles après la fermeture du jeu
+
+Les deux répliques finales sont enregistrées et proposées à la reprise près du placard. Le dernier indice permet de les revoir sans modifier la progression. La conclusion tient compte du souvenir de Tahiti. Test hors ligne avec deux rechargements, tactile, manette simulée et relecture, sept suites Node et parcours à 20, 30, 60 et 90 Hz réussis.

@@ -305,3 +305,10 @@ for (const intro of ["evening", "timi", "reply"]) {
   assert.equal(read({ step: 1, intro }).intro, undefined);
 }
 assert.equal(read({ step: 0, intro: "other" }).intro, undefined);
+for (const reunion of ["micheline", "berte"]) {
+  const saved = {step:11,pos:[0,.05,15],reunion};
+  assert.equal(read(saved).reunion, reunion);
+  assert.equal(read({...saved,step:12}).reunion, undefined);
+  assert.equal(read({...saved,pos:null}).reunion, undefined);
+  assert.equal(read({...saved,reunion:"autre"}).reunion, undefined);
+}
