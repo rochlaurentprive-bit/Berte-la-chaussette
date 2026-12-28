@@ -725,3 +725,7 @@ Sauvegarde principale tronquée puis première réparation refusée. La copie re
 ## 28 décembre · Sauvegarde des défis
 
 Le bilan du sprint et des duels permet de réessayer l’écriture sans rejouer la victoire. Le retour à l’accueil prévient aussi quand seuls les réglages risquent d’être perdus. Stockage indisponible puis rétabli testé dans Chromium avec un record à 12/12, les cinq duels et le volume. Sept suites Node réussies.
+
+## 28 décembre · Départ du tambour
+
+Le dernier dixième et demi de seconde accepte un saut anticipé, annulé en pause. Les tranches opposées ne déplacent plus Berte dans la direction inverse pendant un appui. Sprint validé au toucher et à la manette simulée de 20 à 60 Hz, essorage à 30 et 60 Hz avec veille, reprise, échec et victoire.

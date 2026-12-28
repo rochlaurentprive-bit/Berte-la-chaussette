@@ -4634,6 +4634,7 @@ function saveWarning() {
         : "";
 }
 function pause() {
+  if (drum) drum.jumpQueued = false;
   if (duel)
     return panel(
       "Pause",
@@ -4934,7 +4935,12 @@ function act(k) {
   if (k === "pause") return pause();
   if (k === "center") return centerCamera();
   if (riding) return;
-  if (drum && (k !== "jump" || drum.ready > 0)) return;
+  if (drum && k !== "jump") return;
+  if (drum?.ready > 0) {
+    // Tolérer un appui légèrement anticipé sans dépenser les deux sauts.
+    if (drum.ready <= 0.15 && jumps < 2) drum.jumpQueued = true;
+    return;
+  }
   if (k === "book") book();
   if (k === "jump" && jumps < 2) {
     vy = s.power === 2 ? 10 : 8.6;
@@ -5224,7 +5230,7 @@ function gamepad() {
       takeController();
       audioStart();
       if (mode === "play") {
-        if (drum && (i === 14 || i === 15)) {
+        if (drum && (i === 14 || i === 15) && now[14] !== now[15]) {
           shiftLane(i === 14 ? -1 : 1);
         }
         if ((i === 4 || i === 5) && !drum && !riding && now[4] !== now[5])
@@ -7488,6 +7494,10 @@ function spinFrame(dt) {
   const reminder = d.ready > 0.75 && d.ready - dt <= 0.75;
   if (waiting) {
     d.ready = Math.max(0, d.ready - dt);
+    if (!d.ready && d.jumpQueued) {
+      d.jumpQueued = false;
+      act("jump");
+    }
     dt = 0;
   }
   d.t += dt;

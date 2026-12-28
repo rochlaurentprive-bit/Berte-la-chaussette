@@ -78,7 +78,16 @@ window.verifyRace=()=>{
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
  act("jump");act("jump");
  check(jumps===0&&vy===0,"double saut consommé avant le départ");
- for(let n=0;n<31;n++)spinFrame(1/20);
+ for(let n=0;n<28;n++)spinFrame(1/20);
+ swipe(0,-100);
+ check(drum.jumpQueued&&!jumps&&!vy,"anticipation tactile");
+ pause();choose("Reprendre");
+ check(!drum.jumpQueued,"saut conservé en pause");
+ for(let n=0;n<28;n++)spinFrame(1/20);
+ for(let n=0;n<2;n++){berteKey(0,true,9);berteKey(0,false,9)}
+ check(!jumps && !vy && drum.jumpQueued,"saut prématuré");
+ for(let n=0;n<3;n++)spinFrame(1/20);
+ check(jumps===1 && drum.y>0 && !drum.jumpQueued,"saut au départ");
  for(let n=0;n<20;n++)spinFrame(1/20);
  check(drum.quietFor>0,"signal sans atténuation");
  pause();choose("Reprendre");
@@ -100,6 +109,9 @@ window.verifyRace=()=>{
  check(!laneButtons[0].classList.contains("aim")&&laneButtons[0].getAttribute("aria-pressed")==="true","arrivée sur piste");
  drum.x=-2;drum.target=null;
  const send=(x,hat)=>berteAxes([x,0,0,0,hat,0,0,0,0,0],9);
+ berteKey(4,true,9);berteKey(5,true,9);
+ check(drum.target===-1,"tranches opposées");
+ berteKey(4,false,9);berteKey(5,false,9);
  send(1,1);
  for(let n=0;n<12;n++)spinFrame(1/20);
  send(1,0);
