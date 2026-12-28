@@ -57,6 +57,7 @@ import {
   readOptions,
   loadGame,
   storeGame,
+  currentSave,
   storeOptions,
   defaults,
   assignable,
@@ -70,7 +71,7 @@ let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
 function save() {
-  saveStatus = storeGame(storage, s, cfg);
+  saveStatus = storeGame(storage, s, cfg, loadReport);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function saveCheckpoint() {
@@ -78,8 +79,20 @@ function saveCheckpoint() {
   if (P && !riding && !drum) s.pos = P.toArray();
   save();
 }
+function saveConflict() {
+  panel(
+    "Partie modifiée",
+    "<p>Une autre fenêtre a modifié ou effacé la partie. Tes progrès dans cette fenêtre ne seront pas enregistrés. Recharger abandonne ces progrès.</p>",
+    [
+      ["Continuer sans enregistrer", play],
+      ["Recharger la partie", () => location.reload()],
+    ],
+    play,
+  );
+}
 function returnHome() {
   save();
+  if (saveStatus.conflict) return saveConflict();
   if (saveStatus.progress) return location.reload();
   panel(
     "Sauvegarde impossible",
@@ -2828,6 +2841,7 @@ function pause() {
     );
   if (drum) {
     save();
+    if (saveStatus.conflict) return saveConflict();
     return panel(
       "Pause",
       "<p>Essorage · " +
@@ -2846,6 +2860,7 @@ function pause() {
   if (mode === "play") {
     saveCheckpoint();
   }
+  if (saveStatus.conflict) return saveConflict();
   panel(
     "Pause",
     "<p>" +
@@ -2885,6 +2900,7 @@ function pause() {
                 "Effacer",
                 () => {
                   try {
+                    if (!currentSave(storage, loadReport)) return saveConflict();
                     storage.removeItem("berteBackup");
                     storage.removeItem("berteSave");
                     location.reload();

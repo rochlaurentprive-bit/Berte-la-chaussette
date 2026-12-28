@@ -62,9 +62,14 @@ export function readOptions(storage) {
 
 export function loadGame(storage, report = {}) {
   report.source = "empty";
+  report.primary = null;
+  report.conflict = false;
+  delete report.backup;
   for (const key of ["berteSave", "berteBackup"]) {
     try {
       const raw = storage.getItem(key);
+      if (key === "berteSave") report.primary = raw ?? null;
+      else report.backup = raw ?? null;
       if (raw == null) continue;
       const state = restoreProgress(raw);
       report.source = key === "berteBackup" ? "backup" : "primary";
@@ -76,26 +81,52 @@ export function loadGame(storage, report = {}) {
   return restoreProgress('{"step":0}');
 }
 
-export function storeGame(storage, state, options) {
-  let progress = false,
-    settings = false;
+// Si une autre fenêtre a remplacé ou effacé la partie, ne pas la réécrire
+// avec un ancien point de contrôle au moment où la WebView se ferme.
+export function currentSave(
+  storage,
+  report,
+  previous = storage.getItem("berteSave"),
+) {
+  if (!report) return true;
+  report.conflict =
+    (previous ?? null) !== report.primary ||
+    ("backup" in report &&
+      (storage.getItem("berteBackup") ?? null) !== report.backup);
+  return !report.conflict;
+}
+
+function validSave(raw) {
   try {
-    const previous = storage.getItem("berteSave");
+    restoreProgress(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function storeGame(storage, state, options, report) {
+  let progress = false;
+  try {
+    const previous = storage.getItem("berteSave") ?? null;
+    if (!currentSave(storage, report, previous))
+      return { progress: false, settings: false, conflict: true };
     const updated = JSON.stringify(state);
     restoreProgress(updated);
-    if (previous !== updated) {
-      // Priorité à la partie courante si l'espace manque pour une seconde copie.
-      storage.setItem("berteSave", updated);
-      progress = true;
-      if (previous) {
-        restoreProgress(previous);
-        storage.setItem("berteBackup", previous);
-      } else if (!storage.getItem("berteBackup"))
-        storage.setItem("berteBackup", updated);
-    } else progress = true;
+    if (previous !== updated) storage.setItem("berteSave", updated);
+    progress = true;
+    if (report) {
+      report.primary = updated;
+      delete report.backup;
+    }
+    // Réparer une copie absente ou illisible, même après un échec de quota
+    // suivi d'une sauvegarde identique. Garder toute copie valide existante.
+    if (previous !== updated && validSave(previous))
+      storage.setItem("berteBackup", previous);
+    else if (!validSave(storage.getItem("berteBackup")))
+      storage.setItem("berteBackup", updated);
   } catch {}
-  settings = storeOptions(storage, options);
-  return { progress, settings };
+  return { progress, settings: storeOptions(storage, options) };
 }
 
 export function storeOptions(storage, options) {

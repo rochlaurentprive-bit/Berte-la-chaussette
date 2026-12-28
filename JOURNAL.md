@@ -249,3 +249,9 @@ Essais de reprise après victoire, relecture sans changement de sauvegarde et re
 José porte désormais une mouche sur la pointe. Le chaton de Berte et de Micheline reprend les détails du gros plan de Bernadette. Les deux motifs ont été contrôlés en images.
 
 Suite complète réussie avant les derniers changements visuels. Après ces changements, tests ciblés réussis pour le rendu, les animations, l’essorage, les 24 configurations tactiles, les menus, le parcours au stick et les 24 objets. Nouveau test sur la page Android sous Chromium sans accès externe à 533 × 300 pour vérifier que la relecture du sixième indice conserve la sauvegarde. Aucun essai sur téléphone physique.
+
+## 28 décembre · Sauvegarde remplacée pendant le jeu
+
+Le test du retour de Tahiti reproduisait un écrasement à la fermeture (étape 11 au lieu de 5). Les points de contrôle et la confirmation d’effacement vérifient désormais la partie lue au départ. En cas de conflit, la pause propose de recharger ou de continuer sans enregistrer. Une copie absente ou corrompue est réparée même si le point de contrôle reste identique.
+
+Tests réussis pour le stockage, les commandes, les duels et les scénarios Android de récupération et de relecture hors ligne. Le dernier reproduit le remplacement de la partie avant fermeture et rejoint la suite npm.

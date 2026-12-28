@@ -97,3 +97,29 @@ assert.equal(entries.get("berteSave"), "?");
 entries.set("berteBackup", "?");
 loadGame(storage, report);
 assert.equal(report.source, "unreadable");
+
+// Les deux copies illisibles sont remplacées après un nouveau départ accepté.
+assert.equal(storeGame(storage, { step: 0 }, cfg, report).progress, true);
+assert.equal(entries.get("berteBackup"), entries.get("berteSave"));
+entries.delete("berteBackup");
+blocked.add("berteBackup");
+assert.equal(storeGame(storage, { step: 1 }, cfg, report).progress, true);
+blocked.clear();
+storeGame(storage, { step: 1 }, cfg, report);
+assert.equal(JSON.parse(entries.get("berteBackup")).step, 1);
+
+// Un ancien écran ne doit ni annuler un effacement ni écraser une autre fenêtre.
+const second = {};
+loadGame(storage, second);
+storeGame(storage, { step: 2 }, cfg, report);
+const snapshot = [...entries];
+assert.equal(storeGame(storage, { step: 3 }, cfg, second).conflict, true);
+assert.deepEqual([...entries], snapshot);
+entries.clear();
+assert.equal(storeGame(storage, { step: 4 }, cfg, report).conflict, true);
+assert.equal(entries.size, 0);
+entries.set("berteBackup", '{"step":7}');
+loadGame(storage, second);
+entries.set("berteBackup", '{"step":8}');
+assert.equal(storeGame(storage, { step: 7 }, cfg, second).conflict, true);
+assert.equal(loadGame(storage).step, 8);
