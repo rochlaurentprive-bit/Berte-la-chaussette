@@ -6315,7 +6315,62 @@ function createSpinSet() {
     }
     obstacles.push({ a: batch(a), safe, passed: false });
   }
-  return { room, roller, obstacles, body, tread, footprint };
+  const laneLight = mesh(
+    room,
+    new T.PlaneGeometry(1.83, 1),
+    new T.MeshBasicMaterial({
+      color: 0xffd468,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false,
+    }),
+    0,
+    0.007,
+    0,
+  );
+  laneLight.rotation.x = -pi / 2;
+  laneLight.castShadow = laneLight.receiveShadow = false;
+  const spray = effectBatch(
+    26,
+    new T.OctahedronGeometry(1),
+    new T.MeshBasicMaterial(),
+  );
+  room.add(spray);
+  spray.visible = false;
+  return { room, roller, obstacles, body, tread, footprint, laneLight, spray };
+}
+function spinFeedback(d, distance) {
+  const gate = d.obstacles[s.spin.passed];
+  const gap = 12 + s.spin.passed * 10 - distance;
+  const strip = d.laneLight;
+  strip.visible = !!gate && gap > 0.25;
+  if (strip.visible) {
+    strip.position.set(gate.safe * 2, 0.007, -gap / 2);
+    strip.scale.y = gap;
+    strip.material.opacity =
+      0.28 + 0.32 * (1 - T.MathUtils.smoothstep(gap, 1, 8));
+  }
+  // Même horloge que les obstacles pour figer la gerbe pendant une pause.
+  const t = d.t - d.burstAt;
+  const spray = d.spray;
+  spray.visible = t >= 0 && t < 0.54;
+  if (!spray.visible) return;
+  for (let i = 0; i < spray.count; i++) {
+    const a = i * 2.4;
+    const speed = 1.35 + (i % 5) * 0.51;
+    const radius = 0.43 + t * speed;
+    const size = (0.055 + 0.014 * (i % 3)) * (1 - (t / 0.54) ** 2);
+    transform.position.set(
+      d.burstX + Math.cos(a) * radius,
+      Math.max(0.09, 1 + Math.sin(a) * radius + t * (2.6 - 6.5 * t)),
+      t * (1.5 + (i % 4)) - 0.2,
+    );
+    transform.rotation.set(a, 7 * t, a + 5 * t);
+    transform.scale.set(size, size * 1.7, size);
+    transform.updateMatrix();
+    spray.setMatrixAt(i, transform.matrix);
+  }
+  spray.instanceMatrix.needsUpdate = true;
 }
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }) {
   play();
@@ -6392,7 +6447,9 @@ function spinFrame(dt) {
   for (let [i, o] of d.obstacles.entries()) {
     let z = distance - 12 - i * 10;
     o.a.position.z = z;
-    o.a.visible = z > -32 && z < 2;
+    // Les blocs passent sous le tapis après le contact, devant la caméra.
+    o.a.position.y = -2 * T.MathUtils.smoothstep(z, -0.24, 0.84);
+    o.a.visible = z > -32 && z < 0.84;
     if (!waiting && !o.announced && z >= -6.4) {
       o.announced = true;
       d.quietUntil = d.t + 0.38;
@@ -6400,18 +6457,25 @@ function spinFrame(dt) {
     }
     if (!o.passed && z >= -0.24) {
       o.passed = true;
-      if (Math.abs(o.safe * 2 - d.x) > 0.95 && d.y < 1.07) {
+      const inLane = Math.abs(o.safe * 2 - d.x) <= 0.95;
+      if (inLane || d.y < 1.07) {
+        d.burstAt = d.t;
+        d.burstX = inLane ? 2 * o.safe : d.x;
+        d.spray.material.color.setHex(inLane ? 0xffec78 : 0xff6387);
+      }
+      if (!inLane && d.y < 1.07) {
         d.miss++;
         d.hitUntil = d.t + 0.32;
         vibrate();
         sound("bump", d.x * 0.29, 0.82);
-      } else if (Math.abs(o.safe * 2 - d.x) <= 0.95) {
+      } else if (inLane) {
         sound(i === 11 ? "magic" : "ring", o.safe * 0.58, 0.75);
       } else sound("swish", d.x * 0.29, 0.47);
       s.spin = { passed: i + 1, miss: d.miss, x: d.x };
       save();
     }
   }
+  spinFeedback(d, distance);
   const nextLane = d.obstacles[s.spin.passed]?.safe;
   if (touch && !lastPad) showLanes(Math.round(d.x / 2), nextLane);
   label(
@@ -6437,8 +6501,15 @@ function spinFrame(dt) {
         ? "Stick ou croix • Bouger　 A / ✕ • Saut"
         : "← → • Bouger　 Espace • Saut",
   );
-  cam.position.set(d.x * 0.51, 3.55, cam.aspect < 0.8 ? 8 : 6);
-  cam.lookAt(d.x * 0.4, 1, -2);
+  // Garder le revers de Micheline et la zone de réception dans le cadre.
+  // La caméra recule jusqu'au bord ouvert du tambour, sans dépasser sa paroi.
+  const lift = Math.min(5, d.y);
+  cam.position.set(
+    d.x * 0.51,
+    3.55 + 0.45 * lift,
+    Math.min(9.25, (cam.aspect < 0.8 ? 8 : 6) + 0.65 * lift),
+  );
+  cam.lookAt(d.x * 0.4, 1 + 0.58 * lift, -2);
   r.render(d.room, cam);
   if (d.miss >= 5 || distance >= 126) {
     drum = null;

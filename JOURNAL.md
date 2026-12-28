@@ -495,3 +495,7 @@ L’effacement vérifie chaque suppression et conserve la copie lisible pour la 
 ## 28 décembre · Reprise entre deux anneaux
 
 La veille, la pause et la fermeture de la page enregistrent le mouvement dans le tambour, y compris le saut et la piste visée. Le jeu laisse 1,5 seconde pour reprendre ses repères. Si le mouvement est incohérent, la reprise utilise le dernier anneau validé. Essais hors ligne à 30 et 60 Hz, saut interrompu, croix, stick, tactile, victoire et mode histoire réussis.
+
+## 28 décembre · Lisibilité de l’essorage
+
+Le double saut sortait du cadre. La caméra accompagne la montée en gardant la piste en vue. Une bande lumineuse indique le couloir, les blocs sortent sous le tapis et une gerbe distingue l’anneau réussi du choc. Vérification de 63 positions, de la couleur des deux effets et des 12 passages. 24 appels de rendu mesurés au départ. Parcours et trois programmes de lavage validés.

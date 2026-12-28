@@ -58,6 +58,29 @@ window.drive=(target,success,hz,method="stick")=>{
  return JSON.parse(localStorage.berteSave);
 };
 window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.checkFraming=()=>{
+ const d=drum;
+ const draw=r.render;
+ r.render=()=>cam.updateMatrixWorld();
+ let count=0;
+ for(const x of [-2.36,0,2.36])for(let i=0;i<=20;i++){
+   d.x=x;d.y=i*.24;spinFrame(0);
+   for(const y of [d.y,d.y+1.96]){
+     const p=new V(x,y,0).project(cam);
+     if(Math.abs(p.x)>.86||p.y<-.51||p.y>.66)throw Error("Saut hors cadre "+[x,y,p.x,p.y]);
+   }
+   if(d.laneLight.position.x!==2||!d.laneLight.visible)throw Error("Piste mal indiquée");
+   count++;
+ }
+ d.x=d.y=0;r.render=draw;
+ return count;
+};
+window.inspectBurst=()=>{
+ const d=drum;
+ spinFrame(.04);
+ if(!d.spray.visible||r.info.render.calls>32)throw Error("Gerbe absente ou trop coûteuse");
+ return d.spray.material.color.getHex();
+};
 window.checkMotion=()=>{
  const d=drum;
  spinFrame(1/30);
@@ -158,8 +181,11 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
       "Appels de rendu du tambour",
       await page.evaluate(() => checkMotion()),
     );
+    assert.equal(await page.evaluate(() => checkFraming()), 63);
     await page.evaluate(() => drive(2, false, 30));
+    assert.equal(await page.evaluate(() => inspectBurst()), 0xff6387);
     const halfway = await page.evaluate(() => drive(6, true, 60));
+    assert.equal(await page.evaluate(() => inspectBurst()), 0xffec78);
     assert.equal(halfway.spin.miss, 2);
     assert.equal(halfway.spin.passed, 6);
     await page.evaluate(() => berteSleep());
