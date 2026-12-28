@@ -266,7 +266,8 @@ function mix() {
     wet: room,
     alert: incomingCue,
   } = levels({
-    // La carte se relit aussi au placard, loin de la plage.
+    // La relecture doit retrouver le même décor sonore depuis tout le placard.
+    reunion: reunionPart,
     step: viewingCard ? 9 : s.step,
     position: viewingCard ? null : P,
     yaw: railYaw(),

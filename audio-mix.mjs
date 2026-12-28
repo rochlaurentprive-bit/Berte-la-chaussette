@@ -13,11 +13,18 @@ export function levels({
   speaking = false,
   closeUp = false,
   voicemail = false,
+  reunion = null,
   talk,
   menu,
   hidden,
   settings,
 }) {
+  // Raccord avec le vol de retour, même en relecture près de Bernadette.
+  const twins = talk && !studio && !combat && !spin && !!reunion;
+  if (twins) {
+    step = 11;
+    position = null;
+  }
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
@@ -81,6 +88,8 @@ export function levels({
   // Le répondeur restitue le ressac de Tahiti tout en gardant le thème du placard.
   if (voicemail && talk && !beach && !studio && !action)
     targets.wave = volume / 135;
+  // Le souvenir de Tahiti revient doucement avec la voix de Berte.
+  if (twins && reunion === "berte") targets.wave = volume / 160;
   if (detail) targets.wash *= 0.32;
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;

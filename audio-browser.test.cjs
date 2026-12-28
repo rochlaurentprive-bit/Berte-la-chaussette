@@ -55,6 +55,7 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.twinShot=part=>{reunionPart=part;mix()};
  window.playMessage=active=>{voicemail=active;mix()};
  window.detailMix=active=>{comparingThread=active;mix()};
  window.gardenAt=(x,z)=>{P.set(x,0,z);mix()};
@@ -188,6 +189,15 @@ window.audioCheck=()=>{
     });
     await p.evaluate(() => playMessage(false));
     await p.waitForFunction(() => !inspectAudio().wave.running);
+    await p.evaluate(() => twinShot("micheline"));
+    await p.waitForFunction(() => {
+      const t=inspectAudio();
+      return t.island.level>.15 && !t.wash.running && !t.theme.running && !t.wave.running;
+    });
+    await p.evaluate(() => twinShot("berte"));
+    await p.waitForFunction(() => inspectAudio().wave.level>.1);
+    await p.evaluate(() => twinShot(null));
+    await p.waitForFunction(() => !inspectAudio().wave.running && inspectAudio().wash.level>.1);
     await p.evaluate(() => setScene(12, false, false, true, true));
     await p.waitForFunction(() => !inspectAudio().wash.running);
     assert.equal(await p.evaluate(() => inspectAudio().theme.running), true);

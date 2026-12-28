@@ -183,3 +183,17 @@ for (let i = 1; i <= 360; i++) {
   assert.ok(Math.abs(next.washTreble - previous.washTreble) < 0.11);
   previous = next;
 }
+
+for (const reunion of ["micheline", "berte"]) {
+  const replay = { step: 12, talk: true, reunion };
+  const shot = mix(replay);
+  assert.deepEqual(shot, mix({ ...replay, step: 11, position: {x:0,z:15} }));
+  assert.ok(shot.targets.island > 0);
+  assert.equal(shot.targets.theme + shot.targets.wash, 0);
+  assert.equal(shot.targets.wave > 0, reunion === "berte");
+  const speech = mix({...replay,speaking:true});
+  assert.ok(speech.targets.island < shot.targets.island);
+  if (reunion === "berte") assert.ok(speech.targets.wave < shot.targets.wave);
+  assert.ok(Object.values(mix({...replay,hidden:true}).targets).every(v=>v===0));
+  assert.equal(mix({...replay,talk:false}).targets.island,0);
+}

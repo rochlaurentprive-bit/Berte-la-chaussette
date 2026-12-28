@@ -877,3 +877,7 @@ Une manette détectée via le navigateur pouvait quitter la pause au réveil. Le
 ## 28 décembre · Pas précis à la manette
 
 La marche démarre à vitesse nulle à la limite de la zone morte de chaque axe et atteint sa vitesse maximale au bord du stick. Un essai de zone circulaire a révélé une dérive diagonale, corrigée en gardant les seuils initiaux. Saisie validée sur 16 directions × 111 amplitudes, croix prioritaire, esquive de 20 à 120 Hz et caméra vérifiées.
+
+## 28 décembre · Souvenir sonore de Tahiti
+
+Le thème du vol accompagne aussi la relecture des retrouvailles. La machine s’efface et le ressac revient en sourdine quand Berte évoque le cadeau. Sept suites Node et neuf fichiers décodés dans Chromium, transitions et retour à la pièce validés. Le parcours avec le stick progressif atteint l’étape 12 à 20, 30, 60 et 90 Hz.
