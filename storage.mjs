@@ -147,16 +147,16 @@ export function storeGame(storage, state, options, report) {
       : !validSave(backup)
         ? updated
         : report?.pendingBackup;
-    if (target && backup !== target) {
-      // Une autre fenêtre a pu effacer ou remplacer la partie depuis la
-      // confirmation. Ne pas ressusciter la sauvegarde via sa copie.
-      if (storage.getItem("berteSave") !== updated) {
-        if (report) {
-          report.conflict = true;
-          delete report.pendingBackup;
-        }
-        return { progress: false, settings: options === undefined, conflict: true };
+    // Une autre fenêtre peut remplacer la principale pendant la lecture
+    // de la copie, même quand celle-ci contient déjà le bon point de reprise.
+    if (storage.getItem("berteSave") !== updated) {
+      if (report) {
+        report.conflict = true;
+        delete report.pendingBackup;
       }
+      return { progress: false, settings: options === undefined, conflict: true };
+    }
+    if (target && backup !== target) {
       storage.setItem("berteBackup", target);
       if (storage.getItem("berteBackup") !== target)
         throw new Error("Copie non confirmée");

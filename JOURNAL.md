@@ -889,3 +889,9 @@ Le titre indique quand le joueur retrouve Gérard au téléphone. Les dialogues 
 ## 28 décembre · Marcher à pas de loup
 
 L’animation et le niveau des pas suivent la vitesse réellement parcourue, y compris le long des obstacles. À 1 % de la vitesse de marche, distance et foulée sont cohérentes entre 20 et 120 Hz. Commandes, animations, 15 traversées et 12 trajets en duo validés. La page de développement reprend une sauvegarde produite par la page de l’APK 1.0.
+
+## 28 décembre · Confirmation de la sauvegarde
+
+La relecture après contrôle de la copie détecte désormais un effacement ou une progression dans une autre fenêtre même si la copie est déjà à jour. Huit scénarios concurrents validés. Avec chacun des souvenirs, une fin tronquée restitue la réplique de Berte, les boutons et les victoires avant de terminer à nouveau.
+
+Sept suites Node, récupération dans la page Android et parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz réussis. Les 225 dispositions ont passé le contrôle de chevauchement. Deux assemblages identiques de la page hors ligne. Empreinte de l’APK 1.0 inchangée. Téléphone et manette physiques à tester.

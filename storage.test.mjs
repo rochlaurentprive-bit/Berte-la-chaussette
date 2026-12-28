@@ -326,31 +326,36 @@ for (const change of ["primary", "backup", "erase"]) {
 
 // Une seconde fenêtre peut intervenir entre la vérification de la partie
 // principale et la rotation. Ne pas recréer une copie après un effacement.
-for (const change of ["erase", "advance"]) {
-  entries.clear();
-  entries.set("berteSave", JSON.stringify({ step: 6 }));
-  entries.set("berteBackup", JSON.stringify({ step: 5 }));
-  loadGame(storage, report);
-  const other = new Map();
-  if (change === "advance") {
-    other.set("berteSave", JSON.stringify({ step: 8 }));
-    other.set("berteBackup", JSON.stringify({ step: 7 }));
+// Tester aussi une copie identique et une pause sans nouvelle progression.
+for (const [previous, step] of [[5, 7], [6, 7], [5, 6], [6, 6]]) {
+  for (const change of ["erase", "advance"]) {
+    entries.clear();
+    entries.set("berteSave", JSON.stringify({ step: 6 }));
+    entries.set("berteBackup", JSON.stringify({ step: previous }));
+    loadGame(storage, report);
+    const other = new Map();
+    if (change === "advance") {
+      other.set("berteSave", JSON.stringify({ step: 8 }));
+      other.set("berteBackup", JSON.stringify({ step: 7 }));
+    }
+    const race = {
+      ...storage,
+      getItem(key) {
+        const value = storage.getItem(key);
+        if (key === "berteBackup") {
+          entries.clear();
+          for (const pair of other) entries.set(...pair);
+        }
+        return value;
+      },
+    };
+    const result = storeGame(race, { step }, cfg, report);
+    assert.equal(result.conflict, true, change);
+    assert.equal(result.progress, false);
+    assert.equal(report.conflict, true);
+    assert.equal(report.pendingBackup, undefined);
+    assert.deepEqual(entries, other);
   }
-  const race = {
-    ...storage,
-    getItem(key) {
-      const value = storage.getItem(key);
-      if (key === "berteBackup") {
-        entries.clear();
-        for (const pair of other) entries.set(...pair);
-      }
-      return value;
-    },
-  };
-  const result = storeGame(race, { step: 7 }, cfg, report);
-  assert.equal(result.conflict, true, change);
-  assert.equal(result.progress, false);
-  assert.deepEqual(entries, other);
 }
 
 // Si la dernière vérification tombe en panne, la principale déjà relue
@@ -377,3 +382,28 @@ assert.equal(loadGame(storage).intro, "reply");
 assert.equal(storeGame(storage, afterReply, undefined, report).progress, true);
 assert.equal(report.pendingBackup, undefined);
 assert.equal(JSON.parse(entries.get("berteBackup")).intro, "evening");
+
+// Si la fin est interrompue, la copie doit restituer la dernière réplique
+// et le bon souvenir. Une nouvelle validation doit pouvoir conclure la partie.
+for (const gift of ["chemise", "lunettes"]) {
+  entries.clear();
+  const scene = { step: 11, pos: [0, 0.05, 15], gift, coins: [2, 9], won: [0, 4] };
+  loadGame(storage, report);
+  for (const reunion of ["micheline", "berte"])
+    assert.ok(storeGame(storage, { ...scene, reunion }, undefined, report).progress);
+  const end = { ...scene, step: 12 };
+  assert.ok(storeGame(storage, end, undefined, report).progress);
+  entries.set("berteSave", entries.get("berteSave").slice(0, -1));
+  const rescued = loadGame(storage, report);
+  assert.equal(report.source, "backup");
+  assert.equal(rescued.reunion, "berte");
+  assert.equal(rescued.gift, gift);
+  assert.deepEqual(rescued.coins, scene.coins);
+  assert.deepEqual(rescued.won, scene.won);
+  assert.ok(storeGame(storage, end, undefined, report).progress);
+  const restored = loadGame(storage, report);
+  assert.equal(report.source, "primary");
+  assert.equal(restored.step, 12);
+  assert.equal(restored.gift, gift);
+  assert.equal(restored.reunion, undefined);
+}
