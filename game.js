@@ -5687,6 +5687,8 @@ import { guardians, jamPeriod, volley, trajectory, warningFor } from "./guardian
 let warningMarks,
   pendingVolley,
   foamStrike = false,
+  counterNotice = "",
+  counterTime = 0,
   shieldPulse = 0;
 const cuePoint = { x: 0, z: 0 };
 function prepareWarning(f) {
@@ -5883,6 +5885,7 @@ function updateSilk(f) {
 function clearAttacks() {
   if (silk) silk.visible = false;
   foamStrike = false;
+  counterTime = 0;
   shieldPulse = 0;
   endWarning();
   for (const a of shots) scene.remove(a);
@@ -5989,6 +5992,7 @@ function guardianPose(f, charge = 0, sinceShot = Infinity) {
   f.a.children[0].morphTargetInfluences[0] = idle + (1 - idle) * strength;
 }
 function combat(dt, dashMoved = false) {
+  counterTime = Math.max(0, counterTime - dt);
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
   const last = stageBoss;
   stageBoss = null;
@@ -6035,7 +6039,8 @@ function combat(dt, dashMoved = false) {
     const a = shots[i],
       spec = a.spec;
     const flight = i < existing ? dt : elapsed;
-    // Le bouton renvoyé est purement visuel et ne peut plus toucher la joueuse.
+    // Les projectiles renvoyés suivent leur trajectoire à rebours et
+    // ne peuvent plus toucher la joueuse.
     if (a.returning) {
       a.elapsed = Math.max(0, a.elapsed - flight * 1.6);
       trajectory(a.position, f, a.heading, spec, a.elapsed);
@@ -6043,7 +6048,17 @@ function combat(dt, dashMoved = false) {
       if (!a.elapsed) {
         scene.remove(a);
         shots.splice(i, 1);
-        sound("clog", stereoPan(P, f, angle), 0.52);
+        if (f.id === 1) sound("clog", stereoPan(P, f, angle), 0.52);
+        if (f.id === 4 && ++a.volley.returned === 2) {
+          // Le dernier cœur se gagne toujours en frappant soi-même.
+          const damage = Math.min(f.hp - 1, 2);
+          f.hp -= damage;
+          counterNotice = damage ? "Renvoi −" + damage : "Frappe !";
+          counterTime = 0.85;
+          burst(f.a.position);
+          sound("pop", stereoPan(P, f, angle), 0.6);
+          if (!duel) saveCheckpoint();
+        }
       }
       continue;
     }
@@ -6098,7 +6113,11 @@ function combat(dt, dashMoved = false) {
         }
       }
     }
-    if (hit && f.id === 1 && shieldTime() > 0) {
+    if (hit && f.id === 4 && shieldTime() > 0 && a.elapsed >= 0.4) {
+      // Laisser les deux boucles se former avant de pouvoir les renvoyer.
+      a.returning = true;
+      a.volley.returned ??= 0;
+    } else if (hit && f.id === 1 && shieldTime() > 0) {
       // Le délai de déblocage s’ajoute au cycle normal de l’aspirateur.
       a.returning = true;
       f.timer = jamPeriod;
@@ -6124,6 +6143,8 @@ function combat(dt, dashMoved = false) {
       dashMoved && inv > 0
     ) {
       a.volley.healed = true;
+      counterNotice = "Soin +1";
+      counterTime = 0.85;
       health++;
       burst(P);
       sound("ring", stereoPan(P, f, angle), 0.58);
@@ -6598,7 +6619,7 @@ function hud() {
         "<br><span>" +
         "♥".repeat(hp) +
         "</span> · " +
-        action,
+        (counterTime > 0 ? counterNotice : action),
       "innerHTML",
     );
   } else label("boss", "");

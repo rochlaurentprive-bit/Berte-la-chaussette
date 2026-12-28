@@ -829,3 +829,7 @@ Un test a reproduit la perte de raccourcis et du volume des ambiances quand une 
 ## 28 décembre · Rotation d’écran et sensibilité de la caméra
 
 Un redimensionnement neutralise la course, la frappe et le glissement en cours. Le joystick repart au prochain mouvement du doigt sans exiger un nouvel appui. Le curseur de sensibilité agit aussi sur l’inclinaison en conservant la réponse par défaut. Cinq réglages testés au tactile et au stick droit de 20 à 120 Hz. Caméra, suivi de Berte, HUD et 165 dispositions tactiles validés.
+
+## 28 décembre · Double parade du Mouton de poussière
+
+Le bouclier peut renvoyer les deux peluches au croisement des boucles. Leur retour enlève jusqu’à deux cœurs et laisse le dernier coup au joueur. Timi explique la parade. Le bandeau confirme les dégâts et le soin de l’esquive royale sans masquer les avertissements. 48 scénarios de parade aux deux phases et de 20 à 120 Hz, cinq duels et HUD validés. Une seule peluche, le contact immédiat et une sortie de zone ne donnent aucun bonus.

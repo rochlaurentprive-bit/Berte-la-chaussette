@@ -246,11 +246,46 @@ window.checkCombat=(gallery)=>{
    const success=kind==="dash"||kind==="limite";
    check(health===before+Number(success),"cœur royal "+[hz,kind,health]);
    if(success){
+     hud();check($("boss").textContent.includes("Soin +1"),"signe de soin");
      check(loadGame(storage).fight.hearts===3,"soin sauvegardé");
      check(cues.filter(c=>c.name==="ring").length===1,"double soin");
    }
    duel=null;health=5;inv=spell=dash=0;dashStopped=false;angle=0;
    P.set(0,.05,19);combat(.01);
+ }
+ // Les deux peluches doivent revenir au même mouton dans la même salve.
+ const sheep=foes[4];
+ for(const hz of [20,30,60,120])for(const phase of [0,1]){
+   for(const kind of ["double","simple","près","dernier","sortie","duel"]){
+     const dt=1/hz;
+     P.set(sheep.x,.05,sheep.z+(kind==="près"?.4:phase?4:3.2));
+     combat(dt);
+     const initial=kind==="dernier"?2:sheep.max;
+     sheep.turn=phase;sheep.hp=initial;sheep.timer=dt;
+     if(kind==="duel")duel={id:4};
+     const checkpoint=entries.get("berteSave");
+     spell=5;recharge=3;inv=0;cues.length=0;combat(dt);
+     if(kind==="simple"){P.x+=phase?1:.55;P.z=sheep.z+2.45}
+     let reflected=0,feedback=false;
+     for(let i=0;i<Math.ceil(1.98*hz);i++){
+       combat(dt);
+       if(counterTime>0&&!feedback){
+         hud();feedback=$("boss").textContent.includes("Renvoi −"+(kind==="dernier"?1:2));
+       }
+       reflected=Math.max(reflected,shots.filter(a=>a.returning).length);
+       if(kind==="sortie"&&reflected){P.set(0,.05,19);combat(dt);break}
+     }
+     const success=["double","dernier","duel"].includes(kind);
+     const label=[kind,phase,hz,reflected,sheep.hp].join("/");
+     check(success===feedback,"retour visuel "+label);
+     check(reflected===(kind==="près"?0:kind==="simple"?1:2),"renvoi "+label);
+     check(sheep.hp===(success?Math.max(1,initial-2):initial),"double parade "+label);
+     check(cues.filter(c=>c.name==="pop").length===Number(success),"réponse sonore "+label);
+     if(kind==="duel")check(entries.get("berteSave")===checkpoint,"sauvegarde en duel");
+     else if(success)check(loadGame(storage).fight.hp===sheep.hp,"parade en mémoire");
+     duel=null;spell=0;sheep.hp=sheep.max;
+     P.set(0,.05,19);combat(dt);
+   }
  }
  // À la fin de l’esquive, seule la fraction restante subit l’aspiration.
  for(const hz of [20,24,30,60,90,120]){

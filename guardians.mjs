@@ -33,7 +33,7 @@ export const guardians = [
   },
   {
     warning: "Attention aux tourbillons !",
-    tip: "Les peluches se croisent près du mouton, puis plus loin. Quand les grandes boucles apparaissent, rapproche-toi de lui.",
+    tip: "Place ton bouclier au croisement des deux boucles. Renvoie les deux peluches pour enlever deux cœurs, puis porte le dernier coup !",
     period: 2.1,
     color: 0xffd484,
     victory:
