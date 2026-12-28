@@ -451,3 +451,7 @@ Le plan compare la marche de part et d’autre du câble et la durée de travers
 ## 28 décembre · Départs et son en mouvement
 
 Poteaux décalés, cercles et chevrons au sol, destination visible avant le départ. Le son de la buanderie suit la caméra et les bruitages de départ ne se répètent plus en reprise. Vérifications sur la page Android hors ligne avec Chromium, 80 configurations tactiles sans chevauchement, veille et retour à la manette simulés, glissement tactile sans saut de vue, 9 fichiers audio décodés. Le décor reste à 92 appels de rendu au repos.
+
+## 28 décembre · Bilan de la reprise de 19 h UTC
+
+Les 35 scripts de vérification ont réussi sur plusieurs états successifs du projet, avec relance après correction du test de collection. Les derniers changements ont fait l’objet de tests ciblés, dont la traversée hors ligne. Reproduction à l’octet près de la page Android testée. Le parcours de Timi, les deux reprises du Kraken et le cadeau de Tahiti sont vérifiés en simulation. Pas de test sur téléphone physique. APK 1.0 inchangé.
