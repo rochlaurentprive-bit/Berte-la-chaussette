@@ -20,6 +20,7 @@ let scene,
   sun,
   halo,
   shadow,
+  twinShadow,
   thread,
   marker,
   companion,
@@ -1967,6 +1968,8 @@ function contactShadows() {
     return a;
   }
   shadow = patch(scene, 0, 0, 1.9, 1.8);
+  twinShadow = patch(world, 0, 0, 1.6, 1.5);
+  twinShadow.visible = false;
   for (const parent of [ocean, world]) {
     const patches = group(parent);
     for (const f of floor)
@@ -2239,7 +2242,7 @@ function animateTwin(dt) {
     const side = i ? 1 : -1;
     arm.rotation.z = T.MathUtils.damp(
       arm.rotation.z,
-      side * (riding ? 1.94 : 0.05 * Math.cos(time * 3.3)),
+      side * (riding ? 1.94 : twinVy ? 1.08 : 0.05 * Math.cos(time * 3.3)),
       16,
       dt,
     );
@@ -6440,7 +6443,15 @@ function draw(dt) {
   const atJose = talk && focus === "jose";
   const speaking = atJose ? $("panel").firstElementChild?.textContent : null;
   animateHero(dt, talk && (!atJose || speaking === "Micheline"));
-  if (buddy.visible) animateTwin(dt);
+  twinShadow.visible = buddy.visible;
+  if (buddy.visible) {
+    animateTwin(dt);
+    const { x, y, z } = buddy.position;
+    const h = ground(x, z);
+    twinShadow.position.set(x, h + 0.019, z);
+    const size = 1.6 + Math.min(4, y - h) * 0.15;
+    twinShadow.scale.set(size, 1, size);
+  }
   if (ocean.visible) animateLagoon();
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)
@@ -6785,6 +6796,7 @@ function extras() {
   buddy.scale.setScalar(0.85);
 }
 let twinPath,
+  twinVy = 0,
   twinStride = 0,
   twinGait = 0;
 // Les témoins ne bloquent pas les déplacements du joueur, mais Berte
@@ -6802,7 +6814,7 @@ function witnessAt(x, z) {
 }
 function positionTwin() {
   twinPath = null;
-  twinStride = twinGait = 0;
+  twinVy = twinStride = twinGait = 0;
   let fallback = null;
   for (let turn = 0; turn < 8; turn++) {
     const dir = angle + (turn * pi) / 4;
@@ -6852,14 +6864,37 @@ function followTwin(dt) {
   const z = clamp(p.z + step * Math.cos(direction), -28, 28);
   const beforeX = p.x,
     beforeZ = p.z;
-  if (!blocked(x, z)) {
+  // Anticiper une pile sur le trajet. Si le saut démarre tout près du
+  // bord, attendre de l'avoir franchi en hauteur avant d'avancer.
+  const level = ground(p.x, p.z);
+  const next = ground(x, z);
+  if (!twinVy && step && dt > 0) {
+    const remaining = detour ? distance : Math.abs(gap - 1.7);
+    const ahead = Math.sign(step) * Math.min(remaining, Math.abs(step) * 0.27 / dt);
+    const rise = Math.max(next, ground(p.x + ahead * Math.sin(direction),
+      p.z + ahead * Math.cos(direction))) - level;
+    if (rise > 0.12) twinVy = Math.sqrt(42 * (rise + 0.22));
+  }
+  const height = p.y + dt * (twinVy - 10.5 * dt);
+  if (blocked(x, z)) twinPath = null;
+  else if (next <= level || next <= height) {
     p.x = x;
     p.z = z;
-  } else twinPath = null;
+  }
+  const surface = ground(p.x, p.z);
+  if (height > surface && (twinVy || level > surface || p.y > surface + 0.14)) {
+    p.y = height;
+    twinVy -= 21 * dt;
+  } else {
+    if (twinVy < -3 && gap < 7)
+      sound("land", stereoPan(P, p, angle), 0.16 * (1 - gap / 7));
+    twinVy = 0;
+    p.y = surface;
+  }
   const moved = Math.hypot(p.x - beforeX, p.z - beforeZ);
   const beat = Math.floor(twinStride / pi);
   twinStride += moved * 1.95;
-  if (beat !== Math.floor(twinStride / pi) && gap < 7)
+  if (!twinVy && beat !== Math.floor(twinStride / pi) && gap < 7)
     sound(
       beat % 2 ? "left" : "right",
       stereoPan(P, p, angle),
@@ -6871,12 +6906,7 @@ function followTwin(dt) {
     14,
     dt,
   );
-  p.y = T.MathUtils.damp(
-    p.y,
-    ground(p.x, p.z) + 0.13 * twinGait * Math.abs(Math.sin(twinStride)),
-    19,
-    dt,
-  );
+  if (!twinVy) p.y += 0.13 * twinGait * Math.abs(Math.sin(twinStride));
   const turn = direction - buddy.rotation.y;
   buddy.rotation.y +=
     Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt));
@@ -6902,7 +6932,7 @@ function boardRail(rail, t = 0) {
     start: P.clone(),
     twin: buddy.position.clone(),
   };
-  vy = jumps = attack = dash = spell = inv = gait = twinGait = 0;
+  vy = jumps = attack = dash = spell = inv = gait = twinVy = twinGait = 0;
   hero.visible = true;
   hero.rotation.z = hero.children[0].rotation.y = 0;
   shield.visible = halo.visible = false;

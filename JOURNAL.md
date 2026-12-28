@@ -701,3 +701,7 @@ En campagne, l’esquive enregistre immédiatement le délai et la protection. S
 ## 28 décembre · Pistes du tambour
 
 Chaque anneau intermédiaire mémorise aussi le saut et la destination. Un stick incliné pendant le décompte ne les efface plus. Un choix tactile ou L1/R1 prime sur un joystick déjà engagé. Le contour turquoise distingue destination et piste actuelle, avec libellé accessible. Tests réussis en essorage à 30 et 60 Hz, sprint à cinq cadences et 150 configurations tactiles.
+
+## 28 décembre · Berte sur les serviettes
+
+Berte anticipe les marches, lève les bras et franchit les piles avec la même gravité que Micheline. Une ombre suit le sol et un bruit de réception remplace les pas en l’air. Contrôles dans les deux sens à 20, 30 et 60 Hz, 15 contournements de meubles, 12 traversées en câble, 24 boutons, animations et budgets de rendu réussis.

@@ -71,6 +71,25 @@ window.checkTwins=()=>{
      check(gap>1 && gap<2.5,"Retrouvailles après obstacle "+gap);
      crossings++;
    }
+   // Traverser la pile de la pince puis revenir en sens inverse.
+   for(const sign of [-1,1]){
+     s.pos=[-4,.05,4+sign*5];place();
+     positionTwin();buddy.position.set(-4,.05,4-sign*5);
+     let peak=0,ascending=false,descending=false;
+     for(let i=0;i<3*hz;i++){
+       const prev=buddy.position.clone();
+       followTwin(dt);animateTwin(dt);
+       const p=buddy.position;
+       check(p.y>=ground(p.x,p.z)-1e-6,"Berte dans les serviettes "+[hz,p.toArray()]);
+       check(Math.abs(p.y-prev.y)<10*dt+.14,"variation verticale "+[hz,p.y,prev.y]);
+       peak=Math.max(peak,p.y);
+       ascending||=twinVy>1;
+       descending||=twinVy< -1;
+     }
+     check(ascending&&descending&&peak>1.6&&dist(buddy.position.x,buddy.position.z)<2&&twinVy===0,"saut de Berte "+[hz,peak,twinVy]);
+     draw(dt);
+     check(twinShadow.visible&&Math.abs(twinShadow.position.y-.069)<.001,"ombre de Berte");
+   }
    for(const rail of rails){
      s.pos=[rail.x+.75,.05,rail.z];place();hud();
      check(focus==="rail","Départ inaccessible");
