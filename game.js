@@ -4290,6 +4290,7 @@ function ending() {
     ],
     play,
   );
+  $("panel").className = "ending";
 }
 function puzzle() {
   const count = s.program || 0;

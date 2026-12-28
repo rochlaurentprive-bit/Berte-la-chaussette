@@ -59,12 +59,28 @@ const { chromium } = require("playwright"),
     }
     assert.match(await page.innerText("h2"), /Affaire classée/);
     assert.match(await page.innerText("#panel"), /six paires/);
+    for (const [width,height] of [[360,203],[432,243],[480,271],[533,300],[800,380]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.locator("#panel").evaluate(panel =>
+        panel.scrollHeight <= panel.clientHeight + 1 &&
+        [...panel.querySelectorAll("button")].every(button => {
+          const box = button.getBoundingClientRect();
+          return box.height >= 48 && box.x >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+        })), "Fin visible sans défilement "+width);
+      if (width===360 && process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-fin-360.png"});
+    }
+    await key(15);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "En direct sur Téléplacard");
+    await key(15);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Carnet");
     const final = await read();
     assert.equal(final.step,12);
     assert.equal(final.reunion,undefined);
     assert.equal(final.gift,"lunettes");
     assert.deepEqual(final.coins,[0,1]);
-    await tap("Carnet");
+    await key(0);
     await tap("Mes indices · 12");
     const before = await read();
     await tap("Revoir les retrouvailles");

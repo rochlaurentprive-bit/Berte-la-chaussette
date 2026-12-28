@@ -865,3 +865,7 @@ Les deux répliques finales sont enregistrées et proposées à la reprise près
 ## 28 décembre · Les jumelles en 3D
 
 Micheline et Berte se rejoignent en deux bonds dans le décor du flash, avec la valise de Gérard et le cadeau choisi à Tahiti. La transition entre les répliques conserve le mouvement. La relecture tient compte de la tenue de Micheline et du diadème débloqué. Cadrage, ombres et animation testés de 20 à 120 Hz. Réouverture des deux répliques, relecture hors ligne, caméra et confirmation du cadeau validées.
+
+## 28 décembre · Les trois choix de fin
+
+Exploration, Téléplacard et carnet tiennent sans défilement sur cinq formats de 360 × 203 à 800 × 380 avec des boutons de 48 px minimum. Navigation horizontale et validation à la manette simulée vérifiées, ainsi que le carnet et l’appel hors ligne.

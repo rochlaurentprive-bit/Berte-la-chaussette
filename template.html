@@ -188,6 +188,18 @@ article.note{
  article.reassurance h2{grid-column:1;grid-row:1}
  article.reassurance button:only-of-type{grid-column:2;grid-row:1}
 }
+article.ending p:nth-of-type(2){font-weight:800;color:#923459}
+article.ending p:last-of-type{font-style:italic}
+@media(orientation:landscape) and (max-height:420px){
+ article.ending{display:grid;grid-template-columns:1fr 1.24fr .74fr;gap:8px;padding:16px}
+ .ending h2,.ending p{grid-column:1/-1;margin:0;line-height:1.2}
+ .ending button{padding:5px;margin:0;min-height:48px}
+}
+@media(orientation:landscape) and (max-height:270px){
+ article.ending{width:min(97vw,640px);gap:4px;padding:10px 12px;font-size:13px}
+ .ending h2{font-size:17px}
+ .ending button{padding:2px;line-height:1.1}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause">❚❚</button></div><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>
