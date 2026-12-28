@@ -76,6 +76,13 @@ let loadReport = {};
 let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
+const pendingSettings = new Set();
+function persistSettings(field) {
+  if (field) pendingSettings.add(field);
+  connectStorage();
+  saveStatus.settings = storeOptions(storage, cfg, pendingSettings);
+  if (saveStatus.settings) pendingSettings.clear();
+}
 function save() {
   if (
     s.detour &&
@@ -90,9 +97,10 @@ function save() {
   }
   // Les réglages sont écrits dès leur modification. Seul un échec demande
   // un nouvel essai, sinon une pause écraserait les réglages d’une autre fenêtre.
-  const pending = saveStatus.settings ? undefined : cfg;
   connectStorage();
-  saveStatus = storeGame(storage, s, pending, loadReport);
+  const settings = saveStatus.settings;
+  saveStatus = storeGame(storage, s, undefined, loadReport);
+  if (!settings) persistSettings();
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
@@ -4965,7 +4973,7 @@ function help() {
         "Par défaut",
         () => {
           cfg.keys = {};
-          saveStatus.settings = storeOptions(storage, cfg);
+          persistSettings("keys");
           help();
         },
       ],
@@ -4975,7 +4983,7 @@ function help() {
 }
 function options() {
   const closeSettings = () => {
-    if (!saveStatus.settings) saveStatus.settings = storeOptions(storage, cfg);
+    if (!saveStatus.settings) persistSettings();
     back();
   };
   panel(
@@ -5032,7 +5040,7 @@ function options() {
         el.style.setProperty("--fill", el.value + "%");
         cfg[el.id] = +el.value;
         el.previousElementSibling.value = el.value + " %";
-        saveStatus.settings = storeOptions(storage, cfg);
+        persistSettings(el.id);
         syncNotice();
         if (el.id === "voice") {
           clearTimeout(voiceSample);
@@ -5298,9 +5306,9 @@ window.onkeydown = (e) => {
       );
       if (other) cfg.keys[other] = cfg.keys[remap] || defaults[remap];
       cfg.keys[remap] = c;
+      persistSettings("keys");
     }
     remap = null;
-    saveStatus.settings = storeOptions(storage, cfg);
     help();
     e.preventDefault();
     return;

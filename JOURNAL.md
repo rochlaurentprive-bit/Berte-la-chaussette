@@ -821,3 +821,7 @@ Le test à 20 Hz reproduisait un soin perdu à 4,82 m du Seigneur. Le calcul tie
 ## 28 décembre · Contrôle intégré de eb4652c
 
 La page Android hors ligne reprend et réenregistre une partie créée avec la page extraite de l’APK 1.0. Les 165 configurations tactiles passent, ainsi que les tests caméra et commandes. Les scènes de référence restent sous les limites de rendu avec 92 appels de dessin au calme, 48 au lagon et 40 en combat. Ces mesures sous Chromium ne permettent pas de prédire les images par seconde sur téléphone.
+
+## 28 décembre · Réglages après une panne de stockage
+
+Un test a reproduit la perte de raccourcis et du volume des ambiances quand une autre fenêtre enregistrait des réglages pendant un refus de quota. Chaque tentative relit les préférences et ne remplace que les champs modifiés. Les touches restent un groupe pour conserver les échanges. Sept suites Node, commandes et menus Android sous Chromium validés.

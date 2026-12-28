@@ -197,10 +197,24 @@ export function eraseGame(storage, report) {
   return currentSave(storage, report);
 }
 
-export function storeOptions(storage, options) {
+export function storeOptions(storage, options, changed) {
   try {
-    const serialized = JSON.stringify(options);
-    if (storage.getItem("berteOptions") !== serialized) {
+    const raw = storage.getItem("berteOptions");
+    let next = options;
+    if (changed && raw != null) {
+      // Relire à chaque tentative, y compris après un refus de quota.
+      // Les raccourcis constituent une seule répartition de touches.
+      let saved;
+      try {
+        saved = JSON.parse(raw);
+      } catch {}
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        next = saved;
+        for (const field of changed) next[field] = options[field];
+      }
+    }
+    const serialized = JSON.stringify(next);
+    if (raw !== serialized) {
       storage.setItem("berteOptions", serialized);
       return storage.getItem("berteOptions") === serialized;
     }

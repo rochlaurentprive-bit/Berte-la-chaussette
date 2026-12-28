@@ -301,12 +301,17 @@ window.checkInputs=()=>{
  returnHome();
  if(!$("panel").textContent.includes("La partie est enregistrée")||saveStatus.settings)throw Error("Sortie avec réglages perdus");
  menuBack();
+ entries.set("berteOptions",JSON.stringify({theme:12,ambient:41,keys:{jump:"KeyV"}}));
  storage.setItem=write;
  saveCheckpoint();
+ if(readOptions(storage).ambient!==41||readOptions(storage).keys.jump!=="KeyV")throw Error("Réglages concurrents écrasés");
  if(!saveStatus.settings||readOptions(storage).theme!==27)throw Error("Réglage perdu après quota");
  entries.set("berteOptions",JSON.stringify({theme:64}));
  P.z=17;saveCheckpoint();
  if(readOptions(storage).theme!==64||loadGame(storage).pos[2]!==17)throw Error("Ancien volume rétabli");
+ options();
+ $("fx").value=19;$("fx").oninput();
+ if(readOptions(storage).theme!==64||readOptions(storage).fx!==19)throw Error("La musique a changé avec les effets");
  return true;
 
 }`,
