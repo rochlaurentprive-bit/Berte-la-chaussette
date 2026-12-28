@@ -309,3 +309,9 @@ Tests réussis pour les données invalides, le parcours au stick et la page Andr
 La résolution 3D peut descendre en deux paliers si les images prennent plus de 34 ms en moyenne sur deux secondes. Elle remonte après six secondes fluides. Les pauses, menus et longues interruptions ne déclenchent aucun changement. Le texte et les commandes HTML gardent leurs dimensions.
 
 Simulations à 20, 30, 35, 60 et 120 Hz et contrôle du tampon WebGL sous Chromium réussis. Interface et caméra vérifiées. Le gain réel sur téléphone reste à mesurer.
+
+## 28 décembre · Réglages à la manette
+
+Les réglages s’ouvrent sur le premier curseur à la manette. Maintenir le stick ou la croix ajuste sa valeur par pas de 5 après 430 ms. La répétition s’arrête au relâchement ou au changement de curseur.
+
+Entrées simulées, six formats de menus et 24 configurations tactiles validés sous Chromium.

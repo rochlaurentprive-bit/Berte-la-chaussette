@@ -1989,6 +1989,7 @@ let keys = {},
   remap = null;
 let watchingProof = false;
 function ui() {
+  heldSlider = null;
   watchingProof = false;
   onAir = false;
   if (mode !== "play" && menuDirection !== null) old[menuDirection] = true;
@@ -2023,7 +2024,7 @@ function panel(title, body, buttons, back, type = "menu") {
     p.append(b);
   }
   p.scrollTop = 0;
-  if (lastPad) p.querySelector("button")?.focus();
+  if (lastPad) p.querySelector("input,button")?.focus();
   if (type === "talk" && cfg.voice && window.speechSynthesis) {
     let u = new SpeechSynthesisUtterance(p.querySelector("p").textContent);
     u.lang = "fr-FR";
@@ -3370,6 +3371,26 @@ function act(k) {
     }
   }
 }
+// La répétition reste liée au curseur d’origine, jamais à un bouton du menu suivant.
+let heldSlider = null;
+function repeatSlider(buttons, now) {
+  if (!heldSlider) return;
+  const { el, key, next } = heldSlider;
+  if (
+    !lastPad ||
+    !buttons[key] ||
+    buttons[key === 14 ? 15 : 14] ||
+    document.activeElement !== el ||
+    document.hidden
+  ) {
+    heldSlider = null;
+    return;
+  }
+  if (now >= next) {
+    heldSlider.next = now + 115;
+    menuKey(key);
+  }
+}
 function menuKey(i) {
   let list = [
       ...(mode === "home" ? $("home") : $("panel")).querySelectorAll(
@@ -3391,8 +3412,9 @@ function menuKey(i) {
   }
   if ((i === 14 || i === 15) && list[j]?.type === "range") {
     let el = list[j];
+    const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
-    el.oninput();
+    if (el.value !== before) el.oninput();
     return;
   }
   list[
@@ -3448,6 +3470,7 @@ window.onkeydown = (e) => {
 };
 window.onkeyup = (e) => (keys[e.code] = false);
 window.onblur = () => {
+  heldSlider = null;
   keys = {};
   held = {};
   drag = null;
@@ -3489,6 +3512,7 @@ function stickDirection(x = 0, y = 0) {
 function gamepad() {
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
+    heldSlider = null;
     menuDirection = null;
     held.trigger = false;
     old = [];
@@ -3509,6 +3533,7 @@ function gamepad() {
   )
     now[direction] = true;
   menuDirection = direction;
+  repeatSlider(now, performance.now());
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
       lastPad = true;
@@ -3536,6 +3561,11 @@ function gamepad() {
           ][i],
         );
       } else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
+        const el = document.activeElement;
+        heldSlider =
+          (i === 14 || i === 15) && el?.type === "range"
+            ? { el, key: i, next: performance.now() + 430 }
+            : null;
         menuKey(i);
         break;
       }
