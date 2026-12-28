@@ -48,7 +48,7 @@ window.audioCheck=()=>{
  }
  window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
  window.shorePosition=()=>shorePan.pan.value;
- window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietUntil:active?1.38:0};mix()};
+ window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
 }

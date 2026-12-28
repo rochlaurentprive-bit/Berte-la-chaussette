@@ -239,7 +239,7 @@ function mix() {
     incoming: !!pendingVolley,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
-    cue: drum && drum.t < drum.quietUntil,
+    cue: drum && drum.quietFor > 0,
     studio: onAir || interviewing,
     speaking: narrator.speaking,
     talk: mode === "talk",
@@ -6968,7 +6968,11 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
 function spinFrame(dt) {
   hideControl("mobile", !touch || lastPad);
   let d = drum;
+  // Le son avance aussi pendant les 1,5 s où la course reste immobile.
+  if (d.quietFor > 0) d.quietFor = Math.max(0, d.quietFor - dt);
   const waiting = d.ready > 0;
+  // Rappeler la direction pendant le décompte si le signal a précédé la pause.
+  const reminder = d.ready > 0.75 && d.ready - dt <= 0.75;
   if (waiting) {
     d.ready = Math.max(0, d.ready - dt);
     dt = 0;
@@ -7016,9 +7020,9 @@ function spinFrame(dt) {
     // Les blocs passent sous le tapis après le contact, devant la caméra.
     o.a.position.y = -2 * T.MathUtils.smoothstep(z, -0.24, 0.84);
     o.a.visible = z > -32 && z < 0.84;
-    if (!waiting && !o.announced && z >= -lead) {
+    if (!o.passed && z >= -lead && (reminder || (!waiting && !o.announced))) {
       o.announced = true;
-      d.quietUntil = d.t + 0.38;
+      d.quietFor = 0.38;
       sound("beacon", o.safe * 0.85, 0.57);
     }
     if (!o.passed && z >= -0.24) {

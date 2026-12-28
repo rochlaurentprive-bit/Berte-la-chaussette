@@ -106,6 +106,8 @@ window.inspectProof=()=>{
 };
 window.jumpInDrum=()=>{
  const render=r.render;r.render=()=>{};
+ for(let frame=0;frame<60;frame++)spinFrame(1/60);
+ if(hints.length!==1)throw Error("Premier signal absent");
  drum.target=1;
  act("jump");
  for(let frame=0;frame<9;frame++)spinFrame(1/60);
@@ -122,6 +124,12 @@ window.resumeInDrum=()=>{
  const cue=$("guide").textContent;
  for(let frame=0;frame<30;frame++)spinFrame(1/30);
  const moving=sample();
+ const expected=drum.obstacles[0].safe*.85;
+ if(hints.length!==1||hints[0]!==expected)throw Error("Rappel après rechargement "+hints);
+ pause();
+ [...$("panel").querySelectorAll("button")].find(b=>b.textContent==="Reprendre").click();
+ for(let frame=0;frame<55;frame++)spinFrame(1/60);
+ if(hints.length!==2||hints[1]!==expected||drum.t!==moving.t)throw Error("Rappel pendant la pause "+hints);
  r.render=render;
  return {start,frozen,cue,moving};
 };

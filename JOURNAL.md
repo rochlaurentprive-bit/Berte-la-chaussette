@@ -589,3 +589,7 @@ Un réglage de volume déclenche une seule phrase de Micheline une fois le curse
 ## 28 décembre · Gestes dans le tambour
 
 Un glissement horizontal change de piste et un geste vers le haut fait sauter, sans tourner la caméra de la maison. Sprint terminé avec 12 anneaux par gestes, boutons tactiles, croix et boutons d’épaule. Annulation et glissements vérifiés via les événements tactiles de Chromium. Essorage, commandes mixtes, migration depuis la page 1.0, récupération, 135 configurations tactiles et 13 formats de menus validés en simulation.
+
+## 28 décembre · Rappel sonore à la reprise
+
+Si l’anneau est déjà proche, son signal stéréo revient une seule fois à mi-décompte. Le volume des pistes remonte après 380 ms même quand le tambour est immobile. Rechargement en plein saut, pause manuelle, direction et durée de l’atténuation contrôlés en simulation. Les tests de sprint, caméra, animation, progression et mixage passent.

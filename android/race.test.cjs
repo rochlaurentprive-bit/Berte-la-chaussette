@@ -79,6 +79,15 @@ window.verifyRace=()=>{
  act("jump");act("jump");
  check(jumps===0&&vy===0,"double saut consommé avant le départ");
  for(let n=0;n<31;n++)spinFrame(1/20);
+ for(let n=0;n<20;n++)spinFrame(1/20);
+ check(drum.quietFor>0,"signal sans atténuation");
+ pause();choose("Reprendre");
+ const before=drum.t;
+ for(let n=0;n<16;n++)spinFrame(1/20);
+ check(drum.quietFor>0&&drum.t===before,"rappel absent");
+ for(let n=0;n<10;n++)spinFrame(1/20);
+ check(drum.quietFor===0&&drum.t===before,"atténuation prolongée");
+ for(let n=0;n<5;n++)spinFrame(1/20);
  swipe(12,5);swipe(0,90);swipe(-75,-74);
  check(drum.target===null&&jumps===0,"geste ambigu");
  swipe(3,-100);check(jumps===1,"saut tactile");
