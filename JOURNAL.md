@@ -201,3 +201,9 @@ Les quatre gardiens ont été vaincus à 30 et 60 images simulées par seconde. 
 ## 28 décembre · Coût du rendu tactile
 
 Les fenêtres partagent un matériau. Sommets identiques des boîtes regroupés, détails des perles, coutures et petits anneaux simplifiés. À 640 × 360 sous Chromium, la maison passe de 422 940 à 316 468 triangles et de 101 à 92 appels de rendu. Le combat passe de 306 046 à 236 054 triangles et le lagon de 162 580 à 144 552. Comparaison visuelle de trois cadrages à 800 × 380. Ce sont des comptages de géométrie, sans mesure de cadence sur téléphone.
+
+## 28 décembre · Arrivée à Tahiti
+
+L’ancien point d’arrivée coïncidait avec un palmier. Les 18 troncs et les deux valises bloquent désormais le passage. Le fil rose contourne la valise du retour et les obstacles au premier plan sont masqués selon leur hauteur. La manette conserve les faibles diagonales quand le stick est engagé.
+
+Le premier parcours a buté sur la nouvelle collision de la valise. Le test suit désormais le détour proposé par le jeu et rejoint les deux valises sans passer au travers. Étape 12 atteinte, quatre sauts, environ 258 m parcourus. Tests caméra et commandes réussis, images de l’arrivée, de la pile et de l’embarquement contrôlées.

@@ -64,6 +64,20 @@ window.checkCamera=()=>{
  }
  ocean.visible=true;world.visible=false
  check(!blocked(7,24),"island")
+ check(!blocked(0,20)&&beachWalls.length===20,"arrivée sur la plage");
+ for(const [x,z] of [...beachPalms,[0,15],[-3,-12]]){
+   check(blocked(x,z),"obstacle de plage");
+   P.set(x,.05,z);safeSpawn();
+   check(!blocked(P.x,P.z)&&Math.max(Math.abs(P.x),Math.abs(P.z))<=23,"ancienne sauvegarde plage");
+ }
+ const palm=props.find(o=>o.parent===ocean&&o.userData.palm);
+ const {x,z}=palm.position;
+ P.set(x,.05,z-3);cam.position.set(x,4,z+3);clearView();
+ check(!palm.visible,"palmier au premier plan");
+ cam.position.set(x,4,z-8);clearView();check(palm.visible,"retour du palmier");
+ P.set(0,.05,13);cam.position.set(0,2,19);clearView();
+ check(!actors[10].visible,"valise au premier plan");
+ cam.position.set(0,2,8);clearView();check(actors[10].visible,"retour de la valise");
  return [stars.length,foes.length,count]
 }`,
         resolveDir: process.cwd(),

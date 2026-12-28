@@ -32,7 +32,7 @@ window.testRun=()=>{
  [[-10,2],[-18,1]], [[-18,13]], [[-18,1]],
  [[-10,1],[0,-17]],[[9,-14],[18,-16]],
  [[10,-9],[15,1],[16,12],[18,18]],
- [[-3,-9],[-3,-12,true]], [[0,15]], [[0,14]]
+ [[-3,-9],[-3,-10.95,true]], [[0,13.55]], [[0,14]]
  ]
  let travelled=0,leaps=0
  function walk(x,z,climb){
@@ -52,6 +52,11 @@ window.testRun=()=>{
    check(dist(x,z)<.2,'blocked at '+P.toArray()+' towards '+[x,z])
  }
  for(let j=1;j<=11;j++){
+ if(j===9){
+   const detour=directions(-3,-12).slice(0,-1);
+   check(detour.length>0,"valise du départ ignorée");
+   for(const point of detour)walk(point.x,point.z);
+ }
  for(let waypoint of routes[j])walk(...waypoint)
  check(j===4?stageBoss?.id===0:focus==='main','interaction at '+P.toArray())
  if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}

@@ -586,8 +586,20 @@ function tree(p, x, z) {
     ).rotation.z = i % 2 ? 0.28 : -0.3;
   }
   for (let i = -1; i < 2; i++) ball(a, 0x834326, i * 0.43, 4.7, 0.34, 0.31);
+  a.userData.palm = true;
   props.push(batch(a));
 }
+// Laisser libre le point d’arrivée des anciennes parties en (0, 20).
+const beachPalms = Array.from({ length: 18 }, (_, i) => {
+  const a = i === 0 ? 0.17 : i * 2.4;
+  return [20 * Math.sin(a), 20 * Math.cos(a)];
+});
+const beachWalls = beachPalms.map(([x, z]) => ({
+  left: x - 0.7,
+  right: x + 1.03,
+  top: z - 0.7,
+  bottom: z + 0.7,
+}));
 const furniture = [],
   twinWalls = [];
 const bodyMargin = 0.4;
@@ -603,14 +615,14 @@ function registerFurniture(object) {
   });
 }
 function blocked(x, z) {
-  if (!world.visible) return false;
-  return twinWalls.some(
+  return (world.visible ? twinWalls : beachWalls).some(
     (w) => x > w.left && x < w.right && z > w.top && z < w.bottom,
   );
 }
 // Sur les versions précédentes on pouvait sauvegarder dans une étagère.
 function safeSpawn() {
   if (!blocked(P.x, P.z)) return;
+  const limit = world.visible ? 28 : 23;
   for (let i = 1; i <= 24; i++) {
     for (const [dx, dz] of [
       [1, 0],
@@ -620,7 +632,7 @@ function safeSpawn() {
     ]) {
       const x = P.x + dx * i * 0.25,
         z = P.z + dz * i * 0.25;
-      if (Math.abs(x) <= 28 && Math.abs(z) <= 28 && !blocked(x, z)) {
+      if (Math.abs(x) <= limit && Math.abs(z) <= limit && !blocked(x, z)) {
         P.set(x, ground(x, z), z);
         return;
       }
@@ -703,8 +715,7 @@ function lagoon() {
   }
   // Trois couleurs de sable et de petites fleurs le long des palmiers.
   for (let i = 0; i < 18; i++) {
-    const x = 20 * Math.sin(i * 2.4),
-      z = 20 * Math.cos(i * 2.4);
+    const [x, z] = beachPalms[i];
     pebble(coast, 0xe6b16a, x, 0.018, z, 1.75, 0.045, 1.42);
     for (let j = 0; j < 5; j++) {
       const leaf = group(coast, x, 0.15, z);
@@ -954,8 +965,7 @@ function scenery() {
   lagoon();
   box(ocean, 0x31bfd3, 0, -0.47, 0, 170, 0.45, 170);
   box(ocean, 0xffdc98, 0, -0.31, 0, 49, 0.68, 49);
-  for (let i = 0; i < 18; i++)
-    tree(ocean, 20 * Math.sin(i * 2.4), 20 * Math.cos(i * 2.4));
+  for (const [x, z] of beachPalms) tree(ocean, x, z);
   for (let i = 0; i < 5; i++) stack(ocean, -13 + i * 5, -12, (i % 3) + 1);
   let soap = new T.MeshStandardMaterial({
     color: 0xa2e9ff,
@@ -1324,6 +1334,12 @@ function npc(i) {
   }
   if (i === 9 || i === 10) {
     a.position.y = i === 9 ? 1.59 : 0;
+    beachWalls.push({
+      left: x - 1.3,
+      right: x + 1.3,
+      top: z - 0.86,
+      bottom: z + 0.86,
+    });
     box(a, 0xe68c32, 0, 0.68, 0, 2, 1.36, 1, 0.19);
     ring(a, wood, 0, 1.39, 0, 0.3, 0.06);
     const sticker = group(a, 0.03, 0.67, 0.512);
@@ -1519,8 +1535,7 @@ function contactShadows() {
     for (const f of floor)
       if (f.p === parent) patch(patches, f.x, f.z, 5.6, 4.3);
     if (parent === ocean)
-      for (let i = 0; i < 18; i++)
-        patch(patches, 20 * Math.sin(i * 2.4), 20 * Math.cos(i * 2.4), 4, 3.1);
+      for (const [x, z] of beachPalms) patch(patches, x, z, 4, 3.1);
     else {
       for (const i of [0, 11]) patch(actors[i], 0, 0, 2.6, 1.8);
       for (const i of [1, 6, 7, 8]) {
@@ -2965,6 +2980,9 @@ function padAxis(i) {
     const negative = pad.buttons[i === 0 ? 14 : 12]?.pressed;
     const positive = pad.buttons[i === 0 ? 15 : 13]?.pressed;
     if (negative || positive) return Number(!!positive) - Number(!!negative);
+    // Une fois le stick engagé, conserver aussi les faibles composantes diagonales.
+    if (Math.max(Math.abs(pad.axes[0]), Math.abs(pad.axes[1])) > 0.2)
+      return pad.axes[i];
   }
   const value = pad.axes[i];
   return Math.abs(value) > 0.2 ? value : 0;
@@ -3513,7 +3531,7 @@ function directions(x, z) {
           top: min.z - 0.52,
           bottom: max.z + 0.52,
         }))
-      : [];
+      : [...beachWalls];
     for (const f of floor)
       if (f.p.visible)
         obstacles.push({
@@ -3741,6 +3759,32 @@ function positionCamera(aim, yaw, distance, elevation) {
     );
   }
 }
+// Comparer la hauteur réelle du rayon avec le tronc, les feuilles et les valises.
+function clearView() {
+  const dx = cam.position.x - P.x,
+    dz = cam.position.z - P.z;
+  const lengthSq = Math.max(0.0001, dx * dx + dz * dz);
+  const y = P.y + 1;
+  function obscures(ob) {
+    const x = ob.position.x - P.x,
+      z = ob.position.z - P.z;
+    const t = clamp((x * dx + z * dz) / lengthSq, 0, 1);
+    if (t <= 0) return false;
+    const height = y + (cam.position.y - y) * t - ob.position.y;
+    const distSq = (x - dx * t) ** 2 + (z - dz * t) ** 2;
+    if (ob.userData.palm)
+      return (
+        (height < 5.2 && distSq < 1.3) ||
+        (height > 4 && height < 6.1 && distSq < 10)
+      );
+    if (ob.parent === ocean && (ob === actors[9] || ob === actors[10]))
+      return height > -0.4 && height < 1.92 && distSq < 1.9;
+    return t > 0.1 && height < 2 && distSq < 3.61;
+  }
+  for (const ob of props) if (ob.parent.visible) ob.visible = !obscures(ob);
+  if (ocean.visible)
+    for (const id of [9, 10]) actors[id].visible = !obscures(actors[id]);
+}
 const combatOffset = new V();
 let combatView = 0;
 function updateCombatView(dt, aim) {
@@ -3823,16 +3867,7 @@ function draw(dt) {
   }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
   cam.lookAt(aim);
-  let vec = cam.position.clone().sub(aim);
-  for (let ob of props) {
-    let u = clamp(ob.position.clone().sub(aim).dot(vec) / vec.lengthSq(), 0, 1),
-      point = aim.clone().addScaledVector(vec, u);
-    ob.visible = !(
-      u > 0.1 &&
-      Math.hypot(point.x - ob.position.x, point.z - ob.position.z) < 1.9 &&
-      point.y < 2
-    );
-  }
+  clearView();
   for (let i in actors) {
     let ob = actors[i];
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
