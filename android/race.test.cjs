@@ -34,7 +34,7 @@ window.sounds={};
 window.verifyRace=()=>{
  const check=(ok,label)=>{if(!ok)throw Error(label)};
  const choose=label=>{
-   const b=[...$("panel").querySelectorAll("button")].find(n=>n.textContent.includes(label));
+   const b=[...$("panel").querySelectorAll("button")].find(n=>n.textContent.trim()===label || (label!=="Réessayer" && n.textContent.includes(label)));
    check(b,label);b.click();
  };
  init();play();hud();
@@ -151,8 +151,16 @@ window.verifyRace=()=>{
  choose("Réessayer");
  const durations=[];
  for(const [hz,touch] of [[20,true],[30,false],[60,true],[60,null],[30,"swipe"]]){
+    if(hz===20)storage=null;
     durations.push(run(hz,touch,true));
     check($("panel").textContent.includes("12 / 12"),"score "+hz);
+    if(hz===20){
+      check(!saved().bestRings && $("panel").querySelector("[role=alert]"),"quota sprint");
+      choose("Réessayer la sauvegarde");
+      storage=localStorage;
+      choose("Réessayer la sauvegarde");
+      check(!drum && $("panel").textContent.includes("Nouveau record") && !$("panel").querySelector("[role=alert]"),"récupération sprint");
+    }
     check(loadGame(storage).bestRings===12,"record perdu");
     check(buddy.userData.tiare.visible,"récompense absente");
     check(buddy.userData.tiare.children.length===1,"couronne non fusionnée");

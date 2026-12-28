@@ -52,6 +52,8 @@ window.checkDuel=()=>{
  check(!s.medals && $("panel").textContent.includes("retenter"),"Défaite");
  backHome();click("Réessayer");check(duel.id===0,"Revanche");act("pause");click("Quitter le défi");
  for(const f of [...foes,foes[0]]){
+   const full=!s.medals, disk=storage;
+   if(full)storage=null;
    startDuel(f);
    check(!blocked(P.x,P.z)&&P.y<.1,"Départ "+f.name);
    for(let i=0;i<180 && duel;i++){
@@ -61,6 +63,12 @@ window.checkDuel=()=>{
      if(duel)tick();
    }
    backHome();
+   if(full){
+     check(!loadGame(disk).medals && $("panel").querySelector("[role=alert]"),"quota duel");
+     storage=disk;click("Réessayer la sauvegarde");
+     check(loadGame(storage).medals.join()==="0" && !$("panel").querySelector("[role=alert]"),"étoile récupérée");
+     backHome();
+   }
    check(s.medals?.includes(f.id),"Victoire "+f.name);
    menuBack();
  }

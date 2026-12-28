@@ -721,3 +721,7 @@ Un extrait du souffle existant suit le côté et la proximité du projectile lor
 ## 28 décembre · Récupération des nouveaux états
 
 Sauvegarde principale tronquée puis première réparation refusée. La copie restitue la riposte et l’esquive, le saut du tambour ou la scène d’Albert. Le second essai rétablit la partie principale. Sept suites Node, commandes, affichage, 1 944 vues et migration de la page extraite de la 1.0 réussis. Essais dans Chromium et sur la JVM, sans téléphone physique.
+
+## 28 décembre · Sauvegarde des défis
+
+Le bilan du sprint et des duels permet de réessayer l’écriture sans rejouer la victoire. Le retour à l’accueil prévient aussi quand seuls les réglages risquent d’être perdus. Stockage indisponible puis rétabli testé dans Chromium avec un record à 12/12, les cinq duels et le volume. Sept suites Node réussies.

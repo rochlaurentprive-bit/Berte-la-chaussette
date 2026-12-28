@@ -261,6 +261,9 @@ window.checkInputs=()=>{
  if(saveStatus.settings||!$("settingsNotice").textContent.includes("non enregistrés"))throw Error("Quota silencieux");
  play();saveCheckpoint();
  if(saveStatus.settings||!saveStatus.progress)throw Error("État de sauvegarde partielle");
+ returnHome();
+ if(!$("panel").textContent.includes("La partie est enregistrée")||saveStatus.settings)throw Error("Sortie avec réglages perdus");
+ menuBack();
  storage.setItem=write;
  saveCheckpoint();
  if(!saveStatus.settings||readOptions(storage).theme!==27)throw Error("Réglage perdu après quota");

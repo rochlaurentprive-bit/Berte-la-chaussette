@@ -142,10 +142,12 @@ function saveConflict() {
 function returnHome() {
   save();
   if (saveStatus.conflict) return saveConflict();
-  if (saveStatus.progress) return location.reload();
+  if (saveStatus.progress && saveStatus.settings) return location.reload();
   panel(
-    "Sauvegarde impossible",
-    "<p>Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie.</p>",
+    saveStatus.progress ? "Réglages non enregistrés" : "Sauvegarde impossible",
+    saveStatus.progress
+      ? "<p>La partie est enregistrée. Revenir à l’accueil fera perdre tes derniers réglages.</p>"
+      : "<p>Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie.</p>",
     [
       ["Reprendre", play],
       ["Réessayer", returnHome],
@@ -4171,7 +4173,7 @@ function endDuel(outcome) {
     }
     sound("magic");
   }
-  panel(
+  challengeResult(
     success ? "★ Défi réussi !" : "Défi à retenter",
     "<p>" +
       f.name +
@@ -4181,10 +4183,7 @@ function endDuel(outcome) {
           ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
           : "Étoiles gagnées · " + s.medals.length + "/5"
         : guardians[f.id].warning) +
-      "</p>" +
-      (success && !saveStatus.progress
-        ? "<p role='alert'>Étoile non enregistrée. Vérifie l’espace disponible.</p>"
-        : ""),
+      "</p>",
     [
       [
         success ? "Autres défis" : "Réessayer",
@@ -4192,7 +4191,6 @@ function endDuel(outcome) {
       ],
       ["Retour à la maison", play],
     ],
-    play,
   );
 }
 // Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
@@ -4608,7 +4606,25 @@ function guardianHelp(f) {
       ),
   ];
 }
+// Réafficher uniquement le bilan, sans rejouer la victoire ni modifier la position.
+function challengeResult(title, body, actions) {
+  const warning = saveWarning();
+  const retry = () => {
+    save();
+    challengeResult(title, body, actions);
+  };
+  panel(
+    title,
+    body + warning,
+    warning && !saveStatus.conflict
+      ? [["Réessayer la sauvegarde", retry], ...actions]
+      : actions,
+    play,
+  );
+}
 function saveWarning() {
+  if (saveStatus.conflict)
+    return "<p role='alert'>Partie modifiée ailleurs. Résultat non enregistré.</p>";
   return !saveStatus.progress
     ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
     : loadReport.pendingBackup
@@ -7392,7 +7408,7 @@ function raceResult(score, finished) {
     dressBerte(buddy);
     save();
   }
-  panel(
+  challengeResult(
     finished ? "Arrivée du sprint" : "Un peu trop de mousse !",
     "<p>" +
       score +
@@ -7406,14 +7422,12 @@ function raceResult(score, finished) {
         : finished
           ? "Berte · « Je crois que mes fleurs ont le mal de mer. »"
           : "Berte · « Même à Tahiti, les vagues étaient plus petites ! »") +
-      "</p>" +
-      (record ? saveWarning() : ""),
+      "</p>",
     [
       ["Réessayer", startRace],
       ["Autres défis", rematches],
       ["Retour à la maison", play],
     ],
-    play,
   );
 }
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
