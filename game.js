@@ -1976,6 +1976,59 @@ function costume() {
   sock(hero, color, true);
   hero.userData.color = color;
 }
+// Un seul maillage partagé par les deux représentations de Berte.
+let tiareModel;
+function dressBerte(body) {
+  if (!body) return;
+  if (s.bestRings !== 12) {
+    if (body.userData.tiare) body.userData.tiare.visible = false;
+    return;
+  }
+  if (!tiareModel) {
+    const band = new T.Group();
+    ring(band, "#26836a", 0, 0, 0, 0.425, 0.049).rotation.x = pi / 2;
+    for (let i = 0; i < 8; i++) {
+      const sprig = group(band);
+      sprig.rotation.y = (tau * i) / 8;
+      const bloom = group(sprig, 0, 0.025, 0.432);
+      bloom.rotation.x = -0.55;
+      const leaf = ball(
+        bloom,
+        "#50b782",
+        0.148,
+        0.054,
+        -0.024,
+        0.064,
+        0.138,
+        0.032,
+      );
+      leaf.rotation.z = -0.78;
+      for (let k = 0; k < 7; k++) {
+        const a = (tau * k) / 7;
+        const petal = ball(
+          bloom,
+          i % 2 ? "#ffb737" : "#fff9da",
+          0.089 * Math.cos(a),
+          0.089 * Math.sin(a),
+          0.025,
+          0.08,
+          0.042,
+          0.023,
+        );
+        petal.rotation.z = a + 0.28;
+      }
+      ball(bloom, i % 2 ? "#ab2448" : "#ff992e", 0, 0, 0.048, 0.052);
+    }
+    tiareModel = batch(band);
+    tiareModel.position.y = 1.846;
+    tiareModel.rotation.z = 0.08;
+  }
+  if (!body.userData.tiare) {
+    body.userData.tiare = tiareModel.clone();
+    body.add(body.userData.tiare);
+  }
+  body.userData.tiare.visible = true;
+}
 function animateTwin(dt) {
   const { eyes, arms } = buddy.userData;
   const blink = (time + 1.65) % 4.15;
@@ -2046,6 +2099,7 @@ function place() {
   showGift();
   actors[11].visible = s.step === 11;
   buddy.visible = s.step >= 12;
+  dressBerte(buddy);
 
   gait = landing = stride = 0;
   P.set(...(s.pos || [0, 0.05, 20]));
@@ -3032,6 +3086,23 @@ const neighbours = [
             ? "La chemise à fleurs de José. Ses mouches l’ont prise pour un jardin !"
             : "Le vol de retour. Dans la poche de Gérard, j’avais une place côté hublot.",
       ],
+      ...(s.bestRings === 12
+        ? [
+            [
+              "Monsieur le Bac à linge",
+              "Douze anneaux sur douze ! Berte, un mot pour nos téléspectateurs ?",
+            ],
+            [
+              "Berte",
+              "Un jour, tout le placard me cherchait dans cette machine. Aujourd’hui, ils étaient tous au hublot pour m’encourager !",
+            ],
+            [
+              "Micheline",
+              "Moi, j’avais préparé la couronne. Et Albert, le chronomètre. Il l’a oublié dans sa poche…",
+            ],
+            ["Berte", "On l’a retrouvé au rinçage !"],
+          ]
+        : []),
       [
         "Micheline",
         !objective()
@@ -6413,7 +6484,7 @@ function spinFeedback(d, distance) {
 function raceRules() {
   panel(
     "Le sprint de Berte",
-    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Un saut évite les blocs sans rapporter d’anneau.</p>",
+    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Saute pour éviter les blocs. Douze anneaux et Berte gagne une couronne de fleurs de Tahiti !</p>",
     [
       ["Lancer le sprint", startRace],
       ["Retour aux défis", rematches],
@@ -6440,6 +6511,7 @@ function raceResult(score, finished) {
   const record = finished && score > (s.bestRings ?? 0);
   if (record) {
     s.bestRings = score;
+    dressBerte(buddy);
     save();
   }
   panel(
@@ -6450,7 +6522,9 @@ function raceResult(score, finished) {
       (record ? "Nouveau record !" : "Record · " + (s.bestRings ?? 0) + "/12") +
       "</p><p>" +
       (score === 12
-        ? "Bernadette · « Douze sur douze ! Et on m’accuse encore de faire disparaître les chaussettes… »"
+        ? record
+          ? "Micheline · « Douze sur douze ! J’ai tressé ces fleurs de Tahiti pour toi, championne ! »"
+          : "Bernadette · « Douze sur douze ! Et on m’accuse encore de faire disparaître les chaussettes… »"
         : finished
           ? "Berte · « Je crois que mes fleurs ont le mal de mer. »"
           : "Berte · « Même à Tahiti, les vagues étaient plus petites ! »") +
@@ -6471,6 +6545,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
   spinSet.body.visible = !race;
   if (spinSet.berte) spinSet.berte.visible = !!race;
   const body = race ? spinSet.berte : spinSet.body;
+  if (race) dressBerte(body);
   body.rotation.y = pi;
   for (const [i, obstacle] of spinSet.obstacles.entries()) {
     obstacle.normal ??= obstacle.safe;

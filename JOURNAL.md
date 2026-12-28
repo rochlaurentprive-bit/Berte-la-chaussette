@@ -529,3 +529,7 @@ Dans le tambour, une direction envoyée à la fois sur la croix et le stick dép
 ## 28 décembre · Petits écrans
 
 Correction des chevauchements entre la vie, les alertes de combat, le joystick et les pistes de 360 à 412 pixels. Le pouce reste dans le disque et le retour à la marche dépend du geste réel. Tests de saisie sur trois tailles de joystick et 135 configurations tactiles de 360 × 203 à 1024 × 768 réussis.
+
+## 28 décembre · La couronne de Tahiti
+
+Douze anneaux débloquent une couronne de fleurs pour Berte et quatre répliques inédites sur Téléplacard. Un seul maillage partagé entre le sprint et la maison. Rendu inspecté et essais réussis pour la sauvegarde du record, la collection, les 15 contournements et les 12 trajets en duo.

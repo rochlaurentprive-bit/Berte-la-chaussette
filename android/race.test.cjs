@@ -105,6 +105,7 @@ window.verifyRace=()=>{
    return frames/hz;
  };
  enter();run(30,true,false);
+ check(!buddy.userData.tiare,"couronne avant victoire");
  check(saved().bestRings===undefined,"défaite récompensée");
  choose("Réessayer");
  const durations=[];
@@ -112,13 +113,22 @@ window.verifyRace=()=>{
     durations.push(run(hz,touch,true));
     check($("panel").textContent.includes("12 / 12"),"score "+hz);
     check(loadGame(storage).bestRings===12,"record perdu");
+    check(buddy.userData.tiare.visible,"récompense absente");
+    check(buddy.userData.tiare.children.length===1,"couronne non fusionnée");
     choose("Réessayer");
+    const crown=drum.body.userData.tiare;
+    check(crown.visible && crown.children[0].geometry===buddy.userData.tiare.children[0].geometry,"maillage non partagé");
  }
  run(30,false,false);
  const {bestRings,...rest}=saved();
  check(bestRings===12 && JSON.stringify(rest)===JSON.stringify(snapshot),"record ou souvenirs modifiés");
  check(Math.max(...durations)-Math.min(...durations)<.12,"cadence");
  choose("Retour à la maison");
+ const head=buddy.userData.tiare;
+ s=loadGame(storage);place();dressBerte(buddy);
+ check(head===buddy.userData.tiare && head.visible,"couronne perdue au retour");
+ delete s.bestRings;place();
+ check(!head.visible,"couronne conservée sur une autre partie");
  r.render=render;
  return {durations,bestRings};
 };

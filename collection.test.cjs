@@ -90,6 +90,12 @@ window.checkCollection=()=>{
    if(!lines[1][1].includes(gift)||!lines[2][1].includes("vingt-quatre"))throw Error("Souvenir de Tahiti");
  }
  delete s.gift;
+ s.bestRings=11;
+ if(reporter.lines().length!==3)throw Error("Interview prématurée");
+ s.bestRings=12;
+ const extra=reporter.lines();
+ if(extra.length!==7||!extra[3][1].includes("hublot")||!extra.at(-1)[1].includes("vingt-quatre"))throw Error("Interview du sprint");
+ delete s.bestRings;
  s.won=[0,1,2,4];place();play();hud();
  if(objective()[3]!==foes[3].name)throw Error("Gardien absent");
  return {coins:s.coins.length,side:s.side};
