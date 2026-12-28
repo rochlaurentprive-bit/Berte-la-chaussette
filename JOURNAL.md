@@ -349,3 +349,9 @@ Page Android testée sur trois tailles en maison, à Tahiti et après la collect
 ## 28 décembre · Reprise de la version 1.0
 
 Le test Android retrouve l’APK archivé dans downloads. L’option --upgrade charge son HTML puis la page de développement dans le même stockage Chromium. Étape, boutons, victoires, coordonnées horizontales et création de la copie de secours vérifiés. Il s’agit d’un contrôle du format de sauvegarde. La mise à jour signée sur téléphone reste à tester. Empreinte 1.0 inchangée.
+
+## 28 décembre · Choix du souvenir à Tahiti
+
+Le choix provisoire de la chemise ou des lunettes est sauvegardé à l’étape 9. Après fermeture, Berte peut le corriger avant de ranger la carte. Seule la confirmation enregistre le cadeau définitif et ouvre le retour.
+
+Données invalides, choix tactile, correction à la manette simulée et double rechargement testés sur la page Android hors ligne. Le souvenir de Timi est conservé.

@@ -90,3 +90,10 @@ for (const program of [0, 4, -1, "2", null, 1.5])
   assert.equal(read({ step: 5, program }).program, undefined);
 assert.equal(read({ step: 6, program: 3 }).program, undefined);
 assert.equal(read({ step: 5, program: 2, spin }).program, undefined);
+
+for (const pendingGift of ["chemise", "lunettes"]) {
+  assert.equal(read({ step: 9, pendingGift }).pendingGift, pendingGift);
+  assert.equal(read({ step: 10, pendingGift }).pendingGift, undefined);
+}
+for (const pendingGift of ["autre", null, 0, {}])
+  assert.equal(read({ step: 9, pendingGift }).pendingGift, undefined);

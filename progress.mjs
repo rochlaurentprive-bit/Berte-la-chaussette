@@ -41,6 +41,8 @@ export function restoreProgress(raw) {
     if (medals.length === 5 && data.costume === 4) state.costume = 4;
   }
   if (data.timi === true) state.timi = true;
+  if (step === 9 && ["lunettes", "chemise"].includes(data.pendingGift))
+    state.pendingGift = data.pendingGift;
   if (step >= 10 && ["lunettes", "chemise"].includes(data.gift))
     state.gift = data.gift;
   const limit = [9, 10].includes(step) ? 23 : 28;

@@ -2095,6 +2095,7 @@ function start() {
     }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 9 && s.pendingGift) return previewGift();
   if (s.step || s.pos) return play();
   opening(play);
 }
@@ -2461,8 +2462,40 @@ function postcard() {
   );
 }
 function chooseGift(gift) {
-  s.gift = gift;
-  say("Berte", missions[9][4], next, "Glisser la carte dans la valise");
+  s.pendingGift = gift;
+  saveCheckpoint();
+  previewGift();
+}
+function previewGift() {
+  const confirm = () => {
+    s.gift = s.pendingGift;
+    delete s.pendingGift;
+    next();
+  };
+  const revise = () => {
+    delete s.pendingGift;
+    saveCheckpoint();
+    postcard();
+  };
+  panel(
+    "Berte · " +
+      (s.pendingGift === "lunettes"
+        ? "Les lunettes de José"
+        : "La chemise de José"),
+    "<p>" +
+      missions[9][4] +
+      "</p>" +
+      (!saveStatus.progress
+        ? "<small role='alert'>Choix non enregistré</small><br>"
+        : ""),
+    [
+      ["Glisser la carte dans la valise", confirm],
+      ["Changer de cadeau", revise],
+    ],
+    revise,
+    "talk",
+  );
+  $("panel").className = "studio";
 }
 function witness() {
   const [, , , who, line] = missions[1];
