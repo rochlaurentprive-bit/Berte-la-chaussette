@@ -40,6 +40,7 @@ Pour reproduire les tests, servir le dossier de travail sur le port local 8123. 
 
 - node check.cjs teste le démarrage et le clavier.
 - node mobile.cjs teste les interactions tactiles, le chargement des pistes et la reprise.
-- node path-test.cjs teste la succession des étapes avec une manette simulée. Il déplace directement le personnage entre les lieux, simule les interactions, le combat et la course dans le tambour. Ce test ne valide pas les trajets complets ni un modèle de manette physique.
+- node path-test.cjs parcourt les 12 étapes au stick simulé avec sauts, combat, dialogues et essorage. Le test utilise des points de passage sans modifier la position du personnage.
+- node route.test.mjs vérifie les détours du fil rose autour des obstacles.
 
 Les licences des polices et du moteur figurent dans credits.txt.

@@ -26,8 +26,34 @@ window.testRun=()=>{
  check(focus==='main','stick');press(2);press(0);press(0)
  check(s.step===1,'first')
  press(0);check(vy>0,'jump');press(6);check(spell>0,'spell')
+ const routes=[
+ [],[[-10,8],[-10,-11],[-18.5,-13],[-18.5,-17]],
+ [[-18.5,-13],[-10,-11],[-4,1],[-4,4,true]],
+ [[-10,2],[-18,1]], [[-18,13]], [[-18,1]],
+ [[-10,1],[0,-17]],[[9,-14],[18,-16]],
+ [[10,-9],[15,1],[16,12],[18,18]],
+ [[-3,-9],[-3,-12,true]], [[0,15]], [[0,14]]
+ ]
+ let travelled=0,leaps=0
+ function walk(x,z,climb){
+   if(climb){press(0);leaps++}
+   for(let frame=0;frame<700;frame++){
+     check(mode==='play','walk interrupted')
+     const dx=x-P.x,dz=z-P.z,length=Math.hypot(dx,dz)
+     if(length<.16 && !jumps)break
+     if(climb&&frame===15){press(0);leaps++}
+     fake.axes[0]=length<.16?0:dx/length
+     fake.axes[1]=length<.16?0:dz/length
+     const prevX=P.x,prevZ=P.z
+     gamepad();time+=1/60;move(1/60)
+     travelled+=Math.hypot(P.x-prevX,P.z-prevZ)
+   }
+   fake.axes[0]=fake.axes[1]=0;hud()
+   check(dist(x,z)<.2,'blocked at '+P.toArray()+' towards '+[x,z])
+ }
  for(let j=1;j<=11;j++){
- let [x,z]=missions[j];P.set(x,ground(x,z),z+(j===4?3:.3));vy=0;move(.01);hud()
+ for(let waypoint of routes[j])walk(...waypoint)
+ check(j===4?stageBoss?.id===0:focus==='main','interaction at '+P.toArray())
  if(j===4){for(let i=0;i<5;i++){press(7);for(let n=0;n<30;n++)move(1/60)}}
  else press(2)
  if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
@@ -36,7 +62,7 @@ window.testRun=()=>{
  check(s.step===j+1,'mission '+j)
  }
  check(s.won.includes(0),'kraken');press(0);press(3);check(mode==='menu','book');press(1)
- return [mode,JSON.parse(localStorage.berteSave),Object.keys(buf)]
+ return {mode,step:s.step,travelled,leaps,won:s.won}
 }`;
   let js = require("esbuild").buildSync({
     stdin: { contents: src, resolveDir: process.cwd() },
@@ -55,7 +81,7 @@ window.testRun=()=>{
   await page.goto("http://127.0.0.1:8123/Berte.html");
   console.log(await page.evaluate(() => window.testRun()), errors);
   await page.waitForTimeout(1000);
-  console.log(errors);
+  require("node:assert/strict").deepEqual(errors,[]);
   await browser.close();
 })().catch((e) => {
   console.error(e);

@@ -1884,6 +1884,41 @@ function hideControl(id, hidden) {
   if (control.hidden !== hidden) control.hidden = hidden;
 }
 const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
+import { planRoute } from "./route.mjs";
+let guidance;
+function directions(x, z) {
+  if (
+    !guidance ||
+    guidance.step !== s.step ||
+    dist(guidance.x, guidance.z) > 0.45
+  ) {
+    const obstacles = world.visible
+      ? furniture.map(({ box: { min, max } }) => ({
+          left: min.x - 0.52,
+          right: max.x + 0.52,
+          top: min.z - 0.52,
+          bottom: max.z + 0.52,
+        }))
+      : [];
+    for (const f of floor)
+      if (f.p.visible)
+        obstacles.push({
+          left: f.x - f.w - 0.12,
+          right: f.x + f.w + 0.12,
+          top: f.z - f.d - 0.12,
+          bottom: f.z + f.d + 0.12,
+        });
+    guidance = {
+      step: s.step,
+      x: P.x,
+      z: P.z,
+      path: planRoute(P, { x, z }, obstacles, world.visible ? 28 : 23),
+    };
+  }
+  const path = guidance.path;
+  while (path.length > 1 && dist(path[0].x, path[0].z) < 0.18) path.shift();
+  return path;
+}
 function hud() {
   let [x, z, title, who] = missions[s.step],
     d = dist(x, z),
@@ -1895,7 +1930,15 @@ function hud() {
           3 * (clamp(Math.round(P.z / 18), -1, 1) + 1)
       ]
     : "Tahiti";
-  let rel = Math.atan2(x - P.x, P.z - z) + angle;
+  const path = directions(x, z);
+  const heading = Math.atan2(path[0].x - P.x, path[0].z - P.z);
+  let rel = pi - heading + angle;
+  let length = 0,
+    previous = P;
+  for (const node of path) {
+    length += Math.hypot(node.x - previous.x, node.z - previous.z);
+    previous = node;
+  }
   label("quest", "<b>✦ " + region + "</b><br>" + title, "innerHTML");
   label(
     "life",
@@ -1908,7 +1951,7 @@ function hud() {
   if (d > 2.3) {
     label(
       "guide",
-      '<span style="display:inline-block">➤</span> ' + Math.ceil(d) + " m",
+      '<span style="display:inline-block">➤</span> ' + Math.ceil(length) + " m",
       "innerHTML",
     );
     const arrow = $("guide").firstChild;
@@ -1966,18 +2009,29 @@ function hud() {
   );
   marker.position.set(x, h + 3 + 0.13 * Math.cos(time * 3), z);
   marker.rotation.y = angle;
+  let origin = P,
+    segment = 0,
+    offset = 0;
   thread.children.forEach((a, i) => {
-    let t = (i + ((time * 5) % 1)) / 55,
-      q = (t * Math.min(d, 11)) / Math.max(d, 0.01),
-      xx = P.x + (x - P.x) * q,
-      zz = P.z + (z - P.z) * q;
-    xx += Math.sin(t * 7) * Math.sin(t * pi) * 1.65;
+    const at =
+      ((i + ((time * 5) % 1)) / thread.children.length) * Math.min(length, 11);
+    let target = path[segment],
+      span = Math.hypot(target.x - origin.x, target.z - origin.z);
+    while (segment + 1 < path.length && at > offset + span) {
+      offset += span;
+      origin = target;
+      target = path[++segment];
+      span = Math.hypot(target.x - origin.x, target.z - origin.z);
+    }
+    const q = (at - offset) / Math.max(span, 0.001);
+    const xx = origin.x + (target.x - origin.x) * q,
+      zz = origin.z + (target.z - origin.z) * q;
     a.position.set(
       xx,
       ground(xx, zz) + 0.135 + 0.056 * Math.sin(time * 5 + i * 0.3),
       zz,
     );
-    a.rotation.y = Math.atan2(x - P.x, z - P.z);
+    a.rotation.y = Math.atan2(target.x - origin.x, target.z - origin.z);
     a.visible = d > 1;
   });
 }

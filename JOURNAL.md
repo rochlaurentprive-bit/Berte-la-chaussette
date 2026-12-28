@@ -33,3 +33,11 @@ La caméra conserve sa direction en approchant des murs et se relève progressiv
 Tests réussis : camera.test.cjs (1 944 cas de caméra, masquage et retour des cinq meubles, anciennes positions, collision en marchant, centres des 24 boutons et cinq adversaires hors des meubles), progress.test.mjs, android/bridge.test.cjs, hud.test.cjs et path-test.cjs jusqu’à l’épilogue. Compilation web et préparation HTML Android réussies. Aucun APK publié.
 
 Prochaine priorité : tester les trajets entre objectifs avec les déplacements et sauts du jeu, sans repositionnement automatique entre missions.
+
+## Parcours continu et fil rose
+
+Le test de scénario déplace les jumelles au stick simulé entre les objectifs, avec quatre impulsions de saut et les transitions normales de l’histoire. Il atteint l’épilogue sans modifier les coordonnées. Les points de passage du test sont indépendants du calcul du fil rose.
+
+Le fil et la flèche suivent désormais un itinéraire autour des grands meubles et des piles de linge. Une pile portant un indice reste accessible par saut. Tests réussis sur 36 traversées avec obstacles, les 12 étapes du scénario, la caméra, l’interface, la sauvegarde et les entrées de manette. La page Android préparée a passé les essais tactiles et de reconnexion dans Chromium. Pas d’essai sur appareil physique ni de nouvel APK publié.
+
+Prochaine priorité : étoffer les décors 3D et les animations des personnages tout en préservant la lisibilité et la fluidité sur téléphone.
