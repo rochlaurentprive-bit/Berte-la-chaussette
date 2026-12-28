@@ -483,3 +483,7 @@ La caméra tient compte de Berte ou du gardien lorsqu’un meuble ne cache que l
 ## 28 décembre · Plein écran Android
 
 Android 11 et suivants utilisent WindowInsetsController. Les gestes de bord révèlent temporairement les barres. Android 8 à 10 conservent les indicateurs immersifs précédents. Compilation API 35 sans avertissement et DEX minimum 26 réussis. Le test Java vérifie 16 boutons et deux dispositions de sticks. Rendu immersif à confirmer sur matériel.
+
+## 28 décembre · Bilan de 19 h 15 UTC
+
+La page extraite de l’APK 1.0 a créé une partie que la page Android de développement a relue puis enregistrée avec copie de secours. Ce contrôle rejoint la suite de vérification. La reconstruction du HTML est identique à l’octet près. Tests ciblés au fil des commits, dont récupération après corruption, pause, déconnexion, 80 dispositions tactiles, entretien d’ouverture et cadeau de Tahiti. APK 1.0 inchangé. Pas d’installation sur téléphone ni de nouvelle version publiée.

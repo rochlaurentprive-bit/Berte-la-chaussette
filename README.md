@@ -21,7 +21,7 @@ La compilation crée Berte.html puis Berte-1.0.apk à la racine. Au premier lanc
 
 ## Tests de la branche de développement
 
-Après installation des dépendances avec `npm ci`, exécuter `npm test` à la racine du dépôt sur Linux avec Chromium disponible dans `/usr/bin/chromium`. Cette commande prépare les pages web et Android, puis vérifie les sauvegardes, les trajets, le mixage, les commandes, la caméra, les animations, le combat et le rendu. Le scénario complet utilise une manette simulée. Les tests se terminent au premier échec.
+Après installation des dépendances avec `npm ci`, exécuter `npm test` à la racine du dépôt sur Linux avec Chromium disponible dans `/usr/bin/chromium` et la commande `unzip`. Cette commande prépare les pages web et Android, puis vérifie les sauvegardes, les trajets, le mixage, les commandes, la caméra, les animations, le combat et le rendu. Le scénario complet utilise une manette simulée. Le contrôle de migration extrait en lecture seule la page de `downloads/Berte-1.0.apk`, y crée une partie et la reprend dans la nouvelle page Android avec la même origine locale. Les tests se terminent au premier échec.
 
 La commande fonctionne sans serveur local, sans SDK Android et sans clé de signature. Le contrôle final ouvre la page HTML destinée à WebView dans Chromium. L’installation, le rendu et les performances sur un téléphone réel restent à vérifier séparément.
 

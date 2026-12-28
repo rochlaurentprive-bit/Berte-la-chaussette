@@ -42,6 +42,8 @@ for (const test of [
 run("android/layout.test.cjs", html);
 run("android/menus.test.cjs", html);
 run("android/test.cjs", html);
+// Contrôler la migration avec une vraie partie de la page publiée.
+run("android/test.cjs", "--upgrade", html);
 run("android/recovery.test.cjs", html);
 run("android/call.test.cjs", html);
 run("android/boarding.test.cjs", html);
