@@ -238,12 +238,19 @@ function cord(p, c, points, width) {
     0,
   );
 }
-function face(p, y, z, f) {
+function face(p, y, z, f, eyes = p) {
   for (let i of [-1, 1]) {
     let x = i * 0.193 * f;
-    ball(p, 0xfffcf6, x, y, z, 0.152 * f, 0.19 * f, 0.107 * f);
-    ball(p, ink, x, y, z + 0.08 * f, 0.106 * f, 0.143 * f, 0.068 * f);
-    ball(p, 0xffffff, x - 0.031 * f, y + 0.057 * f, z + 0.144 * f, 0.033 * f);
+    ball(eyes, 0xfffcf6, x, y, z, 0.152 * f, 0.19 * f, 0.107 * f);
+    ball(eyes, ink, x, y, z + 0.08 * f, 0.106 * f, 0.143 * f, 0.068 * f);
+    ball(
+      eyes,
+      0xffffff,
+      x - 0.031 * f,
+      y + 0.057 * f,
+      z + 0.144 * f,
+      0.033 * f,
+    );
     ball(
       p,
       0xff8598,
@@ -290,7 +297,7 @@ function flower(p, x, y, z, f) {
     );
   ball(p, gold, x, y, z + 0.04, f * 0.7);
 }
-function sock(p, color = "#ff5287") {
+function sock(p, color = "#ff5287", animated = false) {
   let a = group(p);
   ball(a, color, 0, 0.33, 0.23, 0.439, 0.33, 0.72);
   box(a, color, 0, 0.92, 0, 0.82, 1.58, 0.78, 0.34);
@@ -306,12 +313,16 @@ function sock(p, color = "#ff5287") {
       0.21,
       0.052,
     );
-  face(a, 1.14, 0.36, 1);
+  const eyes = animated ? group(a) : a;
+  face(a, 1.14, 0.36, 1, eyes);
+  const arms = [];
   flower(a, 0.32, 1.64, 0.45, 0.109);
   flower(a, -0.21, 0.57, 0.6, 0.075);
   for (let i of [-1, 1]) {
-    ball(a, color, i * 0.5, 0.76, 0, 0.12, 0.32, 0.12).rotation.z = i * 0.46;
-    ball(a, cream, i * 0.626, 0.505, 0.01, 0.115);
+    const arm = animated ? group(a) : a;
+    arms.push(arm);
+    ball(arm, color, i * 0.5, 0.76, 0, 0.12, 0.32, 0.12).rotation.z = i * 0.46;
+    ball(arm, cream, i * 0.626, 0.505, 0.01, 0.115);
     flower(a, -0.19 * i, 1.27, -0.404, 0.06);
   }
   cord(
@@ -342,8 +353,24 @@ function sock(p, color = "#ff5287") {
       Math.cos(i * 1.25) * 0.46,
       0.062,
     );
-  ring(a, gold, -0.64, 0.87, 0.13, 0.177, 0.034);
-  box(a, wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
+  ring(arms[0], gold, -0.64, 0.87, 0.13, 0.177, 0.034);
+  box(arms[0], wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
+  if (animated) {
+    // Les pivots sont placés au centre des yeux et aux épaules.
+    const joints = [eyes, ...arms];
+    for (const joint of joints) a.remove(joint);
+    batch(a);
+    joints.forEach((joint, i) => {
+      joint.position.set(
+        i === 0 ? 0 : i === 1 ? -0.38 : 0.38,
+        i === 0 ? 1.14 : 1.03,
+        0,
+      );
+      for (const piece of joint.children) piece.position.sub(joint.position);
+      a.add(batch(joint));
+    });
+    a.userData = { eyes, arms };
+  }
   return a;
 }
 function texture() {
@@ -500,6 +527,188 @@ function washer() {
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
 }
+let sailboat, foam;
+// Une géométrie légère pour les petits détails éloignés du lagon.
+function pebble(p, c, x, y, z, w, h, d) {
+  const ob = mesh(
+    p,
+    (geo.pebble ??= new T.SphereGeometry(1, 7, 5)),
+    c,
+    x,
+    y,
+    z,
+  );
+  ob.scale.set(w, h, d);
+  return ob;
+}
+function lagoon() {
+  const coast = group(ocean);
+  // Les îlots et le voilier restent au-delà de la plage jouable.
+  for (let i = 0; i < 7; i++) {
+    const azimuth = i * 2.4,
+      x = 44 * Math.sin(azimuth),
+      z = 44 * Math.cos(azimuth);
+    const peak = group(coast, x, -1, z);
+    peak.rotation.y = azimuth;
+    for (let j = -1; j <= 1; j++) {
+      const h = 8 + 5 * Math.sin(i + j * 2) + 4 * (j === 0);
+      mesh(
+        peak,
+        new T.CylinderGeometry(1.15, 6, h, 8),
+        j === 0 ? 0x307c72 : 0x489767,
+        j * 5,
+        h * 0.5,
+        0,
+      ).rotation.z = j * 0.16;
+      pebble(peak, 0x6bb355, j * 5 - j * 0.08 * h, h, 0, 1.6, 0.7, 1.55);
+    }
+    pebble(peak, 0xffedb2, 0, 1, 0, 11, 0.68, 6);
+  }
+  for (let i = 0; i < 30; i++) {
+    const angle = i * 2.4;
+    pebble(
+      coast,
+      0xfff5da,
+      39 * Math.sin(angle),
+      9 + 4 * Math.cos(i),
+      39 * Math.cos(angle),
+      3 + (i % 4),
+      1,
+      2.5,
+    );
+  }
+  // Trois couleurs de sable et de petites fleurs le long des palmiers.
+  for (let i = 0; i < 18; i++) {
+    const x = 20 * Math.sin(i * 2.4),
+      z = 20 * Math.cos(i * 2.4);
+    pebble(coast, 0xe6b16a, x, 0.018, z, 1.75, 0.045, 1.42);
+    for (let j = 0; j < 5; j++) {
+      const leaf = group(coast, x, 0.15, z);
+      leaf.rotation.y = j * 2.4;
+      pebble(
+        leaf,
+        j % 2 ? 0x479e62 : 0x77b946,
+        0.53,
+        0.18,
+        0,
+        0.78,
+        0.13,
+        0.27,
+      ).rotation.z = 0.48;
+    }
+    for (let k = 0; k < 2; k++) {
+      const patch = group(
+        coast,
+        x + 0.84 * Math.sin(i + k),
+        0.47,
+        z + 0.84 * Math.cos(i + k),
+      );
+      patch.rotation.y = i + k;
+      patch.rotation.x = -0.9;
+      for (let m = 0; m < 5; m++)
+        pebble(
+          patch,
+          k ? 0xff6477 : cream,
+          0.19 * Math.cos((m * tau) / 5),
+          0.19 * Math.sin((m * tau) / 5),
+          0,
+          0.155,
+          0.155,
+          0.09,
+        );
+      pebble(patch, gold, 0, 0, 0.085, 0.098);
+    }
+  }
+  for (let i = 0; i < 160; i++) {
+    const x = 22 * Math.sin(i * 3.7),
+      z = 22 * Math.cos(i * 11.9);
+    pebble(
+      coast,
+      i % 3 ? 0xeebf80 : 0xffefba,
+      x,
+      0.03,
+      z,
+      0.08 + (i % 4) * 0.045,
+      0.017,
+      0.066,
+    );
+  }
+  batch(coast);
+  foam = group(ocean);
+  for (let i = 0; i < 4; i++) {
+    const band = group(foam);
+    band.rotation.y = (i * pi) / 2;
+    for (let j = 0; j < 39; j++) {
+      pebble(
+        band,
+        0xe8ffff,
+        -24 + j * 1.27,
+        0,
+        24.52 + 0.15 * Math.sin(j * 2),
+        1.1,
+        0.14,
+        0.42,
+      );
+      pebble(
+        band,
+        0x89eeee,
+        -24 + j * 1.27,
+        -0.09,
+        25.38 + 0.28 * Math.sin(j * 2),
+        1.15,
+        0.15,
+        0.66,
+      );
+    }
+    for (let j = 0; j < 54; j++)
+      pebble(
+        band,
+        0xabffff,
+        24 * Math.sin(j * 12.3),
+        -0.18,
+        26 + 9 * (0.5 + 0.5 * Math.cos(j)),
+        0.45 + 0.4 * Math.sin(j),
+        0.04,
+        0.053,
+      );
+  }
+  batch(foam);
+  sailboat = group(ocean, -10, 0, -29);
+  pebble(sailboat, 0xb44349, 0, 0.4, 0, 3, 0.69, 1.03);
+  pebble(sailboat, cream, 0, 0.83, 0, 2.7, 0.25, 1);
+  box(sailboat, wood, 0, 3.65, 0, 0.14, 6.8, 0.14);
+  for (let side of [-1, 1]) {
+    let sail = new T.Shape();
+    sail.moveTo(side * 0.12, 1.42);
+    sail.lineTo(side * 2.65, 1.42);
+    sail.quadraticCurveTo(
+      side * 0.68,
+      4.2,
+      side * 0.12,
+      side === 1 ? 6.72 : 5.62,
+    );
+    sail.closePath();
+    mesh(
+      sailboat,
+      new T.ExtrudeGeometry(sail, { depth: 0.08, bevelEnabled: false }),
+      side === 1 ? cream : 0xff8651,
+      0,
+      0,
+      0,
+    );
+  }
+  box(sailboat, pink, 0.55, 6.85, 0, 1.1, 0.48, 0.1);
+  batch(sailboat);
+}
+function animateLagoon() {
+  const swell = Math.sin(time * 1.67);
+  foam.position.y = -0.065 + 0.054 * swell;
+  foam.scale.setScalar(1 + 0.008 * swell);
+  sailboat.position.x = -9 + 6 * Math.sin(time * 0.14);
+  sailboat.position.y = 0.12 * swell;
+  sailboat.rotation.z = 0.048 * Math.cos(time * 1.67);
+}
+
 function scenery() {
   world = group(scene);
   ocean = group(scene);
@@ -626,6 +835,7 @@ function scenery() {
   registerFurniture(sofa);
   batch(base);
   washer();
+  lagoon();
   box(ocean, 0x31bfd3, 0, -0.47, 0, 170, 0.45, 170);
   box(ocean, 0xffdc98, 0, -0.31, 0, 49, 0.68, 49);
   for (let i = 0; i < 18; i++)
@@ -835,6 +1045,48 @@ function monster(x, z, name, c, id) {
       mesh(a, new T.ConeGeometry(0.38, 0.81, 6), gold, k * 0.52, 2.62, 0.12);
   foes.push({ x, z, name, id, a: batch(a), hp: 5 + id, max: 5 + id, timer: 1 });
 }
+// Une empreinte douce au sol sans calculer de carte d’ombres sur mobile.
+function contactShadows() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  const fade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, "rgba(47,17,54,.41)");
+  fade.addColorStop(0.57, "rgba(47,17,54,.25)");
+  fade.addColorStop(1, "rgba(47,17,54,0)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, 64, 64);
+  const material = new T.MeshBasicMaterial({
+    map: new T.CanvasTexture(canvas),
+    transparent: true,
+    depthWrite: false,
+  });
+  const plane = new T.PlaneGeometry(1, 1).rotateX(-pi / 2);
+  function patch(p, x, z, w, d, y = 0.052) {
+    const a = mesh(p, plane, material, x, y, z);
+    a.scale.set(w, 1, d);
+    a.castShadow = a.receiveShadow = false;
+    return a;
+  }
+  shadow = patch(scene, 0, 0, 1.9, 1.8);
+  for (const parent of [ocean, world]) {
+    const patches = group(parent);
+    for (const f of floor)
+      if (f.p === parent) patch(patches, f.x, f.z, 5.6, 4.3);
+    if (parent === ocean)
+      for (let i = 0; i < 18; i++)
+        patch(patches, 20 * Math.sin(i * 2.4), 20 * Math.cos(i * 2.4), 4, 3.1);
+    else {
+      for (const i of [0, 1, 6, 7, 8]) {
+        const pos = actors[i].position;
+        patch(patches, pos.x, pos.z, 2.6, 1.8);
+      }
+      patch(patches, 0, 0, 1.4, 1.2);
+    }
+    batch(patches);
+    patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
+  }
+}
 function init() {
   scene = new T.Scene();
   cam = new T.PerspectiveCamera(54, 1, 0.08, 130);
@@ -885,21 +1137,7 @@ function init() {
   hero = group(scene);
   companion = batch(sock(world, "#8ad6a1"));
   companion.scale.setScalar(0.7);
-  shadow = ball(
-    scene,
-    new T.MeshBasicMaterial({
-      color: 0x31123a,
-      transparent: true,
-      opacity: 0.22,
-    }),
-    0,
-    0,
-    0,
-    0.51,
-    0.008,
-    0.55,
-  );
-  shadow.castShadow = false;
+  contactShadows();
   shield = ball(
     scene,
     new T.MeshBasicMaterial({
@@ -950,21 +1188,48 @@ function init() {
     a.visible = false;
     spark.push(a);
   }
-  costume();
   place();
 }
+let stride = 0,
+  gait = 0,
+  landing = 0;
 function costume() {
+  const color = [9, 10].includes(s.step)
+    ? "#ff88bb"
+    : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35"][s.costume];
+  if (hero.userData.color === color) return;
+  // Seules les géométries fusionnées de ce costume lui appartiennent.
+  hero.traverse((part) => {
+    if (part.isMesh) part.geometry.dispose();
+  });
   hero.clear();
-  hero.add(
-    batch(
-      sock(
-        hero,
-        s.step === 9 || s.step === 10
-          ? "#ff88bb"
-          : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35"][s.costume],
-      ),
-    ),
-  );
+  sock(hero, color, true);
+  hero.userData.color = color;
+}
+function animateHero(dt, talk) {
+  const body = hero.children[0],
+    { eyes, arms } = body.userData;
+  const blink = (time + 0.32) % 3.67;
+  eyes.scale.y = 1 - 0.95 * Math.max(0, 1 - Math.abs(blink - 0.09) / 0.09);
+  const spread = riding ? 1.94 : jumps ? 1.04 : attack > 0.12 ? 0.98 : 0;
+  arms.forEach((arm, index) => {
+    const side = index === 0 ? -1 : 1;
+    const raise =
+      talk && index === 1 ? 1.3 + 0.23 * Math.sin(time * 6) : spread;
+    arm.rotation.z = T.MathUtils.damp(
+      arm.rotation.z,
+      side * (raise + 0.04 * Math.cos(time * 3)),
+      16,
+      dt,
+    );
+    arm.rotation.x = side * (talk ? 0 : gait) * 0.68 * Math.sin(stride);
+  });
+  const stretch =
+    clamp(vy * 0.012, -0.09, 0.11) -
+    landing * 0.14 +
+    0.015 * Math.sin(time * 4);
+  hero.scale.set(1 - stretch * 0.42, 1 + stretch, 1 - stretch * 0.42);
+  landing = Math.max(0, landing - dt * 5);
 }
 function resize() {
   if (!r) return;
@@ -980,11 +1245,17 @@ function place() {
   world.visible = !island;
   ocean.visible = island;
   actors[0].visible = s.step < 11;
-  actors[11].visible = s.step >= 11;
+  actors[11].visible = s.step === 11;
+  buddy.visible = s.step >= 12;
+
+  gait = landing = stride = 0;
   P.set(...(s.pos || [0, 0.05, 20]));
   safeSpawn();
+
   hero.position.copy(P);
+  shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
   angle = 0;
+  if (buddy.visible) positionTwin();
   vy = 0;
   jumps = 0;
   health = 5;
@@ -1103,6 +1374,11 @@ function next() {
   burst(P);
   s.step++;
   s.pos = P.toArray();
+  if (s.step === 12) {
+    positionTwin();
+    actors[11].visible = false;
+    buddy.visible = true;
+  }
   if (s.step === 4) foes[0].a.visible = true;
   if (s.step === 9 || s.step === 11) {
     s.pos = [0, 0.05, 20];
@@ -1814,29 +2090,37 @@ function move(dt) {
   function free(x, z) {
     return ground(x, z) <= P.y + 0.12 && !blocked(x, z);
   }
+  const beforeX = P.x,
+    beforeZ = P.z;
   if (free(nx, P.z)) P.x = nx;
   if (free(P.x, nz)) P.z = nz;
   vy -= 21 * dt;
   P.y += vy * dt;
   let h = ground(P.x, P.z);
   if (P.y <= h) {
+    if (vy < -3) landing = 1;
     P.y = h;
     jumps = 0;
     vy = 0;
   }
-  if ((x || z) && jumps === 0 && (stepClock -= dt) < 0) {
+  const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
+  const moving = walked > 0.001 && !jumps;
+  if (moving) stride += walked * 1.78;
+  gait = T.MathUtils.damp(gait, moving ? 1 : 0, 14, dt);
+  if (moving && (stepClock -= dt) < 0) {
     stepClock = 0.34;
     sound("foley", Math.sin(time * 10) * 0.24, 0.045);
   }
   if (x || z) hero.rotation.y = Math.atan2(dx, dz);
   hero.position.copy(P);
-  hero.position.y += x || z ? 0.096 * Math.abs(Math.sin(time * 10)) : 0;
+  hero.position.y += gait * 0.105 * Math.abs(Math.sin(stride));
   hero.children[0].rotation.y =
     attack > 0.12 ? ((attack - 0.12) * tau) / 0.34 : 0;
-  hero.rotation.z = x || z ? 0.096 * Math.sin(time * 10) : 0;
-  hero.scale.y = 1 + 0.016 * Math.sin(time * 4) + vy * 0.012;
+  hero.rotation.z = gait * 0.096 * Math.sin(stride);
   hero.visible = inv <= 0 || Math.sin(time * 31) > 0;
   shadow.position.set(P.x, h + 0.019, P.z);
+  const size = 1.85 + Math.min(P.y - h, 4) * 0.18;
+  shadow.scale.set(size, 1, size);
   shield.visible = spell > (s.power === 1 ? 2 : 3);
   shield.position.copy(P);
   shield.position.y += 1;
@@ -2092,6 +2376,8 @@ function draw(dt) {
     aim.y -= 0.53;
     distance = 6.1;
   }
+  animateHero(dt, talk);
+  if (ocean.visible) animateLagoon();
   positionCamera(aim, a, distance, pitch);
   cam.lookAt(aim);
   let vec = cam.position.clone().sub(aim);
@@ -2116,6 +2402,7 @@ function draw(dt) {
   sun.intensity = 0.48 + 1.67 * day;
   sky.intensity = 1.08 + 0.82 * day;
   sky.color.set(0x9898ff).lerp(new T.Color(0xfff0db), day);
+  scene.fog.density = ocean.visible ? 0.016 : 0.022;
   scene.fog.color
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
@@ -2243,8 +2530,20 @@ function extras() {
     box(b, 0x643a80, 0, 3.28, 0, 1, 0.43, 1);
   }
   batch(decor);
-  buddy = batch(sock(world));
+  buddy = batch(sock(world, "#ff88bb"));
   buddy.scale.setScalar(0.85);
+}
+function positionTwin() {
+  for (let turn = 0; turn < 8; turn++) {
+    const dir = angle + (turn * pi) / 4;
+    const x = P.x + 1.7 * Math.cos(dir),
+      z = P.z - 1.7 * Math.sin(dir);
+    if (Math.max(Math.abs(x), Math.abs(z)) <= 28 && !blocked(x, z)) {
+      buddy.position.set(x, ground(x, z), z);
+      return;
+    }
+  }
+  buddy.position.copy(P);
 }
 function travel(dt) {
   if (riding) {
@@ -2262,12 +2561,14 @@ function travel(dt) {
     }
     vy = 0;
     hero.position.copy(P);
+    shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
     hero.rotation.y = Math.atan2(a.u - a.x, a.v - a.z);
     return true;
   }
   if (s.step >= 12 && world.visible) {
-    buddy.visible = true;
-    if (buddy.position.distanceTo(P) > 2.4) buddy.position.lerp(P, dt * 2.7);
+    const gap = dist(buddy.position.x, buddy.position.z);
+    if (gap > 2.4) buddy.position.lerp(P, dt * 2.7);
+    else if (gap < 0.92) positionTwin();
     buddy.position.y =
       ground(buddy.position.x, buddy.position.z) +
       0.12 * Math.abs(Math.sin(time * 8));

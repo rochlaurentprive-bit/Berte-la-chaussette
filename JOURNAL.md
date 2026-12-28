@@ -41,3 +41,9 @@ Le test de scénario déplace les jumelles au stick simulé entre les objectifs,
 Le fil et la flèche suivent désormais un itinéraire autour des grands meubles et des piles de linge. Une pile portant un indice reste accessible par saut. Tests réussis sur 36 traversées avec obstacles, les 12 étapes du scénario, la caméra, l’interface, la sauvegarde et les entrées de manette. La page Android préparée a passé les essais tactiles et de reconnexion dans Chromium. Pas d’essai sur appareil physique ni de nouvel APK publié.
 
 Prochaine priorité : étoffer les décors 3D et les animations des personnages tout en préservant la lisibilité et la fluidité sur téléphone.
+
+## Gestes des jumelles et lagon
+
+Les bras et la loupe suivent le mouvement, les yeux clignent et le corps amortit les réceptions. Les costumes sont réutilisés ou libérés au changement. La jumelle qui suit Micheline remplace désormais celle de la scène des retrouvailles, y compris après une reprise. Tahiti reçoit des îlots, des fleurs, des vaguelettes et un voilier animé. Les ombres au sol utilisent une texture locale.
+
+Validation : animation.test.cjs (gestes, costumes, vagues, jumelles), path-test.cjs, camera.test.cjs, hud.test.cjs et inspection de trois captures Chromium tactiles 840 × 410 de la page Android préparée. Pas de mesure sur téléphone physique.

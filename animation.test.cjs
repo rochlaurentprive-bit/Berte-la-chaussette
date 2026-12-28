@@ -1,0 +1,76 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const js = require("esbuild").buildSync({
+      stdin: {
+        contents:
+          fs.readFileSync("game.js", "utf8") +
+          `
+window.checkAnimation=()=>{
+ init();play()
+ function check(ok,label){if(!ok)throw Error(label)}
+ const body=hero.children[0],{arms,eyes}=body.userData
+ const initial=hero.children.length
+ const checkPosition=P.clone()
+ time=3.44;animateHero(.05,false)
+ check(eyes.scale.y<.1,"blink")
+ time=4;animateHero(.05,false)
+ check(eyes.scale.y>.99,"open eyes")
+ keys={KeyW:true}
+ for(let i=0;i<10;i++){time+=1/60;move(1/60);animateHero(1/60,false)}
+ check(arms[0].rotation.x*arms[1].rotation.x<0,"opposing arm swing")
+ check(P.distanceTo(checkPosition)>.5,"walking")
+ keys={};act('jump')
+ let impact=false
+ for(let i=0;i<90;i++){
+   move(1/60);animateHero(1/60,false)
+   if(landing>0)impact=true
+ }
+ check(impact && landing===0,"landing recovery")
+ costume();check(hero.children[0]===body,"reuse unchanged rig")
+ for(let i=0;i<4;i++){s.costume=i;costume();check(hero.children.length===initial,"costume accumulation")}
+ s.step=9;place();check(ocean.visible&&!world.visible,"island")
+ animateLagoon();const y=sailboat.position.y;time+=.6;animateLagoon()
+ check(y!==sailboat.position.y,"wave")
+ check(foam.children.length===3,"batched foam")
+ s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
+ next();check(!actors[11].visible&&buddy.visible,"single following twin")
+ check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")
+ place();check(dist(buddy.position.x,buddy.position.z)>1.4,"resume with twin")
+ return true
+}`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await p.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await p.addScriptTag({ content: js });
+    const result = await p.evaluate(() => window.checkAnimation());
+    console.log(result);
+    assert.equal(result, true);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
