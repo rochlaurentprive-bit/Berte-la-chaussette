@@ -63,6 +63,19 @@ view.onpointerdown(finger(8));
  if(attack>0)throw Error("Frappe pendant un glissement lent");
  view.onpointerdown(finger(9));view.onpointerup(finger(9));
  if(attack<=0)throw Error("Frappe sans glissement");
+ storage=null;
+ s.pos=[0,.05,20];
+ riding={t:.45};P.y=3;
+ pause();
+ if(s.pos[1]!==.05 || !$("panel").querySelector("[role=alert]"))throw Error("Pause sur la tyrolienne");
+ returnHome();
+ if(!$("panel").innerText.includes("Quitter sans sauvegarder"))throw Error("Sortie sans avertissement");
+ menuBack();riding=null;
+ if(mode!=="play")throw Error("Reprise impossible");
+ const entries=new Map();
+ storage={getItem:key=>entries.get(key),setItem:(key,value)=>entries.set(key,value)};
+ pause();
+ if($("panel").querySelector("[role=alert]")||!entries.has("berteSave"))throw Error("Sauvegarde non rétablie");
  return true;
 
 }`,

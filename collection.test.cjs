@@ -21,6 +21,7 @@ const assert = require("node:assert/strict");
         contents:
           fs.readFileSync("game.js", "utf8") +
           `
+import {restoreProgress} from "./progress.mjs";
 window.checkCollection=()=>{
  init();
  s=restoreProgress(JSON.stringify({step:12,won:[0,1,2,3,4],pos:[0,.05,14]}));

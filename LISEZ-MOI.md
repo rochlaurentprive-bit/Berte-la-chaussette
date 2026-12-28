@@ -53,3 +53,7 @@ Pour la suite complète de la branche, lancer npm test. Les deux scripts indépe
 - node collection.test.cjs suit le fil rose au stick simulé pour ramasser les 24 boutons après les retrouvailles et obtenir les tenues de José.
 
 Les licences des polices et du moteur figurent dans credits.txt.
+
+## Sauvegarde sur la branche Android 1.1
+
+La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde la partie ouverte, libère de l’espace et réessaie depuis le menu. Si seule la sauvegarde des réglages échoue, la progression reste enregistrée. En cas de données illisibles, le jeu cherche une copie précédente sur le même appareil.

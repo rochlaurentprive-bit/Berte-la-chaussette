@@ -50,32 +50,36 @@ let props = [],
   items = [],
   bubbles,
   stageBoss = null;
-let s = { step: 0, coins: [], won: [], costume: 0, side: false },
-  cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
-import { restoreProgress } from "./progress.mjs";
-for (const key of ["berteSave", "berteBackup"]) {
-  try {
-    s = restoreProgress(localStorage.getItem(key));
-    break;
-  } catch {}
-}
+import {
+  readOptions,
+  loadGame,
+  storeGame,
+  defaults,
+  assignable,
+} from "./storage.mjs";
+let storage;
 try {
-  Object.assign(cfg, JSON.parse(localStorage.berteOptions || "{}"));
+  storage = window.localStorage;
 } catch {}
-
+let s = loadGame(storage),
+  cfg = readOptions(storage);
+let saveStatus = { progress: true, settings: true };
 function save() {
-  try {
-    const previous = localStorage.berteSave;
-    const updated = JSON.stringify(s);
-    if (previous && previous !== updated) {
-      try {
-        restoreProgress(previous);
-        localStorage.berteBackup = previous;
-      } catch {}
-    }
-    localStorage.berteSave = updated;
-    localStorage.berteOptions = JSON.stringify(cfg);
-  } catch {}
+  saveStatus = storeGame(storage, s, cfg);
+}
+function returnHome() {
+  save();
+  if (saveStatus.progress) return location.reload();
+  panel(
+    "Sauvegarde impossible",
+    "<p>Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie.</p>",
+    [
+      ["Reprendre", play],
+      ["Réessayer", returnHome],
+      ["Quitter sans sauvegarder", () => location.reload()],
+    ],
+    play,
+  );
 }
 import { levels, blendSeam } from "./audio-mix.mjs";
 let ac,
@@ -1947,18 +1951,25 @@ function pause() {
       play,
     );
   if (mode === "play") {
-    s.pos = P.toArray();
+    if (!riding) s.pos = P.toArray();
     save();
   }
   panel(
     "Pause",
-    "<p>" + (objective()?.[2] ?? completeTitle) + "</p>",
+    "<p>" +
+      (objective()?.[2] ?? completeTitle) +
+      "</p>" +
+      (!saveStatus.progress
+        ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
+        : !saveStatus.settings
+          ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
+          : ""),
     [
       ["Reprendre", play],
       ["Carnet", book],
       ["Commandes", help],
       ["Réglages", options],
-      ["Accueil", () => location.reload()],
+      ["Accueil", returnHome],
       [
         "Recommencer",
         () =>
@@ -1970,9 +1981,18 @@ function pause() {
               [
                 "Effacer",
                 () => {
-                  localStorage.removeItem("berteBackup");
-                  localStorage.removeItem("berteSave");
-                  location.reload();
+                  try {
+                    storage.removeItem("berteBackup");
+                    storage.removeItem("berteSave");
+                    location.reload();
+                  } catch {
+                    panel(
+                      "Effacement impossible",
+                      "<p>Le stockage est indisponible.</p>",
+                      [["Retour", pause]],
+                      pause,
+                    );
+                  }
                 },
               ],
             ],
@@ -1997,14 +2017,6 @@ const actions = {
   spell: "Bouclier",
   dash: "Esquive",
   book: "Carnet",
-};
-const defaults = {
-  jump: "Space",
-  use: "KeyE",
-  hit: "KeyF",
-  spell: "KeyR",
-  dash: "ControlLeft",
-  book: "KeyI",
 };
 function help() {
   panel(
@@ -2163,22 +2175,7 @@ window.onkeydown = (e) => {
   let c = e.code;
   lastPad = false;
   if (remap) {
-    if (
-      c !== "Escape" &&
-      ![
-        "KeyW",
-        "KeyS",
-        "KeyA",
-        "KeyD",
-        "KeyM",
-        "ShiftLeft",
-        "ShiftRight",
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-      ].includes(c)
-    ) {
+    if (assignable(c)) {
       let other = Object.keys(actions).find(
         (i) => (cfg.keys[i] || defaults[i]) === c,
       );

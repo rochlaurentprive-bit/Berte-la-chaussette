@@ -95,3 +95,9 @@ input.test.cjs et android/test.cjs réussis sur page préparée avec Chromium. C
 Le bandeau remplace temporairement la fiche d’objectif, affiche la portée effective des frappes et met l’alerte du gardien en jaune. Le guidage revient en sortie de combat. Ajustement du placement tactile sous 640 pixels.
 
 Les 15 tests de npm test passent. Le contrôle de mise en page mesure 18 configurations de 533 × 300 à 1024 × 768 sur la page Android, avec vérification des boutons de 48 pixels minimum. Capture du Kraken vérifiée sous Chromium.
+
+## 28 décembre · Stockage et reprise
+
+La partie courante est écrite avant la copie de secours. Un refus de stockage déclenche un avertissement en pause et une possibilité de réessayer avant de quitter. Les options sont validées indépendamment, les touches réservées ou en conflit écartées. Une pause sur la tyrolienne conserve le dernier point de reprise.
+
+Les 16 tests de npm test passent, dont les simulations de quota, sauvegarde illisible, réglages invalides, reprise du stockage, parcours complet et page Android.
