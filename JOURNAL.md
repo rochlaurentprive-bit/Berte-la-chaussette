@@ -107,3 +107,11 @@ Les 16 tests de npm test passent, dont les simulations de quota, sauvegarde illi
 Tentacules et mousse du Kraken, flexible et brosse d’Aspirator, ailes à motifs et antennes de la Reine, manteau et couronne du Seigneur, cornes et laine du Mouton. Rendu de contrôle des cinq modèles réunis sous Chromium, un maillage par gardien, 44 592 triangles au total.
 
 Tests de combat et parcours jusqu’aux retrouvailles réussis. Sur la scène de départ de rendering.test.cjs, 99 appels de dessin au repos et 100 en action, avec 409 722 triangles au repos contre 402 138 auparavant. Empreinte de l’APK 1.0 inchangée.
+
+## 28 décembre · Téléplacard après les retrouvailles
+
+Trois échanges facultatifs avec le témoin, Bernadette et le Bac à linge. La caméra suit l’interlocuteur. La réponse de Berte dépend du souvenir de Tahiti, avec une réplique prévue pour les anciennes sauvegardes sans cadeau. Micheline annonce le bilan quand la collection est complète.
+
+Parcours au stick sur les 12 étapes, collecte des 24 boutons, trois échanges sans altération de la sauvegarde et deux variantes de cadeau vérifiés. Tests de combat avec et sans galerie et simulation de la page Android réussis. La galerie est reproductible avec node combat.test.cjs --galerie.
+
+Prochaine priorité proposée pour la branche Android 1.1 : vérifier les trajectoires de Berte près des meubles et à la descente des tyroliennes, puis la fluidité des déplacements à deux. Aucun APK intermédiaire publié.

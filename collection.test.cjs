@@ -52,6 +52,26 @@ window.checkCollection=()=>{
  if(!hints||thread.visible||marker.visible||$("guide").textContent||!$("quest").textContent.includes("Tout trouvé")) throw Error("Fin de collecte");
  book();
  if([...$("panel").querySelectorAll("div")].some(el=>el.textContent.includes("★"))||!$("panel").textContent.includes("Tout trouvé")) throw Error("Carnet");
+ play();
+ const before=JSON.stringify(s);
+ for(const neighbour of neighbours){
+   const [x,z]=missions[neighbour.mission];
+   P.set(x,ground(x,z+1.6),z+1.6);hud();
+   if(focus!==neighbour||$("prompt").hidden)throw Error("Témoin hors de portée "+neighbour.label);
+   act("use");
+   for(const [speaker,line] of neighbour.lines()){
+     if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
+     menuBack();
+   }
+   if(mode!=="play"||JSON.stringify(s)!==before)throw Error("Progression modifiée");
+ }
+ const reporter=neighbours.find(n=>n.mission===6);
+ for(const gift of ["lunettes","chemise"]){
+   s.gift=gift;
+   const lines=reporter.lines();
+   if(!lines[1][1].includes(gift)||!lines[2][1].includes("vingt-quatre"))throw Error("Souvenir de Tahiti");
+ }
+ delete s.gift;
  s.won=[0,1,2,4];place();play();hud();
  if(objective()[3]!==foes[3].name)throw Error("Gardien absent");
  return {coins:s.coins.length,side:s.side};

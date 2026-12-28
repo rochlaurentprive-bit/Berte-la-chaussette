@@ -1779,8 +1779,77 @@ function witness() {
   );
 }
 
+// Témoins encore présents dans la maison une fois les jumelles réunies.
+const neighbours = [
+  {
+    mission: 1,
+    label: "Le témoin",
+    lines: () => [
+      [
+        "Jean-Patrique-Michel",
+        "Une seconde, les filles ! Vous pourriez signer mon col ? C’est pour la une de Téléplacard.",
+      ],
+      [
+        "Micheline",
+        "D’accord, mais au crayon. La dernière fois que tu as pris la grosse tête, on a dû élargir le col !",
+      ],
+    ],
+  },
+  {
+    mission: 3,
+    label: "Bernadette",
+    lines: () => [
+      [
+        "Micheline",
+        "Pardon, Bernadette. Avec ce parfum de lavande, j’étais sûre que tu avais avalé ma sœur.",
+      ],
+      [
+        "Bernadette",
+        "Excuses acceptées. Et pour Timi le tee-shirt, j’ai enfin retrouvé l’étiquette.",
+      ],
+      ["Berte", "Lavage à froid ?"],
+      [
+        "Bernadette",
+        "Exactement. Quelqu’un a réglé le programme sur « soupe ».",
+      ],
+    ],
+  },
+  {
+    mission: 6,
+    label: "Téléplacard",
+    lines: () => [
+      [
+        "Monsieur le Bac à linge",
+        "En direct de Plouf-les-Bains, une question pour Berte. Quel est ton plus beau souvenir de Tahiti ?",
+      ],
+      [
+        "Berte",
+        s.gift === "lunettes"
+          ? "La tête de José quand je lui ai rapporté les lunettes. Il en voulait aussi pour chacune de ses mouches !"
+          : s.gift === "chemise"
+            ? "La chemise à fleurs de José. Ses mouches l’ont prise pour un jardin !"
+            : "Le vol de retour. Dans la poche de Gérard, j’avais une place côté hublot.",
+      ],
+      [
+        "Micheline",
+        !objective()
+          ? "Et aujourd’hui, vingt-quatre boutons, cinq gardiens et deux chaussettes. Cette fois, le compte est bon !"
+          : "Et la prochaine fois que tu pars en vacances, on fait la paire !",
+      ],
+    ],
+  },
+];
+function interview(lines, index = 0) {
+  const [speaker, line] = lines[index];
+  say(
+    speaker,
+    line,
+    index + 1 === lines.length ? play : () => interview(lines, index + 1),
+  );
+}
 function interact() {
   if (stageBoss) return act("hit");
+  if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
     riding = { ...rails.find((a) => dist(a.x, a.z) < 1.9), t: 0 };
     sound("swish");
@@ -2781,6 +2850,12 @@ function hud() {
       : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4 && s.step !== 12
         ? "main"
         : null;
+  if (!focus && s.step === 12 && world.visible && !stageBoss)
+    focus =
+      neighbours.find(({ mission }) => {
+        const [x, z] = missions[mission];
+        return dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15;
+      }) ?? null;
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
     focus = "rail";
   if (riding) focus = null;
@@ -2793,17 +2868,18 @@ function hud() {
       : touch
         ? ""
         : (cfg.keys.use || "KeyE").replace("Key", "") + "　") +
-      (focus === "rail"
-        ? "Tyrolienne"
-        : focus === "jose"
-          ? "José"
-          : s.step === 2 || s.step === 7
-            ? "Examiner"
-            : s.step === 8
-              ? "Appeler"
-              : s.step === 9 || s.step === 10
-                ? "Embarquer"
-                : who),
+      (focus?.label ??
+        (focus === "rail"
+          ? "Tyrolienne"
+          : focus === "jose"
+            ? "José"
+            : s.step === 2 || s.step === 7
+              ? "Examiner"
+              : s.step === 8
+                ? "Appeler"
+                : s.step === 9 || s.step === 10
+                  ? "Embarquer"
+                  : who)),
   );
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
@@ -2910,6 +2986,8 @@ function draw(dt) {
   let talk = mode === "talk",
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
     distance = (talk ? 5.3 : 8.1) * (cam.aspect < 0.86 ? 1.27 : 1);
+  const speaker =
+    focus === "jose" ? [0, 0] : missions[focus?.mission ?? s.step];
   let aim = P.clone();
   aim.y += talk ? 1 : 1.04;
   if (talk && s.step === 0 && P.z > 17) {
@@ -2917,8 +2995,8 @@ function draw(dt) {
     distance = 4.5;
     hero.rotation.y = pi;
     aim.y = 0.56;
-  } else if (talk && dist(...missions[s.step]) < 3) {
-    let [x, z] = missions[s.step];
+  } else if (talk && dist(...speaker) < 3) {
+    let [x, z] = speaker;
     aim.x = (aim.x + x) / 2;
     aim.z = (aim.z + z) / 2;
     a = Math.atan2(P.x - x, P.z - z) + 1.16;

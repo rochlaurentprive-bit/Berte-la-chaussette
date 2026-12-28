@@ -10,9 +10,12 @@ const assert = require("node:assert/strict");
       "--use-angle=swiftshader",
     ],
   });
+  const gallery = process.argv.includes("--galerie");
   try {
     const p = await browser.newPage({
-      viewport: { width: 640, height: 360 },
+      viewport: gallery
+        ? { width: 1190, height: 265 }
+        : { width: 640, height: 360 },
       hasTouch: true,
       isMobile: true,
     });
@@ -21,7 +24,7 @@ const assert = require("node:assert/strict");
         contents:
           fs.readFileSync("game.js", "utf8") +
           `
-window.checkCombat=()=>{
+window.checkCombat=(gallery)=>{
  init();play()
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
@@ -74,7 +77,17 @@ window.checkCombat=()=>{
  check(shots.length>0,'active wave')
  kraken.hp=1;act('hit')
  check(!stageBoss && !shots.length && !kraken.a.visible,'victory cleanup')
- return counts
+ if(!gallery)return {counts};
+ const studio=new T.Scene();
+ studio.background=new T.Color(0x96c1ce);
+ studio.add(new T.HemisphereLight(0xfff7ef,0x8078a3,2.1));
+ const light=new T.DirectionalLight(0xffe7c1,2.25);
+ light.position.set(-3,7,5);studio.add(light);
+ for(const f of foes){studio.add(f.a);f.a.position.set((f.id-2)*5,0,0);f.a.visible=true;f.a.scale.setScalar(1);f.a.rotation.set(0,0,0);}
+ const lens=new T.OrthographicCamera(-12.5,12.5,2.78,-2.78,.1,100);
+ lens.position.set(0,5,19);lens.lookAt(0,1.5,0);
+ r.render(studio,lens);
+ return {counts,photo:$("view").toDataURL("image/jpeg",.94),calls:r.info.render.calls};
 }`,
         resolveDir: process.cwd(),
       },
@@ -86,9 +99,20 @@ window.checkCombat=()=>{
       fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
     );
     await p.addScriptTag({ content: js });
-    const result = await p.evaluate(() => window.checkCombat());
-    console.log(result);
-    assert.deepEqual(result,[1,1,3,8,2]);
+    const { counts, photo, calls } = await p.evaluate(
+      (show) => window.checkCombat(show),
+      gallery,
+    );
+    console.log(counts);
+    assert.deepEqual(counts, [1, 1, 3, 8, 2]);
+    if (gallery) {
+      assert.equal(calls, 5);
+      fs.writeFileSync(
+        "/tmp/gardiens-berte.jpg",
+        Buffer.from(photo.split(",")[1], "base64"),
+      );
+      console.log("Galerie 3D dans /tmp/gardiens-berte.jpg");
+    }
   } finally {
     await browser.close();
   }

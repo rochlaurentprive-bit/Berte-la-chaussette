@@ -38,6 +38,7 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Les gardiens annoncent leurs attaques. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
 - À Tahiti, choisir un souvenir pour José puis aller le voir après les retrouvailles.
 - Après les retrouvailles, le fil rose guide vers les boutons dorés. Saute sur les piles de serviettes. Dès six boutons, José peut te donner des tenues. Après les 24 boutons, le fil indique les gardiens restants.
+- En exploration libre, retourne voir Jean-Patrique-Michel, Bernadette et le Bac à linge. Téléplacard tient compte du souvenir choisi à Tahiti et des défis terminés.
 - Si la manette active est déconnectée, reprendre la partie au tactile dans le menu de pause.
 
 ## Reconstruction et tests
@@ -51,6 +52,7 @@ Pour la suite complète de la branche, lancer npm test. Les deux scripts indépe
 - node path-test.cjs parcourt les 12 étapes au stick simulé avec sauts, combat, dialogues et essorage. Le test utilise des points de passage sans modifier la position du personnage.
 - node route.test.mjs vérifie les détours du fil rose autour des obstacles.
 - node collection.test.cjs suit le fil rose au stick simulé pour ramasser les 24 boutons après les retrouvailles et obtenir les tenues de José.
+- node combat.test.cjs --galerie vérifie les cinq gardiens puis produit leur portrait de groupe dans /tmp/gardiens-berte.jpg.
 
 Les licences des polices et du moteur figurent dans credits.txt.
 
