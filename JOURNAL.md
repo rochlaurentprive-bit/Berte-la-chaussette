@@ -609,3 +609,7 @@ Les piles de serviettes qui cachaient Berte ou un gardien s’effacent comme les
 ## 28 décembre · Une visite chez José
 
 Après les retrouvailles et la tenue des six boutons, José montre le souvenir choisi et propose de relire la carte ou de parler de la paire. Cinq répliques inédites inspirées du manuscrit. Les jumelles et José prennent la parole à tour de rôle. Contrôle hors ligne du menu sur quatre formats de 360 × 203 à 640 × 360, des deux cadeaux, de la progression inchangée, de la collecte et du retour au jeu par manette. Captures vérifiées à 533 × 300.
+
+## 28 décembre · Esquive et aspiration
+
+La poussée s’arrête après 210 ms, même entre deux images. Elle ne raccourcit plus l’invulnérabilité après un coup. Aspirator ne reprend son aspiration que sur le temps restant. Distance de 3,36 m sans direction, reprise de marche et aspiration vérifiées à 20, 24, 30, 60, 90 et 120 Hz. Cinq combats, cinq revanches, caméra et commandes validés.

@@ -4724,7 +4724,7 @@ function act(k) {
   }
   if (k === "dash" && dash <= 0) {
     dash = 0.9;
-    inv = 0.32;
+    inv = Math.max(inv, 0.32);
     sound("swish");
   }
   if (k === "spell" && spell <= 0) {
@@ -5330,13 +5330,14 @@ function showSuction(f, charge) {
   }
   dustFlow.instanceMatrix.needsUpdate = true;
 }
+// L’esquive occupe les 210 premières millisecondes de sa recharge.
+const dashSlice = (dt) => clamp(dash - 0.69, 0, dt);
 function suction(dt) {
   const f = stageBoss;
   if (
     f?.id !== 1 ||
     !pendingVolley ||
     shieldTime() > 0 ||
-    dash > 0.69 ||
     P.y > 0.57 ||
     jumps > 0
   )
@@ -5352,8 +5353,9 @@ function suction(dt) {
   )
     return 0;
   // Intégrale de la montée linéaire pour conserver la même force à 20 et 60 Hz.
-  const t = clamp(0.75 - f.timer, 0, 0.75),
-    end = Math.min(0.75, t + dt);
+  const start = 0.75 - f.timer,
+    t = clamp(start + dashSlice(dt), 0, 0.75),
+    end = clamp(start + dt, 0, 0.75);
   return Math.min(d - 1.55, 2.4 * (end * end - t * t)) / d;
 }
 function endWarning() {
@@ -5636,19 +5638,20 @@ function move(dt) {
       key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + axis[0] + stick(0),
     z = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + axis[1] + stick(1);
 
-  let speed =
-    dash > 0.69
-      ? 16
-      : sprinting || key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
-        ? 9
-        : walkSpeed;
-  if (dash > 0.69 && !x && !z) z = -1;
+  const speed =
+    sprinting || key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
+      ? 9
+      : walkSpeed;
+  const evading = dashSlice(dt);
+  // Après l’impulsion, ne reprendre la marche que si une direction est tenue.
+  const travelDistance = 16 * evading + (x || z ? (dt - evading) * speed : 0);
+  if (evading && !x && !z) z = -1;
   let l = Math.max(1, Math.hypot(x, z)),
     dx = (Math.cos(angle) * x + Math.sin(angle) * z) / l,
     dz = (-Math.sin(angle) * x + Math.cos(angle) * z) / l,
     b = world.visible ? 28 : 23;
-  let nx = clamp(P.x + dx * dt * speed, -b, b),
-    nz = clamp(P.z + dz * dt * speed, -b, b);
+  let nx = clamp(P.x + dx * travelDistance, -b, b),
+    nz = clamp(P.z + dz * travelDistance, -b, b);
   const pull = suction(dt);
   if (pull) {
     nx += (stageBoss.x - P.x) * pull;

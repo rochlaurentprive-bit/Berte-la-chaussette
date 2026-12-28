@@ -31,6 +31,18 @@ window.checkCombat=(gallery)=>{
  init();play()
  function check(ok,label){if(!ok)throw Error(label)}
  s.step=4;place()
+ // Une esquive sans direction s’arrête à 3,36 m, même entre deux images.
+ for(const hz of [20,24,30,60,90,120])for(const heldAxis of [0,1]){
+   P.set(0,.05,19);angle=0;axis=[heldAxis,0];dash=0;inv=.83;
+   act("dash");
+   check(inv===.83,"protection raccourcie");
+   for(let n=0;n<hz/2;n++)move(1/hz);
+   const expected=16*.21+(heldAxis ? .29*walkSpeed : 0);
+   check(Math.abs(dist(0,19)-expected)<1e-6,"distance esquive "+[hz,heldAxis,dist(0,19),expected]);
+ }
+ axis=[0,0];dash=inv=0;P.set(0,.05,19);
+ act("dash");check(inv===.32,"protection de base");
+ dash=inv=0;
  const counts=[];const projectiles=new Set()
  const cues=[];sound=(name,pan,volume)=>cues.push({name,pan,volume})
  let triangles=0;
@@ -117,6 +129,18 @@ window.checkCombat=(gallery)=>{
    axis=[0,0];
    for(let frame=0;frame<Math.round(1.2*hz);frame++)move(1/hz);
    check(health===initialHp&&P.x>f.x+1.5,"esquive "+hz);
+   P.set(0,.05,19);combat(.01);
+ }
+ // À la fin de l’esquive, seule la fraction restante subit l’aspiration.
+ for(const hz of [20,24,30,60,90,120]){
+   const f=foes[1];P.set(f.x,.05,f.z+4);combat(.01);f.timer=.75;prepareWarning(f);
+   dash=.9;spell=0;vy=jumps=0;
+   let drift=0;
+   for(let n=0;n<hz;n++){
+     drift+=suction(1/hz)*4;
+     dash-=1/hz;f.timer-=1/hz;
+   }
+   check(Math.abs(drift-2.4*(.75**2-.21**2))<1e-6,"aspiration en sortie "+hz+" "+drift);
    P.set(0,.05,19);combat(.01);
  }
  // L’aspiration ne traverse ni le bouclier ni l’esquive et s’arrête au tir.
