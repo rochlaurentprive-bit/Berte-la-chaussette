@@ -733,3 +733,7 @@ Le dernier dixième et demi de seconde accepte un saut anticipé, annulé en pau
 ## 28 décembre · Le dessin de Timéo
 
 L’étiquette PPT se retourne pour dévoiler deux chatons et des fleurs en relief. Réplique facultative inspirée des motifs du manuscrit. La caméra reste dans la clairière, au-dessus du dialogue. Tests hors ligne des deux indices sur quatre tailles chacun, parcours à 20/30/60/90 Hz, animation, 1 944 vues et 150 configurations tactiles réussis.
+
+## 28 décembre · Le tuyau d’Aspirator
+
+Le bouclier renvoie le bouton et bloque le tuyau pendant 0,95 seconde avant le cycle normal. Le retour ne blesse plus et le blocage est enregistré dès la parade en campagne. Trajet, impact unique et durée testés à 20/30/60/120 Hz, cinq revanches, reprise de combat, rejet des durées invalides et récupération sur copie validés. Sept suites Node et compilation DEX API 35 réussies.

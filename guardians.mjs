@@ -9,7 +9,7 @@ export const guardians = [
   },
   {
     warning: "Aspiration ! Décale-toi !",
-    tip: "Les poussières dorées te montrent où il aspire. Décale-toi dès que les flèches apparaissent, ou garde ton bouclier pour le bouton.",
+    tip: "Évite la poussière dorée ou renvoie le bouton avec ton bouclier. Son tuyau se bouche, profite-en pour frapper !",
     period: 1.85,
     color: 0xff9549,
     victory:
@@ -40,6 +40,7 @@ export const guardians = [
       "Je me rends ! Mais surtout, pas de balai. J’ai mis trois ans à me faire cette coiffure.",
   },
 ];
+export const jamPeriod = guardians[1].period + 0.95;
 export function warningFor(id, turn = 0) {
   if (turn % 2) {
     if (id === 2) return "Recule au centre !";

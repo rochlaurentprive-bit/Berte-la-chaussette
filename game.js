@@ -105,6 +105,8 @@ function rememberPosition() {
     if (attack > 0) s.fight.attack = attack;
     if (dash > 0) s.fight.dash = dash;
     if (foamStrike) s.fight.foam = true;
+    if (stageBoss.id === 1 && stageBoss.timer > guardians[1].period)
+      s.fight.jammed = stageBoss.timer;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
@@ -2564,6 +2566,7 @@ function resumeEncounter(f) {
     f.hp = hp;
     combat(0);
     f.turn = phase;
+    if (s.fight.jammed) f.timer = s.fight.jammed;
     foamStrike = s.fight.foam === true;
     play();
     hud();
@@ -2589,7 +2592,7 @@ function resumeEncounter(f) {
       shieldInfo +
       (s.fight.foam ? " · Frappe +1" : "") +
       "</p><p>" +
-      warningFor(f.id, phase) +
+      (s.fight.jammed ? "Tuyau bouché !" : warningFor(f.id, phase)) +
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
     [
       ["Reprendre le combat", resume],
@@ -5484,7 +5487,7 @@ touchActions.hit.onpointerup =
     (e) => {
       if (e.pointerId === held.finger) held.finger = null;
     };
-import { guardians, volley, trajectory, warningFor } from "./guardians.mjs";
+import { guardians, jamPeriod, volley, trajectory, warningFor } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
 let warningMarks,
   pendingVolley,
@@ -5796,6 +5799,18 @@ function combat(dt) {
     const a = shots[i],
       spec = a.spec;
     const flight = i < existing ? dt : elapsed;
+    // Le bouton renvoyé est purement visuel et ne peut plus toucher la joueuse.
+    if (a.returning) {
+      a.elapsed = Math.max(0, a.elapsed - flight * 1.6);
+      trajectory(a.position, f, a.heading, spec, a.elapsed);
+      a.rotateZ(-flight * 12);
+      if (!a.elapsed) {
+        scene.remove(a);
+        shots.splice(i, 1);
+        sound("button", stereoPan(P, f, angle), 0.42);
+      }
+      continue;
+    }
     a.life -= flight;
     let hit = false;
     if (spec.kind === "wave") {
@@ -5847,7 +5862,12 @@ function combat(dt) {
         }
       }
     }
-    if (hit || a.life <= 0) {
+    if (hit && f.id === 1 && shieldTime() > 0) {
+      // Le délai de déblocage s’ajoute au cycle normal de l’aspirateur.
+      a.returning = true;
+      f.timer = jamPeriod;
+      if (!duel) saveCheckpoint();
+    } else if (hit || a.life <= 0) {
       scene.remove(a);
       shots.splice(i, 1);
     }
@@ -6307,7 +6327,9 @@ function hud() {
       "boss",
       (warning
         ? "<strong>" + warningFor(id, stageBoss.turn) + "</strong>"
-        : name) +
+        : id === 1 && timer > guardians[id].period
+          ? "Tuyau bouché !"
+          : name) +
         "<br><span>" +
         "♥".repeat(hp) +
         "</span> · " +

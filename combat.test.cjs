@@ -165,6 +165,26 @@ window.checkCombat=(gallery)=>{
    else check(!sounds.length,"frôlement parasite "+[hz,offset]);
    P.set(0,.05,19);combat(.01);
  }
+ // Un bouton renvoyé repart dans le tuyau, même si le bouclier expire.
+ for(const hz of [20,30,60,120]){
+   const f=foes[1],dt=1/hz;
+   P.set(f.x,.05,f.z+4);combat(dt);
+   spell=5;recharge=3;f.timer=.001;cues.length=0;
+   const hearts=health;
+   for(let i=0;i<hz && !shots[0]?.returning;i++)combat(dt);
+   check(shots[0]?.returning && !pendingVolley,"renvoi "+hz);
+   check(loadGame(storage).fight?.jammed===jamPeriod,"parade sauvegardée");
+   const button=shots[0],start=button.position.z;
+   hud();check($("boss").textContent.includes("Tuyau bouché"),"tuyau "+hz);
+   spell=0;combat(dt);
+   check(button.position.z<start && health===hearts,"trajet retour");
+   for(let i=1;i<hz;i++)combat(dt);
+   hud();
+   check(!shots.length && !button.parent && health===hearts,"nettoyage après parade");
+   check(!$("boss").textContent.includes("Tuyau bouché") && Math.abs(f.timer-1.8)<1e-6,"délai "+f.timer);
+   check(cues.filter(c=>c.name==="button" && c.volume===.42).length===1,"choc unique");
+   P.set(0,.05,19);combat(dt);
+ }
  // Deux rayons passent à la même distance, une seule réponse sonore.
  for(const hz of [20,60,120]){
    P.set(royal.x,.05,royal.z-3);combat(.01);
@@ -259,6 +279,7 @@ window.checkCombat=(gallery)=>{
    const instant=loadGame(storage).fight;
    check(instant?.id===f.id&&instant.dash===.9&&instant.inv===.32,"esquive non enregistrée "+f.id);
    f.hp-=2;health=2;f.timer=.01;combat(.02);
+   if(f.id===1)f.timer=2.53;
    recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;attack=.31;dash=.79;
    rememberPosition();
    check(s.fight?.id===f.id,"identité du gardien "+f.id);
@@ -266,6 +287,7 @@ window.checkCombat=(gallery)=>{
    spell=inv=attack=dash=0;recharge=3;
    place();resumeEncounter(f);
    $("panel").querySelector("button").click();
+   if(f.id===1)check(f.timer===2.53,"reprise du tuyau bouché");
    check(inv===.21&&spell===(f.id%2?1.5:4.25)&&shieldTime()===(f.id%2?0:1.25),"bouclier restauré "+f.id);
    const before=P.clone();
    act("hit");act("dash");

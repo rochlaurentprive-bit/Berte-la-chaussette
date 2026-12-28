@@ -273,6 +273,11 @@ for (const state of [
     },
   },
   { step: 8, pos: [18, 0.05, 19.6], call: "albert" },
+  {
+    step: 4,
+    pos: [18, 0.05, 4],
+    fight: { id: 1, hp: 4, hearts: 3, jammed: 2.62 },
+  },
 ]) {
   entries.clear();
   loadGame(storage, report);

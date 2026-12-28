@@ -1,3 +1,4 @@
+import { guardians, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
@@ -122,6 +123,12 @@ export function restoreProgress(raw) {
   if (state.fight) {
     // La durée dépend du pouvoir au lancement du bouclier, pas à la reprise.
     if (fight.id === 0 && fight.foam === true) state.fight.foam = true;
+    if (
+      fight.id === 1 &&
+      Number.isFinite(fight.jammed) &&
+      fight.jammed > guardians[1].period &&
+      fight.jammed <= jamPeriod
+    ) state.fight.jammed = fight.jammed;
     const { spell, recharge, inv, attack, dash } = fight;
     if (
       [2, 3].includes(recharge) &&

@@ -290,3 +290,12 @@ for (const id of [0, 1, 2, 3, 4]) {
       id === 0 && foam === true ? true : undefined);
   }
 }
+for (const id of [0, 1, 2]) {
+  for (const jammed of [2.8, 2.4, 1.85, 2.81, -1, "2.5", null]) {
+    const fight = { ...fighting.fight, id, jammed };
+    assert.equal(
+      read({ ...fighting, fight }).fight.jammed,
+      id === 1 && [2.8, 2.4].includes(jammed) ? jammed : undefined,
+    );
+  }
+}
