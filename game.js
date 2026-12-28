@@ -4894,6 +4894,7 @@ function act(k) {
     dashStopped = false;
     dash = 0.9;
     inv = Math.max(inv, 0.32);
+    if (stageBoss && !duel) saveCheckpoint();
     sound("swish");
   }
   if (k === "spell" && spell <= 0) {

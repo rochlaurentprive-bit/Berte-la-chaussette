@@ -212,6 +212,10 @@ window.checkCombat=(gallery)=>{
  for(const f of foes){
    s={step:4,pos:[f.x,.05,f.z+(f.id===3?-3:3)],coins:[],won:[]};
    place();play();combat(.01);
+   dash=inv=0;
+   act("dash");
+   const instant=loadGame(storage).fight;
+   check(instant?.id===f.id&&instant.dash===.9&&instant.inv===.32,"esquive non enregistrée "+f.id);
    f.hp-=2;health=2;f.timer=.01;combat(.02);
    recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;attack=.31;dash=.79;
    rememberPosition();

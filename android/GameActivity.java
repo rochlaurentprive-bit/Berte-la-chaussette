@@ -116,7 +116,9 @@ public final class GameActivity extends Activity implements InputManager.InputDe
    // Le seuil du stick ne doit pas filtrer la croix ou les gâchettes.
    if (i < 4 && device != null) {
     InputDevice.MotionRange range = device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK);
-    if (range != null) raw = PadMapping.stick(raw, range.getFlat());
+    if (range != null) raw = i < 2
+      ? PadMapping.stick(raw, range.getFlat())
+      : PadMapping.camera(raw, range.getFlat());
    }
    b.append(PadMapping.value(raw)).append(",");
   }
@@ -172,6 +174,14 @@ final class PadMapping {
   // Ignorer les seuils incohérents de certains pilotes. Le jeu conserve
   // sa zone morte minimale si le matériel ne fournit pas de calibration.
   return flat > 0f && flat < 1f && Math.abs(raw) <= flat ? 0f : value(raw);
+ }
+ // Le jeu ramène [0,2 ; 1] à [0 ; 1] sur les axes de caméra.
+ // Adapter les pilotes dont la zone morte dépasse 20 % sans saut de vitesse.
+ static float camera(float raw, float flat) {
+  float axis = stick(raw, flat);
+  if (axis == 0f || !(flat > .2f && flat < 1f)) return axis;
+  float travel = (Math.abs(axis) - flat) / (1f - flat);
+  return Math.copySign(.2f + .8f * travel, axis);
  }
  static float value(float raw) {
   return Float.isFinite(raw) ? Math.max(-1f, Math.min(1f, raw)) : 0f;

@@ -35,6 +35,17 @@ public final class PadMappingTest {
   check(PadMapping.value(Float.NaN) == 0 && PadMapping.value(Float.POSITIVE_INFINITY) == 0);
   check(PadMapping.value(-1.6f) == -1 && PadMapping.value(.33f) == .33f);
   for (float sign : new float[]{-1f, 1f}) {
+   for (float flat : new float[]{.21f,.3f,.5f,.75f}) {
+    check(PadMapping.camera(sign * flat, flat) == 0f);
+    for (int n=1;n<=100;n++) {
+     float axis = sign * (flat + (1f-flat)*n/100f);
+     float result = PadMapping.camera(axis,flat);
+     check(Math.abs(result-sign*(.2f+.8f*n/100f)) < .00001f);
+    }
+   }
+   check(PadMapping.camera(sign*.75f,.12f)==sign*.75f);
+   check(PadMapping.camera(sign*.75f,Float.NaN)==sign*.75f);
+   check(PadMapping.camera(Float.NaN,.35f)==0f);
    check(PadMapping.stick(sign * .23f, .25f) == 0f);
    check(PadMapping.stick(sign * .25f, .25f) == 0f);
    check(PadMapping.stick(sign * .26f, .25f) == sign * .26f);

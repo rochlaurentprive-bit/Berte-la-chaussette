@@ -693,3 +693,7 @@ Au gros plan, le bruit de Bernadette descend à 32 % du niveau de dialogue et se
 ## 28 décembre · Contrôles de régression
 
 L’ancien contrôle de distance fixe échouait avec le cadrage adaptatif. Le test vérifie désormais le contour de l’élastique au-dessus du texte, son agrandissement depuis huit directions et la sortie du gros plan. Vérification supplémentaire du volume après refus temporaire d’écriture, nouvel essai puis modification externe. Animation, commandes, affichage et sept suites Node réussis.
+
+## 28 décembre · Esquive et calibrage Android
+
+En campagne, l’esquive enregistre immédiatement le délai et la protection. Sur les manettes dont la zone morte dépasse 20 %, la caméra accélère sans saut au premier mouvement. Tests réussis sur les cinq gardiens et leurs revanches, les commandes combinées et 800 positions du stick droit. Compilation DEX avec le SDK 35 réussie.
