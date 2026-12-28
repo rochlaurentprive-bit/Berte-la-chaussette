@@ -19,7 +19,13 @@ Prérequis : Node.js 22+, npm, JDK 17 ou 21, Android SDK Platform 35, Build Tool
 
 La compilation crée Berte.html puis Berte-1.0.apk à la racine. Au premier lancement du script, une clé privée est générée dans android/private avec un mot de passe aléatoire. Conserver ces deux fichiers en sécurité, hors du dépôt. Les versions suivantes doivent utiliser la même clé et un versionCode supérieur pour pouvoir mettre à jour une installation existante. Une autre compilation à partir des sources seules génère sa propre signature.
 
-## Tests
+## Tests de la branche de développement
+
+Après installation des dépendances avec `npm ci`, exécuter `npm test` à la racine du dépôt sur Linux avec Chromium disponible dans `/usr/bin/chromium`. Cette commande prépare les pages web et Android, puis vérifie les sauvegardes, les trajets, le mixage, les commandes, la caméra, les animations, le combat et le rendu. Le scénario complet utilise une manette simulée. Les tests se terminent au premier échec.
+
+La commande fonctionne sans serveur local, sans SDK Android et sans clé de signature. Le contrôle final ouvre la page HTML destinée à WebView dans Chromium. L’installation, le rendu et les performances sur un téléphone réel restent à vérifier séparément.
+
+## Contrôle d’un APK compilé
 
 Le script node android/test.cjs extrait le jeu de l’APK et lance Chromium avec une fenêtre tactile en paysage. Il vérifie le démarrage, le saut, les événements de la manette simulée, la pause et la sauvegarde. Il nécessite Chromium dans /usr/bin/chromium et unzip. Il ne teste pas l’installation sur un appareil Android.
 

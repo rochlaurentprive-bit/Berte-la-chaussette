@@ -8,5 +8,9 @@
   },
   "devDependencies": {
     "prettier": "^3.10.3"
+  },
+  "scripts": {
+    "test": "node verify.cjs",
+    "build": "node build.cjs"
   }
 }

@@ -32,11 +32,18 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Dans le tambour, viser les anneaux ou sauter. Après cinq chocs, le mode histoire permet de poursuivre.
 - Après les retrouvailles, l’exploration continue avec les deux sœurs.
 
+## Nouveautés de la branche Android 1.1
+
+- Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
+- Les gardiens annoncent leurs attaques. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
+- À Tahiti, choisir un souvenir pour José puis aller le voir après les retrouvailles.
+- Si la manette active est déconnectée, reprendre la partie au tactile dans le menu de pause.
+
 ## Reconstruction et tests
 
 Avec Node.js 22 ou ultérieur, lancer npm ci puis node build.cjs. Le fichier Berte.html sera produit à la racine du dossier.
 
-Pour reproduire les tests, servir le dossier de travail sur le port local 8123. Les scripts Playwright utilisent Chromium à /usr/bin/chromium et écrivent leurs captures dans /tmp. Adapter ces chemins aux autres systèmes.
+Pour la suite complète de la branche, lancer npm test. Les deux scripts indépendants check.cjs et mobile.cjs nécessitent en plus de servir le dossier de travail sur le port local 8123. Les scripts Playwright utilisent Chromium à /usr/bin/chromium et écrivent leurs captures dans /tmp. Adapter ces chemins aux autres systèmes.
 
 - node check.cjs teste le démarrage et le clavier.
 - node mobile.cjs teste les interactions tactiles, le chargement des pistes et la reprise.

@@ -71,3 +71,9 @@ Validation : audio-mix.test.mjs pour les niveaux, panoramique et raccords, audio
 Les objets opaques compatibles partagent un matériau par texture et conservent leurs couleurs par sommet. Le fil rose, les étincelles et les bulles sont dessinés par instanciation. Dans rendering.test.cjs, sur la scène de départ à 640 × 360, les appels de rendu passent de 336 à 99 au repos et de 396 à 100 avec une salve. Le fil seul passe de 55 appels à un. Ces mesures ne sont pas une fréquence d’images sur téléphone.
 
 Contrôle visuel du lagon et des retrouvailles. Tous les tests de progression, itinéraires, caméra, interface, animations, combat, scénario, audio, manette et page Android préparée ont réussi. Aucun changement à l’APK 1.0 ni à la signature.
+
+## Vérification de la branche
+
+La commande npm test reconstruit les deux pages et exécute les douze scripts de test. Exécution complète réussie avec Chromium, sans compilation ni installation d’APK. Le SHA-256 de downloads/Berte-1.0.apk reste identique au fichier publié. Voir le guide pour les nouvelles interactions.
+
+Prochaine priorité : vérifier le guidage après la réunion des jumelles, notamment la recherche des boutons restants et les objectifs facultatifs sur mobile. Garder le journal et les vérifications à jour.

@@ -1,0 +1,34 @@
+// Vérification locale du code courant sans générer de clé ni modifier un APK.
+const { execFileSync } = require("node:child_process");
+const { mkdtempSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { join } = require("node:path");
+const html = join(mkdtempSync(join(tmpdir(), "berte-")), "index.html");
+const run = (file, ...args) => {
+  console.log("→", file);
+  execFileSync(process.execPath, [file, ...args], {
+    cwd: __dirname,
+    stdio: "inherit",
+  });
+};
+for (const test of [
+  "progress.test.mjs",
+  "route.test.mjs",
+  "audio-mix.test.mjs",
+  "android/bridge.test.cjs",
+])
+  run(test);
+run("build.cjs");
+run("android/package.cjs", html);
+for (const test of [
+  "camera.test.cjs",
+  "animation.test.cjs",
+  "combat.test.cjs",
+  "hud.test.cjs",
+  "rendering.test.cjs",
+  "path-test.cjs",
+  "audio-browser.test.cjs",
+])
+  run(test);
+run("android/test.cjs", html);
+console.log("Vérifications terminées. Page Android préparée dans", html);
