@@ -4320,6 +4320,10 @@ function help() {
   );
 }
 function options() {
+  const closeSettings = () => {
+    if (!saveStatus.settings) saveStatus.settings = storeOptions(storage, cfg);
+    back();
+  };
   panel(
     "Réglages",
     '<div class="settings">' +
@@ -4348,11 +4352,19 @@ function options() {
             '"></label>',
         )
         .join("") +
-      "</div><small>La lecture vocale nécessite une voix française hors ligne.</small><br>",
-    [["Retour", back]],
-    back,
+      '</div><small role="status" id="settingsNotice"></small><br>',
+    [["Retour", closeSettings]],
+    closeSettings,
   );
   $("panel").className = "controls";
+  const syncNotice = () => {
+    const notice = $("settingsNotice");
+    const message = saveStatus.settings
+      ? "La lecture vocale nécessite une voix française hors ligne."
+      : "Réglages non enregistrés. Vérifie le stockage.";
+    if (notice.textContent !== message) notice.textContent = message;
+  };
+  syncNotice();
   $("panel")
     .querySelectorAll("input")
     .forEach((el) => {
@@ -4362,6 +4374,7 @@ function options() {
         cfg[el.id] = +el.value;
         el.previousElementSibling.value = el.value + " %";
         saveStatus.settings = storeOptions(storage, cfg);
+        syncNotice();
       };
     });
 }

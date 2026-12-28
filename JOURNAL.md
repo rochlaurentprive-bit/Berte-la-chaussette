@@ -549,3 +549,7 @@ Les projectiles avancent uniquement du temps réellement écoulé depuis le tir.
 ## 28 décembre · Ressac de Tahiti
 
 La piste existante de vagues suit le rivage selon la caméra et se recentre pendant les dialogues. Tests des deux étapes sur 2 209 positions chacune, demi-tour stéréo mesuré dans Chromium et transitions des neuf fichiers hors ligne réussis.
+
+## 28 décembre · Réglages compacts
+
+Accueil, cinq curseurs et retour visibles sur treize formats dès 360 × 203. Signalement immédiat si le stockage refuse un réglage et nouvelle tentative à la fermeture. Tests du refus silencieux, de la manette, de la récupération et de la migration 1.0 réussis. Parcours jusqu’à Tahiti et retour validés, contrôles Java et compilation DEX réussis.

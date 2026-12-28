@@ -86,6 +86,19 @@ article.tripMap{display:grid;grid-template-columns:min(40vw,74vh,295px) 1fr;grid
  .casebook.expanded button:last-child:nth-of-type(odd){grid-column:2/-1}
  .casebook.expanded button{padding:4px 6px;line-height:1.18}
 }
+@media(orientation:landscape) and (max-height:299px), (orientation:landscape) and (max-width:470px){
+ article.controls{display:grid;width:96vw;max-height:98vh;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,49px);align-items:center;gap:3px 7px;padding:10px 12px;border-radius:18px;outline-offset:-5px}
+ .controls .settings{display:contents}
+ .controls h2{font-size:17px;text-align:left;grid-column:1;grid-row:1;margin-left:4px}
+ .controls small{grid-column:2;grid-row:1;font-size:11px;line-height:1.1}
+ .controls br{display:none}
+ .controls .settings label{height:49px;font-size:12px;padding:3px 7px 0;white-space:nowrap}
+ .controls button{margin:0;height:48px}
+ #front{transform:none}
+ #front nav div{margin-top:1.1em;gap:5px}
+ #front nav div button{padding-inline:5px}
+ #front .main{padding-inline:1.05em}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause">❚❚</button></div><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

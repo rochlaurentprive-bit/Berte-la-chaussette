@@ -35,6 +35,12 @@ const fs = require("node:fs");
           .map((el) => el.id || el.textContent);
       });
     for (const [width, height] of [
+      [360, 203],
+      [375, 211],
+      [384, 216],
+      [400, 225],
+      [432, 243],
+      [480, 270],
       [533, 300],
       [568, 320],
       [640, 360],
@@ -46,6 +52,7 @@ const fs = require("node:fs");
       assert.deepEqual(await measure(), [], "Accueil " + width);
       await p.tap("#options");
       assert.deepEqual(await measure(), [], "Réglages " + width);
+      assert.match(await p.innerText("#settingsNotice"), /voix française/);
       if (width === 533)
         await p.screenshot({ path: "/tmp/berte-reglages.png" });
       await p.evaluate(() => berteBack());
@@ -61,6 +68,29 @@ const fs = require("node:fs");
       await p.evaluate(() => JSON.parse(localStorage.berteOptions).theme),
       67,
     );
+    await p.evaluate(() => berteBack());
+    // Une écriture silencieusement ignorée doit être signalée dès l’accueil.
+    await p.setViewportSize({ width: 360, height: 203 });
+    await p.tap("#options");
+    await p.evaluate(() => {
+      window.writeOptions = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () {};
+      const el = document.getElementById("theme");
+      el.value = 38;
+      el.oninput();
+    });
+    assert.match(await p.innerText("#settingsNotice"), /non enregistrés/);
+    assert.deepEqual(await measure(), []);
+    await p.evaluate(() => {
+      Storage.prototype.setItem = window.writeOptions;
+      berteBack();
+    });
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage.berteOptions).theme),
+      38,
+    );
+    await p.tap("#options");
+    assert.match(await p.innerText("#settingsNotice"), /voix française/);
     await p.evaluate(() => berteBack());
     await p.tap("#help");
     await p.setViewportSize({ width: 533, height: 300 });
@@ -85,7 +115,7 @@ const fs = require("node:fs");
     );
     assert.deepEqual(errors, []);
     console.log(
-      "Accueil et réglages accessibles sur six écrans, défilement manette validé",
+      "Accueil et réglages accessibles sur treize écrans, défilement manette validé",
     );
   } finally {
     await browser.close();
