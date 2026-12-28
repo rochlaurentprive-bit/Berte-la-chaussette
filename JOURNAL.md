@@ -797,3 +797,7 @@ Les cinq troncs et les bacs bloquent les déplacements. Le guidage, la carte et 
 ## 28 décembre · Esquive royale
 
 Traverser un rayon du Seigneur des orphelines en pleine esquive rapporte un cœur, avec étincelles, signal sonore et sauvegarde immédiate. Maximum cinq cœurs et un soin par salve. Les 24 cas à 20, 30, 60 et 120 Hz couvrent le soin et les exclusions (duel, bouclier, invulnérabilité, reprise et vie pleine). Cinq duels, sept suites Node, 165 dispositions tactiles et migration de la page 1.0 validés.
+
+## 28 décembre · Aperçu de la reprise
+
+Le bouton d’accueil précise l’étape, Tahiti, le trajet, les cœurs en combat, l’essorage ou les boutons après les retrouvailles. En cas de lecture impossible ou de copie de secours il annonce la vérification. Cinq états contrôlés dès 360 × 203, réglages et navigation manette simulée validés. Scénarios de récupération rejoués hors ligne.

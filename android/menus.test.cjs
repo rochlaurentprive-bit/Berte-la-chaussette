@@ -46,6 +46,25 @@ const fs = require("node:fs");
     });
     await p.goto(url);
     await p.evaluate(() => document.fonts.ready);
+    assert.match(await p.innerText("#start"), /Jouer/);
+    for (const [save, expected] of [
+      [{ step: 2 }, "Enquête · 3/12"],
+      [{ step: 5, spin: { passed: 7, miss: 1, x: 0 } }, "Essorage · 7/12"],
+      [{ step: 12, coins: [0, 3] }, "Boutons · 2/24"],
+      [null, "Lecture impossible"],
+      [{ step: 9 }, "Tahiti · 10/12"],
+    ]) {
+      await p.evaluate(data => localStorage.berteSave = JSON.stringify(data), save);
+      await p.reload();
+      assert.equal(await p.textContent("#start small"), expected);
+      await p.setViewportSize({ width: 360, height: 203 });
+      await p.evaluate(() => document.fonts.ready);
+      assert.ok(await p.locator("#start").evaluate(el =>
+        el.offsetHeight >= 48 && el.getBoundingClientRect().left >= 4 &&
+        el.getBoundingClientRect().bottom < document.getElementById("help").getBoundingClientRect().top
+      ), expected);
+    }
+    await p.evaluate(() => document.fonts.ready);
     const measure = () =>
       p.evaluate(() => {
         const home = document.getElementById("overlay").hidden;
@@ -66,6 +85,7 @@ const fs = require("node:fs");
           .map((el) => el.id || el.textContent);
       });
     for (const [width, height] of [
+      [960, 540],
       [360, 203],
       [375, 211],
       [384, 216],
@@ -76,11 +96,12 @@ const fs = require("node:fs");
       [568, 320],
       [640, 360],
       [800, 360],
-      [960, 540],
       [1024, 768],
     ]) {
       await p.setViewportSize({ width, height });
       assert.deepEqual(await measure(), [], "Accueil " + width);
+      if (width === 360 || width === 960)
+        await p.screenshot({ path: "/tmp/berte-accueil-" + width + ".png" });
       await p.tap("#options");
       assert.deepEqual(await measure(), [], "Réglages " + width);
       assert.match(await p.innerText("#settingsNotice"), /voix française/);

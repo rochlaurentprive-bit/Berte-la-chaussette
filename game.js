@@ -2415,6 +2415,17 @@ let voiceSample, voiceNotice;
 window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
   voiceNotice?.(),
 );
+function resumeInfo() {
+  if (loadReport.source === "unreadable") return "Lecture impossible";
+  if (loadReport.source === "backup") return "Copie de secours";
+  if (s.spin) return "Essorage · " + s.spin.passed + "/12";
+  if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
+  if (s.ride) return "Sur le fil";
+  if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
+  if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
+  if (s.step || s.pos) return "Enquête · " + (s.step + 1) + "/12";
+  return "";
+}
 function ui() {
   clearTimeout(voiceSample);
   voiceNotice = null;
@@ -2436,7 +2447,17 @@ function ui() {
   $("mobile").hidden = mode !== "play" || !touch || lastPad;
   $("overlay").className = mode === "talk" ? "talk" : "";
   $("home").hidden = !!r;
-  $("start").innerText = "▶　" + (s.step || s.pos ? "Continuer" : "Jouer");
+  if (!r && mode === "home") {
+    const info = resumeInfo();
+    const check = ["backup", "unreadable"].includes(loadReport.source);
+    $("start").textContent = "▶　" + (check ? "Vérifier" : info ? "Continuer" : "Jouer");
+    $("start").classList.toggle("resume", !!info);
+    if (info) {
+      const subtitle = document.createElement("small");
+      subtitle.textContent = info;
+      $("start").append(subtitle);
+    }
+  }
   keys = {};
   held = {};
   drag = null;
