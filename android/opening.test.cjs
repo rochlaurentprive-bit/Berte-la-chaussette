@@ -99,6 +99,16 @@ const { chromium } = require("playwright"),
           quality: 95,
         });
     }
+    await page.setViewportSize({width:360,height:203});
+    const compact = async () => {
+      const bounds = await page.locator("#panel").boundingBox();
+      assert.ok(bounds.y >= 46, JSON.stringify(bounds));
+      for (const button of await page.locator("#panel button").all()) {
+        const b = await button.boundingBox();
+        assert.ok(b.height >= 48 && b.y+b.height <= 203 && b.x>=0 && b.x+b.width<=360, JSON.stringify(b));
+      }
+    };
+    await compact();
     await tap("Et hier soir ?");
     assert.match(await page.innerText("#panel"), /Timi/);
     async function resume(part, text) {
@@ -108,9 +118,12 @@ const { chromium } = require("playwright"),
       assert.match(await page.innerText("#start"), /Flash info/);
       await page.tap("#start");
       assert.match(await page.innerText("#panel"), text);
+      await compact();
       assert.equal(await state(), saved);
     }
     await resume("evening", /Timi/);
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/Berte-Flash-360.png"});
     await tap("Et Timi ?");
     await resume("timi", /trois ans/);
     await key(0);
@@ -130,6 +143,7 @@ const { chromium } = require("playwright"),
     });
     await page.reload();
     await page.tap("#start");
+    await page.setViewportSize({width:800,height:380});
     await page.tap("#book");
     await tap("Mes indices · 1");
     const before = await state();

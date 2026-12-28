@@ -853,3 +853,7 @@ Le souffle d’un tir suit sa trajectoire de part et d’autre du passage, courb
 ## 28 décembre · Conflits pendant la rotation de la copie
 
 La vérification avant écriture de la copie empêche de recréer une partie effacée ou d’écraser une copie plus récente si une autre fenêtre intervient pendant la lecture de secours. Les deux conflits reproduits sont détectés. En cas de simple panne de lecture, la copie est réessayée sans perdre la principale. Restauration du passage sur Timi après refus de quota et sept suites Node validées.
+
+## 28 décembre · Interview sur écran de 360 × 203
+
+La grille compacte de l’appel est partagée par le flash et le répondeur. Les quatre écrans de l’ouverture gardent les choix visibles sur 48 px de haut au minimum. Reprises aux trois répliques, relecture, répondeur de Gérard, carte de José, 225 dispositions et migration de la page 1.0 validés. Deux assemblages identiques de la page Android, sans permission Internet. DEX API 26 compilé avec Android 35. Aucun APK intermédiaire signé.

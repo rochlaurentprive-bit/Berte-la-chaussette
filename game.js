@@ -2878,8 +2878,8 @@ function frameInterview(answer, call = false, withAlbert = false) {
   morning.t = 0;
   interviewing = true;
   $("panel").className = withAlbert
-    ? "studio call reassurance"
-    : call ? "studio call" : "studio";
+    ? "studio interview reassurance"
+    : "studio interview";
 }
 function buildMorning() {
   const room = new T.Scene(),
@@ -3614,7 +3614,7 @@ function interview(lines, index = 0) {
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
   livePanel(index < 2 ? 0 : index - 1, speaker, line,
     [[index === 3 ? "Raccrocher" : "Suite  ›", advance]], advance);
-  $("panel").className = "studio call";
+  $("panel").className = "studio interview";
   if (!studio.phone) {
     studio.phone = actors[8].clone();
     studio.phone.position.copy(studio.reporter.position);
