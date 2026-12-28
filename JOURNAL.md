@@ -133,3 +133,11 @@ Tests unitaires et rendu Web Audio hors ligne réussis pour les huit effets. Dé
 Les cinq gardiens annoncent leurs attaques par des flèches au sol. La direction est fixée dès l’alerte et les projectiles courbes suivent la trajectoire affichée. Cadrage progressif sans modifier les angles choisis. Après une défaite, les sœurs sont replacées ensemble et le retour est sauvegardé.
 
 Contrôle visuel du Kraken, de la Reine et du Seigneur. Esquive du tir d’Aspirator à 20, 30 et 60 Hz simulés, alertes, fin du combat et retour après défaite vérifiés dans combat.test.cjs. Parcours principal et collecte terminés sous Chromium.
+
+## 28 décembre · Témoins et indices en gros plan
+
+Albert a des poches cousues, Jean-Patrique-Michel un col et un motif fleuri, le reporter de Téléplacard un micro. Le code PPT est en relief sur l’étiquette et la valise. La caméra se rapproche de la pince et de l’étiquette pendant leur examen. Correction d’une erreur de cadrage lors des entretiens. Timi, le tee-shirt rétréci, donne un conseil et un mot facultatif conservé dans la sauvegarde.
+
+Vérifications réussies sous Chromium avec les 17 scripts de npm test. Après le dernier ajustement du fil, nouveau contrôle des dialogues, de l’inspection des deux indices, de la sauvegarde, de la compilation hors ligne et des 18 configurations tactiles. Empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
+
+Prochaine priorité proposée : parcourir les quatre combats facultatifs avec les commandes de jeu et tester une reprise Android entre les victoires, puis ajuster la difficulté selon les résultats.

@@ -22,8 +22,28 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 window.checkAnimation=()=>{
- init();play()
+ window.sounds={};init();play()
  function check(ok,label){if(!ok)throw Error(label)}
+ const snapshot=P.clone();
+ P.set(timi.at[0],.05,timi.at[1]+1.6);hud();
+ check(focus===timi && !blocked(...timi.at),"Timi accessible");
+ act("use");$("panel").querySelector("button").onclick();menuBack();
+ check(mode==="play" && s.step===0 && s.timi,"Témoignage facultatif");
+ book();check($("panel").textContent.includes("petit mot de Timi"),"mot dans le carnet");
+ timiNote();check($("panel").textContent.includes("nounours"),"relecture du mot");
+ play();P.copy(snapshot);hud();
+ P.set(0,.05,15);hud();act("use");draw(.03);check(mode==="talk" && Math.cos(hero.rotation.y)<-.99,"entretien Albert");play();P.copy(snapshot);hud();
+ for(const stage of [2,7]){
+   s.step=stage;
+   const [x,z]=missions[stage];
+   P.set(x,ground(x,z),z+.8);
+   hud();act("use");draw(.03);
+   const target=actors[stage].position.clone();target.y+=stage===2?.08:.28;
+   check(mode==="talk" && Math.abs(cam.position.distanceTo(target)-3.5)<.01,"inspection "+stage);
+   check(hero.visible && shadow.visible,"restauration après inspection");
+   play();
+ }
+ s.step=0;P.copy(snapshot);hud();
  const body=hero.children[0],{arms,eyes}=body.userData
  const initial=hero.children.length
  const checkPosition=P.clone()

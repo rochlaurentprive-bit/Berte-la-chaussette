@@ -1067,6 +1067,81 @@ const zones = [
   "Placard royal",
   "Valise mystérieuse",
 ];
+// Code de Papeete en relief, lisible même sans police disponible.
+function luggageCode(parent, x, y, z, scale) {
+  const tag = group(parent, x, y, z);
+  tag.scale.setScalar(scale);
+  for (const u of [-0.28, 0, 0.28]) {
+    box(tag, ink, u, 0.135, 0, 0.215, 0.048, 0.026, 0.01);
+    box(tag, ink, u === 0.28 ? u : u - 0.086, 0, 0, 0.046, 0.3, 0.027, 0.01);
+    if (u !== 0.28) {
+      box(tag, ink, u, 0.008, 0, 0.215, 0.046, 0.026, 0.01);
+      box(tag, ink, u + 0.084, 0.078, 0, 0.046, 0.14, 0.027, 0.01);
+    }
+  }
+}
+// Le tee-shirt rétréci témoigne sans faire avancer l’enquête obligatoire.
+const timi = { label: "Timi", at: [-13.6, 2.8] };
+function littleShirt() {
+  const a = group(world, timi.at[0], 0, timi.at[1]);
+  box(a, 0x45b5b6, 0, 0.16, 0, 1.42, 0.32, 1.1, 0.14);
+  box(a, cream, 0, 0.168, 0, 1.44, 0.06, 1.115);
+  const shirt = group(a, 0, 0.31, 0);
+  shirt.scale.setScalar(0.54);
+  box(shirt, 0xe45366, 0, 1, 0, 1.56, 2, 0.76, 0.2);
+  for (const side of [-1, 1]) {
+    box(shirt, 0xe45366, side, 1.61, 0, 0.8, 0.83, 0.69).rotation.z =
+      -side * 0.54;
+    box(shirt, cream, side * 1.27, 1.45, 0, 0.14, 0.84, 0.704).rotation.z =
+      -side * 0.54;
+  }
+  face(shirt, 1.2, 0.38, 1.56);
+  box(shirt, cream, 0, 0.31, 0, 1.57, 0.12, 0.776);
+  const collar = ring(shirt, cream, 0, 2, 0, 0.35, 0.09);
+  collar.rotation.x = pi / 2;
+  collar.scale.y = 0.8;
+  timi.actor = batch(a);
+}
+function timiNote() {
+  panel(
+    "Le petit mot de Timi",
+    "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>",
+    [["Retour au carnet", book]],
+    book,
+  );
+}
+function askTimi() {
+  panel(
+    "Timi le tee-shirt",
+    "<p>Hé ! Plus bas ! Voilà. J’étais à ta hauteur, il y a trois ans…</p>",
+    [
+      [
+        "Tu as rétréci ?",
+        () =>
+          say(
+            "Timi",
+            "Deux tailles d’un coup ! Maintenant, j’habille le nounours de Timéo. Tiens, je te laisse un petit mot pour ton carnet.",
+            () => {
+              s.timi = true;
+              save();
+              play();
+            },
+          ),
+      ],
+      [
+        "Un conseil pour le Kraken ?",
+        () =>
+          say(
+            "Timi",
+            "Regarde le cercle de flèches. Quand la vague arrive à tes pieds, saute ! Moi, je passe dessous en rentrant le ventre.",
+          ),
+      ],
+      ["À bientôt", play],
+    ],
+    play,
+    "talk",
+  );
+}
 function npc(i) {
   let [x, z] = missions[i],
     a = group([9, 10].includes(i) ? ocean : world, x, 0, z);
@@ -1076,12 +1151,51 @@ function npc(i) {
     box(a, "#4279bb", 0, 1.61, 0, 1.54, 1.22, 0.84, 0.18);
     box(a, wood, 0, 2.14, 0, 1.59, 0.23, 0.87);
     box(a, gold, 0, 2.14, 0.45, 0.38, 0.28, 0.1);
+    // Revers et surpiqûres d’Albert.
+    for (const k of [-1, 1]) {
+      box(a, "#6c9dd5", k * 0.38, 0.17, 0, 0.72, 0.26, 0.79, 0.085);
+      box(a, 0x326193, k * 0.42, 0.74, 0.366, 0.45, 0.44, 0.072, 0.075);
+      for (let j = -1; j <= 1; j++)
+        box(
+          a,
+          cream,
+          k * 0.42 + 0.12 * j,
+          0.89,
+          0.408,
+          0.075,
+          0.02,
+          0.02,
+          0.008,
+        );
+      box(a, 0x315a83, k * 0.54, 2.14, 0.45, 0.12, 0.295, 0.054);
+    }
+    box(a, wood, 0, 2.14, 0.504, 0.24, 0.14, 0.034);
+    box(a, cream, -0.065, 2.14, 0.533, 0.18, 0.035, 0.025);
     face(a, 1.59, 0.43, 1.6);
   }
   if (i === 1) {
     box(a, "#ffa852", 0, 1.2, 0, 1.5, 2, 0.75, 0.22);
     for (let k of [-1, 1])
       box(a, "#ffa852", k, 1.79, 0, 0.8, 0.83, 0.69).rotation.z = k * -0.48;
+    for (const k of [-1, 1])
+      box(
+        a,
+        0xffecc4,
+        k * 1.28,
+        1.645,
+        0,
+        0.145,
+        0.84,
+        0.704,
+        0.06,
+      ).rotation.z = -k * 0.48;
+    const collar = ring(a, 0x954b49, 0, 2.17, 0, 0.377, 0.083);
+    collar.rotation.x = pi / 2;
+    collar.scale.y = 0.74;
+    ball(a, ink, 0, 2.187, 0, 0.35, 0.045, 0.25);
+    box(a, 0xf07550, 0, 0.54, 0, 1.51, 0.15, 0.765);
+    box(a, cream, 0, 0.75, 0, 1.51, 0.088, 0.765);
+    flower(a, 0.38, 0.92, 0.42, 0.104);
     face(a, 1.49, 0.38, 1.6);
   }
   if (i === 2) {
@@ -1090,6 +1204,25 @@ function npc(i) {
       box(a, 0xffbb67, k * 0.14, 0.74, 0, 0.21, 1.48, 0.32).rotation.z =
         k * 0.18;
     ring(a, pink, 0, 0.65, 0.16, 0.29, 0.085);
+    // Le fil rose bonbon se déroule jusque sur la serviette.
+    cord(
+      a,
+      0xff2388,
+      [
+        [0.24, 0.79, 0.16],
+        [0.55, 0.95, 0.18],
+        [0.82, 0.81, 0.13],
+        [0.68, 0.61, 0.21],
+        [0.52, 0.77, 0.25],
+        [0.74, 0.83, 0.28],
+        [0.82, 0.39, 0.33],
+        [0.39, 0.09, 0.41],
+        [0.68, 0.038, 0.6],
+        [1.06, 0.04, 0.37],
+        [1.37, 0.04, 0.48],
+      ],
+      0.042,
+    );
   }
   if (i === 6) {
     box(a, 0xc8834a, 0, 1, 0, 2, 2, 1.6, 0.38);
@@ -1098,10 +1231,36 @@ function npc(i) {
     face(a, 1.17, 0.87, 2);
     box(a, ink, 0, 2, 0, 2.6, 0.23, 1.95);
     box(a, ink, 0, 2.35, 0, 1.8, 0.77, 1.45);
+    box(a, 0xb83969, 0, 2.23, 0, 1.835, 0.21, 1.49);
+    const ticket = group(a, -0.47, 2.492, 0.753);
+    ticket.rotation.z = 0.24;
+    box(ticket, cream, 0, 0, 0, 0.54, 0.38, 0.04, 0.02);
+    for (let j = 0; j < 3; j++)
+      box(
+        ticket,
+        ink,
+        0,
+        0.08 - j * 0.08,
+        0.024,
+        0.37 - 0.05 * j,
+        0.034,
+        0.01,
+        0.005,
+      );
+    const mic = group(a, 1.12, 1, 0.7);
+    mic.rotation.z = -0.34;
+    box(mic, ink, 0, 0, 0, 0.16, 0.86, 0.16);
+    box(mic, 0xe83975, 0, 0.23, 0, 0.43, 0.29, 0.35);
+    ball(mic, 0x3f3653, 0, 0.56, 0, 0.236, 0.29, 0.236);
+    ball(mic, cream, 0, 0.23, 0.172, 0.07);
+    ball(mic, cream, 0, -0.17, 0, 0.19, 0.2, 0.2);
+    for (const k of [-1, 1])
+      box(a, wood, k * 0.75, 0.79, 0.815, 0.087, 1.39, 0.09);
   }
   if (i === 7) {
     box(a, cream, 0, 0.8, 0, 1, 1.56, 0.19);
     ring(a, wood, 0, 1.47, 0, 0.23, 0.044);
+    luggageCode(a, 0, 1.034, 0.101, 1);
     for (let j = 0; j < 6; j++)
       box(a, ink, -0.33 + j * 0.13, 0.54, 0.11, 0.063, 0.6, 0.03);
   }
@@ -1110,11 +1269,30 @@ function npc(i) {
     box(a, teal, 0, 1.08, 0.15, 0.94, 1.64, 0.04);
     ball(a, cream, 0, 0.13, 0.15, 0.062);
     face(a, 1.1, 0.19, 1.2);
+    box(a, ink, 0, 1.825, 0.179, 0.38, 0.047, 0.027);
+    for (const k of [-1, 1])
+      ball(
+        a,
+        k === 1 ? 0x1e956b : 0xd1385d,
+        k * 0.223,
+        0.52,
+        0.182,
+        0.118,
+        0.118,
+        0.03,
+      );
   }
   if (i === 9 || i === 10) {
     a.position.y = i === 9 ? 1.59 : 0;
     box(a, 0xe68c32, 0, 0.68, 0, 2, 1.36, 1, 0.19);
     ring(a, wood, 0, 1.39, 0, 0.3, 0.06);
+    const sticker = group(a, 0.03, 0.67, 0.512);
+    sticker.rotation.z = -0.185;
+    box(sticker, cream, 0, 0, 0, 0.91, 0.49, 0.04, 0.03);
+    luggageCode(sticker, 0, 0, 0.024, 0.86);
+    flower(a, -0.28, 1.13, 0.51, 0.105);
+    for (const k of [-1, 1])
+      box(a, gold, k * 0.68, 0.86, 0.524, 0.265, 0.29, 0.09);
     for (let k of [-1, 1]) box(a, wood, k * 0.68, 0.69, 0, 0.18, 1.38, 1.03);
   }
   if (i === 11) sock(a);
@@ -1309,6 +1487,7 @@ function contactShadows() {
         patch(patches, pos.x, pos.z, 2.6, 1.8);
       }
       patch(patches, 0, 0, 1.4, 1.2);
+      patch(patches, ...timi.at, 2, 1.6);
     }
     batch(patches);
     patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
@@ -1436,6 +1615,7 @@ function init() {
   P = new V();
   hero = group(scene);
   companion = jose();
+  littleShirt();
   contactShadows();
   shield = ball(
     scene,
@@ -1872,6 +2052,7 @@ function interview(lines, index = 0) {
 }
 function interact() {
   if (stageBoss) return act("hit");
+  if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
     return boardRail(rails.find((a) => dist(a.x, a.z) < 1.9));
@@ -2139,6 +2320,7 @@ function book() {
       ["Retour", play],
       ["Mes indices · " + s.step, () => readNotes()],
       ["Pouvoirs", skills],
+      ...(s.timi ? [["Le petit mot de Timi", timiNote]] : []),
       ...(s.side
         ? [
             [
@@ -3000,6 +3182,14 @@ function hud() {
       : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4 && s.step !== 12
         ? "main"
         : null;
+  if (
+    !focus &&
+    world.visible &&
+    !stageBoss &&
+    dist(...timi.at) < 2.2 &&
+    P.y < 1.3
+  )
+    focus = timi;
   if (!focus && s.step === 12 && world.visible && !stageBoss)
     focus =
       neighbours.find(({ mission }) => {
@@ -3157,7 +3347,11 @@ function draw(dt) {
     a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
     distance = (talk ? 5.3 : 8.1) * (cam.aspect < 0.86 ? 1.27 : 1);
   const speaker =
-    focus === "jose" ? [0, 0] : missions[focus?.mission ?? s.step];
+    focus === "jose"
+      ? [0, 0]
+      : focus === timi
+        ? timi.at
+        : missions[focus?.mission ?? s.step];
   let aim = P.clone();
   aim.y += talk ? 1 : 1.04;
   if (riding) {
@@ -3176,6 +3370,8 @@ function draw(dt) {
     aim.x = (aim.x + x) / 2;
     aim.z = (aim.z + z) / 2;
     a = Math.atan2(P.x - x, P.z - z) + 1.16;
+    if (focus && dist(x, z) > 0.05)
+      hero.rotation.y = Math.atan2(x - P.x, z - P.z);
   }
   if (talk && !(s.step === 0 && P.z > 17)) {
     aim.y -= 0.53;
@@ -3184,7 +3380,16 @@ function draw(dt) {
   animateHero(dt, talk);
   if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
-  const elevation = updateCombatView(dt, aim);
+  let elevation = updateCombatView(dt, aim);
+  const inspecting = talk && focus === "main" && (s.step === 2 || s.step === 7);
+  if (inspecting) {
+    const clue = actors[s.step];
+    aim.copy(clue.position);
+    aim.y += s.step === 2 ? 0.08 : 0.28;
+    distance = 3.5;
+    a = Math.atan2(P.x - aim.x, P.z - aim.z) + 0.16;
+    elevation = 0.26;
+  }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
   cam.lookAt(aim);
   let vec = cam.position.clone().sub(aim);
@@ -3202,6 +3407,7 @@ function draw(dt) {
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
   companion.rotation.y = Math.atan2(P.x, P.z);
+  timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
   drawBubbles();
   drawSparks();
   sun.position.copy(P).add(new V(-9, 15, 7));
@@ -3217,7 +3423,13 @@ function draw(dt) {
 
   marker.visible = mode === "play" && !riding && !stageBoss && !!objective();
   if (!marker.visible) thread.visible = false;
+  const wasVisible = hero.visible;
+  if (inspecting) hero.visible = shadow.visible = false;
   r.render(scene, cam);
+  if (inspecting) {
+    hero.visible = wasVisible;
+    shadow.visible = true;
+  }
 }
 window.addEventListener("pagehide", () => {
   if (mode === "play" && P && !riding) {
