@@ -419,3 +419,7 @@ Pendant l’annonce d’une attaque, le mixage réduit la musique de combat à 7
 ## 28 décembre · Écrans étroits
 
 À 432 et 456 px de largeur, des commandes masquaient l’interaction, le guidage ou la voie de gauche. L’adaptation sous 480 px déplace les actions et resserre le haut de l’écran. Les 40 configurations de 432 × 243 à 1024 × 768 passent le contrôle de chevauchement et de taille minimale des boutons.
+
+## 28 décembre · Conseils de Timi en pause
+
+Le menu Pause propose une explication de l’attaque du gardien présent, en campagne et en défi. Les cinq conseils et le retour au même adversaire ont été vérifiés. Les cinq revanches, la préparation de la page Android et les 40 configurations tactiles passent également.

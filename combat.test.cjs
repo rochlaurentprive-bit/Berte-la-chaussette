@@ -47,6 +47,12 @@ window.checkCombat=(gallery)=>{
    P.set(f.x,.05,f.z+dz)
    combat(.01)
    check(stageBoss===f,'encounter '+f.id)
+   pause();
+   const hint=[...$("panel").querySelectorAll("button")].find(b=>b.textContent==="Conseil de Timi");
+   check(hint,"conseil absent");hint.click();
+   check(mode==="menu"&&$("panel").textContent.includes(guardians[f.id].tip),"mauvais gardien");
+   menuBack();menuBack();
+   check(mode==="play"&&stageBoss===f,"sortie conseil");
    const yaw=angle,tilt=pitch;
    for(let i=0;i<60;i++)updateCombatView(1/60,P.clone());
    const aim=P.clone(),rise=updateCombatView(1/60,aim);

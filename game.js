@@ -3775,6 +3775,23 @@ function book() {
       ? "casebook expanded"
       : "casebook";
 }
+function guardianHelp(f) {
+  return [
+    "Conseil de Timi",
+    () =>
+      panel(
+        f.name,
+        "<p>" +
+          guardians[f.id].tip +
+          "</p><p>Pour riposter, attends « À portée » et maintiens Frappe ou RT.</p>",
+        [
+          ["Retour à la pause", pause],
+          ["Reprendre", play],
+        ],
+        pause,
+      ),
+  ];
+}
 function pause() {
   if (duel)
     return panel(
@@ -3783,6 +3800,7 @@ function pause() {
       [
         ["Reprendre", play],
         ["Quitter le défi", () => endDuel("quit")],
+        guardianHelp(foes[duel.id]),
       ],
       play,
     );
@@ -3822,6 +3840,7 @@ function pause() {
             : ""),
     [
       ["Reprendre", play],
+      ...(stageBoss ? [guardianHelp(stageBoss)] : []),
       ...(!saveStatus.progress ||
       !saveStatus.settings ||
       loadReport.pendingBackup

@@ -1,8 +1,15 @@
 // Les angles des projectiles sont relatifs à la direction du joueur.
 export const guardians = [
-  { warning: "Saute la vague !", period: 2.3, color: 0x83efff, victory: "" },
+  {
+    warning: "Saute la vague !",
+    tip: "Quand le cercle de mousse approche de tes pieds, saute. Attends qu’il passe sous toi avant de retomber.",
+    period: 2.3,
+    color: 0x83efff,
+    victory: "",
+  },
   {
     warning: "Aspiration ! Décale-toi !",
+    tip: "Les poussières dorées te montrent où il aspire. Décale-toi dès que les flèches apparaissent, ou garde ton bouclier pour le bouton.",
     period: 1.85,
     color: 0xff9549,
     victory:
@@ -10,6 +17,7 @@ export const guardians = [
   },
   {
     warning: "Évite l’éventail !",
+    tip: "La reine lance trois mites. Recule pour laisser les trois trajectoires s’écarter, puis passe dans un intervalle.",
     period: 1.9,
     color: 0xf783db,
     victory:
@@ -17,6 +25,7 @@ export const guardians = [
   },
   {
     warning: "Passe entre les rayons !",
+    tip: "Les huit rayons se décalent à chaque salve. Regarde les flèches au sol et vise un espace libre avant de frapper.",
     period: 2,
     color: 0xac83ff,
     victory:
@@ -24,6 +33,7 @@ export const guardians = [
   },
   {
     warning: "Attention aux tourbillons !",
+    tip: "Les deux peluches reviennent en courbe. Laisse-les se croiser avant de foncer vers le mouton.",
     period: 2.1,
     color: 0xffd484,
     victory:
