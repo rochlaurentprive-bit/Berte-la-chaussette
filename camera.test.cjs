@@ -116,6 +116,15 @@ window.checkCamera=()=>{
    check(pile.visible===(layers===1),"hauteur de pile "+layers);
    P.set(x,pile.userData.stackHeight,z);clearView();
    check(pile.visible,"pile disparue sous le joueur");
+   if(layers===3){
+     P.set(x+5,.05,z-3);cam.position.set(x,1.45,z+3);
+     buddy.position.set(x,.05,z-3);
+     clearView();check(pile.visible,"pile hors axe de Micheline");
+     buddy.visible=true;clearView();check(!pile.visible,"Berte derrière les serviettes");
+     buddy.visible=false;stageBoss={a:buddy};clearView();
+     check(!pile.visible,"gardien derrière les serviettes");
+     stageBoss=null;clearView();check(pile.visible,"retour après duel");
+   }
  }
  ocean.visible=true;world.visible=false
  check(!blocked(7,24),"island")
@@ -129,6 +138,11 @@ window.checkCamera=()=>{
  const {x,z}=palm.position;
  P.set(x,.05,z-3);cam.position.set(x,4,z+3);clearView();
  check(!palm.visible,"palmier au premier plan");
+ for (const [offset,visible] of [[1.18,false],[1.48,true],[1.18,true],[1.05,false]]){
+   P.x=cam.position.x=x+offset;clearView();
+   check(palm.visible===visible,"clignotement du tronc "+offset);
+ }
+ P.x=x;
  cam.position.set(x,4,z-8);clearView();check(palm.visible,"retour du palmier");
  P.set(0,.05,13);cam.position.set(0,2,19);clearView();
  check(!actors[10].visible,"valise au premier plan");

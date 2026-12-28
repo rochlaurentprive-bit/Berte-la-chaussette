@@ -5979,6 +5979,13 @@ function hud() {
 const sight = new T.Ray(),
   secondSight = new T.Ray(),
   hitPoint = new V();
+function cameraPartner() {
+  return mode === "play"
+    ? (stageBoss?.a ?? (buddy.visible ? buddy : null))
+    : mode === "talk" && buddy.visible
+      ? buddy
+      : null;
+}
 function positionCamera(aim, yaw, distance, elevation) {
   const dx = Math.sin(yaw),
     dz = Math.cos(yaw);
@@ -6003,12 +6010,7 @@ function positionCamera(aim, yaw, distance, elevation) {
   );
   if (!world.visible) return;
   // Protéger aussi Berte pendant les entretiens à trois.
-  const partner =
-    mode === "play"
-      ? (stageBoss?.a ?? (buddy.visible ? buddy : null))
-      : mode === "talk" && buddy.visible
-        ? buddy
-        : null;
+  const partner = cameraPartner();
   const primary = sightLength(sight, P);
   const secondary = partner ? sightLength(secondSight, partner.position) : 0;
   for (const { object, hide, reveal } of furniture) {
@@ -6034,28 +6036,37 @@ function cutsView(box, ray, lengthSq) {
 }
 // Comparer la hauteur réelle du rayon avec le tronc, les feuilles et les valises.
 function clearView() {
-  const dx = cam.position.x - P.x,
-    dz = cam.position.z - P.z;
-  const lengthSq = Math.max(0.0001, dx * dx + dz * dz);
-  const y = P.y + 1;
-  function obscures(ob) {
-    const x = ob.position.x - P.x,
-      z = ob.position.z - P.z;
+  const partner = cameraPartner();
+  function obscures(ob, subject = P) {
+    const dx = cam.position.x - subject.x,
+      dz = cam.position.z - subject.z;
+    const lengthSq = Math.max(0.0001, dx * dx + dz * dz);
+    const y = subject.y + 1;
+    const x = ob.position.x - subject.x,
+      z = ob.position.z - subject.z;
     const t = clamp((x * dx + z * dz) / lengthSq, 0, 1);
     if (t <= 0) return false;
     const height = y + (cam.position.y - y) * t - ob.position.y;
     const distSq = (x - dx * t) ** 2 + (z - dz * t) ** 2;
-    if (ob.userData.palm)
+    // Attendre un dégagement franc avant de réafficher le palmier.
+    if (ob.userData.palm) {
+      const margin = ob.visible ? 0 : 0.18;
       return (
-        (height < 5.2 && distSq < 1.3) ||
-        (height > 4 && height < 6.1 && distSq < 10)
+        (height < 5.2 + margin && distSq < (1.14 + margin) ** 2) ||
+        (height > 4 - margin &&
+          height < 6.1 + margin &&
+          distSq < (3.16 + margin) ** 2)
       );
+    }
     if (ob.parent === ocean && (ob === actors[9] || ob === actors[10]))
       return height > -0.4 && height < 1.92 && distSq < 1.9;
     // Une serviette isolée reste visible sous le regard des personnages.
     return t > 0.1 && height < ob.userData.stackHeight + 0.18 && distSq < 3.61;
   }
-  for (const ob of props) if (ob.parent.visible) ob.visible = !obscures(ob);
+  for (const ob of props)
+    if (ob.parent.visible)
+      ob.visible =
+        !obscures(ob) && !(partner && obscures(ob, partner.position));
   if (ocean.visible) {
     // La valise ne doit pas flotter quand ses serviettes masquent Berte.
     actors[9].visible = suitcaseStand.visible && !obscures(actors[9]);

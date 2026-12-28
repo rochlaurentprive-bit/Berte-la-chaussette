@@ -601,3 +601,7 @@ Défaut reproduit avec un emplacement principal absent ou corrompu. Une copie de
 ## 28 décembre · Navigation à la manette
 
 Maintenir haut ou bas fait défiler les longues listes sans boucler ni valider. Le contour de sélection reste visible après un geste tactile. Tests réussis sur le paquet Android simulé pour 13 formats de menus, 135 configurations tactiles, maintien, relâchement, curseurs et changement de mode. La migration depuis la page 1.0 est également validée.
+
+## 28 décembre · Deuxième personnage à l’écran
+
+Les piles de serviettes qui cachaient Berte ou un gardien s’effacent comme les meubles. Sur la plage, les palmiers ne clignotent plus au bord du champ de vision. Cas de masquage reproduit puis corrigé. Tests réussis pour 1 944 angles, 15 contournements, 12 trajets à deux, 47 positions de départ et les cinq combats.
