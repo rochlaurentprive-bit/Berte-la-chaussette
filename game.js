@@ -2874,11 +2874,15 @@ function gamepad() {
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) lastPad = true;
   let now = pad.buttons.map((b) => b.pressed);
   if (mode !== "play") {
-    now[12] ||= pad.axes[1] < -0.6;
-    now[13] ||= pad.axes[1] > 0.6;
+    const x = pad.axes[0],
+      y = pad.axes[1];
+    const direction =
+      Math.abs(x) > Math.abs(y) ? (x < 0 ? 14 : 15) : y < 0 ? 12 : 13;
+    now[direction] ||=
+      Math.max(Math.abs(x), Math.abs(y)) > (old[direction] ? 0.35 : 0.6);
   }
-  now.forEach((v, i) => {
-    if (v && !old[i]) {
+  for (let i = 0; i < now.length; i++) {
+    if (now[i] && !old[i]) {
       lastPad = true;
       audioStart();
       if (mode === "play")
@@ -2896,9 +2900,14 @@ function gamepad() {
             "pause",
           ][i],
         );
-      else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) menuKey(i);
+      else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
+        menuKey(i);
+        break;
+      }
+      // Une seule navigation par lecture, même si plusieurs touches sont pressées.
+      if (mode !== "play") break;
     }
-  });
+  }
   old = now;
 }
 function vibrate() {

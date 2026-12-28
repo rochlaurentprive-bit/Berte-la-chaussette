@@ -157,3 +157,9 @@ Tests réussis sous Chromium pour les cinq victoires, le doublon, la défaite, l
 ## 28 décembre · Protection et recharge
 
 Le bouton Bouclier affiche les deux secondes de protection puis la recharge. Les jauges de frappe et d’élan indiquent quand réutiliser ces actions. La durée du bouclier reste celle choisie au lancement, même si le pouvoir change. Vérifications réussies des deux durées, des combats, des défis, des 18 configurations tactiles et de l’absence de réécriture au repos sur 120 images.
+
+## 28 décembre · Commandes de manette
+
+Deux défauts reproduits puis corrigés. Un appui simultané ne traverse plus deux menus et une gâchette analogique reste activée entre 35 et 20 % après pression. Le stick règle les curseurs horizontalement, avec un seuil de relâchement distinct pour limiter les rebonds.
+
+Tests du pont Android, des entrées et des quatre gardiens réussis, y compris frappe et bouclier simultanés. La suite de 19 tests de la reprise a également terminé avec succès, dont le parcours jusqu’aux retrouvailles, les neuf pistes décodées et la page Android hors ligne.

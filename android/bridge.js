@@ -19,6 +19,9 @@ function updateButton(button, source, down) {
   button[source] = down;
   button.pressed = button.digital || button.analog;
 }
+function trigger(button, pressure) {
+  updateButton(button, "analog", pressure > (button.analog ? 0.2 : 0.35));
+}
 window.berteKey = (i, pressed, id = 0) => {
   updateButton(controller(id).buttons[i], "digital", pressed);
   gamepad();
@@ -31,8 +34,9 @@ window.berteAxes = (values, id = 0) => {
   directions.forEach((pressed, i) =>
     updateButton(device.buttons[i + 12], "analog", pressed),
   );
-  updateButton(device.buttons[6], "analog", Math.max(l, brake) > 0.35);
-  updateButton(device.buttons[7], "analog", Math.max(r, gas) > 0.35);
+  // Deux seuils évitent les doubles pressions lorsque la gâchette tremble.
+  trigger(device.buttons[6], Math.max(l, brake));
+  trigger(device.buttons[7], Math.max(r, gas));
   gamepad();
 };
 window.berteReset = (id) => {

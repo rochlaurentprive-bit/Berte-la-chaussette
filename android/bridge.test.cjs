@@ -46,6 +46,22 @@ for (const [button, axis, value] of [
   axes(neutral, 3);
   assert.equal(pressed(button), false);
 }
+for (const axis of [6, 7, 8, 9]) {
+  const button = axis === 6 || axis === 9 ? 6 : 7;
+  for (const [level, expected] of [
+    [0.32, false],
+    [0.36, true],
+    [0.34, true],
+    [0.25, true],
+    [0.18, false],
+    [0.28, false],
+  ]) {
+    const motion = [...neutral];
+    motion[axis] = level;
+    axes(motion, 3);
+    assert.equal(pressed(button), expected, "trigger " + axis + " at " + level);
+  }
+}
 key(7, true, 3);
 reset(7);
 assert.equal(pressed(7), true);
