@@ -43,3 +43,13 @@ const offset = blendSeam(
 );
 assert.equal(offset, 1);
 for (const ch of samples) assert.equal(ch.at(-1), ch[9]);
+
+import { cues, stereoPan } from "./audio-mix.mjs";
+assert.equal(cues.left[0], "foley");
+assert.ok(cues.left[1] + cues.left[2] < cues.right[1]);
+const origin = { x: 0, z: 0 },
+  east = { x: 12, z: 0 };
+assert.equal(stereoPan(origin, origin, 0), 0);
+assert.ok(stereoPan(origin, east, 0) > 0.7);
+assert.ok(stereoPan(origin, east, Math.PI) < -0.7);
+assert.ok(Math.abs(stereoPan(origin, east, Math.PI / 2)) < 1e-6);

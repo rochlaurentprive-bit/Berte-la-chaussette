@@ -81,7 +81,7 @@ function returnHome() {
     play,
   );
 }
-import { levels, blendSeam } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan } from "./audio-mix.mjs";
 let ac,
   wet,
   washerPan,
@@ -128,17 +128,17 @@ function audioStart() {
   ac.resume();
 }
 function sound(k, pan = 0, volume = 1) {
-  if (!buf[k]) return;
-  let a = ac.createBufferSource(),
-    g = ac.createGain(),
-    p = ac.createStereoPanner();
-  p.pan.value = clamp(pan, -1, 1);
-  a.buffer = buf[k];
-  a.playbackRate.value = 0.95 + Math.random() * 0.1;
-  g.gain.value = (volume * cfg.fx) / 65;
-  a.connect(p).connect(g).connect(master);
-  g.connect(space);
-  a.start(0, 0, k === "foley" ? 0.31 : 2);
+  if (!ac || document.hidden) return;
+  playCue(
+    ac,
+    buf,
+    master,
+    space,
+    k,
+    pan,
+    (volume * cfg.fx) / 65,
+    0.96 + Math.random() * 0.08,
+  );
 }
 function mix() {
   if (!ac) return;
@@ -2319,7 +2319,7 @@ function act(k) {
   if (k === "jump" && jumps < 2) {
     vy = s.power === 2 ? 10 : 8.6;
     jumps++;
-    sound("foley");
+    sound("leap", 0, 0.62);
   }
   if (k === "dash" && dash <= 0) {
     dash = 0.9;
@@ -2602,10 +2602,7 @@ function fireVolley(f) {
     shot.life = 7 / spec.speed;
     shots.push(shot);
   }
-  sound(
-    "pop",
-    ((f.x - P.x) * Math.cos(angle) - (f.z - P.z) * Math.sin(angle)) * 0.2,
-  );
+  sound("pop", stereoPan(P, f, angle), 0.82);
 }
 function combat(dt) {
   const last = stageBoss;
@@ -2715,18 +2712,27 @@ function move(dt) {
   P.y += vy * dt;
   let h = ground(P.x, P.z);
   if (P.y <= h) {
-    if (vy < -3) landing = 1;
+    if (vy < -3) {
+      landing = 1;
+      sound("land", 0, Math.min(0.62, -vy * 0.055));
+    }
     P.y = h;
     jumps = 0;
     vy = 0;
   }
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
-  const moving = walked > 0.001 && !jumps;
+  const moving = walked > 0.001 && P.y === h;
+  const previousStep = Math.floor(stride / pi);
   if (moving) stride += walked * 1.78;
   gait = T.MathUtils.damp(gait, moving ? 1 : 0, 14, dt);
-  if (moving && (stepClock -= dt) < 0) {
-    stepClock = 0.34;
-    sound("foley", Math.sin(time * 10) * 0.24, 0.045);
+  const currentStep = Math.floor(stride / pi);
+  if (currentStep !== previousStep && landing < 0.25 && dash <= 0.69) {
+    const left = currentStep % 2 === 1;
+    sound(
+      left ? "left" : "right",
+      left ? -0.16 : 0.16,
+      (speed > 6 ? 0.15 : 0.105) * (h > 0.1 ? 0.65 : 1),
+    );
   }
   if (x || z) hero.rotation.y = Math.atan2(dx, dz);
   hero.position.copy(P);
@@ -2768,7 +2774,7 @@ function move(dt) {
         s.coins.push(i);
         a.visible = false;
         burst(a.position);
-        sound("magic");
+        sound("magic", stereoPan(P, a.position, angle));
         save();
       }
     });
@@ -3126,8 +3132,7 @@ ui();
 requestAnimationFrame(frame);
 let riding = null,
   rails = [],
-  buddy,
-  stepClock = 0;
+  buddy;
 const cableHeight = 2.38;
 let trolley, twinTrolley;
 function createTrolley(scale) {
@@ -3299,7 +3304,14 @@ function followTwin(dt) {
     p.z = z;
   } else twinPath = null;
   const moved = Math.hypot(p.x - beforeX, p.z - beforeZ);
+  const beat = Math.floor(twinStride / pi);
   twinStride += moved * 1.95;
+  if (beat !== Math.floor(twinStride / pi) && gap < 7)
+    sound(
+      beat % 2 ? "left" : "right",
+      stereoPan(P, p, angle),
+      0.055 * (1 - gap / 7),
+    );
   twinGait = T.MathUtils.damp(
     twinGait,
     Math.min(1, moved / (dt * 4 || 1)),
@@ -3326,7 +3338,8 @@ function boardRail(rail) {
   hero.rotation.z = hero.children[0].rotation.y = 0;
   shield.visible = halo.visible = false;
   twinPath = null;
-  sound("swish");
+  sound("swish", 0, 0.66);
+  sound("slide", 0, 0.74);
 }
 function railHeight(rail, t) {
   return (
@@ -3358,6 +3371,7 @@ function travel(dt) {
       riding = null;
       trolley.visible = twinTrolley.visible = false;
       landing = 1;
+      sound("land", 0, 0.55);
       s.pos = P.toArray();
       save();
     }
@@ -3499,8 +3513,8 @@ function spinFrame(dt) {
       if (Math.abs(o.safe * 2 - d.x) > 0.95 && d.y < 1.07) {
         d.miss++;
         vibrate();
-        sound("swish");
-      } else sound("magic");
+        sound("swish", d.x * 0.27);
+      } else sound("magic", o.safe * 0.58);
     }
   }
   label(

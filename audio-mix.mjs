@@ -58,3 +58,57 @@ export function blendSeam(buffer, seconds = 0.45) {
   }
   return size / buffer.sampleRate;
 }
+
+// Repères en secondes dans les bruitages livrés avec le jeu.
+// Les deux impulsions du tissu sont séparées pour suivre la foulée.
+export const cues = {
+  left: ["foley", 0.137, 0.31, 1],
+  right: ["foley", 0.492, 0.39, 1],
+  leap: ["foley", 0.137, 0.31, 1.15],
+  land: ["foley", 0.492, 0.57, 0.84],
+  slide: ["foley", 6.46, 1.18, 0.8],
+  swish: ["swish", 0.024, 0.32, 1],
+  pop: ["pop", 0, 0.36, 1],
+  magic: ["magic", 0, 1.25, 1],
+};
+export function stereoPan(from, to, yaw) {
+  const dx = to.x - from.x,
+    dz = to.z - from.z;
+  return (
+    (0.8 * (dx * Math.cos(yaw) - dz * Math.sin(yaw))) /
+    Math.max(1.6, Math.hypot(dx, dz))
+  );
+}
+export function playCue(
+  context,
+  buffers,
+  output,
+  reverb,
+  name,
+  pan,
+  level,
+  variation = 1,
+) {
+  const [track, start, length, speed] = cues[name];
+  const buffer = buffers[track];
+  if (!buffer || level <= 0 || start >= buffer.duration) return;
+  const source = context.createBufferSource(),
+    gain = context.createGain(),
+    stereo = context.createStereoPanner();
+  const now = context.currentTime,
+    rate = speed * variation;
+  const span = Math.min(length, buffer.duration - start);
+  const end = now + span / rate;
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  stereo.pan.value = Math.max(-1, Math.min(1, pan));
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(level, now + 0.002);
+  gain.gain.setValueAtTime(level, end - 0.026);
+  gain.gain.linearRampToValueAtTime(0, end);
+  source.connect(stereo).connect(gain).connect(output);
+  if (reverb) gain.connect(reverb);
+  source.start(now, start);
+  source.stop(end);
+  return source;
+}

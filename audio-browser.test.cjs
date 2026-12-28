@@ -16,6 +16,28 @@ const assert = require("node:assert/strict");
         contents:
           fs.readFileSync("game.js", "utf8") +
           `
+import {cues} from "./audio-mix.mjs";
+window.renderCues=async()=>{
+ const stats={};
+ for(const [name,[track,start,length,rate]] of Object.entries(cues)){
+   const ctx=new OfflineAudioContext(2,96000,48000);
+   if(playCue(ctx,buf,ctx.destination,null,name,0,0))throw Error("Effet muet encore actif");
+   playCue(ctx,buf,ctx.destination,null,name,-.75,1);
+   const audio=await ctx.startRendering();
+   const left=audio.getChannelData(0),right=audio.getChannelData(1);
+   const end=Math.ceil(length/rate*48000);
+   let onset=-1,peak=0,pan=0,tail=0;
+   for(let i=0;i<left.length;i++){
+     const l=Math.abs(left[i]),r=Math.abs(right[i]);
+     pan+=l-r;
+     if(onset<0 && l>.001)onset=i/48;
+     peak=Math.max(peak,l,r);
+     if(i>=end+1)tail=Math.max(tail,l,r);
+   }
+   stats[name]={onset,peak,pan,tail};
+ }
+ return stats;
+}
 window.audioCheck=()=>{
  audioStart()
  window.ready=()=>Object.keys(buf).length===9
@@ -41,6 +63,14 @@ window.audioCheck=()=>{
     await p.goto("https://appassets.androidplatform.net/index.html");
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
+    const effects = await p.evaluate(() => window.renderCues());
+    for (const [name, { onset, peak, pan, tail }] of Object.entries(effects)) {
+      assert.ok(onset >= 0 && onset < 120, name + " retard " + onset);
+      assert.ok(peak > 0.005 && peak < 1, name + " crête " + peak);
+      assert.ok(pan > 0 && tail === 0, name + " panoramique ou fin");
+    }
+    assert.ok(effects.left.onset < 25 && effects.right.onset < 25);
+    console.log("Début des pas en ms", effects.left.onset, effects.right.onset);
     await p.evaluate(() => setScene(1, false, false, false));
     await p.waitForFunction(() => inspectAudio().wash.level > 0.15);
     const initial = await p.evaluate(() => inspectAudio());

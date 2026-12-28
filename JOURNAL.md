@@ -121,3 +121,9 @@ Prochaine priorité proposée pour la branche Android 1.1 : vérifier les trajec
 Reproduction d’une traversée d’étagère par Berte. Elle contourne désormais les cinq meubles, marche et cligne des yeux. Les jumelles montent ensemble sur les deux tyroliennes. La caméra reste orientable, les poignées suivent les personnages et la reprise utilise le départ jusqu’à l’arrivée enregistrée.
 
 npm test réussi avec 17 scripts. Après ajustement de la hauteur du câble et des poignées, nouveaux contrôles de caméra, animations et collecte réussis. twins.test.cjs vérifie 15 contournements, 6 traversées à deux à 20, 30 et 60 Hz simulés et un départ solo. Captures latérales et arrière sous Chromium.
+
+## 28 décembre · Bruitages des jumelles
+
+Les pas suivent la foulée et alternent entre deux extraits de la piste de tissu. Le saut, la réception et la glisse ont des découpes et vitesses dédiées. Panoramique relatif à la caméra pour Berte, les boutons et les tirs. Sources audio inchangées.
+
+Tests unitaires et rendu Web Audio hors ligne réussis pour les huit effets. Débuts des pas mesurés à 2,73 et 0,50 ms dans le signal rendu, hors latence de l’appareil. Les neuf fichiers se décodent. Transitions, reprise, animations, tyroliennes, parcours et combats vérifiés.
