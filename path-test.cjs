@@ -73,7 +73,16 @@ window.testRun=()=>{
    press(13);press(13);press(0);check($('panel').textContent.includes('La preuve'),'review notes')
    press(0);press(13);press(0)
  }
- if(j===9){press(13);press(0)}
+ if(j===8){
+   check(interviewing&&morning.phone.visible&&!morning.reporter.visible,"téléphone");
+   press(13);press(0);check(s.call==="describe"&&$("panel").textContent.includes("chatons"),"motifs");
+   press(1);check(s.call==="question","répéter");
+   press(1);check(!s.call&&mode==="play","raccrocher");
+   hud();press(2);press(0);
+   check(viewingCard&&s.call==="reveal"&&s.step===8,"Tahiti au téléphone");
+   press(0);check(interviewing&&s.call==="reaction","Micheline surprise");
+ }
+ if(j===9){check(!s.call,"fin appel");press(13);press(0)}
  if(j===11){press(0);check($('panel').textContent.includes('lunettes'),'souvenir')}
  if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
  for(let i=0;i<5&&mode==='talk';i++)press(0)

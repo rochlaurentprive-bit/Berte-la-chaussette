@@ -110,6 +110,14 @@ export function restoreProgress(raw) {
     if (data.ride.manual === true) state.ride.manual = true;
     delete state.flight;
   }
+  if (
+    step === 8 &&
+    state.pos &&
+    !state.fight &&
+    !state.ride &&
+    ["question", "describe", "reveal", "reaction"].includes(data.call)
+  )
+    state.call = data.call;
   const route = data.detour;
   if (
     state.pos &&

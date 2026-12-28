@@ -467,3 +467,7 @@ Un retour au repos ou un relâchement de bouton sur une autre manette coupait la
 ## 28 décembre · Comparer les trajets
 
 Le plan donne une estimation à vitesse de marche, dessine le chemin sélectionné et décompte les mètres à pied hors câble. La croix change la prévisualisation sans enregistrer avant validation. Affichage corrigé à 432 × 243. Quatre formats, rechargement hors ligne, détour vers Timi, parcours des douze étapes, contrôles et jumelles vérifiés.
+
+## 28 décembre · L’appel à Gérard
+
+La caméra du téléphone était cachée par un meuble. L’appel passe maintenant de Micheline au lagon puis revient au placard. Option pour préciser le motif fleurs et chatons, retour à la question et réaction de Micheline. Une interruption conserve la réplique. Tests hors ligne sur la page Android avec trois rechargements, tactile et manette, jusqu’au contrôle de Berte. Animation et parcours complet simulé réussis.

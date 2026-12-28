@@ -2216,6 +2216,14 @@ function start() {
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 8 && s.call) {
+    if (
+      dist(...missions[8]) < 2.55 &&
+      Math.abs(P.y - ground(...missions[8])) < 1.15
+    )
+      return callGerard(s.call);
+    delete s.call;
+  }
   if (s.step === 9 && s.pendingGift) return previewGift();
   if (s.step || s.pos) return play();
   opening(play);
@@ -2292,8 +2300,64 @@ function opening(done) {
   }
   question();
 }
-function frameInterview(answer) {
+function callGerard(resume) {
+  function mark(part) {
+    if (s.call === part) return;
+    if (part) s.call = part;
+    else delete s.call;
+    saveCheckpoint();
+  }
+  function reveal() {
+    mark("reveal");
+    say("Gérard", missions[8][4], reaction, "Retour au placard");
+    showCard("appel");
+  }
+  function reaction() {
+    mark("reaction");
+    say("Micheline", "QUOI ?! BERTE EST À TAHITI ?!", next, "Jouer avec Berte");
+    frameInterview(true, true);
+  }
+  function describe() {
+    mark("describe");
+    panel(
+      "Marie-Jeanne-Marguerite",
+      "<p>La rose, avec des fleurs et des chatons. Timéo a retourné tous les tiroirs !</p>",
+      [
+        ["Écouter Gérard", reveal],
+        ["Répéter la question", question],
+      ],
+      question,
+      "talk",
+    );
+    frameInterview(false, true);
+  }
+  function question() {
+    mark("question");
+    panel(
+      "Marie-Jeanne-Marguerite",
+      "<p>Chéri, tu n’aurais pas vu la deuxième chaussette rose de Timéo ?</p>",
+      [
+        ["Écouter Gérard", reveal],
+        ["Préciser le motif", describe],
+      ],
+      () => {
+        mark(null);
+        play();
+      },
+      "talk",
+    );
+    frameInterview(false, true);
+  }
+  if (resume === "reveal") return reveal();
+  if (resume === "reaction") return reaction();
+  if (resume === "describe") return describe();
+  if (!resume) sound("ring", -0.28, 0.42);
+  question();
+}
+function frameInterview(answer, call = false) {
   morning ??= buildMorning();
+  morning.reporter.visible = !call;
+  morning.phone.visible = call;
   morning.width = 0;
   morning.answer = answer;
   morning.t = 0;
@@ -2400,10 +2464,28 @@ function buildMorning() {
     shade.scale.set(actor === reporter ? 2.48 : 1.76, 1, 1.52);
     room.add(shade);
   }
-  return { room, eye, reporter, guest };
+  const phone = actors[8].clone();
+  phone.visible = false;
+  phone.position.copy(reporter.position);
+  room.add(phone);
+  const waves = [];
+  for (const side of [-1, 1])
+    for (let i = 0; i < 2; i++) {
+      const wave = mesh(
+        phone,
+        new T.TorusGeometry(0.42 + i * 0.18, 0.037, 6, 18, 1.45),
+        i ? cream : gold,
+        side * 0.42,
+        1.35,
+        0,
+      );
+      wave.rotation.z = (side < 0 ? pi : 0) - 0.725;
+      waves.push(wave);
+    }
+  return { room, eye, reporter, guest, phone, waves };
 }
 function drawInterview(dt) {
-  const { eye, room, reporter, guest, answer } = morning;
+  const { eye, room, reporter, guest, answer, phone, waves } = morning;
   const t = (morning.t += dt);
   frameSet(morning, 2.82, 5.9, 1.16);
   const ease = T.MathUtils.smootherstep(t, 0, 2.5);
@@ -2421,6 +2503,17 @@ function drawInterview(dt) {
     ? 1.24 + 0.28 * Math.sin(6 * t)
     : 0.13;
   guest.userData.arms[0].rotation.z = -0.16;
+  guest.position.y = 0.025;
+  if (phone.visible) {
+    phone.rotation.set(0, 0.28, answer ? 0 : 0.042 * Math.sin(20 * t));
+    waves.forEach((wave, i) => {
+      wave.visible = !answer && (i % 2 === 0 || Math.sin(10 * t) > 0);
+    });
+    if (answer) {
+      guest.position.y += 0.32 * Math.sin(pi * Math.min(1, t / 0.53));
+      guest.userData.arms[0].rotation.z = -1.24;
+    }
+  }
   r.render(room, eye);
 }
 function next() {
@@ -2428,6 +2521,7 @@ function next() {
   burst(P);
   delete s.spin;
   delete s.program;
+  delete s.call;
   s.step++;
   rememberPosition();
   if (s.step === 12) {
@@ -3056,20 +3150,7 @@ function interact() {
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
   if (s.step === 9) return postcard();
-  if (s.step === 8)
-    return say(
-      "Marie-Jeanne-Marguerite",
-      "Chéri, tu n’aurais pas vu la deuxième chaussette rose de Timéo ?",
-      () =>
-        say(who, line, () =>
-          say(
-            "Micheline",
-            "QUOI ?! BERTE EST À TAHITI ?!",
-            next,
-            "Jouer avec Berte",
-          ),
-        ),
-    );
+  if (s.step === 8) return callGerard();
   if (s.step === 10) return say(who, line, next, "Retour à la maison");
   if (s.step === 11)
     return say(who, line, () =>

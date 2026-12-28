@@ -43,6 +43,7 @@ run("android/layout.test.cjs", html);
 run("android/menus.test.cjs", html);
 run("android/test.cjs", html);
 run("android/recovery.test.cjs", html);
+run("android/call.test.cjs", html);
 run("android/boarding.test.cjs", html);
 run("android/proof.test.cjs", html);
 run("android/studio.test.cjs", html);
