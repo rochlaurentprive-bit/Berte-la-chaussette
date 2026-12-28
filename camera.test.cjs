@@ -94,6 +94,14 @@ window.checkCamera=()=>{
    positionCamera(aim,0,8,.2);check(!object.visible,"occlusion")
    positionCamera(aim,pi,8,.2);check(object.visible,"restore")
  }
+ for(const side of [-1,1]){
+   const rack=furniture.find(f=>f.box.containsPoint(new V(side*7,3,24)));
+   const size=rack.box.getSize(new V());
+   check(size.distanceTo(new V(3,8,9))<.001,"Le rangement dépasse du placard");
+   check(rack.object.children.length===2,"Lots de tissu et de bois");
+   const faces=rack.object.children.reduce((sum,o)=>sum+o.geometry.index.count/3,0);
+   check(faces<6000,"Coût du rangement "+faces);
+ }
  const washer=furniture.find(f=>f.box.containsPoint(new V(-18,1,-3)));
  const edge=washer.box.max.x;
  function skim(offset){

@@ -833,3 +833,7 @@ Un redimensionnement neutralise la course, la frappe et le glissement en cours. 
 ## 28 décembre · Double parade du Mouton de poussière
 
 Le bouclier peut renvoyer les deux peluches au croisement des boucles. Leur retour enlève jusqu’à deux cœurs et laisse le dernier coup au joueur. Timi explique la parade. Le bandeau confirme les dégâts et le soin de l’esquive royale sans masquer les avertissements. 48 scénarios de parade aux deux phases et de 20 à 120 Hz, cinq duels et HUD validés. Une seule peluche, le contact immédiat et une sortie de zone ne donnent aucun bonus.
+
+## 28 décembre · Le placard royal
+
+Douze piles de serviettes et six tiroirs à poignées garnissent les deux étagères. Le rangement reste dans le volume de collision initial et disparaît avec le meuble devant la caméra. Les coutures plates économisent 7 620 triangles sur le premier essai. Vue de référence à 94 appels et 321 792 triangles, lagon à 48 et 152 182. Rendu, caméra et limites de géométrie validés. Les parcours des quatre gardiens optionnels et la reprise du Kraken ont réussi sur la page précédente.

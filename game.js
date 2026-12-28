@@ -1185,6 +1185,36 @@ function animateLagoon() {
   sailboat.rotation.z = 0.048 * Math.cos(time * 1.67);
 }
 
+// Ranger les serviettes dans le volume du meuble. Le lot entier s’efface
+// avec la planche si la caméra passe derrière le placard.
+function stockShelf(shelf, x) {
+  const cloth = ["#e55466", "#ffb657", "#58bfc7", "#72519c", "#f9d7ad", "#367e9c"];
+  const side = -Math.sign(x);
+  const stitch = geo.stitch ??= new T.PlaneGeometry(1, 1);
+  for (let column = 0; column < 3; column++) {
+    const z = 21.15 + column * 2.85;
+    for (let row = 0; row < 2; row++) {
+      const seed = column + 2 * row + (x > 0 ? 1 : 0);
+      const stack = group(shelf, x + side * 0.9, 2.145 + row * 3, z);
+      stack.rotation.y = side * pi / 2;
+      for (let n = 0; n < 2 + seed % 3; n++) {
+        const towel = group(stack, 0.09 * Math.sin(seed + n), 0.21 + n * 0.42, 0);
+        towel.rotation.y = 0.038 * Math.sin(n * 3 + seed);
+        box(towel, cloth[(seed + n) % cloth.length], 0, 0, 0, 2.25, 0.42, 0.96, 0.16);
+        // Les coutures sont plates et partagent les lots du meuble.
+        mesh(towel, stitch, cream, 0.73, 0, 0.486).scale.set(0.09, 0.19, 1);
+        mesh(towel, stitch, 0x63334d, 0, -0.014, 0.483).scale.set(1.85, 0.023, 1);
+      }
+    }
+    const bin = group(shelf, x + side * 0.89, 0.05, z);
+    bin.rotation.y = side * pi / 2;
+    box(bin, 0xa34c37, 0, 0.67, 0, 2.56, 1.34, 1, 0.13);
+    for (let n = 0; n < 5; n++)
+      box(bin, n === 4 ? 0xf5b767 : 0xd38150, 0, 0.17 + n * 0.28, 0, 2.58, 0.21, 1.04);
+    box(bin, cream, 0, 0.79, 0.53, 0.91, 0.34, 0.056, 0.028);
+    box(bin, ink, 0, 0.79, 0.56, 0.65, 0.145, 0.042, 0.02);
+  }
+}
 function scenery() {
   world = group(scene);
   ocean = group(scene);
@@ -1238,6 +1268,7 @@ function scenery() {
     const shelf = group(world);
     box(shelf, wood, x, 4, 24, 0.7, 8, 9);
     for (let y of [2, 5, 7.8]) box(shelf, wood, x, y, 24, 3, 0.29, 9);
+    stockShelf(shelf, x);
     registerFurniture(shelf);
   }
   for (let z of [11, -10]) {
@@ -2026,6 +2057,9 @@ function contactShadows() {
       }
       patch(patches, 0, 0, 1.4, 1.2);
       patch(patches, ...timi.at, 2, 1.6);
+      for (const side of [-1, 1])
+        for (let n = 0; n < 3; n++)
+          patch(patches, side * 6.11, 21.15 + n * 2.85, 3.2, 4.5);
     }
     batch(patches);
     patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
