@@ -63,6 +63,14 @@ window.checkTwins=()=>{
        peak=Math.max(peak,buddy.position.y);
        check(!blocked(buddy.position.x,buddy.position.z),"Collision sur câble");
        check(before.distanceTo(buddy.position)<dt*24,"Téléportation sur câble");
+       if(steps===Math.round(hz*.5/.43)){
+         const original=[angle,pitch];
+         draw(dt);
+         const faces=[P,buddy.position].map(p=>p.clone().add(new V(0,1.25,0)).project(cam));
+         check(faces.every(f=>Math.abs(f.x)<.88&&Math.abs(f.y)<.75 && Math.abs(f.z)<1),"Hors cadre");
+         check(Math.abs(faces[0].x-faces[1].x)>.18,"Visages superposés");
+         check(original[0]===angle&&original[1]===pitch,"Orientation du joueur modifiée");
+       }
        if(steps===hz){
          act("jump");act("dash");act("pause");
          check(mode==="menu"&&s.pos.every((n,i)=>n===saved[i]),"Reprise en plein vol");
@@ -113,7 +121,11 @@ window.checkTwins=()=>{
  act("use");move(.03);hud();
  check(riding && trolley.visible && !twinTrolley.visible && !buddy.visible,"Traversée en solo");
  const yaw=angle;pad={axes:[0,0,1,0],buttons:[]};move(.03);
- check(angle!==yaw,"Caméra manette sur la tyrolienne");
+ check(angle!==yaw&&riding.manual,"Caméra manette sur la tyrolienne");
+ pad=null;
+ const chosen=angle;
+ act("pause");s=loadGame(storage,loadReport);place();start();
+ check(riding.manual&&Math.abs(angle-chosen)<1e-6,"Caméra manuelle après reprise");
  return {crossings,rides};
 
 }`,

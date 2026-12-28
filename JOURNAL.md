@@ -443,3 +443,7 @@ Le contrôle des entretiens après la collecte comparait la sauvegarde entière,
 ## 28 décembre · Raccourcis sur le plan
 
 Le plan compare la marche de part et d’autre du câble et la durée de traversée avec le chemin direct. Le joueur peut choisir le détour ou garder le trajet à pied. Le fil rose reprend l’objectif initial à l’arrivée. Trajets au témoin et au placard simulés, annulation du détour, trois formats de plan, affichage et douze étapes vérifiés.
+
+## 28 décembre · Caméra des jumelles
+
+À mi-trajet, la caméra se rapproche de profil et cadre les deux sœurs. Un glissement ou le stick droit reprend la vue affichée et ce choix survit à la veille. Projection des visages vérifiée sur les quatre trajets à 20, 30 et 60 images/s simulées. Tests de restauration et de caméra réussis.

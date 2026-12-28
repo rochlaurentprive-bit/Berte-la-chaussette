@@ -137,6 +137,10 @@ const cable = {
   flight: { vy: 2, jumps: 1 },
 };
 assert.deepEqual(read(cable).ride, cable.ride);
+for (const manual of [true, false, 1, "true", null]) {
+  const restored = read({ ...cable, ride: { ...cable.ride, manual } });
+  assert.equal(restored.ride.manual, manual === true ? true : undefined);
+}
 assert.equal(read(cable).flight, undefined);
 for (const change of [
   { step: 9 },

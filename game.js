@@ -93,6 +93,7 @@ function saveCheckpoint() {
   if (duel) return;
   if (riding && riding.id != null && riding.t > 0) {
     s.ride = { id: riding.id, t: riding.t };
+    if (riding.manual) s.ride.manual = true;
     s.view = { yaw: angle % tau, pitch };
   } else if (P && !riding && !drum) {
     delete s.ride;
@@ -2169,11 +2170,12 @@ function start() {
       );
     }
   if (s.ride) {
-    const { id, t } = s.ride;
+    const { id, t, manual } = s.ride;
     const rail = rails[id];
     delete s.ride;
     if (world.visible && rail && dist(rail.x, rail.z) < 1.9) {
       boardRail(rail, t);
+      riding.manual = manual === true;
       travel(0);
       play();
       hud();
@@ -4463,7 +4465,10 @@ $("view").onpointermove = (e) => {
     dy = e.clientY - drag.y;
   if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4)
     drag.moved = true;
-  if (dx || dy) cameraTurn = null;
+  if (dx || dy) {
+    cameraTurn = null;
+    releaseRailCamera();
+  }
   angle -= dx * (cfg.speed + 15) * 0.0001;
   pitch = clamp(pitch + dy * 0.004, 0.12, 1.15);
   drag.x += dx;
@@ -4918,7 +4923,18 @@ function centerCamera() {
   };
 }
 $("guide").onclick = $("boss").onclick = centerCamera;
+function railBlend() {
+  return Math.sin(pi * riding.t) ** 2;
+}
+function releaseRailCamera() {
+  if (!riding || riding.manual) return;
+  // Le premier geste part de la vue affichée, sans saut vers la vue du départ.
+  angle += riding.arc * railBlend();
+  pitch = T.MathUtils.lerp(pitch, 0.17, railBlend());
+  riding.manual = true;
+}
 function turnCamera(dt) {
+  if (riding && (padAxis(2) || padAxis(3))) releaseRailCamera();
   if (riding || padAxis(2) || padAxis(3)) cameraTurn = null;
   const turn = cameraTurn;
   if (!turn) return;
@@ -5409,10 +5425,14 @@ function draw(dt) {
   let aim = P.clone();
   aim.y += talk ? 1 : 1.04;
   if (riding) {
-    const fly = Math.sin(pi * riding.t);
-    distance += 2.1 * fly;
-    aim.x += (riding.u - riding.x) * 0.04 * fly;
-    aim.z += (riding.v - riding.z) * 0.04 * fly;
+    const fly = railBlend();
+    if (!riding.manual) a += riding.arc * fly;
+    distance *= 1 - 0.34 * fly;
+    if (buddy.visible) {
+      aim.x += 0.5 * (buddy.position.x - P.x) * fly;
+      aim.z += 0.5 * (buddy.position.z - P.z) * fly;
+    }
+    aim.y += 0.22 * fly;
   }
   if (talk && s.step === 0 && P.z > 17) {
     a = pi + 0.52;
@@ -5446,6 +5466,8 @@ function draw(dt) {
   if (buddy.visible) animateTwin(dt);
   if (ocean.visible) animateLagoon();
   let elevation = updateCombatView(dt, aim);
+  if (riding && !riding.manual)
+    elevation = T.MathUtils.lerp(elevation, 0.17, railBlend());
   if (talk && buddy.visible) elevation = 0.32;
   const inspecting = talk && focus === "main" && (s.step === 2 || s.step === 7);
   if (inspecting) {
@@ -5781,8 +5803,15 @@ function boardRail(rail, t = 0) {
   if (!rail || riding) return;
   shortcut = null;
   if (!t) saveCheckpoint();
+  const heading = Math.atan2(rail.u - rail.x, rail.v - rail.z);
+  const relative = Math.atan2(
+    Math.sin(angle - heading),
+    Math.cos(angle - heading),
+  );
   riding = {
     ...rail,
+    arc: (relative < 0 ? -1 : 1) * 1.25 - relative,
+    manual: false,
     id: rails.indexOf(rail),
     t,
     start: P.clone(),

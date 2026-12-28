@@ -107,6 +107,7 @@ export function restoreProgress(raw) {
     state.flight = { vy: flight.vy, jumps: flight.jumps };
   if (validRide(data.ride, state)) {
     state.ride = { id: data.ride.id, t: data.ride.t };
+    if (data.ride.manual === true) state.ride.manual = true;
     delete state.flight;
   }
   return state;
