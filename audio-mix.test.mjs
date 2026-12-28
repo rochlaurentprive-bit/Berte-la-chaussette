@@ -5,7 +5,7 @@ const mix = (opts = {}) =>
     step: 1,
     position: { x: -14, z: -3.3 },
     yaw: 0,
-    settings: { theme: 60, ambient: 65 },
+    settings: { theme: 60, ambient: 65, fx: 65 },
     ...opts,
   });
 assert.ok(mix().washPan < 0 && mix({ yaw: Math.PI }).washPan > 0);
@@ -64,7 +64,19 @@ const hint = mix({ spin: true, cue: true, roll: -Math.PI / 2 });
 assert.equal(drumRoom.washPan, 0.15);
 assert.equal(hint.washPan, -0.15);
 assert.ok(hint.targets.wash < drumRoom.targets.wash);
-assert.equal(hint.targets.battle, drumRoom.targets.battle);
+assert.equal(hint.alert, true);
+assert.equal(hint.targets.battle, drumRoom.targets.battle * 0.68);
+for (const extra of [
+  { menu: true },
+  { hidden: true },
+  { talk: true },
+  { settings: { theme: 60, ambient: 65, fx: 0 } },
+]) {
+  assert.deepEqual(
+    mix({ spin: true, cue: true, ...extra }),
+    mix({ spin: true, ...extra }),
+  );
+}
 assert.equal(mix({ spin: true, cue: true, hidden: true }).targets.wash, 0);
 const live = mix({ step: 12, studio: true, talk: true, combat: true });
 assert.equal(live.targets.wash, 0);

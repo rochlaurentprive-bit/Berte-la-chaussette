@@ -499,3 +499,7 @@ La veille, la pause et la fermeture de la page enregistrent le mouvement dans le
 ## 28 décembre · Lisibilité de l’essorage
 
 Le double saut sortait du cadre. La caméra accompagne la montée en gardant la piste en vue. Une bande lumineuse indique le couloir, les blocs sortent sous le tapis et une gerbe distingue l’anneau réussi du choc. Vérification de 63 positions, de la couleur des deux effets et des 12 passages. 24 appels de rendu mesurés au départ. Parcours et trois programmes de lavage validés.
+
+## 28 décembre · Signal directionnel
+
+Le signal de piste atténue brièvement le fond musical et le tambour, uniquement si les effets sont audibles. Transitions mesurées dans Chromium, 9 fichiers locaux décodés, tests de mixage et de retour au volume normal réussis.

@@ -46,6 +46,7 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietUntil:active?1.38:0};mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
 }
@@ -95,6 +96,16 @@ window.audioCheck=()=>{
     await p.waitForFunction(
       () =>
         inspectAudio().battle.level > 0.33 && inspectAudio().wash.level > 0.68,
+    );
+    await p.evaluate(() => announceLane(true));
+    await p.waitForFunction(
+      () =>
+        inspectAudio().battle.level < 0.24 && inspectAudio().wash.level < 0.44,
+    );
+    await p.evaluate(() => announceLane(false));
+    await p.waitForFunction(
+      () =>
+        inspectAudio().battle.level > 0.33 && inspectAudio().wash.level > 0.65,
     );
     await p.evaluate(() => setScene(9, false, false, false));
     await p.waitForFunction(
