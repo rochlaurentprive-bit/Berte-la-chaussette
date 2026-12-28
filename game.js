@@ -243,6 +243,7 @@ function mix() {
     incoming: !!pendingVolley,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
+    flight: riding ? railBlend() : 0,
     cue: drum && drum.quietFor > 0,
     studio: onAir || interviewing,
     speaking: narrator.speaking,
@@ -6757,6 +6758,7 @@ function railPoint(out, rail, start, t) {
 function travel(dt) {
   if (riding) {
     const a = riding;
+    const before = a.t;
     a.t = Math.min(1, a.t + dt * railSpeed);
     railPoint(P, a, a.start, a.t);
     hero.position.copy(P);
@@ -6768,6 +6770,11 @@ function travel(dt) {
       railPoint(buddy.position, a, a.twin, twinT);
       buddy.rotation.y = hero.rotation.y;
       mountTrolley(twinTrolley, buddy, twinT);
+    }
+    // Un seul passage sonore au sommet, même après une reprise à mi-parcours.
+    if (before < 0.54 && a.t >= 0.54) {
+      const pan = stereoPan(P, { x: a.u, z: a.v }, railYaw());
+      sound("descent", pan * 0.72, 0.42);
     }
     if (a.t >= 1) {
       riding = null;

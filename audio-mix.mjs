@@ -6,6 +6,7 @@ export function levels({
   combat,
   spin,
   roll = 0,
+  flight = 0,
   cue = false,
   incoming = false,
   studio = false,
@@ -34,6 +35,9 @@ export function levels({
     : position && !beach
       ? Math.max(0, 1 - distance / 21)
       : 0;
+  // En hauteur, le son de la machine reste au sol sous le bruit des roues.
+  const altitude =
+    !action && !beach && !studio ? Math.max(0, Math.min(1, flight)) : 0;
   const washPan = spin
     ? 0.15 * Math.sin(roll)
     : (0.78 * (x * Math.cos(yaw) - z * Math.sin(yaw))) / Math.max(distance, 3);
@@ -53,7 +57,9 @@ export function levels({
     theme: 0,
     battle: 0,
     island: 0,
-    wash: (volume * proximity) / (spin ? (drumCue ? 152 : 95) : 70),
+    wash:
+      (volume * proximity * (1 - 0.58 * altitude)) /
+      (spin ? (drumCue ? 152 : 95) : 70),
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
@@ -95,6 +101,7 @@ export const cues = {
   leap: ["foley", 0.137, 0.31, 1.15],
   land: ["foley", 0.492, 0.57, 0.84],
   slide: ["foley", 6.46, 1.18, 0.8],
+  descent: ["foley", 6.46, 1.18, 1.08],
   swish: ["swish", 0.024, 0.32, 1],
   pop: ["pop", 0, 0.36, 1],
   magic: ["magic", 0, 1.25, 1],

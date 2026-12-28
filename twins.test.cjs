@@ -37,6 +37,8 @@ window.checkTwins=()=>{
    check(Math.abs(y-expected)<1e-6,"écart câble et chariot "+[i,x,z,y-expected]);
  }));
  let crossings=0,rides=0,starts=0;
+ const descents=[];
+ sound=(key,pan)=>{if(key==="descent")descents.push(pan)};
  const witnesses=[[0,0],timi.at,...neighbours.map(({mission,at})=>at??missions[mission])];
  for(const [x,z] of witnesses){
    for(let i=0;i<8;i++){
@@ -129,6 +131,7 @@ window.checkTwins=()=>{
      check(dist(buddy.position.x,buddy.position.z)<2.6,"Berte oubliée au départ");
      check(Math.hypot(s.pos[0]-rail.u,s.pos[2]-rail.v)<.01,"Arrivée non enregistrée");
      rides++;
+     check(descents.length===rides&&Math.abs(descents.at(-1))<=.58,"son de descente "+rides);
    }
  }
  // Une caméra tournée après le départ ne doit pas replacer Berte à l’opposé.
@@ -146,7 +149,10 @@ window.checkTwins=()=>{
    for(let n=0;n<24;n++)move(1/60);
    const heading=Math.atan2(rail.x-rail.u,rail.z-rail.v);
    check(Math.abs(Math.cos(railYaw()-heading)-Math.cos(.65))<1e-6 && !cameraTurn,"cadrage des jumelles");
-   travel(3);
+   travel(1.3);
+   const after=descents.length;
+   saveCheckpoint();s=loadGame(storage,loadReport);place();start();travel(3);
+   check(descents.length===after,"double son après reprise");
  }
  // Aller vers le témoin puis retour vers le placard en suivant le fil.
  const choose=label=>{const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);check(button,"Trajet absent "+label);button.click()};

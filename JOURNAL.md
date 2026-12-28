@@ -657,3 +657,7 @@ Deux roues à rayons tournent selon la longueur courbe parcourue. La rotation re
 ## 28 décembre · Frappe maintenue
 
 À 20 images/s, le septième coup partait après 3 s au lieu de 2,76 s. La recharge reporte désormais le reliquat d’une image sur le coup suivant et repart sans bonus après un arrêt. Dix-huit séries testées à six cadences, avec doigt maintenu, gâchette et clavier. Les cinq combats et revanches passent, tout comme les quatre gardiens facultatifs sur la page Android simulée.
+
+## 28 décembre · Ambiance en hauteur
+
+Le bruit de la machine s’éloigne pendant la montée. À la descente, un extrait du bruitage de glisse existant est orienté vers le point d’arrivée. Pas de doublon après reprise. Tests du mixage, des neuf fichiers locaux, des douze trajets et de la campagne jusqu’au retour de Tahiti à quatre cadences réussis.

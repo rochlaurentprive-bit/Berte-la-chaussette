@@ -125,3 +125,12 @@ assert.equal(
   mix({ talk: true, speaking: true }).targets.theme,
 );
 assert.ok(preview.targets.wash < mix({ menu: true }).targets.wash);
+
+const low = mix().targets;
+for (const flight of [0, 0.5, 1]) {
+  const high = mix({ flight }).targets;
+  assert.ok(Math.abs(high.wash - low.wash * (1 - 0.58 * flight)) < 1e-8);
+  assert.equal(high.theme, low.theme);
+}
+assert.deepEqual(mix({ flight: 1, spin: true }), mix({ spin: true }));
+assert.deepEqual(mix({ flight: 1, step: 9 }), mix({ step: 9 }));
