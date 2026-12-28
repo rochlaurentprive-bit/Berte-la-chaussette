@@ -27,18 +27,30 @@ function trigger(button, pressure) {
 }
 window.berteKey = (i, pressed, id = 0) => {
   if (sleeping || document.hidden) return;
+  if (!Number.isInteger(i) || i < 0 || i >= 18) return;
+  if (!pressed && nativePad?.id !== id) return;
   updateButton(controller(id).buttons[i], "digital", pressed);
   gamepad();
 };
 window.berteAxes = (values, id = 0) => {
   if (sleeping || document.hidden) return;
+  // Un axe au repos ou une fin de geste sur une autre manette ne prend pas la main.
+  if (
+    nativePad &&
+    nativePad.id !== id &&
+    !values.some((v, i) =>
+      i < 4 ? Math.abs(v) > 0.2 : i < 6 ? Math.abs(v) > 0.5 : v > 0.35,
+    )
+  )
+    return;
   const device = controller(id);
   device.axes = values.slice(0, 4);
   const [x, y, l, r, gas, brake] = values.slice(4);
-  const directions = [y < -0.5, y > 0.5, x < -0.5, x > 0.5];
-  directions.forEach((pressed, i) =>
-    updateButton(device.buttons[i + 12], "analog", pressed),
-  );
+  // Comme pour les gâchettes, conserver la direction pendant les petites oscillations.
+  [-y, y, -x, x].forEach((value, i) => {
+    const button = device.buttons[i + 12];
+    updateButton(button, "analog", value > (button.analog ? 0.3 : 0.5));
+  });
   // Deux seuils évitent les doubles pressions lorsque la gâchette tremble.
   trigger(device.buttons[6], Math.max(l, brake));
   trigger(device.buttons[7], Math.max(r, gas));

@@ -459,3 +459,7 @@ Les 35 scripts de vérification ont réussi sur plusieurs états successifs du p
 ## 28 décembre · Détour avant embarquement
 
 La sélection et l’annulation sur le plan sont enregistrées immédiatement. La reprise vérifie l’étape, la cible et le câble avant de rétablir le fil. Un changement d’objectif ou l’embarquement clôt le détour. Tests de progression et stockage réussis, deux trajets avec rechargement avant le départ et douze traversées simulées.
+
+## 28 décembre · Deux manettes Android
+
+Un retour au repos ou un relâchement de bouton sur une autre manette coupait la commande en cours. Cas reproduit puis corrigé. Une vraie pression transfère toujours la main. La croix analogique a deux seuils pour éviter les répétitions. Tests du pont Android et des commandes simulées réussis.

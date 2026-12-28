@@ -67,6 +67,33 @@ for (const axis of [6, 7, 8, 9]) {
     assert.equal(pressed(button), expected, "trigger " + axis + " at " + level);
   }
 }
+// Une seconde manette au repos ne doit pas interrompre la première.
+key(7, true, 3);
+key(7, false, 8);
+axes([0.13, -0.12, 0, 0.07, 0, 0, 0.1, 0, 0, 0], 8);
+assert.equal(state.pad.id, 3);
+assert.equal(pressed(7), true);
+axes([0, 0, 0, 0, 0, 0, 0, 0.6, 0, 0], 8);
+assert.equal(state.pad.id, 8);
+assert.equal(pressed(7), true);
+key(7, false, 3);
+axes(neutral, 3);
+assert.equal(state.pad.id, 8);
+axes(neutral, 8);
+assert.equal(pressed(7), false);
+for (const [pressure, expected] of [
+  [0.51, true],
+  [0.46, true],
+  [0.36, true],
+  [0.29, false],
+  [0.48, false],
+  [-0.6, false],
+]) {
+  axes([0, 0, 0, 0, pressure, 0, 0, 0, 0, 0], 3);
+  assert.equal(pressed(15), expected);
+}
+assert.equal(pressed(14), true);
+axes(neutral, 3);
 key(7, true, 3);
 state.waitForRelease = true;
 reset(7);
