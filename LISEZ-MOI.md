@@ -39,10 +39,10 @@ Appuyer sur un bouton après connexion de la manette. Si le navigateur bloque le
 - Ouvre le carnet puis « Voir le plan ». Le triangle indique la direction de la caméra. Le fil rose contourne les obstacles jusqu’à l’étoile. « Me guider » reprend la partie face au prochain détour.
 - Pour revoir le flash de 6 h 30, ouvre le premier indice. « Et hier soir ? » donne la parole à Micheline sur la lessive de la veille.
 - Chez Bernadette, chaque programme validé reste coché même si tu te trompes ou si tu fermes le jeu.
-- Après les retrouvailles, « En direct sur Téléplacard » propose trois questions du Bac à linge. Le score est propre à chaque émission.
+- Après les retrouvailles, « En direct sur Téléplacard » propose trois questions du Bac à linge. À la fin du direct, choisis « Les témoins » pour répondre à Albert, Timi et Jean-Patrique-Michel. Le score est propre à chaque émission.
 - Pour régler le volume à la manette, maintiens la croix ou le stick vers la gauche ou la droite. Les curseurs avancent de 5 en 5.
 
-- Utiliser « Mes indices » dans le carnet pour relire les témoignages déjà obtenus. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
+- Dans « Mes indices », glisse sur le texte vers la gauche pour avancer et vers la droite pour revenir. Les boutons L1 et R1 permettent aussi de feuilleter le carnet. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.
 - Dans « Mes indices », la page 6 « La preuve » permet de revoir la sortie de Berte et son chaton brodé.
 - Les flèches au sol annoncent les tirs des gardiens. Décale-toi dès leur apparition. Face au Kraken, sauter lorsque la vague approche ou activer le bouclier.
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.

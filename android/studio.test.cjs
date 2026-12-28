@@ -80,6 +80,35 @@ const { chromium } = require("playwright"),
       await tap("Suite");
     }
     assert.match(await page.innerText("h2"), /3 \/ 3 · Fin/);
+    await tap("Les témoins");
+    for (const [name, answer] of [
+      ["Albert", "Dans un caddie"],
+      ["Timi", "Tu as rétréci"],
+      ["Jean-Patrique-Michel", "Un fil élastique"],
+    ]) {
+      assert.ok((await page.innerText("h2")).includes(name));
+      await layout();
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({
+          path: "/tmp/Plateau-" + name + ".jpg",
+          quality: 94,
+        });
+      await tap(answer);
+      assert.match(await page.innerText("h2"), /Exact/);
+      await tap("Suite");
+    }
+    assert.match(await page.innerText("h2"), /3 \/ 3 · Les témoins/);
+    await tap("Retour");
+    assert.deepEqual(await saved(), before);
+    await tap("En direct sur Téléplacard");
+    for (const answer of [
+      "La lavande",
+      "Le chaton brodé",
+      "Dans la valise de Gérard",
+    ]) {
+      await tap(answer);
+      await tap("Suite");
+    }
     await tap("Rejouer");
     await page.setViewportSize({ width: 533, height: 300 });
     const key = (i) =>

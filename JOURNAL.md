@@ -569,3 +569,7 @@ L1 et R1 orientent la caméra par pas de 45° en gardant son inclinaison, change
 ## 28 décembre · Feuilles quadrillées
 
 Le carnet reprend la marge rose et les carreaux du manuscrit. Le glissement horizontal tourne une page, les gestes courts, verticaux et annulés ne changent rien. Essais de la page Android hors ligne dans Chromium, 12 indices sur cinq formats de 360 × 203 à 960 × 540 sans défilement, commandes de 48 pixels au minimum et sauvegarde inchangée.
+
+## 28 décembre · Les témoins prennent le micro
+
+Le direct propose une manche bonus. Albert, Timi puis Jean-Patrique-Michel posent chacun une question sur le plateau en 3D. La couronne de Berte apparaît si elle a obtenu 12 anneaux. Contrôle visuel des invités et test hors ligne du direct à la manette et au tactile, scores 0 et 3, bonus 3/3 et sauvegarde inchangée.

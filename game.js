@@ -3484,8 +3484,9 @@ function drawStudio(dt) {
   const { room, eye, twins, reporter, speaker } = studio;
   const t = (studio.t += dt);
   frameSet(studio, 2.98, 7.3, 1.43);
-  reporter.rotation.y = 0.12 * Math.sin(t * 1.7);
-  reporter.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
+  const host = studio.guest || reporter;
+  host.rotation.y = 0.12 * Math.sin(t * 1.7);
+  host.rotation.z = speaker === 0 ? 0.028 * Math.sin(t * 6) : 0;
   twins.forEach((a, i) => {
     const live = speaker === i + 1;
     a.userData.eyes.scale.y =
@@ -3520,6 +3521,93 @@ const reportQuestions = [
     "José a bien proposé ses mouches. Aucune n’avait de passeport !",
   ],
 ];
+// Les témoins reprennent le micro après le premier direct. Le score reste
+// propre à l’émission et ne remplace jamais les progrès de la campagne.
+function guestRound(back, round = 0, score = 0) {
+  const quizzes = [
+    [
+      "Albert",
+      actors[0],
+      0.86,
+      "Où ai-je rencontré Berte pour la première fois ?",
+      ["Dans le placard", "Dans un caddie"],
+      1,
+      "Timéo nous a choisis ensemble. J’avais déjà les deux jambes par-dessus bord !",
+      "On a emménagé au placard après le passage en caisse. Notre premier voyage, c’était en caddie !",
+    ],
+    [
+      "Timi",
+      timi.actor,
+      1.24,
+      "Il y a trois ans, qu’est-ce que la lessive m’a fait ?",
+      ["Tu as rétréci", "Tu as déteint"],
+      0,
+      "J’ai perdu deux tailles. Heureusement, mon étiquette fait toujours office de couverture !",
+      "Je suis resté rouge. Mais je suis devenu si petit qu’on m’a pris pour une lavette !",
+    ],
+    [
+      "Jean-Patrique-Michel",
+      actors[1],
+      0.83,
+      "Quel indice rose bonbon ai-je trouvé ?",
+      ["Un lacet", "Un fil élastique"],
+      1,
+      "Le fil de Berte ! Je suis le seul et l’unique… Oui, Micheline, je surveille la taille de ma tête.",
+      "Un lacet ? Tu me prends pour une chaussure ? C’était un bout de l’élastique de Berte !",
+    ],
+  ];
+  if (round === quizzes.length)
+    return livePanel(
+      2,
+      score + " / 3 · Les témoins",
+      score === 3
+        ? "Trois bonnes réponses ! Albert, range le micro. Non, pas dans la poche qui part au lavage !"
+        : "Fin du direct. Micheline, on leur prête notre carnet pour la prochaine émission ?",
+      [
+        ["Retour", back],
+        ["Rejouer", () => guestRound(back)],
+      ],
+      back,
+    );
+  const [name, model, scale, prompt, choices, solution, yes, no] =
+    quizzes[round];
+  const host = () => {
+    studio.guests ??= [];
+    if (!studio.guests[round]) {
+      const guest = model.clone();
+      guest.scale.setScalar(scale);
+      guest.position.copy(studio.reporter.position);
+      guest.rotation.set(0, 0, 0);
+      studio.room.add(guest);
+      studio.guests[round] = guest;
+    }
+    studio.reporter.visible = false;
+    studio.guest = studio.guests[round];
+    studio.guest.visible = true;
+  };
+  livePanel(
+    0,
+    name + " · " + (round + 1) + " / 3",
+    prompt,
+    choices.map((text, i) => [
+      text,
+      () => {
+        const right = i === solution;
+        sound(right ? "magic" : "bump", 0, right ? 0.48 : 0.28);
+        livePanel(
+          0,
+          name + (right ? " · Exact !" : " · Rectificatif"),
+          right ? yes : no,
+          [["Suite", () => guestRound(back, round + 1, score + Number(right))]],
+          back,
+        );
+        host();
+      },
+    ]),
+    back,
+  );
+  host();
+}
 function teleplacard(back, round = 0, score = 0) {
   const question = reportQuestions[round];
   if (!question) {
@@ -3536,6 +3624,7 @@ function teleplacard(back, round = 0, score = 0) {
       [
         ["Retour", back],
         ["Rejouer", () => teleplacard(back)],
+        ["Les témoins", () => guestRound(back)],
       ],
       back,
     );
@@ -3578,6 +3667,10 @@ function livePanel(speaker, title, line, buttons, back) {
   panel(title, "<p>" + line + "</p>", buttons, back, "talk");
   $("panel").className = "studio";
   studio ??= buildStudio();
+  if (studio.guest) studio.guest.visible = false;
+  studio.guest = null;
+  studio.reporter.visible = true;
+  dressBerte(studio.twins[1]);
   studio.width = 0;
   studio.speaker = speaker;
   onAir = true;
