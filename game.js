@@ -5787,7 +5787,11 @@ function move(dt) {
       a.life -= dt;
       a.visible = a.life > 0;
     }
+  // Conserver seulement la fraction d’image où la recharge vient de finir.
+  // Une frappe isolée après un arrêt garde ses 460 ms de recharge.
+  const hitOffset = attack > 0 ? Math.max(0, dt - attack) : 0;
   attack -= dt;
+  if (attack < 1e-9) attack = 0;
   spell -= dt;
   dash -= dt;
   inv -= dt;
@@ -5801,8 +5805,10 @@ function move(dt) {
     (held.finger != null ||
       (held.trigger && pad?.buttons[7]?.pressed) ||
       keys[cfg.keys.hit || defaults.hit])
-  )
+  ) {
     act("hit");
+    if (attack > 0) attack -= hitOffset;
+  }
   if (duel || mode !== "play") return;
   if (world.visible)
     stars.forEach((a, i) => {

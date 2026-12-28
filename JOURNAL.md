@@ -653,3 +653,7 @@ R3, C ou un toucher sur le pourcentage ramènent progressivement la vue vers l�
 ## 28 décembre · Poulies des jumelles
 
 Deux roues à rayons tournent selon la longueur courbe parcourue. La rotation reste identique au rechargement. Une pile de serviettes de Tahiti décalait le câble dans la maison de 48 cm à une extrémité. Les deux décors sont maintenant isolés à la construction. Vérification des 26 points de câble, de 12 traversées et du rendu mobile. Capture en vol à 940 × 505 avec 70 appels de rendu.
+
+## 28 décembre · Frappe maintenue
+
+À 20 images/s, le septième coup partait après 3 s au lieu de 2,76 s. La recharge reporte désormais le reliquat d’une image sur le coup suivant et repart sans bonus après un arrêt. Dix-huit séries testées à six cadences, avec doigt maintenu, gâchette et clavier. Les cinq combats et revanches passent, tout comme les quatre gardiens facultatifs sur la page Android simulée.

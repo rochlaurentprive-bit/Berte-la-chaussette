@@ -248,6 +248,26 @@ window.checkCombat=(gallery)=>{
      check(volleys===6,"six salves "+[f.id,hz,volleys]);
    }
  }
+ // Le septième coup doit tomber à 2,76 s, à une image près.
+ for(const hz of [20,24,30,60,90,120])for(const input of ["touch","trigger","key"]){
+   const f=foes[4];
+   s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+3]};
+   place();play();combat(0);
+   f.timer=10;attack=0;
+   if(input==="touch")held.finger=8;
+   if(input==="trigger"){held.trigger=true;pad={axes:[0,0,0,0],buttons:[]};pad.buttons[7]={pressed:true}}
+   if(input==="key")keys[defaults.hit]=true;
+   act("hit");
+   let frames=0;
+   while(f.hp>2 && frames<4*hz){move(1/hz);frames++}
+   check(frames===Math.ceil(2.76*hz),"frappes décalées "+[hz,input,frames]);
+   held={};keys={};pad=null;
+   for(let n=0;n<hz;n++)move(1/hz);
+   check(f.hp===2,"frappe après relâchement");
+   held.finger=8;move(1/hz);
+   check(f.hp===1&&Math.abs(attack-.46)<1e-6,"coup stocké au repos");
+   held={};
+ }
  if(!gallery)return {counts};
  const studio=new T.Scene();
  studio.background=new T.Color(0x96c1ce);
