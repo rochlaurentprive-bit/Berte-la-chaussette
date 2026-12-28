@@ -107,6 +107,7 @@ const { chromium } = require("playwright"),
       );
       assert.equal(await page.evaluate(() => localStorage.berteSave), snapshot);
       for (const [width, height] of [
+        [432, 243],
         [533, 300],
         [800, 380],
         [1024, 768],
@@ -114,12 +115,15 @@ const { chromium } = require("playwright"),
         await page.setViewportSize({ width, height });
         const bounds = await page.locator("#trip").boundingBox();
         assert.ok(
-          bounds.width >= 200 && Math.abs(bounds.width - bounds.height) < 1,
+          bounds.width >= Math.min(200, height * 0.7) &&
+            Math.abs(bounds.width - bounds.height) < 1,
         );
         for (const b of await page.locator("#panel button").all()) {
           const r = await b.boundingBox();
           assert.ok(
             r.height >= 48 &&
+              r.y >= 0 &&
+              r.x + r.width <= width &&
               r.y + r.height <= height &&
               r.x >= bounds.x + bounds.width,
             "Commandes du plan " + width,
@@ -143,8 +147,59 @@ const { chromium } = require("playwright"),
           await page.innerText("#panel"),
           step === 1 ? /Chambre de Timéo/ : /valise/,
         );
-        if (step === 1) await tap("Me guider");
-        else {
+        if (step === 1) {
+          const duration = await page
+            .locator(".tripChoices button")
+            .evaluateAll((buttons) =>
+              buttons.map((b) =>
+                parseFloat(b.dataset.duration.slice(2).replace(",", ".")),
+              ),
+            );
+          assert.ok(duration[0] > duration[1] && duration[1] > 0);
+          await page.setViewportSize({ width: 800, height: 380 });
+          const preview = () =>
+            page.locator("#panel").getAttribute("data-preview");
+          const plan = () =>
+            page.locator("#trip").evaluate((el) => el.toDataURL());
+          const distance = async () =>
+            Number(
+              (await page.innerText(".tripInfo p")).match(/(\d+) m à pied/)[1],
+            );
+          const direct = await distance();
+          const walk = await plan();
+          await page.locator("#panel>button").focus();
+          await key(15);
+          assert.equal(await focus(), "Tyrolienne");
+          assert.equal(await preview(), "cable");
+          assert.ok((await distance()) < direct);
+          assert.ok(walk !== (await plan()));
+          if (process.argv.includes("--galerie"))
+            await page.screenshot({
+              path: "/tmp/Berte-Plan-Cable1918.jpg",
+              quality: 95,
+            });
+          await key(14);
+          assert.equal(await focus(), "À pied");
+          assert.equal(await plan(), walk);
+          await key(15);
+          await key(0);
+          const detour = () =>
+            page.evaluate(() => JSON.parse(localStorage.berteSave).detour);
+          assert.equal((await detour()).id, 0);
+          await page.evaluate(() => berteSleep());
+          await page.reload();
+          await page.tap("#start");
+          await page
+            .locator("#quest")
+            .filter({ hasText: "Rejoins la tyrolienne" })
+            .waitFor();
+          await page.tap("#book");
+          await tap("Voir le plan");
+          assert.equal(await preview(), "cable");
+          assert.ok((await distance()) < direct);
+          await tap("À pied");
+          assert.equal(await detour(), undefined);
+        } else {
           await key(13);
           await key(13);
           await key(0);

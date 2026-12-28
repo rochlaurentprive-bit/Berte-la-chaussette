@@ -108,7 +108,7 @@ window.checkTwins=()=>{
    const resume=()=>{s=loadGame(storage,loadReport);place();start();hud()};
    resume();
    check(shortcut?.rail===rails[index]&&guideTarget()===shortcut.via,"Détour perdu à la reprise");
-   tripMap();choose("Me guider");
+   tripMap();choose("À pied");
    resume();
    check(!s.detour&&!shortcut,"Détour annulé réapparu");
    check(guideTarget()===missions[step],"Annulation du détour");

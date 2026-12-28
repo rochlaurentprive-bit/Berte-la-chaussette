@@ -463,3 +463,7 @@ La sélection et l’annulation sur le plan sont enregistrées immédiatement. L
 ## 28 décembre · Deux manettes Android
 
 Un retour au repos ou un relâchement de bouton sur une autre manette coupait la commande en cours. Cas reproduit puis corrigé. Une vraie pression transfère toujours la main. La croix analogique a deux seuils pour éviter les répétitions. Tests du pont Android et des commandes simulées réussis.
+
+## 28 décembre · Comparer les trajets
+
+Le plan donne une estimation à vitesse de marche, dessine le chemin sélectionné et décompte les mètres à pied hors câble. La croix change la prévisualisation sans enregistrer avant validation. Affichage corrigé à 432 × 243. Quatre formats, rechargement hors ligne, détour vers Timi, parcours des douze étapes, contrôles et jumelles vérifiés.

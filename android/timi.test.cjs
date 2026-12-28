@@ -64,7 +64,9 @@ const { chromium } = require("playwright"),
     await page.tap("#book");
     await tap("Voir le plan");
     assert.match(await page.innerText("#panel"), /excuses/);
-    await tap("Me guider");
+    await tap(
+      (await page.locator(".tripChoices").count()) ? "À pied" : "Me guider",
+    );
     await page.waitForFunction(() => {
       const arrow = document.querySelector("#guide span");
       return (

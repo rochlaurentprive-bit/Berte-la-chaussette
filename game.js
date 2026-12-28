@@ -3581,9 +3581,11 @@ function guideTarget() {
   }
   return shortcut?.via ?? target;
 }
+const walkSpeed = 5.7,
+  railSpeed = 0.43;
 function cableOption(target, length) {
   // Même unité que le trajet direct : la traversée prend 1 / 0,43 s à 5,7 m/s.
-  const cost = 5.7 / 0.43;
+  const cost = walkSpeed / railSpeed;
   if (!target || !world.visible || stageBoss || length <= cost + 3) return null;
   const obstacles = routeObstacles(),
     end = { x: target[0], z: target[1] };
@@ -3603,7 +3605,7 @@ function cableOption(target, length) {
     const total = pathLength(before) + cost + pathLength(after, arrival);
     if (total >= best) continue;
     best = total;
-    option = railGuide(rail, target);
+    option = { ...railGuide(rail, target), before, after, total };
   }
   return option;
 }
@@ -3640,7 +3642,9 @@ function tripMap() {
       "</small></div>",
     [
       ["Retour", book],
-      ...(target ? [["Me guider", () => chooseRoute(null)]] : []),
+      ...(target
+        ? [[option ? "À pied" : "Me guider", () => chooseRoute(null)]]
+        : []),
       ...(option ? [["Tyrolienne", () => chooseRoute(option)]] : []),
     ],
     book,
@@ -3651,10 +3655,45 @@ function tripMap() {
     const actions = document.createElement("div");
     actions.className = "tripChoices";
     const buttons = mapPanel.querySelectorAll("button");
+    const via = shortcut?.rail === option.rail && shortcut.target === target;
+    function preview(index) {
+      mapPanel.dataset.preview = index === 2 ? "cable" : "walk";
+      const metres =
+        index === 2 ? option.total - walkSpeed / railSpeed : length;
+      mapPanel.querySelector(".tripInfo p").textContent =
+        destination + " · " + Math.ceil(metres) + " m à pied";
+      drawPlan(home, target, path, option, index === 2);
+    }
+    for (const i of [1, 2]) {
+      const estimate =
+        ((i === 1 ? length : option.total) / walkSpeed)
+          .toFixed(1)
+          .replace(".", ",") + " s";
+      const button = buttons[i];
+      button.setAttribute("aria-label", button.textContent);
+      button.dataset.duration = "≈ " + estimate;
+      button.setAttribute(
+        "aria-description",
+        "Durée estimée en marchant " + estimate,
+      );
+      button.onfocus = () => preview(i);
+      button.onpointerenter = (e) => {
+        if (e.pointerType === "mouse") preview(i);
+      };
+    }
+    buttons[0].onfocus = () => preview(via ? 2 : 1);
     actions.append(buttons[1], buttons[2]);
     mapPanel.append(actions);
+    preview(via ? 2 : 1);
+  } else {
+    delete mapPanel.dataset.preview;
+    drawPlan(home, target, path, null, false);
   }
+}
+function drawPlan(home, target, path, option, via) {
   const ctx = $("trip").getContext("2d");
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, 640, 640);
   ctx.translate(320, 320);
   const scale = home ? 10 : 12;
   ctx.scale(scale, scale);
@@ -3748,8 +3787,28 @@ function tripMap() {
       }
   }
   if (target) {
-    line([P, ...path], "#fffaf0", 1.45);
-    line([P, ...path], "#ce1859", 0.78);
+    if (via) {
+      const { rail, before, after } = option;
+      const arrival = { x: rail.u, z: rail.v };
+      for (const leg of [
+        [P, ...before],
+        [arrival, ...after],
+      ]) {
+        line(leg, "#fffaf0", 1.45);
+        line(leg, "#01675b", 0.78);
+      }
+      line([rail, arrival], "#fffaf0", 1.35);
+      ctx.setLineDash([1.5, 0.7]);
+      line([rail, arrival], "#01675b", 0.92);
+      ctx.setLineDash([]);
+      for (const point of [rail, arrival]) {
+        disk(point.x, point.z, 1.42, "#01675b");
+        disk(point.x, point.z, 0.78, "#97ffe4");
+      }
+    } else {
+      line([P, ...path], "#fffaf0", 1.45);
+      line([P, ...path], "#ce1859", 0.78);
+    }
     const [x, z] = target;
     disk(x, z, 2.52, "#bd174b");
     ctx.fillStyle = "#fff7d8";
@@ -4252,6 +4311,17 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  // Les deux trajets sont sur la même ligne sous le bouton Retour.
+  if (
+    j >= 0 &&
+    i >= 12 &&
+    i <= 15 &&
+    $("panel").querySelector(".tripChoices")
+  ) {
+    const next = i === 14 ? 1 : i === 15 ? 2 : j === 0 ? (i === 12 ? 2 : 1) : 0;
+    list[next].focus();
     return;
   }
   // Le carnet compact se parcourt verticalement dans la colonne choisie.
@@ -4982,7 +5052,7 @@ function move(dt) {
       ? 16
       : sprinting || key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
         ? 9
-        : 5.7;
+        : walkSpeed;
   if (dash > 0.69 && !x && !z) z = -1;
   let l = Math.max(1, Math.hypot(x, z)),
     dx = (Math.cos(angle) * x + Math.sin(angle) * z) / l,
@@ -5886,7 +5956,7 @@ function railPoint(out, rail, start, t) {
 function travel(dt) {
   if (riding) {
     const a = riding;
-    a.t = Math.min(1, a.t + dt * 0.43);
+    a.t = Math.min(1, a.t + dt * railSpeed);
     railPoint(P, a, a.start, a.t);
     hero.position.copy(P);
     hero.rotation.y = Math.atan2(a.u - a.x, a.v - a.z);
