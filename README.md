@@ -1,6 +1,6 @@
 # L’Affaire Berte la chaussette
 
-[**Télécharger le jeu Android 1.0 (APK, 14 Mo)**](https://github.com/rochlaurentprive-bit/Berte-la-chaussette/releases/download/v1.0/Berte-1.0.apk)
+[**Télécharger le jeu Android 1.0 (APK, 14 Mo)**](https://raw.githubusercontent.com/rochlaurentprive-bit/Berte-la-chaussette/v1.0/downloads/Berte-1.0.apk)
 
 ![Micheline mène l’enquête](assets/menu.png)
 
