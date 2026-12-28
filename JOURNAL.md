@@ -399,3 +399,7 @@ La sauvegarde vérifie les écritures. Une panne de la copie secondaire apparaî
 ## 28 décembre · Guider Micheline jusqu’à Timi
 
 Le carnet peut suivre les excuses sur le plan et avec le fil rose. Le détour est annulable, persiste au redémarrage et se termine à la remise du message. La plage conserve sa propre destination. Tests réussis pour la restauration, les interactions proches, le retour au trajet principal et les 12 étapes. Sur la page Android, le trajet vers Timi utilise le recentrage du plan puis le stick en avant pour tenir compte de l’angle sauvegardé.
+
+## 28 décembre · Carnet compact
+
+En paysage à partir de 520 px de largeur et jusqu’à 520 px de hauteur, le carnet étendu place le résumé à gauche. Les neuf actions sont accessibles à 533 × 300, sans couper le dernier bouton. La croix reste sur la même ligne horizontalement et retrouve la bonne colonne après la dernière rangée. Test des trois étapes du carnet et des plans réussi sur la page Android.

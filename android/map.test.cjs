@@ -43,6 +43,7 @@ const { chromium } = require("playwright"),
           ...(step === 12
             ? {
                 side: true,
+                timi: true,
                 won: [0, 1, 2, 3, 4],
                 coins: Array.from({ length: 24 }, (_, i) => i),
               }
@@ -53,7 +54,7 @@ const { chromium } = require("playwright"),
       await page.reload();
       await page.tap("#start");
       await page.tap("#book");
-      for (const b of (await page.locator("#panel button").all()).slice(0, 4)) {
+      for (const b of await page.locator("#panel button").all()) {
         const rect = await b.boundingBox();
         assert.ok(
           rect.y >= 0 && rect.y + rect.height <= 300 && rect.height >= 48,
@@ -70,6 +71,16 @@ const { chromium } = require("playwright"),
       await key(12);
       assert.match(await focus(), /Mes indices/);
       if (step === 12) {
+        await key(12);
+        assert.match(await focus(), /En direct/);
+        await key(12);
+        assert.equal(await focus(), "Épilogue");
+        await key(14);
+        assert.equal(await focus(), "Changer de tenue");
+        await key(14);
+        assert.equal(await focus(), "Épilogue");
+        if (process.argv.includes("--galerie"))
+          await page.screenshot({ path: "/tmp/Carnet-1851.jpg", quality: 95 });
         const outfit = page.getByRole("button", {
           name: "Changer de tenue",
           exact: true,

@@ -3602,7 +3602,9 @@ function tripMap() {
   ctx.fill();
   ctx.stroke();
 }
+let notebookColumn = 0;
 function book() {
+  notebookColumn = 0;
   if (duel) return pause();
   const target = objective();
   const destination = target ? zoneIndex(target[0], target[1]) : -1;
@@ -3708,7 +3710,10 @@ function book() {
     ],
     play,
   );
-  $("panel").className = "casebook";
+  $("panel").className =
+    $("panel").querySelectorAll("button").length > 4
+      ? "casebook expanded"
+      : "casebook";
 }
 function pause() {
   if (duel)
@@ -4057,14 +4062,20 @@ function menuKey(i) {
   // Le carnet compact se parcourt verticalement dans la colonne choisie.
   if (
     j >= 0 &&
-    (i === 12 || i === 13) &&
+    i >= 12 &&
+    i <= 15 &&
     $("panel").classList.contains("casebook") &&
     getComputedStyle($("panel")).display === "grid"
   ) {
-    const column = j % 2;
-    const rows = Math.ceil((list.length - column) / 2);
+    const solo = list.length % 2 && j === list.length - 1;
+    if (!solo) notebookColumn = j % 2;
+    if (i === 14 || i === 15) {
+      if (!solo) list[j ^ 1].focus();
+      return;
+    }
+    const rows = Math.ceil(list.length / 2);
     const next = (Math.floor(j / 2) + rows + (i === 12 ? -1 : 1)) % rows;
-    list[column + next * 2].focus();
+    list[Math.min(next * 2 + notebookColumn, list.length - 1)].focus();
     return;
   }
   list[
