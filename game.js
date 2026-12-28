@@ -1304,16 +1304,32 @@ function littleShirt() {
   collar.scale.y = 0.8;
   timi.actor = batch(a);
 }
+const timiRoute = [...timi.at, "Transmets les excuses à Timi", "Timi"];
 function timiNote() {
+  const pending = s.apology === "message";
+  const buttons = [["Retour au carnet", book]];
+  if (pending && world.visible && !stageBoss)
+    buttons.push([
+      s.followTimi ? "Reprendre l’enquête" : "Me guider vers Timi",
+      () => {
+        if (s.followTimi) delete s.followTimi;
+        else s.followTimi = true;
+        saveCheckpoint();
+        play();
+        centerCamera();
+      },
+    ]);
   panel(
     "Le petit mot de Timi",
     "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>" +
       (s.apology === "message"
-        ? "<p>Transmets les excuses de Bernadette à Timi, près de la machine.</p>"
+        ? world.visible
+          ? "<p>Transmets les excuses de Bernadette à Timi, près de la machine.</p>"
+          : "<p>De retour à la maison, retrouve Timi près de la machine.</p>"
         : s.apology === "delivered"
           ? "<p>« P.-S. Avec Bernadette, on a fait la paix. Programme délicat, promis ! »</p>"
           : ""),
-    [["Retour au carnet", book]],
+    buttons,
     book,
   );
 }
@@ -1331,6 +1347,7 @@ function askTimi() {
               "Trois ans que j’attendais ces mots… Bon, je lui pardonne. Mais si elle veut laver Nounours, je surveille le bouton !",
               () => {
                 s.apology = "delivered";
+                delete s.followTimi;
                 saveCheckpoint();
                 play();
               },
@@ -2316,6 +2333,7 @@ function next() {
   }
   if (s.step === 4) foes[0].a.visible = true;
   if (s.step === 9 || s.step === 11) {
+    delete s.followTimi;
     delete s.flight;
     delete s.view;
     s.pos = [0, 0.05, 20];
@@ -3258,6 +3276,7 @@ function zoneIndex(x, z) {
 // Garder la cible choisie jusqu'à sa collecte, même entre deux piles équidistantes.
 let optionalTarget;
 function objective() {
+  if (s.followTimi && world.visible) return timiRoute;
   if (s.step !== 12) return missions[s.step];
   const coins = s.coins.length,
     won = s.won.length,
@@ -4913,14 +4932,21 @@ function hud() {
     const transform = "rotate(" + degrees + "deg)";
     if (arrow.style.transform !== transform) arrow.style.transform = transform;
   } else label("guide", "");
+  // Le guidage secondaire ne doit pas déplacer une interaction principale.
+  const main = missions[s.step];
+  const nearMain =
+    target === timiRoute
+      ? dist(main[0], main[1]) < 2.55 &&
+        Math.abs(P.y - ground(main[0], main[1])) < 1.15
+      : d < 2.55 && Math.abs(P.y - h) < 1.15;
   focus =
     world.visible && dist(0, 0) < 2
       ? "jose"
-      : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4 && s.step !== 12
+      : nearMain && s.step !== 4 && s.step !== 12
         ? "main"
         : null;
   if (
-    !focus &&
+    (!focus || target === timiRoute) &&
     world.visible &&
     !stageBoss &&
     dist(...timi.at) < 2.2 &&
@@ -4959,7 +4985,9 @@ function hud() {
                   ? "Carte postale"
                   : s.step === 10
                     ? "Embarquer"
-                    : who)),
+                    : target === timiRoute
+                      ? missions[s.step][3]
+                      : who)),
   );
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;

@@ -47,6 +47,13 @@ export function restoreProgress(raw) {
     ["message", "delivered"].includes(data.apology)
   )
     state.apology = data.apology;
+  if (
+    state.apology === "message" &&
+    data.followTimi === true &&
+    step !== 9 &&
+    step !== 10
+  )
+    state.followTimi = true;
   if (step === 9 && ["lunettes", "chemise"].includes(data.pendingGift))
     state.pendingGift = data.pendingGift;
   if (step >= 10 && ["lunettes", "chemise"].includes(data.gift))

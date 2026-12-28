@@ -105,3 +105,12 @@ for (const apology of ["message", "delivered"]) {
   assert.equal(read({ step: 2, timi: true, apology }).apology, undefined);
 }
 assert.equal(read({ step: 4, timi: true, apology: true }).apology, undefined);
+const message = { timi: true, apology: "message", followTimi: true };
+for (const step of [3, 4, 8, 11, 12])
+  assert.equal(read({ step, ...message }).followTimi, true);
+for (const step of [0, 9, 10])
+  assert.equal(read({ step, ...message }).followTimi, undefined);
+assert.equal(
+  read({ step: 4, ...message, apology: "delivered" }).followTimi,
+  undefined,
+);

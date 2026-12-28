@@ -395,3 +395,7 @@ Empreinte de l’APK 1.0 inchangée. Pas de construction signée. Les essais en 
 ## 28 décembre · Copie de secours et quota
 
 La sauvegarde vérifie les écritures. Une panne de la copie secondaire apparaît en pause avec possibilité de réessayer, même si la partie principale reste identique. Tests de stockage réussis pour écriture silencieuse, relecture indisponible et conflit entre fenêtres. Reprise après corruption et quota temporaire vérifiée sur la page Android à 568 × 320.
+
+## 28 décembre · Guider Micheline jusqu’à Timi
+
+Le carnet peut suivre les excuses sur le plan et avec le fil rose. Le détour est annulable, persiste au redémarrage et se termine à la remise du message. La plage conserve sa propre destination. Tests réussis pour la restauration, les interactions proches, le retour au trajet principal et les 12 étapes. Sur la page Android, le trajet vers Timi utilise le recentrage du plan puis le stick en avant pour tenir compte de l’angle sauvegardé.

@@ -55,7 +55,23 @@ const { chromium } = require("playwright"),
     await key(0);
     assert.equal((await read()).step, 4);
     await start();
-    await page.evaluate(() => berteAxes([1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 8));
+    await page.tap("#book");
+    await tap("Le petit mot de Timi");
+    await tap("Me guider vers Timi");
+    assert.equal((await read()).followTimi, true);
+    await start();
+    await page.locator("#quest").filter({ hasText: "excuses" }).waitFor();
+    await page.tap("#book");
+    await tap("Voir le plan");
+    assert.match(await page.innerText("#panel"), /excuses/);
+    await tap("Me guider");
+    await page.waitForFunction(() => {
+      const arrow = document.querySelector("#guide span");
+      return (
+        arrow && new DOMMatrix(getComputedStyle(arrow).transform).b < -0.99
+      );
+    });
+    await page.evaluate(() => berteAxes([0, -1, 0, 0, 0, 0, 0, 0, 0, 0], 8));
     await page.waitForFunction(() => {
       const prompt = document.querySelector("#prompt");
       if (prompt.hidden || !prompt.textContent.includes("Timi")) return false;
@@ -69,6 +85,7 @@ const { chromium } = require("playwright"),
     await tap("Elle est désolée.");
     await tap("Ajouter au carnet");
     assert.equal((await read()).apology, "delivered");
+    assert.equal((await read()).followTimi, undefined);
     await start();
     await page.tap("#book");
     await tap("Le petit mot de Timi");

@@ -49,6 +49,13 @@ window.checkHud=()=>{
    spell=0;hud();
    if(b.textContent!=="Bouclier"||b.dataset.state!=="ready")throw Error("Bouclier prêt");
  }
+ Object.assign(s,{step:3,timi:true,apology:"message",followTimi:true});
+ P.set(-18,.05,2.6);hud();
+ if(focus!=="main" || !$("prompt").textContent.includes("Bernadette") || marker.position.x!==timi.at[0])throw Error("Témoin déplacé par le guidage");
+ P.set(-13.6,.05,3);hud();
+ if(focus!==timi || !$("prompt").textContent.includes("Timi"))throw Error("Guidage vers Timi");
+ timiNote();$("panel").querySelectorAll("button")[1].click();hud();
+ if(s.followTimi || marker.position.x!==-18 || mode!=="play")throw Error("Retour à l’enquête");
  return {writes,draws:idleDraws,near,far}
 }`,
         resolveDir: process.cwd(),
