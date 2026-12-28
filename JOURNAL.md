@@ -613,3 +613,7 @@ Après les retrouvailles et la tenue des six boutons, José montre le souvenir c
 ## 28 décembre · Esquive et aspiration
 
 La poussée s’arrête après 210 ms, même entre deux images. Elle ne raccourcit plus l’invulnérabilité après un coup. Aspirator ne reprend son aspiration que sur le temps restant. Distance de 3,36 m sans direction, reprise de marche et aspiration vérifiées à 20, 24, 30, 60, 90 et 120 Hz. Cinq combats, cinq revanches, caméra et commandes validés.
+
+## 28 décembre · Combats sans son
+
+La barre sous l’alerte des cinq gardiens se vide en 750 ms et disparaît au départ du tir. Le bouton Esquive distingue la protection et la recharge. Tests réussis pour les cinq attaques, les revanches, deux reprises contre le Kraken, les 135 configurations tactiles et l’absence de réécriture de l’interface au repos.

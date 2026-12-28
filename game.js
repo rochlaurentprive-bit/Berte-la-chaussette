@@ -4706,7 +4706,13 @@ function touchFeedback() {
     protection ? 2 : recharge,
     protection > 0,
   );
-  actionMeter("dash", dash, 0.9);
+  const protectedTime = Math.max(0, dash - 0.58);
+  actionMeter(
+    "dash",
+    protectedTime || dash,
+    protectedTime ? 0.32 : 0.58,
+    protectedTime > 0,
+  );
   actionMeter("hit", attack, 0.46);
 }
 const meleeRange = 4.4;
@@ -5947,6 +5953,13 @@ function hud() {
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
     const warning = timer < 0.75;
+    // Le décompte suit la simulation. Une pause ou une image lente ne le décale pas.
+    if (warning) {
+      const level = String(Math.ceil(24 * clamp(timer / 0.75, 0, 1)) / 24);
+      const style = $("boss").style;
+      if (style.getPropertyValue("--warning") !== level)
+        style.setProperty("--warning", level);
+    }
     const action = dist(x, z) < meleeRange ? "À portée" : "Approche-toi";
     label(
       "boss",

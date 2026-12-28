@@ -80,6 +80,12 @@ window.checkCombat=(gallery)=>{
    P.z=f.z+dz
    cues.length=0;f.timer=.7;combat(.01);hud()
    check(warningMarks.visible&&warningMarks.count>0&&warningMarks.count<=80,"trajectoire visible")
+   const countdown=()=>Number($("boss").style.getPropertyValue("--warning"));
+   const track=$("boss").querySelector("strong");
+   check(countdown()>.9 && getComputedStyle(track,"::after").height==="4px","repère de salve absent");
+   const initial=countdown();
+   f.timer=.36;combat(.01);hud();
+   check(countdown()<initial && countdown()<=.5 && $("boss").querySelector("strong")===track,"décompte sans recréer le texte");
    const locked=pendingVolley.direction;
    P.x+=1.5;combat(.01);
    check(pendingVolley.direction===locked,"cible verrouillée")
@@ -87,6 +93,7 @@ window.checkCombat=(gallery)=>{
    P.x=f.x;
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
+   hud();check(!$("boss").querySelector("strong"),"décompte persistant");
    check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
    check(cues.length===2 && cues[1].name===["foam","button","wings","spokes","curl"][f.id],"départ unique "+f.id);
    counts.push(shots.length)

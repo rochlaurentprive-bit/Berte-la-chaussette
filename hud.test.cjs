@@ -41,7 +41,11 @@ window.checkHud=()=>{
    s.power=power;
    act("spell");act("hit");act("dash");hud();
    const {spell:b,hit,dash:d}=touchActions;
-   if(b.textContent!=="Actif 2 s"||b.dataset.state!=="active"||hit.dataset.state!=="charging"||d.dataset.state!=="charging")throw Error("Début de protection");
+   if(b.textContent!=="Actif 2 s"||b.dataset.state!=="active"||hit.dataset.state!=="charging"||d.dataset.state!=="active")throw Error("Début de protection");
+   dash=.74;hud();
+   if(d.style.getPropertyValue("--level")!=="0.5")throw Error("Milieu de protection");
+   dash=.29;hud();
+   if(d.dataset.state!=="charging"||d.style.getPropertyValue("--level")!=="0.5")throw Error("Recharge de l’esquive");
    s.power=1-power;spell-=1.5;hud();
    if(b.textContent!=="Actif 1 s"||shieldTime()!==.5)throw Error("Changement de pouvoir en cours de protection");
    spell-=.5;attack=dash=0;hud();
