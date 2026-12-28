@@ -95,7 +95,16 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     hasAxis(device, MotionEvent.AXIS_Z), hasAxis(device, MotionEvent.AXIS_RZ),
     hasAxis(device, MotionEvent.AXIS_RX), hasAxis(device, MotionEvent.AXIS_RY));
   StringBuilder b = new StringBuilder("window.berteAxes?.([");
-  for (int axis : axes) b.append(PadMapping.value(e.getAxisValue(axis))).append(",");
+  for (int i = 0; i < axes.length; i++) {
+   int axis = axes[i];
+   float raw = e.getAxisValue(axis);
+   // Le seuil du stick ne doit pas filtrer la croix ou les gâchettes.
+   if (i < 4 && device != null) {
+    InputDevice.MotionRange range = device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK);
+    if (range != null) raw = PadMapping.stick(raw, range.getFlat());
+   }
+   b.append(PadMapping.value(raw)).append(",");
+  }
   js(b.append("],").append(e.getDeviceId()).append(")").toString());
   return true;
  }
@@ -136,6 +145,11 @@ final class PadMapping {
  private static final int[] ROTATION = layout(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY);
  static int[] axes(boolean z, boolean rz, boolean rx, boolean ry) {
   return !(z && rz) && rx && ry ? ROTATION : STANDARD;
+ }
+ static float stick(float raw, float flat) {
+  // Ignorer les seuils incohérents de certains pilotes. Le jeu conserve
+  // sa zone morte minimale si le matériel ne fournit pas de calibration.
+  return flat > 0f && flat < 1f && Math.abs(raw) <= flat ? 0f : value(raw);
  }
  static float value(float raw) {
   return Float.isFinite(raw) ? Math.max(-1f, Math.min(1f, raw)) : 0f;

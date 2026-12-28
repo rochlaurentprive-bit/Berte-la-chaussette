@@ -573,3 +573,7 @@ Le carnet reprend la marge rose et les carreaux du manuscrit. Le glissement hori
 ## 28 décembre · Les témoins prennent le micro
 
 Le direct propose une manche bonus. Albert, Timi puis Jean-Patrique-Michel posent chacun une question sur le plateau en 3D. La couronne de Berte apparaît si elle a obtenu 12 anneaux. Contrôle visuel des invités et test hors ligne du direct à la manette et au tactile, scores 0 et 3, bonus 3/3 et sauvegarde inchangée.
+
+## 28 décembre · Calibration des sticks
+
+Le pont Android tient compte de la zone de repos des quatre axes déclarée par le pilote. La croix et les gâchettes restent indépendantes. Contrôle des deux sens, des seuils invalides, compilation DEX sur API 35 et tests JavaScript de déconnexion et reconnexion réussis. Pas de matériel physique.

@@ -25,6 +25,15 @@ public final class PadMappingTest {
   check(Arrays.equals(PadMapping.axes(false,false,true,false), classic));
   check(PadMapping.value(Float.NaN) == 0 && PadMapping.value(Float.POSITIVE_INFINITY) == 0);
   check(PadMapping.value(-1.6f) == -1 && PadMapping.value(.33f) == .33f);
-  System.out.println("16 boutons, croix dédiée, 2 dispositions et bornes validés");
+  for (float sign : new float[]{-1f, 1f}) {
+   check(PadMapping.stick(sign * .23f, .25f) == 0f);
+   check(PadMapping.stick(sign * .25f, .25f) == 0f);
+   check(PadMapping.stick(sign * .26f, .25f) == sign * .26f);
+   check(PadMapping.stick(sign * 1.25f, .25f) == sign);
+   for (float invalid : new float[]{0f, -1f, 1f, Float.NaN, Float.POSITIVE_INFINITY})
+    check(PadMapping.stick(sign * .31f, invalid) == sign * .31f);
+  }
+  check(PadMapping.stick(Float.NaN, .25f) == 0f);
+  System.out.println("16 boutons, croix dédiée, 2 dispositions, bornes et zones mortes validés");
  }
 }
