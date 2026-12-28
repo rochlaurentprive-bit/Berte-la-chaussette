@@ -479,3 +479,7 @@ La reine alterne trois et quatre mites. Les peluches du mouton se croisent à de
 ## 28 décembre · Visibilité des jumelles
 
 La caméra tient compte de Berte ou du gardien lorsqu’un meuble ne cache que le second personnage. Une petite pile de linge sous la ligne de vue reste visible. Cas reproduit au bord de Bernadette, puis corrigé. Tests sur 1 944 angles, douze traversées, collecte des 24 boutons et mesures de rendu réussis. Même nombre de lots au repos et en action.
+
+## 28 décembre · Plein écran Android
+
+Android 11 et suivants utilisent WindowInsetsController. Les gestes de bord révèlent temporairement les barres. Android 8 à 10 conservent les indicateurs immersifs précédents. Compilation API 35 sans avertissement et DEX minimum 26 réussis. Le test Java vérifie 16 boutons et deux dispositions de sticks. Rendu immersif à confirmer sur matériel.

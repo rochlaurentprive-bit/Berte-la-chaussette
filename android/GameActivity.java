@@ -1,6 +1,7 @@
 package fr.plouflesbains.berte;
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.*;
 import android.webkit.*;
 import android.graphics.Color;
@@ -10,13 +11,28 @@ public final class GameActivity extends Activity implements InputManager.InputDe
  private static final String URL="https://appassets.androidplatform.net/index.html";
  private WebView game;
  private InputManager inputs;
- private void full(){
-  getWindow().getDecorView().setSystemUiVisibility(5894);
+ private void full() {
+  View decor = getWindow().getDecorView();
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+   WindowInsetsController bars = decor.getWindowInsetsController();
+   // Avant le rattachement, onWindowFocusChanged prendra le relais.
+   if (bars == null) return;
+   bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+   bars.hide(WindowInsets.Type.systemBars());
+  } else {
+   legacyFull(decor);
+  }
+ }
+ @SuppressWarnings("deprecation")
+ private static void legacyFull(View decor) {
+  decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
+    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
  }
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-  full();
   inputs=(InputManager)getSystemService(INPUT_SERVICE);
   game=new WebView(this);
   game.setBackgroundColor(Color.rgb(33,23,53));
@@ -34,7 +50,9 @@ public final class GameActivity extends Activity implements InputManager.InputDe
      return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
     }
   });
-  setContentView(game);game.requestFocus();game.loadUrl(URL);
+  setContentView(game);
+  full();
+  game.requestFocus();game.loadUrl(URL);
  }
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)full();}
  private void js(String s){if(game!=null)game.evaluateJavascript(s,null);}
