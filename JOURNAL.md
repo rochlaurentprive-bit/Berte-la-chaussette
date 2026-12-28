@@ -645,3 +645,7 @@ Le déplacement commence progressivement au-delà de quatre pixels. La taille du
 ## 28 décembre · Départ des jumelles
 
 Une rotation de la caméra suivie d’une fermeture pendant l’embarquement pouvait déplacer Berte à la reprise. Sa position initiale est conservée pendant la transition uniquement, avec contrôle des coordonnées. Défaut reproduit puis corrigé sur les quatre départs. Les tests de progression et les douze traversées à deux passent.
+
+## 28 décembre · Recentrage en vol
+
+R3, C ou un toucher sur le pourcentage ramènent progressivement la vue vers l’arrivée. À deux, le cadrage de trois quarts sépare les visages. Chevauchement corrigé à 360 pixels. Tests réussis pour 150 configurations, le trajet tactile aller-retour avec veille et reprise, les quatre directions, la caméra en solo et les commandes mixtes.

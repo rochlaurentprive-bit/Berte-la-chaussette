@@ -4747,10 +4747,10 @@ const meleeRange = 4.4;
 function act(k) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
+  if (k === "center") return centerCamera();
   if (riding) return;
   if (drum && (k !== "jump" || drum.ready > 0)) return;
   if (k === "book") book();
-  if (k === "center") centerCamera();
   if (k === "jump" && jumps < 2) {
     vy = s.power === 2 ? 10 : 8.6;
     jumps++;
@@ -5624,13 +5624,22 @@ function stepCamera(direction) {
   };
 }
 function centerCamera() {
-  if (mode !== "play" || riding || drum) return;
-  const target = stageBoss ? null : guideTarget();
-  const point = stageBoss || (target && directions(target[0], target[1])[0]);
-  const yaw =
-    point && dist(point.x, point.z) > 0.1
-      ? Math.atan2(P.x - point.x, P.z - point.z)
-      : hero.rotation.y + pi;
+  if (mode !== "play" || drum) return;
+  let yaw;
+  if (riding) {
+    releaseRailCamera();
+    const heading = Math.atan2(riding.x - riding.u, riding.z - riding.v);
+    // Garder les deux sœurs côte à côte à l’écran, du côté le plus proche.
+    const side = Math.sin(angle - heading) < 0 ? -1 : 1;
+    yaw = heading + (buddy.visible ? side * 0.65 : 0);
+  } else {
+    const target = stageBoss ? null : guideTarget();
+    const point = stageBoss || (target && directions(target[0], target[1])[0]);
+    yaw =
+      point && dist(point.x, point.z) > 0.1
+        ? Math.atan2(P.x - point.x, P.z - point.z)
+        : hero.rotation.y + pi;
+  }
   const delta = yaw - angle;
   cameraTurn = {
     from: angle,
@@ -5655,7 +5664,7 @@ function releaseRailCamera() {
 }
 function turnCamera(dt) {
   if (riding && (padAxis(2) || padAxis(3))) releaseRailCamera();
-  if (riding || padAxis(2) || padAxis(3)) cameraTurn = null;
+  if (padAxis(2) || padAxis(3)) cameraTurn = null;
   const turn = cameraTurn;
   if (!turn) return;
   turn.t = Math.min(1, turn.t + dt / 0.36);
@@ -5875,6 +5884,7 @@ function pathLength(path, previous = P) {
   return length;
 }
 function hud() {
+  $("guide").classList.toggle("rail", !!riding);
   if (riding) {
     focus = null;
     thread.visible = false;
@@ -5887,7 +5897,7 @@ function hud() {
       "<b>Tyrolienne</b><br>" + zones[zoneIndex(riding.u, riding.v)],
       "innerHTML",
     );
-    label("guide", Math.round(100 * riding.t) + " %");
+    label("guide", Math.round(100 * riding.t) + " % · ↻");
     label("tip", "");
     label("boss", "");
     if (!radarHidden.matches) radar([riding.u, riding.v]);
@@ -6660,6 +6670,7 @@ function followTwin(dt) {
 }
 function boardRail(rail, t = 0) {
   if (!rail || riding) return;
+  cameraTurn = null;
   shortcut = null;
   delete s.detour;
   if (!t) saveCheckpoint();

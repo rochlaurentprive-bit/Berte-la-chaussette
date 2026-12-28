@@ -24,7 +24,7 @@ La sauvegarde automatique utilise le stockage local du navigateur. Conserver le 
 | Pause | Échap | Menu / Options |
 | Choisir dans un menu | Flèches et Entrée | Croix directionnelle et A / Croix |
 
-Appuyer sur un bouton après connexion de la manette. Dans les longues listes, maintenir haut ou bas pour faire défiler la sélection jusqu’au bord. Relâcher puis appuyer à nouveau pour revenir à l’autre extrémité. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra. Touche la flèche de distance ou le nom du gardien pour recentrer la vue. Un glissement interrompt aussitôt la rotation.
+Appuyer sur un bouton après connexion de la manette. Dans les longues listes, maintenir haut ou bas pour faire défiler la sélection jusqu’au bord. Relâcher puis appuyer à nouveau pour revenir à l’autre extrémité. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra. Touche la flèche de distance ou le nom du gardien pour recentrer la vue. Un glissement interrompt aussitôt la rotation. En tyrolienne, touche le pourcentage ou appuie sur R3 ou C pour regarder vers l’arrivée.
 
 ## Quelques pistes
 

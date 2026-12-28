@@ -123,6 +123,12 @@ window.checkTwins=()=>{
    saveCheckpoint();s=loadGame(storage,loadReport);place();start();
    check(riding?.manual&&P.distanceTo(player)<1e-6,"reprise manuelle au départ");
    check(buddy.position.distanceTo(twin)<1e-6,"Berte déplacée au départ");
+   const startYaw=railYaw();
+   $("guide").click();
+   check(cameraTurn && railYaw()===startYaw,"saut au recentrage");
+   for(let n=0;n<24;n++)move(1/60);
+   const heading=Math.atan2(rail.x-rail.u,rail.z-rail.v);
+   check(Math.abs(Math.cos(railYaw()-heading)-Math.cos(.65))<1e-6 && !cameraTurn,"cadrage des jumelles");
    travel(3);
  }
  // Aller vers le témoin puis retour vers le placard en suivant le fil.
@@ -167,6 +173,9 @@ window.checkTwins=()=>{
  const chosen=angle;
  act("pause");s=loadGame(storage,loadReport);place();start();
  check(riding.manual&&Math.abs(angle-chosen)<1e-6,"Caméra manuelle après reprise");
+ act("center");
+ for(let n=0;n<12;n++)move(1/30);
+ check(Math.cos(angle-Math.atan2(riding.x-riding.u,riding.z-riding.v))>.999,"R3 en solo");
  return {crossings,rides,starts};
 
 }`,

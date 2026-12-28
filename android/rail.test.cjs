@@ -50,6 +50,7 @@ const { chromium } = require("playwright"),
       bounds.x > 0 && bounds.x + bounds.width < 533 && bounds.height >= 40,
     );
     await prompt.tap();
+    await page.tap("#guide");
     await page.waitForFunction(() => {
       const percent = document.getElementById("guide").textContent;
       if (!percent.includes("%") || parseInt(percent) < 30) return false;
@@ -58,6 +59,7 @@ const { chromium } = require("playwright"),
     });
     const saved = await read();
     assert.equal(saved.ride.id, 2);
+    assert.equal(saved.ride.manual, true);
     assert.ok(saved.ride.t >= 0.295 && saved.ride.t < 0.5);
     assert.deepEqual(saved.pos, [-14, 0.05, -13]);
     await start();

@@ -37,6 +37,7 @@ const { readFileSync } = require("node:fs");
       await p.setViewportSize({ width, height });
       for (const mode of [
         "guide",
+        "rail",
         "prompt",
         "boss",
         "spin",
@@ -57,7 +58,9 @@ const { readFileSync } = require("node:fs");
                 : "Bouclier";
           const spin = mode === "spin" || mode === "sprint";
           el("lanes").hidden = !spin;
-          el("book").hidden = spin;
+          el("book").hidden = spin || mode === "rail";
+          el("mobile").hidden = mode === "rail";
+          el("guide").classList.toggle("rail", mode === "rail");
           for (const b of document.querySelectorAll(
             "[data-a]:not([data-a=jump])",
           ))
@@ -68,19 +71,22 @@ const { readFileSync } = require("node:fs");
               : "";
           const station = mode.startsWith("Vers ");
           el("prompt").hidden = mode !== "prompt" && !station;
-          el("prompt").textContent = station
-            ? mode
-            : "Jean-Patrique-Michel";
+          el("prompt").textContent = station ? mode : "Jean-Patrique-Michel";
           el("quest").hidden = mode === "boss";
           el("quest").innerHTML =
             "<b>✦ Royaume de la mousse</b><br>Défie Seigneur des orphelines";
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
+          if (mode === "rail") {
+            el("quest").innerHTML = "<b>Tyrolienne</b><br>Valise mystérieuse";
+            el("guide").textContent = "100 % · ↻";
+          }
           if (spin) {
             el("quest").innerHTML =
               "<b>Le tambour infernal</b><br>Anneau · Gauche";
             el("guide").textContent = "100 %";
             if (mode === "sprint") {
-              el("quest").innerHTML = "<b>Sprint · 12/12</b><br>Anneau · Centre";
+              el("quest").innerHTML =
+                "<b>Sprint · 12/12</b><br>Anneau · Centre";
               el("guide").textContent = "Prêt · 3";
             }
           }
