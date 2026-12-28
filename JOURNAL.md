@@ -77,3 +77,9 @@ Contrôle visuel du lagon et des retrouvailles. Tous les tests de progression, i
 La commande npm test reconstruit les deux pages et exécute les douze scripts de test. Exécution complète réussie avec Chromium, sans compilation ni installation d’APK. Le SHA-256 de downloads/Berte-1.0.apk reste identique au fichier publié. Voir le guide pour les nouvelles interactions.
 
 Prochaine priorité : vérifier le guidage après la réunion des jumelles, notamment la recherche des boutons restants et les objectifs facultatifs sur mobile. Garder le journal et les vérifications à jour.
+
+## 28 décembre · Exploration après les retrouvailles
+
+Le fil, la carte et le radar indiquent les boutons manquants, la tenue de José puis les derniers gardiens. Suppression de l’entretien fantôme et des marqueurs après la dernière récompense. La restauration rétablit la victoire obligatoire sur le Kraken à partir de l’étape 5.
+
+Les 13 tests de npm test passent sous Chromium. Nouveau parcours à 640 × 360 au stick simulé, avec les gardiens déjà vaincus, 24 boutons ramassés et tenue obtenue à 30 Hz. Le test contrôle aussi le retour du repère quand il reste un gardien. Aucun essai sur téléphone physique.

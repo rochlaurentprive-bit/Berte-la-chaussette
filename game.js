@@ -1404,6 +1404,7 @@ function resize() {
 }
 window.onresize = resize;
 function place() {
+  optionalTarget = null;
   riding = null;
   let island = [9, 10].includes(s.step);
   world.visible = !island;
@@ -1822,28 +1823,68 @@ function skills() {
     book,
   );
 }
+function zoneIndex(x, z) {
+  return (
+    clamp(Math.round(x / 18), -1, 1) +
+    1 +
+    3 * (clamp(Math.round(z / 18), -1, 1) + 1)
+  );
+}
+// Garder la cible choisie jusqu'à sa collecte, même entre deux piles équidistantes.
+let optionalTarget;
+function objective() {
+  if (s.step !== 12) return missions[s.step];
+  const coins = s.coins.length,
+    won = s.won.length,
+    side = s.side;
+  if (
+    optionalTarget?.coins === coins &&
+    optionalTarget.side === side &&
+    optionalTarget.won === won
+  )
+    return optionalTarget.target;
+  let target = null,
+    nearest = Infinity;
+  if (!s.side && s.coins.length >= 6)
+    target = [0, 0, "Retrouve José pour ta tenue", "José"];
+  else if (s.coins.length < stars.length) {
+    stars.forEach(({ position: { x, z } }, i) => {
+      if (!s.coins.includes(i) && dist(x, z) < nearest) {
+        nearest = dist(x, z);
+        target = [x, z, "Boutons dorés · " + s.coins.length + "/24", "bouton"];
+      }
+    });
+  } else
+    for (const f of foes) {
+      if (f.id && !s.won.includes(f.id) && dist(f.x, f.z) < nearest) {
+        nearest = dist(f.x, f.z);
+        target = [f.x, f.z, "Défie " + f.name, f.name];
+      }
+    }
+  optionalTarget = { coins, side, won, target };
+  return target;
+}
+const completeTitle = "Tout trouvé ! Balade avec Berte";
 function book() {
+  const target = objective();
+  const destination = target ? zoneIndex(target[0], target[1]) : -1;
+  const current = zoneIndex(P.x, P.z);
   let cells = zones
     .map(
       (z, i) =>
         '<div style="padding:.45em;background:' +
-        (region === z ? "#ffd6ae" : "#eadfc9") +
+        (current === i ? "#ffd6ae" : "#eadfc9") +
         '">' +
         z +
-        (region === z ? " ●" : "") +
-        (Math.round(missions[s.step][0] / 18) +
-          1 +
-          3 * (Math.round(missions[s.step][1] / 18) + 1) ===
-        i
-          ? " ★"
-          : "") +
+        (current === i ? " ●" : "") +
+        (destination === i ? " ★" : "") +
         "</div>",
     )
     .join("");
   panel(
     "Carnet d’enquête",
     "<p>" +
-      missions[s.step][2] +
+      (target?.[2] ?? completeTitle) +
       "</p>" +
       (world.visible
         ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:.81em">' +
@@ -1911,7 +1952,7 @@ function pause() {
   }
   panel(
     "Pause",
-    "<p>" + missions[s.step][2] + "</p>",
+    "<p>" + (objective()?.[2] ?? completeTitle) + "</p>",
     [
       ["Reprendre", play],
       ["Carnet", book],
@@ -2470,6 +2511,7 @@ function move(dt) {
         Math.abs(P.y + 0.54 - a.position.y) < 0.98
       ) {
         s.coins.push(i);
+        a.visible = false;
         burst(a.position);
         sound("magic");
         save();
@@ -2495,6 +2537,8 @@ function directions(x, z) {
   if (
     !guidance ||
     guidance.step !== s.step ||
+    guidance.toX !== x ||
+    guidance.toZ !== z ||
     dist(guidance.x, guidance.z) > 0.45
   ) {
     const obstacles = world.visible
@@ -2514,6 +2558,8 @@ function directions(x, z) {
           bottom: f.z + f.d + 0.12,
         });
     guidance = {
+      toX: x,
+      toZ: z,
       step: s.step,
       x: P.x,
       z: P.z,
@@ -2525,18 +2571,17 @@ function directions(x, z) {
   return path;
 }
 function hud() {
-  let [x, z, title, who] = missions[s.step],
-    d = dist(x, z),
+  const target = objective();
+  const [x, z, caption, who] = target ?? [P.x, P.z, completeTitle, ""];
+  const d = dist(x, z),
     h = ground(x, z);
-  region = world.visible
-    ? zones[
-        clamp(Math.round(P.x / 18), -1, 1) +
-          1 +
-          3 * (clamp(Math.round(P.z / 18), -1, 1) + 1)
-      ]
-    : "Tahiti";
-  const path = directions(x, z);
-  const heading = Math.atan2(path[0].x - P.x, path[0].z - P.z);
+  const title =
+    who === "bouton" && d < 3 && P.y < h - 0.12
+      ? "Saute sur la pile · " + s.coins.length + "/24"
+      : caption;
+  region = world.visible ? zones[zoneIndex(P.x, P.z)] : "Tahiti";
+  const path = target ? directions(x, z) : [];
+  const heading = target ? Math.atan2(path[0].x - P.x, path[0].z - P.z) : 0;
   let rel = pi - heading + angle;
   let length = 0,
     previous = P;
@@ -2567,13 +2612,13 @@ function hud() {
   focus =
     world.visible && dist(0, 0) < 2
       ? "jose"
-      : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4
+      : d < 2.55 && Math.abs(P.y - h) < 1.15 && s.step !== 4 && s.step !== 12
         ? "main"
         : null;
   if (!focus && world.visible && rails.some((a) => dist(a.x, a.z) < 1.9))
     focus = "rail";
   if (riding) focus = null;
-  if (!radarHidden.matches) radar();
+  if (!radarHidden.matches) radar(target);
   hideControl("prompt", !focus || !!stageBoss);
   label(
     "prompt",
@@ -2744,7 +2789,7 @@ function draw(dt) {
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
 
-  marker.visible = mode === "play";
+  marker.visible = mode === "play" && !!objective();
   if (!marker.visible) thread.visible = false;
   r.render(scene, cam);
 }
@@ -2917,7 +2962,7 @@ function travel(dt) {
   } else buddy.visible = false;
   return false;
 }
-function radar() {
+function radar(target) {
   let el = $("radar"),
     ctx = el.getContext("2d");
   ctx.clearRect(0, 0, 180, 180);
@@ -2946,7 +2991,7 @@ function radar() {
     for (let f of foes) if (f.a.visible) dot(f.x, f.z, "#fa5379", 6);
     for (let a of rails) dot(a.x, a.z, "#68eacb", 5);
   }
-  dot(...missions[s.step].slice(0, 2), "#ff94cb", 8);
+  if (target) dot(target[0], target[1], "#ff94cb", 8);
   ctx.restore();
   ctx.beginPath();
   ctx.moveTo(90, 77);

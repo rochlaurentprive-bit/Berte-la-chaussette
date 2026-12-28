@@ -24,3 +24,4 @@ assert.equal(
 assert.equal(read({ step: 9, gift: "lunettes" }).gift, undefined);
 assert.equal(read({ step: 12, gift: "lunettes" }).gift, "lunettes");
 assert.equal(read({ step: 12, gift: "autre" }).gift, undefined);
+assert.deepEqual(read({ step: 12, won: [2, 3] }).won, [2, 3, 0]);

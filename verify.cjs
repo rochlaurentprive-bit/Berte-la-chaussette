@@ -25,6 +25,7 @@ for (const test of [
   "animation.test.cjs",
   "combat.test.cjs",
   "hud.test.cjs",
+  "collection.test.cjs",
   "rendering.test.cjs",
   "path-test.cjs",
   "audio-browser.test.cjs",

@@ -12,6 +12,7 @@ export function restoreProgress(raw) {
     won = ids(data.won, 4);
   let step = data.step;
   if (step === 4 && won.includes(0)) step = 5;
+  if (step >= 5 && !won.includes(0)) won.push(0);
   const state = {
     step,
     coins,
