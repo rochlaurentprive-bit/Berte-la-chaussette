@@ -59,3 +59,9 @@ Validation : combat.test.cjs vérifie les cinq salves, avertissements, bouclier,
 Douze pages de carnet se dévoilent au fil de l’enquête. Le joueur peut répliquer à Jean-Patrique-Michel, relire ses notes en direct et désigner la preuve qui innocente Bernadette. Le cadeau choisi à Tahiti est conservé et porté par José après les retrouvailles.
 
 Tests de progression et d’animation, scénario au stick avec fausse piste puis bonne réponse, cadeau et retrouvailles, et page Android en simulation tactile réussis. L’APK 1.0 est inchangé.
+
+## Ambiances et musique
+
+La machine se place à gauche ou à droite selon la caméra et les vagues se rapprochent au bord de l’eau. Le tambour augmente la réverbération des effets. Les deux ambiances ont un fondu de boucle et les pistes silencieuses cessent de jouer après le fondu. La musique reprend à la position mémorisée.
+
+Validation : audio-mix.test.mjs pour les niveaux, panoramique et raccords, audio-browser.test.cjs pour le décodage des neuf fichiers et les transitions réelles Web Audio dans Chromium, puis path-test.cjs. Ces tests ne remplacent pas une écoute sur un appareil Android.

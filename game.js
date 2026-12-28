@@ -76,7 +76,10 @@ function save() {
     localStorage.berteOptions = JSON.stringify(cfg);
   } catch {}
 }
+import { levels, blendSeam } from "./audio-mix.mjs";
 let ac,
+  wet,
+  washerPan,
   buf = {},
   tracks = {},
   master,
@@ -96,7 +99,7 @@ function audioStart() {
         samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 3;
     }
     space.buffer = ir;
-    let wet = ac.createGain();
+    wet = ac.createGain();
     wet.gain.value = 0.18;
     space.connect(wet).connect(master);
     for (let [k, u] of Object.entries(sounds))
@@ -106,14 +109,13 @@ function audioStart() {
         .then((b) => {
           buf[k] = b;
           if (["theme", "battle", "island", "wash", "wave"].includes(k)) {
-            let n = ac.createBufferSource(),
-              g = ac.createGain();
-            n.buffer = b;
-            n.loop = true;
+            const g = ac.createGain();
             g.gain.value = 0;
-            n.connect(g).connect(master);
-            n.start();
-            g.source = n;
+            if (k === "wash" || k === "wave") g.startAt = blendSeam(b);
+            if (k === "wash") {
+              washerPan = ac.createStereoPanner();
+              g.connect(washerPan).connect(master);
+            } else g.connect(master);
             tracks[k] = g;
           }
         });
@@ -134,38 +136,65 @@ function sound(k, pan = 0, volume = 1) {
   a.start(0, 0, k === "foley" ? 0.31 : 2);
 }
 function mix() {
-  let island = s.step === 9 || s.step === 10;
-  for (let [k, g] of Object.entries(tracks)) {
-    let v =
-      k === "wash"
-        ? ((!island && P
-            ? Math.max(0, 1 - Math.hypot(P.x + 18, P.z) / 24)
-            : 0) *
-            cfg.ambient) /
-          80
-        : k === "wave"
-          ? (island * cfg.ambient) / 52
-          : k ===
-              (stageBoss || drum
-                ? "battle"
-                : island || s.step >= 11
-                  ? "island"
-                  : "theme")
-            ? cfg.theme / (stageBoss || drum ? 180 : 125)
-            : 0;
-    let level = document.hidden ? 0 : v * (mode === "talk" ? 0.48 : 1);
-    if (g.last !== level) {
-      if (level > 0 && g.last === 0 && ["battle", "island"].includes(k)) {
-        g.source.stop();
-        let n = ac.createBufferSource();
-        n.buffer = buf[k];
-        n.loop = true;
-        n.connect(g);
-        n.start();
-        g.source = n;
-      }
+  if (!ac) return;
+  const {
+    targets,
+    washPan,
+    wet: room,
+  } = levels({
+    step: s.step,
+    position: P,
+    yaw: angle,
+    combat: !!stageBoss,
+    spin: !!drum,
+    talk: mode === "talk",
+    hidden: document.hidden,
+    settings: cfg,
+  });
+  const now = ac.currentTime;
+  if (wet.last !== room) {
+    wet.gain.setTargetAtTime(room, now, 0.16);
+    wet.last = room;
+  }
+  if (
+    washerPan &&
+    targets.wash &&
+    Math.abs((washerPan.last ?? 2) - washPan) > 0.01
+  ) {
+    washerPan.pan.setTargetAtTime(washPan, now, 0.075);
+    washerPan.last = washPan;
+  }
+  for (const [key, g] of Object.entries(tracks)) {
+    const level = targets[key];
+    if (level > 0 && !g.source) {
+      const n = ac.createBufferSource();
+      n.buffer = buf[key];
+      n.loop = true;
+      n.loopStart = g.startAt || 0;
+      n.connect(g);
+      n.start(0, g.offset || 0);
+      g.source = n;
+      g.started = now;
+    }
+    if (level !== g.last) {
+      g.gain.setTargetAtTime(
+        level,
+        now,
+        document.hidden ? 0.04 : mode === "talk" ? 0.12 : 0.28,
+      );
       g.last = level;
-      g.gain.setTargetAtTime(level, ac.currentTime, 0.32);
+    }
+    // Garder la position musicale durant les brèves interruptions.
+    if (!level && g.source && g.gain.value < 0.001) {
+      const elapsed = (g.offset || 0) + now - g.started;
+      const start = g.startAt || 0;
+      g.offset =
+        elapsed < buf[key].duration
+          ? elapsed
+          : start + ((elapsed - start) % (buf[key].duration - start));
+      g.source.stop();
+      g.source.disconnect();
+      g.source = null;
     }
   }
 }

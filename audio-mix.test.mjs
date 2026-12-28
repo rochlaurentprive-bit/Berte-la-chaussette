@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { levels, blendSeam } from "./audio-mix.mjs";
+const mix = (opts = {}) =>
+  levels({
+    step: 1,
+    position: { x: -14, z: -3.3 },
+    yaw: 0,
+    settings: { theme: 60, ambient: 65 },
+    ...opts,
+  });
+assert.ok(mix().washPan < 0 && mix({ yaw: Math.PI }).washPan > 0);
+assert.equal(mix({ position: { x: 20, z: 4 } }).targets.wash, 0);
+assert.equal(mix({ step: 9 }).targets.wash, 0);
+assert.ok(mix({ step: 10 }).targets.wave > 0);
+assert.ok(mix({ step: 11 }).targets.island > 0);
+assert.ok(mix({ step: 12 }).targets.theme > 0);
+assert.ok(mix({ talk: true }).targets.theme < mix().targets.theme);
+assert.ok(mix({ spin: true }).targets.battle > 0);
+assert.equal(mix({ spin: true }).washPan, 0);
+assert.ok(mix({ spin: true }).wet > mix().wet);
+for (const step of [0, 4, 9, 10, 11, 12]) {
+  for (const combat of [true, false]) {
+    assert.deepEqual(
+      Object.values(mix({ step, combat, hidden: true }).targets),
+      [0, 0, 0, 0, 0],
+    );
+    const { theme, island, battle } = mix({ step, combat }).targets;
+    assert.equal([theme, island, battle].filter(Boolean).length, 1);
+  }
+}
+const samples = [
+  Float32Array.from({ length: 50 }, (_, i) => i / 100),
+  Float32Array.from({ length: 50 }, (_, i) => -i / 100),
+];
+const offset = blendSeam(
+  {
+    sampleRate: 10,
+    length: 50,
+    numberOfChannels: 2,
+    getChannelData: (c) => samples[c],
+  },
+  1,
+);
+assert.equal(offset, 1);
+for (const ch of samples) assert.equal(ch.at(-1), ch[9]);
