@@ -47,7 +47,7 @@ window.checkAnimation=()=>{
  s.step=9;place();check(ocean.visible&&!world.visible,"island")
  animateLagoon();const y=sailboat.position.y;time+=.6;animateLagoon()
  check(y!==sailboat.position.y,"wave")
- check(foam.children.length===3,"batched foam")
+ check(foam.children.length===1,"batched foam")
  s.gift="lunettes";s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")

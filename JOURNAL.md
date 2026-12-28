@@ -65,3 +65,9 @@ Tests de progression et d’animation, scénario au stick avec fausse piste puis
 La machine se place à gauche ou à droite selon la caméra et les vagues se rapprochent au bord de l’eau. Le tambour augmente la réverbération des effets. Les deux ambiances ont un fondu de boucle et les pistes silencieuses cessent de jouer après le fondu. La musique reprend à la position mémorisée.
 
 Validation : audio-mix.test.mjs pour les niveaux, panoramique et raccords, audio-browser.test.cjs pour le décodage des neuf fichiers et les transitions réelles Web Audio dans Chromium, puis path-test.cjs. Ces tests ne remplacent pas une écoute sur un appareil Android.
+
+## Rendu mobile des tissus et des effets
+
+Les objets opaques compatibles partagent un matériau par texture et conservent leurs couleurs par sommet. Le fil rose, les étincelles et les bulles sont dessinés par instanciation. Dans rendering.test.cjs, sur la scène de départ à 640 × 360, les appels de rendu passent de 336 à 99 au repos et de 396 à 100 avec une salve. Le fil seul passe de 55 appels à un. Ces mesures ne sont pas une fréquence d’images sur téléphone.
+
+Contrôle visuel du lagon et des retrouvailles. Tous les tests de progression, itinéraires, caméra, interface, animations, combat, scénario, audio, manette et page Android préparée ont réussi. Aucun changement à l’APK 1.0 ni à la signature.

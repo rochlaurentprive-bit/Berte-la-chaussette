@@ -46,8 +46,9 @@ let props = [],
   stars = [],
   shots = [],
   spark = [],
+  sparkleMesh,
   items = [],
-  bubbles = [],
+  bubbles,
   stageBoss = null;
 let s = { step: 0, coins: [], won: [], costume: 0, side: false },
   cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
@@ -430,20 +431,59 @@ function texture() {
   fabric.anisotropy = 4;
   fabric.colorSpace = T.SRGBColorSpace;
 }
+// Seules les matières opaques du jeu partagent un matériau par texture.
+// Les couleurs restent en espace linéaire, y compris sur les tissus sombres.
+const palettes = new Map();
 function batch(root) {
   root.updateWorldMatrix(true, true);
-  let inv = root.matrixWorld.clone().invert(),
-    m = new Map();
+  const inv = root.matrixWorld.clone().invert(),
+    batches = new Map();
   root.traverse((a) => {
     if (!a.isMesh) return;
-    let g = a.geometry.index ? a.geometry.toNonIndexed() : a.geometry.clone();
+    const g = a.geometry.clone();
     g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, a.matrixWorld));
-    if (!m.has(a.material)) m.set(a.material, []);
-    m.get(a.material).push(g);
+    let material = a.material;
+    if (
+      material.isMeshStandardMaterial &&
+      !material.transparent &&
+      !material.vertexColors &&
+      material.roughness === 0.8
+    ) {
+      const count = g.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) material.color.toArray(colors, i * 3);
+      g.setAttribute("color", new T.BufferAttribute(colors, 3));
+      if (!palettes.has(material.map)) {
+        const common = material.clone();
+        common.color.setHex(0xffffff);
+        common.vertexColors = true;
+        palettes.set(material.map, common);
+      }
+      material = palettes.get(material.map);
+    }
+    if (!batches.has(material)) batches.set(material, []);
+    batches.get(material).push(g);
   });
   root.clear();
-  for (let [material, gs] of m)
-    mesh(root, mergeGeometries(gs), material, 0, 0, 0);
+  for (const [material, gs] of batches) {
+    // Conserver les sommets partagés des sphères et cylindres.
+    if (gs.some((g) => g.index)) {
+      for (const g of gs)
+        if (!g.index) {
+          const index = new Uint32Array(g.attributes.position.count);
+          for (let i = 0; i < index.length; i++) index[i] = i;
+          g.setIndex(new T.BufferAttribute(index, 1));
+        }
+    }
+    mesh(
+      root,
+      gs.length === 1 ? gs[0] : mergeGeometries(gs),
+      material,
+      0,
+      0,
+      0,
+    );
+  }
   return root;
 }
 const colors = [
@@ -877,18 +917,44 @@ function scenery() {
     roughness: 0.08,
     depthWrite: false,
   });
-  for (let i = 0; i < 42; i++) {
-    let a = ball(
-      scene,
-      soap,
+  bubbles = effectBatch(42, new T.SphereGeometry(1, 10, 7), soap);
+}
+const transform = new T.Object3D();
+function effectBatch(count, geometry, material) {
+  const instances = new T.InstancedMesh(geometry, material, count);
+  instances.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  // Les particules changent de zone à chaque salve.
+  instances.frustumCulled = false;
+  scene.add(instances);
+  return instances;
+}
+function drawBubbles() {
+  transform.rotation.set(0, 0, 0);
+  for (let i = 0; i < bubbles.count; i++) {
+    transform.position.set(
       Math.sin(i * 123) * 24,
-      0,
+      (i * 1.6 + time * 0.49) % 10,
       Math.cos(i * 3) * 24,
-      0.09 + (0.31 * (i % 7)) / 7,
     );
-    a.castShadow = false;
-    bubbles.push(a);
+    transform.scale.setScalar(0.09 + (0.31 * (i % 7)) / 7);
+    transform.updateMatrix();
+    bubbles.setMatrixAt(i, transform.matrix);
   }
+  bubbles.instanceMatrix.needsUpdate = true;
+}
+function drawSparks() {
+  let count = 0;
+  transform.rotation.set(0, 0, 0);
+  for (const a of spark) {
+    if (!a.visible) continue;
+    transform.position.copy(a.position);
+    transform.scale.setScalar(0.055 * Math.min(1, a.life * 4));
+    transform.updateMatrix();
+    sparkleMesh.setMatrixAt(count++, transform.matrix);
+  }
+  sparkleMesh.visible = count > 0;
+  sparkleMesh.count = count;
+  if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
 const missions = [
   [
@@ -1272,22 +1338,19 @@ function init() {
     0,
   );
   ring(marker, cream, 0, 0, 0, 0.48, 0.039);
-  thread = group(scene);
-  let light = new T.MeshBasicMaterial({ color: 0xff337d });
-  for (let i = 0; i < 55; i++)
-    ball(thread, light, 0, 0, 0, 0.059, 0.055, 0.123).castShadow = false;
+  thread = effectBatch(
+    55,
+    new T.SphereGeometry(1, 7, 5),
+    new T.MeshBasicMaterial({ color: 0xff337d }),
+  );
+  sparkleMesh = effectBatch(
+    60,
+    new T.OctahedronGeometry(1),
+    new T.MeshBasicMaterial(),
+  );
   for (let i = 0; i < 60; i++) {
-    let a = ball(
-      scene,
-      new T.MeshBasicMaterial({ color: i % 2 ? 0xffdc64 : 0xff72cf }),
-      0,
-      0,
-      0,
-      0.055,
-    );
-    a.castShadow = false;
-    a.visible = false;
-    spark.push(a);
+    sparkleMesh.setColorAt(i, new T.Color(i % 2 ? 0xffdc64 : 0xff72cf));
+    spark.push({ position: new V(), v: new V(), visible: false });
   }
   place();
 }
@@ -1383,11 +1446,7 @@ function burst(pos) {
   for (let a of spark) {
     a.visible = true;
     a.position.copy(pos);
-    a.v = new V(
-      Math.random() * 8 - 4,
-      Math.random() * 7,
-      Math.random() * 8 - 4,
-    );
+    a.v.set(Math.random() * 8 - 4, Math.random() * 7, Math.random() * 8 - 4);
     a.life = 0.55 + Math.random() * 0.55;
   }
 }
@@ -2569,9 +2628,11 @@ function hud() {
   let origin = P,
     segment = 0,
     offset = 0;
-  thread.children.forEach((a, i) => {
-    const at =
-      ((i + ((time * 5) % 1)) / thread.children.length) * Math.min(length, 11);
+  thread.visible = d > 1;
+  if (!thread.visible) return;
+  transform.scale.set(0.059, 0.055, 0.123);
+  for (let i = 0; i < thread.count; i++) {
+    const at = ((i + ((time * 5) % 1)) / thread.count) * Math.min(length, 11);
     let target = path[segment],
       span = Math.hypot(target.x - origin.x, target.z - origin.z);
     while (segment + 1 < path.length && at > offset + span) {
@@ -2583,14 +2644,16 @@ function hud() {
     const q = (at - offset) / Math.max(span, 0.001);
     const xx = origin.x + (target.x - origin.x) * q,
       zz = origin.z + (target.z - origin.z) * q;
-    a.position.set(
+    transform.position.set(
       xx,
       ground(xx, zz) + 0.135 + 0.056 * Math.sin(time * 5 + i * 0.3),
       zz,
     );
-    a.rotation.y = Math.atan2(target.x - origin.x, target.z - origin.z);
-    a.visible = d > 1;
-  });
+    transform.rotation.y = Math.atan2(target.x - origin.x, target.z - origin.z);
+    transform.updateMatrix();
+    thread.setMatrixAt(i, transform.matrix);
+  }
+  thread.instanceMatrix.needsUpdate = true;
 }
 const sight = new T.Ray(),
   hitPoint = new V();
@@ -2668,7 +2731,8 @@ function draw(dt) {
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
   companion.rotation.y = Math.atan2(P.x, P.z);
-  bubbles.forEach((a, i) => (a.position.y = (i * 1.6 + time * 0.49) % 10));
+  drawBubbles();
+  drawSparks();
   sun.position.copy(P).add(new V(-9, 15, 7));
   sun.target.position.copy(P);
   let day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);
@@ -2680,7 +2744,8 @@ function draw(dt) {
     .set(0x504877)
     .lerp(new T.Color(ocean.visible ? 0x9fe5ff : 0xffe4cf), day);
 
-  marker.visible = thread.visible = mode === "play";
+  marker.visible = mode === "play";
+  if (!marker.visible) thread.visible = false;
   r.render(scene, cam);
 }
 window.addEventListener("pagehide", () => {
