@@ -352,6 +352,7 @@ function mix() {
   } = levels({
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
+    sunsetPhoto: photoSession?.index === 3,
     shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
     step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
@@ -4384,12 +4385,14 @@ function showPeg(reporter, visible) {
 }
 let photoSet, photoSession;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const poses = ["Bien sages", "Les ailes du vol retour", "Fou rire"];
+const poses = ["Bien sages", "Les ailes du vol retour", "Fou rire", "Crépuscule à Tahiti"];
 function twinsPhoto(back, index = s.photo ?? 0, print = false) {
+  const count = s.shellHeard ? poses.length : poses.length - 1;
+  const label = () => print ? poses[index] : (index + 1) + " / " + count + " · " + poses[index];
   const change = (delta) => {
-    index = (index + delta + poses.length) % poses.length;
+    index = (index + delta + count) % count;
     photoSession.index = index;
-    $("poseName").textContent = poses[index];
+    $("poseName").textContent = label();
     photoSet.t = 0;
     sound("turnTag", delta * 0.33, 0.38);
   };
@@ -4403,8 +4406,8 @@ function twinsPhoto(back, index = s.photo ?? 0, print = false) {
   };
   panel(
     print ? "La photo du Bac" : "Un sourire pour Téléplacard !",
-    '<p id="poseName">' +
-      poses[index] +
+    '<p id="poseName" aria-live="polite">' +
+      label() +
       "</p>" +
       (print ? pendingNotice("Photo non enregistrée") : ""),
     print
@@ -4458,11 +4461,28 @@ function drawPhoto(dt) {
   frameSet(photoSet, print ? 3.78 : 3.12, print ? 8 : 7.4, 1.46);
   const t = (photoSet.t += dt);
   const beat = still ? 1 : Math.sin(t * 5);
+  const island = index === 3;
+  photoSet.curtains.visible = !island;
+  if (island) {
+    photoSet.island ??= sunsetStage(room);
+    const {boat} = photoSet.island;
+    boat.position.x = 5.63 + (still ? 0 : .24 * Math.sin(t * .46));
+    boat.rotation.z = still ? .08 : .11 * Math.sin(t * 1.53);
+  }
+  if (photoSet.island) photoSet.island.root.visible = island;
   reporter.rotation.z = index === 2 ? -0.11 : 0.026 * beat;
   reporter.rotation.y = index === 1 ? 0.2 : -0.08;
   twins.forEach((body, i) => {
     const side = i ? 1 : -1;
     const { eyes, arms } = body.userData;
+    if (island) {
+      eyes.scale.y = 1;
+      body.position.y = .41;
+      body.rotation.set(0, -side * .3, side * .17);
+      arms[i].rotation.z = side * (1.96 + .32 * beat);
+      arms[1-i].rotation.z = -side * .49;
+      return;
+    }
     eyes.scale.y = index === 2 && i === 1 ? 0.11 : 1;
     body.rotation.z = side * (index === 1 ? -0.19 : index === 2 ? 0.28 : 0.048);
     body.rotation.y = -side * (index === 2 ? 0.46 : 0.19);
@@ -4713,14 +4733,17 @@ function readNotes(index = s.step - 1, back = book) {
   };
 }
 // Laisser au navigateur le défilement vertical et les pressions sur les boutons.
-$("panel").addEventListener("pointerdown", (e) => {
-  if (!flipNote || e.pointerType !== "touch") return;
+$("overlay").addEventListener("pointerdown", (e) => {
+  if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
+  // Dans le studio on peut également balayer les personnages eux-mêmes.
+  const panelTouch = $("panel").contains(e.target);
+  if (!panelTouch && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  $("panel").setPointerCapture(e.pointerId);
+  (panelTouch ? $("panel") : $("overlay")).setPointerCapture(e.pointerId);
 });
-$("panel").addEventListener("pointerup", (e) => {
+$("overlay").addEventListener("pointerup", (e) => {
   if (noteGesture?.id !== e.pointerId) return;
   const dx = e.clientX - noteGesture.x,
     dy = e.clientY - noteGesture.y;
@@ -4729,7 +4752,7 @@ $("panel").addEventListener("pointerup", (e) => {
     flipNote?.(dx < 0 ? 1 : -1);
 });
 for (const type of ["pointercancel", "lostpointercapture"])
-  $("panel").addEventListener(type, (e) => {
+  $("overlay").addEventListener(type, (e) => {
     if (noteGesture?.id === e.pointerId) noteGesture = null;
   });
 function broadcast(part = "question", reviewDone = null) {
@@ -4810,8 +4833,21 @@ function makePostcard() {
   const rim = new T.DirectionalLight(0xffae75, 1.7);
   rim.position.set(2, 3, -4);
   room.add(sun, rim, new T.HemisphereLight(0xfffbef, 0xf4b5a5, 1.26));
+  const boat = postcardLandscape(room, false);
+  const guest = sock(room, "#ff88bb", true);
+  guest.position.set(-1.37, 0.015, 0.03);
+  guest.rotation.y = 0.44;
+  const shade = shadow.clone();
+  shade.visible = true;
+  shade.position.set(-1.37, 0.004, 0.21);
+  shade.scale.set(1.8, 1, 1.63);
+  room.add(shade);
+  const gifts = souvenirModels(room);
+  return { room, eye, guest, gifts, boat, t: 0 };
+}
+function postcardLandscape(room, sunset) {
   const beach = group(room);
-  box(beach, 0x14aec4, 0, 0.27, -6, 60, 0.25, 9, 0.05);
+  box(beach, sunset ? 0x287f9a : 0x14aec4, 0, 0.27, -6, 60, 0.25, 9, 0.05);
   box(beach, 0xffdb92, 0, -0.24, 1, 30, 0.46, 6, 0.18);
   // L’horizon et les îlots sont surélevés comme sur un décor de théâtre.
   for (const side of [-1, 1]) {
@@ -4852,24 +4888,59 @@ function makePostcard() {
       0.009,
     );
   }
-  ball(beach, 0xfff1b1, 0.35, 2.76, -10, 0.63, 0.63, 0.2);
-  travelCase(beach).position.set(1.17, 0.02, 0);
+  if (sunset) {
+    // Une pente douce rejoint le sable au lieu de laisser voir le bord du décor.
+    box(beach, 0x54c8c4, 0, .16, -1.26, 30, .045, 1.42, .015).rotation.x = .35;
+    for (let i = -14; i <= 14; i++) {
+      ball(beach, 0xcaf5dd, i*.48, .033, -.83+.052*Math.sin(i*2),
+        .34, .06, .11);
+    }
+    ball(beach, 0xffeda1, -2.04, 2.9, -10, .91, .91, .2);
+    for (let i=0; i<10; i++)
+      box(beach, 0xffc57c, -1.69+.13*Math.sin(i*4), .418, -8+i*.58,
+        .96-.058*i, .021, .086, .01);
+  } else {
+    ball(beach, 0xfff1b1, 0.35, 2.76, -10, 0.63, 0.63, 0.2);
+    travelCase(beach).position.set(1.17, 0.02, 0);
+  }
   batch(beach);
   const boat = sailboat.clone();
   boat.visible = true;
   boat.position.set(0, 0.41, -6.8);
-  boat.scale.setScalar(0.22);
+  boat.scale.setScalar(sunset ? .165 : .22);
   room.add(boat);
-  const guest = sock(room, "#ff88bb", true);
-  guest.position.set(-1.37, 0.015, 0.03);
-  guest.rotation.y = 0.44;
-  const shade = shadow.clone();
-  shade.visible = true;
-  shade.position.set(-1.37, 0.004, 0.21);
-  shade.scale.set(1.8, 1, 1.63);
-  room.add(shade);
-  const gifts = souvenirModels(room);
-  return { room, eye, guest, gifts, boat, t: 0 };
+  return boat;
+}
+// Le même paysage que sur la carte de Berte, au soleil couchant.
+function sunsetStage(room) {
+  const root = group(room, 0, .41, 0);
+  const boat = postcardLandscape(root, true);
+  const gradient = document.createElement("canvas");
+  gradient.width = 2;
+  gradient.height = 128;
+  const ctx = gradient.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 0, 128);
+  sky.addColorStop(0, "#43327e");
+  sky.addColorStop(.37, "#b55da0");
+  sky.addColorStop(.71, "#ff906f");
+  sky.addColorStop(1, "#ffe3a1");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 2, 128);
+  const map = new T.CanvasTexture(gradient);
+  map.colorSpace = T.SRGBColorSpace;
+  const horizon = new T.Mesh(new T.PlaneGeometry(90, 9),
+    new T.MeshBasicMaterial({ map }));
+  horizon.position.set(0, 4, -12);
+  root.add(horizon);
+  const shells = group(root);
+  shellSpots.forEach(([,,,color], i) => {
+    const shell = makeShell(color);
+    shell.position.set((i-1)*.56, .09, 1.15 + (i%2)*.17);
+    shell.rotation.set(-.35, .13*(i-1), .29*(1-i));
+    shell.scale.setScalar(.52);
+    shells.add(shell);
+  });
+  return {root, boat};
 }
 function showCard(gift) {
   postcardSet ??= makePostcard();
@@ -6207,7 +6278,7 @@ function listenToShell(index = 0, reviewDone = null) {
   ];
   const [speaker, line] = lines[index];
   // Seule la première écoute fait avancer le point de reprise.
-  const next = () => {
+  const next = (photo = false) => {
     if (index + 1 < lines.length) {
       if (!reviewDone) {
         s.shellLine = index + 1;
@@ -6215,16 +6286,21 @@ function listenToShell(index = 0, reviewDone = null) {
       }
       return listenToShell(index + 1, reviewDone);
     }
-    if (reviewDone) return reviewDone();
-    delete s.shellLine;
-    s.shellHeard = true;
-    save();
-    play();
+    if (!reviewDone) {
+      delete s.shellLine;
+      s.shellHeard = true;
+      save();
+    }
+    if (photo === true && s.peg) return twinsPhoto(() => readNotes(11), 3);
+    (reviewDone || play)();
   };
+  const last = index === lines.length - 1;
+  const actions = [[last ? "Retour" : "Suite  ›", () => next()]];
+  if (last && s.peg) actions.push(["Photo à Tahiti", () => next(true)]);
   const continued = reunionPart === "shell";
   panel(speaker, "<p>" + line + "</p>" +
     (reviewDone ? "" : pendingNotice("Écoute non enregistrée")),
-    [[index === lines.length - 1 ? "Retour" : "Suite  ›", next]], next, "talk");
+    actions, () => next(), "talk");
   $("panel").className = "studio interview";
   reunionPart = "shell";
   const shot = reunionScene ??= makeReunion();
@@ -6357,7 +6433,7 @@ function buildStudio() {
     shade.scale.set(actor === reporter ? 2.4 : 1.65, 1, 1.55);
     room.add(shade);
   }
-  return { room, eye, twins, reporter, t: 0 };
+  return { room, eye, twins, reporter, curtains: set, t: 0 };
 }
 function frameSet(set, minHeight, minWidth, center) {
   const { eye } = set;

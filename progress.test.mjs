@@ -586,3 +586,7 @@ for (const photo of [null, false, true, "0", [], {}, -1, 3, 1.5]) {
   assert.equal(state.photo, undefined);
   assert.equal(state.step, 12);
 }
+const sunsetPhoto = {...memoryPhoto, photo:3, shells:[1,0,2], shellHeard:true};
+assert.equal(read(sunsetPhoto).photo,3);
+for (const patch of [{shells:[0,0,1]}, {shellHeard:1}, {photo:4}, {peg:false}, {step:10}])
+  assert.equal(read({...sunsetPhoto,...patch}).photo, undefined);

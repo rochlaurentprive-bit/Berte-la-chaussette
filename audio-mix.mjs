@@ -11,6 +11,7 @@ export function levels({
   cue = false,
   incoming = false,
   studio = false,
+  sunsetPhoto = false,
   bedtime = false,
   speaking = false,
   closeUp = false,
@@ -29,6 +30,13 @@ export function levels({
     step = 11;
     position = null;
   }
+  // Le décor du lagon rappelle la musique et les vagues de la carte
+  // postale. Ignorer la position réelle du joueur dans la buanderie.
+  const sunset = sunsetPhoto && studio && talk;
+  if (sunset) {
+    step = 9;
+    position = null;
+  }
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
   const music = action ? "battle" : beach || step === 11 ? "island" : "theme";
@@ -37,7 +45,7 @@ export function levels({
   const audible = !studio && !talk && !menu && !hidden && settings.fx > 0;
   const drumCue = spin && cue && audible;
   const alert = !!(drumCue || (combat && incoming && !spin && audible));
-  const volume = studio
+  const volume = studio && !sunset
     ? 0
     : settings.ambient * gain * (alert && !drumCue ? 0.5 : 1);
   const x = -18 - (position?.x ?? 0),

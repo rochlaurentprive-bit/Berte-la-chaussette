@@ -1259,3 +1259,9 @@ Après deux veilles successives, un ancien stick encore incliné pouvait reprend
 ## 29 décembre · Toucher à travers un accessoire rangé
 
 Un maillage masqué pouvait encore intercepter le toucher. Le test du lagon reproduit désormais ce cas et vérifie aussi qu’un accessoire visible bloque bien le geste. Correction appliquée aux cibles et aux jumelles. Parcours de Tahiti à quatre fréquences, caméra et commandes réussis.
+
+## 29 décembre · Crépuscule à Tahiti
+
+La pince et l’écoute des trois coquillages débloquent une quatrième pose. Le décor reprend les îlots de la carte postale, avec voilier, reflets et coquillages. Le thème insulaire et le ressac reviennent dans ce décor. Le balayage des personnages change de pose avant le tirage.
+
+Tests hors ligne réussis pour la plage, la carte, José, la photo et les indices. Retour au même emplacement, déblocage après écoute, sauvegarde de la pose, annulation et rechargement vérifiés. Le mixage tient compte du volume ambiant, de la parole et de la veille. Neuf fichiers décodés. Raccord du sable et de l’eau corrigé après inspection des captures.

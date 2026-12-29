@@ -112,7 +112,6 @@ export function restoreProgress(raw) {
       state.onTime = true;
       if (data.peg === true) {
         state.peg = true;
-        if (step === 12 && bounded(data.photo, 2)) state.photo = data.photo;
       }
     }
   }
@@ -300,6 +299,8 @@ export function restoreProgress(raw) {
     const shells = ids(data.shells, 2);
     if (shells.length) state.shells = shells;
     if (shells.length === 3 && data.shellHeard === true) state.shellHeard = true;
+    if (state.peg && bounded(data.photo, state.shellHeard ? 3 : 2))
+      state.photo = data.photo;
     const point = data.beachTrip?.pos;
     if (state.pos && !state.fight && !state.ride && !state.pairs && !state.stitchDraft && !state.teddyPart &&
         Array.isArray(point) && point.length === 3 && point.every(Number.isFinite) &&

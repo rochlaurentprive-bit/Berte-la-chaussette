@@ -108,6 +108,19 @@ const { chromium } = require("playwright"),
     await key(0);await key(0);await key(0);await key(0);
     assert.match(await page.innerText("#panel"),/trésors du lagon/);
     assert.deepEqual(await read(),after);
+    // La scène bonus reste optionnelle et ne change pas le point de retour.
+    await install({...home, alarm:78,onTime:true,peg:true,shells:[2,0,1],shellLine:3});
+    await tap("Photo à Tahiti");
+    assert.match(await page.innerText("#poseName"), /Tahiti/);
+    assert.equal((await read()).shellHeard,true);
+    await tap("Clic !");
+    await picture("photo-crepuscule");
+    const printed = await read();
+    assert.equal(printed.photo,3);
+    assert.deepEqual(printed.pos,home.pos);
+    assert.equal(printed.shellLine,undefined);
+    await tap("Retour aux indices");
+    assert.match(await page.innerText("#panel"),/Indice 12/);
     assert.deepEqual(errors,[]);
     console.log("Tahiti hors ligne, reprise, écoute et point de retour validés");
   } finally {

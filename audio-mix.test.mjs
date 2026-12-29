@@ -272,3 +272,15 @@ for (const step of [3, 11, 12]) {
   assert.ok(mix({...bedtime, speaking:true}).targets[track] < quiet[track]);
   assert.equal(mix({...bedtime, hidden:true}).targets[track], 0);
 }
+
+const sunset = {step:12,studio:true,talk:true,sunsetPhoto:true};
+const coast = mix(sunset);
+assert.ok(coast.targets.wave > 0 && coast.targets.island > 0);
+assert.equal(coast.targets.wash,0);
+assert.equal(coast.targets.theme,0);
+assert.equal(coast.wavePan,0);
+assert.ok(mix({...sunset,speaking:true}).targets.wave < coast.targets.wave);
+assert.equal(mix({...sunset,settings:{ambient:0,theme:60,fx:80}}).targets.wave,0);
+assert.equal(mix({...sunset,hidden:true}).targets.island,0);
+assert.equal(mix({...sunset,hidden:true}).targets.wave,0);
+assert.equal(mix({...sunset,studio:false}).targets.island,0);

@@ -91,6 +91,25 @@ const assert = require("node:assert/strict");
     await start();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await layout("preview");
+    const cdp = await page.context().newCDPSession(page);
+    async function swipe(x, y, cancel = false) {
+      for (const [type, point] of [
+        ["touchStart", { x: 280, y: 80 }],
+        ["touchMove", { x, y }],
+        [cancel ? "touchCancel" : "touchEnd", null],
+      ])
+        await cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: point ? [point] : [],
+        });
+    }
+    await swipe(185, 80, true);
+    await swipe(274, 147);
+    assert.match(await page.innerText("#poseName"), /1 . 3/);
+    await swipe(185, 80);
+    assert.match(await page.innerText("#poseName"), /2 . 3/);
+    await swipe(365, 80);
+    assert.match(await page.innerText("#poseName"), /1 . 3/);
     await page.evaluate(() => {
       const gl = WebGL2RenderingContext.prototype,
         original = gl.clear;
@@ -165,6 +184,34 @@ const assert = require("node:assert/strict");
     await tap("Retour");
     await tap("En direct sur Téléplacard");
     assert.match(await page.innerText("h2"), /1 \/ 3/);
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.berteSave);
+      localStorage.berteSave = JSON.stringify({
+        ...save,
+        shells: [2, 0, 1],
+        shellHeard: true,
+      });
+    });
+    await start();
+    await tap("Autre pose");
+    await key(5);
+    assert.match(await page.innerText("#poseName"), /Tahiti/);
+    await shot("soleil");
+    await tap("Clic !");
+    assert.equal((await read()).photo, 3);
+    await swipe(185, 80);
+    assert.match(await page.innerText("#poseName"), /Tahiti/);
+    await shot("tahiti");
+    await start();
+    assert.match(await page.innerText("#poseName"), /Tahiti/);
+    await page.setViewportSize({ width: 568, height: 320 });
+    await shot("tahiti568");
+    await tap("Autre pose");
+    await key(5);
+    assert.match(await page.innerText("#poseName"), /Bien sages/);
+    await shot("retour");
+    await key(1);
+    assert.equal((await read()).photo, 3);
     assert.deepEqual(errors, []);
     console.log(
       "Photo du Bac, poses, tirage, annulation, reprise et direct validés",
