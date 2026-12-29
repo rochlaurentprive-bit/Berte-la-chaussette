@@ -35,7 +35,7 @@ const { readFileSync } = require("node:fs");
       [1024, 768],
     ]) {
       await p.setViewportSize({ width, height });
-      for (const mode of [
+      for (const right of [false,true]) for (const mode of [
         "guide",
         "rail",
         "prompt",
@@ -57,7 +57,8 @@ const { readFileSync } = require("node:fs");
         "padSpin",
       ]) {
         count++;
-        const problems = await p.evaluate((mode) => {
+        const problems = await p.evaluate(({mode,right}) => {
+          document.documentElement.classList.toggle("stickRight",right);
           const el = (id) => document.getElementById(id);
           const hit = document.querySelector("[data-a=hit]");
           hit.dataset.state = "ready";
@@ -137,6 +138,17 @@ const { readFileSync } = require("node:fs");
             ),
           ).filter((n) => n.offsetWidth);
           const issues = [];
+          if (!pad && mode !== "rail") {
+            const stickX = el("stick").getBoundingClientRect().x;
+            if ((stickX > jump.getBoundingClientRect().x) !== right)
+              issues.push("Joystick du mauvais côté");
+            if (spin) {
+              const lanes = [-1, 0, 1].map(n =>
+                document.querySelector('[data-lane="' + n + '"]').getBoundingClientRect().x);
+              if (!(lanes[0] < lanes[1] && lanes[1] < lanes[2]))
+                issues.push("Pistes inversées");
+            }
+          }
           if (mode === "padAction" && el("prompt").offsetHeight > 55)
             issues.push("Action manette sur plusieurs lignes");
           if (mode === "bonus") {
@@ -175,11 +187,11 @@ const { readFileSync } = require("node:fs");
             }
           }
           return issues;
-        }, mode);
+        }, {mode,right});
         assert.deepEqual(
           problems,
           [],
-          width + " " + mode + " " + problems.join(", "),
+          width + (right ? " droite " : " gauche ") + mode + " " + problems.join(", "),
         );
       }
     }

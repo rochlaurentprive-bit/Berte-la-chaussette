@@ -76,6 +76,10 @@ connectStorage();
 let loadReport = {};
 let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
+function applyTouchLayout() {
+  document.documentElement.classList.toggle("stickRight", cfg.stickRight);
+}
+applyTouchLayout();
 let saveStatus = { progress: true, settings: true };
 let pendingCheckpoint = null;
 const pendingSettings = new Set();
@@ -3211,7 +3215,10 @@ function start() {
             const retry = {};
             if (storage === undefined) {
               connectStorage();
-              if (storage && saveStatus.settings) cfg = readOptions(storage);
+              if (storage && saveStatus.settings) {
+                cfg = readOptions(storage);
+                applyTouchLayout();
+              }
             }
             const restored = loadGame(storage, retry);
             if (recovered && retry.source === "unreadable") {
@@ -8682,6 +8689,7 @@ function comfort() {
     ["invertTouch", "Caméra tactile", "Axe Y normal", "Axe Y inversé"],
     ["invertStick", "Stick droit", "Axe Y normal", "Axe Y inversé"],
     ["reduceMotion", "Animations", "Selon le système", "Réduites"],
+    ["stickRight", "Joystick tactile", "À gauche", "À droite"],
   ];
   const refresh = () => {
     $("comfortNotice").textContent = !saveStatus.settings
@@ -8695,6 +8703,7 @@ function comfort() {
     [
       ...controls.map(([field, label]) => [label, () => {
         cfg[field] = !cfg[field];
+        if (field === "stickRight") applyTouchLayout();
         persistSettings(field);
         update();
       }]),
@@ -9051,7 +9060,13 @@ function menuKey(i) {
     return;
   }
   if ($("panel").classList.contains("comfort") && mode !== "home" && i >= 12 && i <= 15) {
-    list[j < 0 ? 0 : j ^ (i >= 14 ? 1 : 2)].focus();
+    // Deux colonnes de réglages et un bouton de retour sur sa propre ligne.
+    const back = list.length - 1;
+    const next = j < 0 ? 0 : j === back ? (i === 12 ? 3 : 0)
+      : i >= 14 ? j ^ 1
+      : i === 12 ? (j < 2 ? back : j - 2)
+      : j < 2 ? j + 2 : back;
+    list[next].focus();
     return;
   }
   if (portraitPart === "portrait" && (i === 14 || i === 15)) {

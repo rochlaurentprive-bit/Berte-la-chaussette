@@ -805,3 +805,13 @@ for (const primary of [null, '{"step":3}']) {
   assert.equal(writes, 1);
   assert.equal(entries.get("berteBackup"), primary ?? JSON.stringify(next));
 }
+
+// Les parties 1.0 conservent le joystick à gauche, même si un ancien
+// réglage contient une chaîne ou un nombre à la place du booléen.
+for (const value of [undefined, 1, "true", false, true]) {
+  entries.set("berteOptions", JSON.stringify({ stickRight: value, speed: 27 }));
+  assert.equal(readOptions(storage).stickRight, value === true);
+}
+assert.ok(storeOptions(storage,{stickRight:false},new Set(["stickRight"])));
+assert.equal(readOptions(storage).stickRight,false);
+assert.equal(readOptions(storage).speed,27);

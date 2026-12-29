@@ -254,12 +254,15 @@ const fs = require("node:fs");
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.field),"reduceMotion");
     await key(0);
     await key(15);
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.field),"stickRight");
+    await key(0);
+    await key(13);
     assert.equal(await p.evaluate(()=>document.activeElement.textContent),"Retour");
     await key(0);
     assert.equal(await p.evaluate(()=>document.activeElement.textContent),"Confort");
     await p.reload();
     await p.tap("#options");await openComfort();
-    for(const name of ["invertTouch","invertStick","reduceMotion"])
+    for(const name of ["invertTouch","invertStick","reduceMotion","stickRight"])
       assert.equal(await field(name).getAttribute("aria-pressed"),name==="invertStick"?"false":"true");
     await p.screenshot({path:"/tmp/berte-confort.jpg",quality:95});
     assert.deepEqual(errors, []);

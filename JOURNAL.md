@@ -1377,3 +1377,7 @@ Essorage à 30 et 60 Hz, parcours jusqu’au retour de Tahiti à 20, 30, 60 et 9
 ## 29 décembre · Vérification des commandes en combat
 
 Les cinq gardiens gardent leur chronomètre après consultation du carnet. Le raccourci du plan se réactive en sortie d’arène. Tests ajoutés pour Entrée, Espace et l’annulation tactile. Aucune écriture dans l’interface ni dessin du radar masqué sur 120 mises à jour immobiles. Duels, double renvoi, soin royal et 285 configurations d’affichage vérifiés.
+
+## 29 décembre · Joystick à droite ou à gauche
+
+Réglages → Confort permet de changer de côté en jouant. Sur Android, l’objectif, la pause et l’invite se déplacent aussi. Les flèches du tambour gardent leur sens. Le premier essai en 360 × 203 révélait un chevauchement désormais corrigé. Les 570 configurations passent, ainsi que les menus sur treize écrans, la persistance du réglage et la course avec saut à deux doigts simulés dans Chromium. Les anciennes parties gardent le joystick à gauche.
