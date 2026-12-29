@@ -4,7 +4,7 @@
 
 Ouvrir Berte.html dans un navigateur récent avec WebGL 2 et accélération graphique. Les images, le moteur, les polices et les neuf pistes audio sont intégrés. Pour jouer sur téléphone, utiliser de préférence le mode paysage et un navigateur qui autorise les jeux HTML locaux, ou servir le fichier en HTTPS. Une visionneuse de pièces jointes peut bloquer le JavaScript.
 
-La sauvegarde automatique utilise le stockage local du navigateur. Conserver le même navigateur et le même emplacement pour la retrouver. Certains navigateurs restreignent ce stockage sur les fichiers locaux. La lecture vocale, désactivée par défaut, utilise uniquement les voix françaises que le système déclare disponibles hors ligne. Les textes français restent toujours affichés.
+La sauvegarde automatique utilise le stockage local du navigateur. Un point d’exclamation rouge sur Pause signale un risque de perte de progression. En jaune, la copie de secours ou les réglages attendent une nouvelle tentative. Ouvre Pause pour lire le détail. Conserver le même navigateur et le même emplacement pour la retrouver. Certains navigateurs restreignent ce stockage sur les fichiers locaux. La lecture vocale, désactivée par défaut, utilise uniquement les voix françaises que le système déclare disponibles hors ligne. Les textes français restent toujours affichés.
 
 ## Commandes
 

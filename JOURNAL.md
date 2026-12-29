@@ -1113,3 +1113,7 @@ Tests réussis à quatre distances de 1,7 à 5,1 m et cinq fréquences de 20 à 
 ## 29 décembre · Commandes après veille
 
 Les sticks, la croix analogique et les gâchettes maintenus avant la veille attendent leur propre retour au repos. Les autres commandes et la seconde manette restent utilisables. Tests du pont, de la sélection dans la pause, de la reprise de marche et de frappe, du changement de manette et du DEX réussis.
+
+## 29 décembre · Alerte discrète en jeu
+
+Pause signale un risque de perte en rouge et un échec de copie ou de réglages en jaune. Une annonce accessible précise la cause. L’alerte disparaît après confirmation. Tests de reprise hors ligne après corruption et refus de quota, des commandes et des 255 configurations d’affichage réussis.

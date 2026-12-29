@@ -79,11 +79,32 @@ let s = loadGame(storage, loadReport),
 let saveStatus = { progress: true, settings: true };
 let pendingCheckpoint = null;
 const pendingSettings = new Set();
+// Un refus d’écriture peut intervenir en pleine marche, sans panneau ouvert.
+// Signaler le risque sur Pause sans empiéter sur le trajet ou les commandes.
+function refreshSaveBadge() {
+  const button = $("pause");
+  const issue = saveStatus.conflict ? "Partie modifiée ailleurs"
+    : !saveStatus.progress ? "Progression non enregistrée"
+    : loadReport.pendingBackup ? "Copie de secours en attente"
+    : !saveStatus.settings ? "Réglages non enregistrés" : "";
+  const kind = issue ? (saveStatus.progress ? "partial" : "risk") : "";
+  if ((button.dataset.save || "") === kind && (button.title || "") === issue) return;
+  if (issue) {
+    button.dataset.save = kind;
+    button.title = issue;
+  } else {
+    delete button.dataset.save;
+    button.removeAttribute("title");
+  }
+  button.setAttribute("aria-label", issue ? "Pause · " + issue : "Pause");
+  $("saveNotice").textContent = issue;
+}
 function persistSettings(field) {
   if (field) pendingSettings.add(field);
   connectStorage();
   saveStatus.settings = storeOptions(storage, cfg, pendingSettings);
   if (saveStatus.settings) pendingSettings.clear();
+  refreshSaveBadge();
 }
 function save() {
   if (
@@ -116,6 +137,7 @@ function writeCheckpoint(state) {
     }
   }
   if (!settings) persistSettings();
+  else refreshSaveBadge();
 }
 function retryPendingSave() {
   if (mode === "play") return;

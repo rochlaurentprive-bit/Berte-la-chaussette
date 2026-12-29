@@ -109,11 +109,19 @@ const fs = require("node:fs");
       berteBack();
     });
     assert.match(await page.innerText("[role=alert]"), /Copie de secours/);
+    await page.evaluate(() => berteBack());
+    const badge = page.locator("#pause");
+    assert.equal(await badge.getAttribute("data-save"), "partial");
+    assert.match(await badge.getAttribute("aria-label"), /secours/);
+    assert.equal(await badge.evaluate(el => getComputedStyle(el,"::after").content), '"!"');
+    await badge.tap();
     const primary = await page.evaluate(() => localStorage.berteSave);
     await page.evaluate(() => releaseQuota());
     await page.getByText("Réessayer la sauvegarde", { exact: true }).tap();
     assert.equal(await page.locator("[role=alert]").count(), 0);
     assert.equal(await page.evaluate(() => localStorage.berteSave), primary);
+    assert.equal(await badge.getAttribute("data-save"), null);
+    assert.equal(await page.textContent("#saveNotice"), "");
     // Simuler le stockage qui ignore la suppression de la seconde copie.
     await page.evaluate(() => {
       const remove = Storage.prototype.removeItem;

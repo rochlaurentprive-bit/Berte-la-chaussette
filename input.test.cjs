@@ -419,12 +419,15 @@ window.checkInputs=()=>{
  if(!$("panel").innerText.includes("Quitter sans sauvegarder"))throw Error("Sortie sans avertissement");
  menuBack();riding=null;
  if(mode!=="play")throw Error("Reprise impossible");
+ if($("pause").dataset.save!=="risk"||!$("saveNotice").textContent.includes("Progression"))
+   throw Error("Risque de perte invisible");
  pause();
  const retry=[...$("panel").querySelectorAll("button")].find(b=>b.textContent.includes("Réessayer la sauvegarde"));
  if(!retry)throw Error("Nouvel essai manquant");
  const entries=new Map();
  storage={getItem:key=>entries.get(key),setItem:(key,value)=>entries.set(key,value)};
  retry.click();
+ if($("pause").hasAttribute("data-save")||$("saveNotice").textContent)throw Error("Alerte de sauvegarde persistante");
  if($("panel").querySelector("[role=alert]")||!entries.has("berteSave"))throw Error("Sauvegarde non rétablie");
  play();P.set(0,.05,15.5);s.step=0;hud();interact();
  if(mode!=="talk"||JSON.parse(entries.get("berteSave")).pos[2]!==15.5)throw Error("Position avant dialogue");
@@ -437,6 +440,12 @@ window.checkInputs=()=>{
  // réécrire le volume à chaque sauvegarde de position.
  play();
  const write=storage.setItem;
+ storage.setItem=(k,v)=>{if(k==="berteBackup")throw Error("Quota");write(k,v)};
+ P.z+=.1;saveCheckpoint();
+ if($("pause").dataset.save!=="partial"||!$("pause").title.includes("secours"))
+   throw Error("Échec de copie invisible");
+ storage.setItem=write;saveCheckpoint();
+ if($("pause").hasAttribute("data-save"))throw Error("Copie non confirmée");
  storage.setItem=(k,v)=>{if(k==="berteOptions")throw Error("Quota");write(k,v)};
  options();
  $("theme").value=27;$("theme").oninput();
