@@ -3227,6 +3227,7 @@ function panel(title, body, buttons, back, type = "menu") {
   }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
   if (p.querySelector(".ringPreview")) p.classList.add("spinPause");
+  if (p.querySelector(".ringPreview[role=img]")) p.classList.add("drill");
   for (let [label, cb, clickSound = true] of buttons) {
     let b = document.createElement("button");
     b.innerText = label;
@@ -3239,7 +3240,7 @@ function panel(title, body, buttons, back, type = "menu") {
     p.append(b);
   }
   p.scrollTop = 0;
-  if (p.classList.contains("spinPause")) bindPausedLanes(p);
+  if (p.querySelector("[data-resume-lane]")) bindPausedLanes(p);
   if (lastPad) p.querySelector("input,button:not([data-resume-lane])")?.focus();
   if (type === "talk" && !document.hidden)
     narrator.read(title, p.querySelector("p")?.textContent, cfg.voice);
@@ -9333,15 +9334,18 @@ function pause() {
     );
   if (drum?.race) {
     const resume = resumeDrum;
+    const drill = drum.race.drill;
     return panel(
       "Pause",
-      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>" + ringPreview(drum) + saveWarning(),
+      (drill ? "<p>Essai · Anneau "+(drill.gate.i+1)+" sur 12</p>" :
+        "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>") + ringPreview(drum) + saveWarning(),
       [
         ["Reprendre", resume],
         [
-          "Quitter le sprint",
+          drill ? "Quitter l’essai" : "Quitter le sprint",
           () => {
             leaveDrum();
+            if (drill) return drill.again();
             play();
             hud();
           },
@@ -13163,7 +13167,7 @@ function raceRules() {
 function startRace() {
   if (s.step !== 12 || drum || duel || riding || stageBoss) return;
   saveCheckpoint();
-  beginSpin(undefined, { score: 0, vy, jumps });
+  beginSpin(undefined, { score: 0, vy, jumps, misses: [], lastX: 0 });
 }
 // En fenêtre étroite, conserver les pistes latérales dans le champ.
 function drumZoom() {
@@ -13183,14 +13187,69 @@ function leaveDrum() {
   $("radar").hidden = $("book").hidden = false;
   document.querySelectorAll("[data-a]").forEach((b) => (b.hidden = false));
 }
-function raceResult(score, finished) {
+// Inverse de la distance accélérée du sprint. Le même instant sert au
+// jugement du contact et au départ d’un exercice sur le passage précédent.
+function sprintTime(distance) {
+  return (2 * distance) / (7 + Math.sqrt(49 + distance / 2));
+}
+function reviewSprint(misses, index, back, result = null) {
+  const gate = misses[index];
+  const lane = -ringLanes[gate.i];
+  const move = delta => reviewSprint(misses, (index + delta + misses.length) % misses.length, back);
+  const again = outcome => reviewSprint(misses, index, back, outcome);
+  const practice = () => {
+    const t = gate.i ? sprintTime(ringDistance(gate.i - 1)) : 0;
+    const motion = { t, x: gate.startX, y: 0, vy: 0, jumps: 0, target: null };
+    beginSpin({ passed: gate.i, miss: 0, x: motion.x, motion },
+      { score: 0, vy, jumps, drill: { gate, again } });
+  };
+  const outcome = result || gate;
+  const hint = outcome.hit ? "Bravo, Berte ! Anneau attrapé." :
+    outcome.jumped ? "Bloc évité ! Vise le cercle pour marquer." :
+    "Bloc touché. Change de piste plus tôt.";
+  const lanes = laneNames.map((name,i) => {
+    const goal = lane === i-1;
+    const here = Math.round(outcome.x/2) === i-1;
+    return '<span class="'+(goal?"goldLane ":"")+(here?"here":"")+'">'+name+'</span>';
+  }).join("");
+  panel("Anneau "+(gate.i+1)+" sur 12",
+    '<p role="status">'+hint+'</p><div class="ringPreview" role="img" aria-label="Berte à la piste '+
+    laneNames[Math.round(outcome.x/2)+1]+', anneau à la piste '+laneNames[lane+1]+
+    '"><small><i></i> Berte · Cercle doré à viser</small><div>'+lanes+'</div></div>',
+    [["S’entraîner",practice],
+      ...(misses.length>1 ? [["Suivant",()=>move(1)]] : []),
+      ["Bilan",back]],back);
+  if (misses.length>1) flipNote=move;
+  // Après un balayage rapide, Chromium peut livrer les deux événements
+  // pointeur sans produire le clic. Chaque action remplace cette carte.
+  for (const button of $("panel").querySelectorAll("button")) {
+    let press;
+    button.onpointerdown = e => {
+      if (e.pointerType === "touch" && e.isPrimary)
+        press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    };
+    button.onpointercancel = () => { press = null; };
+    button.onpointerup = e => {
+      if (press?.id !== e.pointerId) return;
+      const tap = Math.hypot(e.clientX-press.x, e.clientY-press.y) < 14;
+      press = null;
+      if (tap && document.elementFromPoint(e.clientX,e.clientY) === button) {
+        requestAnimationFrame(() => {
+          if (button.isConnected && mode === "menu") button.click();
+        });
+      }
+    };
+  }
+}
+function raceResult(race, finished) {
+  const { score, misses } = race;
   const record = finished && score > (s.bestRings ?? 0);
   if (record) {
     s.bestRings = score;
     dressBerte(buddy);
     save();
   }
-  challengeResult(
+  const show = () => challengeResult(
     finished ? "Arrivée du sprint" : "Un peu trop de mousse !",
     "<p>" +
       score +
@@ -13207,10 +13266,12 @@ function raceResult(score, finished) {
       "</p>",
     [
       ["Réessayer", startRace],
+      ...(misses.length ? [["Anneaux manqués",()=>reviewSprint(misses,0,show)]] : []),
       ["Autres défis", rematches],
       ["Retour à la maison", play],
     ],
   );
+  show();
 }
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
   play();
@@ -13350,7 +13411,7 @@ function spinFrame(dt) {
       // Juger au franchissement, puis sauvegarder la position en fin d’image.
       // Le sprint accélère selon distance = 7t + t²/8.
       const crossing = d.race
-        ? (2 * gateDistance) / (7 + Math.sqrt(49 + gateDistance / 2))
+        ? sprintTime(gateDistance)
         : gateDistance / 7;
       const elapsed = clamp(crossing - startTime, 0, dt);
       const contactX = clamp(startX + steer * elapsed * 6.7, -2.36, 2.36);
@@ -13371,7 +13432,13 @@ function spinFrame(dt) {
       } else sound("swish", contactX * 0.29, 0.47);
       d.passed = i + 1;
       if (d.race) {
+        if (d.race.drill) {
+          leaveDrum();
+          return d.race.drill.again({ hit: inLane, jumped: contactY >= 1.07, x: contactX });
+        }
         if (inLane) d.race.score++;
+        else d.race.misses?.push({ i, startX: d.race.lastX, x: contactX, jumped: contactY >= 1.07 });
+        d.race.lastX = contactX;
       } else {
         s.spin = { passed: d.passed, miss: d.miss, x: d.x };
         // Si Android interrompt le processus avant la pause, conserver le
@@ -13396,7 +13463,7 @@ function spinFrame(dt) {
   if (touch && !lastPad) showLanes(Math.round(d.x / 2), nextLane);
   label(
     "quest",
-    (d.race
+    (d.race?.drill ? "<b>Essai · "+(d.passed+1)+"/12</b><br>" : d.race
       ? "<b>Sprint · " + d.race.score + "/12</b><br>"
       : "<b>Le tambour infernal</b><br>") +
       (nextLane == null
@@ -13408,7 +13475,7 @@ function spinFrame(dt) {
     "guide",
     waiting
       ? "Prêt · " + Math.max(1, startBeat(d.ready))
-      : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
+      : d.race?.drill ? "Essai" : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
   );
   label("life", "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
   label(
@@ -13440,7 +13507,7 @@ function spinFrame(dt) {
   r.render(d.room, cam);
   if (d.miss >= 5 || distance >= 126) {
     leaveDrum();
-    if (d.race) return raceResult(d.race.score, d.miss < 5);
+    if (d.race) return raceResult(d.race, d.miss < 5);
     if (d.miss >= 5) spinLoss();
     else spinResult();
   }

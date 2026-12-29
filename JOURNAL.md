@@ -1583,3 +1583,9 @@ La pause indique la montée ou la descente, les sauts disponibles et le moment o
 Le test reproduisait le décalage de caméra hérité du dialogue de Bernadette. L’entrée dans le tambour efface ce cadrage. En fenêtre étroite, le zoom conserve les pistes latérales. Vérifications de 504 positions et modes de cadrage sur quatre formats, départ hors ligne, veille, reprise, échec et victoire à 30 et 60 Hz. Captures contrôlées au premier anneau et à mi-course.
 
 Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à quatre fréquences, combats, neuf fichiers audio et transitions validés. Assemblages hors ligne identiques. Tests sur Chromium et commandes simulées, sans appareil physique.
+
+## 29 décembre · Rejouer un anneau manqué
+
+Le bilan du sprint distingue les chocs des sauts qui évitent un bloc sans marquer. La fiche montre la position de Berte et la piste à viser. Chaque essai démarre au passage précédent, à la vitesse de la course et au sol. Les exercices ne changent ni le record, ni la couronne, ni la sauvegarde de la maison.
+
+Les douze passages ont été rejoués à 20, 60 et 90 Hz. Fiche contrôlée sur quatre formats dès 320 × 200. Un toucher juste après un balayage pouvait ne produire aucun clic. Le test de navigation vérifie le premier toucher et celui suivant le geste. Sprint, pause, commandes, essorage à 30 et 60 Hz et douze ressources hors ligne validés sous Chromium.

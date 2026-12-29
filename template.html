@@ -360,6 +360,14 @@ article.proofCard button:is(:focus-visible,:hover),.padFocus article.proofCard b
 .mapIcon{display:inline-block;width:1.14em;height:1em;vertical-align:-.1em;background:currentColor;clip-path:polygon(0 17%,30% 0,30% 82%,0 100%,0 17%,35% 0,65% 18%,65% 100%,35% 82%,35% 0,70% 17%,100% 0,100% 82%,70% 100%,70% 17%,35% 0)}
 #quest:not([role=button]) .mapIcon{display:none}
 #quest[role=button]:active{background:#ffe69f}
+.drill .ringPreview span{flex:1;position:relative;background:#e5d9e6;border-radius:8px;padding:6px 0;font-weight:900}
+.drill .ringPreview .goldLane{background:#3c2854}
+article.drill{display:grid;grid-template-columns:1.3fr 1fr .85fr;gap:5px 7px}
+article.drill :is(h2,p,.ringPreview){grid-column:1/-1;width:100%;margin:0}
+article.drill .ringPreview{justify-self:center;margin-bottom:6px}
+article.drill>button{max-width:none;margin:0;padding:4px 2px}
+article.drill>button:last-child:nth-of-type(2){grid-column:span 2}
+.padFocus article.drill>button:focus,article.drill>button:focus-visible{outline:3px solid #ffe189;outline-offset:-5px;transform:none}
 article.spinPause{width:min(95vw,540px);padding:16px}
 .spinPause h2,.spinPause p{margin:0 0 6px}
 .ringPreview{max-width:400px;margin:0 auto 12px}

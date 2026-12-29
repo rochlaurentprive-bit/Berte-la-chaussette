@@ -238,6 +238,24 @@ window.verifyRace=()=>{
    return frames/hz;
  };
  enter();run(30,true,false);
+ const missedSnapshot=JSON.stringify(saved());
+ choose("Anneaux manqués");
+ check($("panel").querySelector("h2").textContent==="Anneau 1 sur 12","premier raté");
+ check($("panel").textContent.includes("Bloc touché"),"choc non expliqué");
+ menuKey(14);
+ check($("panel").querySelector("h2").textContent==="Anneau 5 sur 12","retour circulaire");
+ choose("S’entraîner");
+ check(drum.passed===4 && drum.ready===1.5,"départ en essai");
+ pause();choose("Quitter l’essai");
+ check(!drum && vy===jump && P.equals(start),"saut de retour");
+ choose("Suivant");choose("S’entraîner");
+ check(drum.passed===0,"mauvais passage après retour");
+ steer(-1,true);
+ for(let n=0;drum&&n<120;n++)spinFrame(1/30);
+ check(!drum && $("panel").textContent.includes("Bravo"),"essai réussi");
+ choose("Bilan");
+ check($("panel").textContent.includes("0 / 12"),"essai ajouté au score");
+ check(JSON.stringify(saved())===missedSnapshot,"essai sauvegardé");
  check(!buddy.userData.tiare,"couronne avant victoire");
  check(saved().bestRings===undefined,"défaite récompensée");
  choose("Réessayer");
@@ -271,6 +289,24 @@ window.verifyRace=()=>{
  check(head===buddy.userData.tiare && head.visible,"couronne perdue au retour");
  delete s.bestRings;place();
  check(!head.visible,"couronne conservée sur une autre partie");
+ const sample=ringLanes.map((lane,i)=>({i,x:lane===1?2:-2,startX:0,jumped:true}));
+ const beforeDrills=JSON.stringify(saved());
+ for(const hz of [20,60,90]){
+   for(const gate of sample){
+     reviewSprint(sample,gate.i,play);
+     check($("panel").textContent.includes("Bloc évité"),"saut non expliqué");
+     choose("S’entraîner");
+     const distance=7*drum.t+drum.t*drum.t/8;
+     check(Math.abs(distance-(gate.i?ringDistance(gate.i-1):0))<1e-7,"distance de départ");
+     const goal=-ringLanes[gate.i];
+     steer(goal,hz===20);
+     for(let frame=0;drum && frame<4*hz;frame++)spinFrame(1/hz);
+     check(!drum && $("panel").textContent.includes("Bravo"),"essai "+[gate.i,hz]);
+   }
+ }
+ check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
+ window.showDrill=()=>{leaveDrum();reviewSprint(sample,11,play)};
+ window.restartRace=()=>{play();hud();startRace();drum.ready=0;spinFrame(.016)};
  delete view.setPointerCapture;
  play();hud();startRace();drum.ready=0;spinFrame(.016);
  window.readGesture=()=>[angle,pitch,drum.target,jumps];
@@ -286,7 +322,7 @@ window.verifyRace=()=>{
     }).outputFiles[0].text;
     const body = fs
       .readFileSync("template.html", "utf8")
-      .replace(/FILE\(.*?\)/g, "")
+      .replace(/FILE\((.*?)\)/g, (_,file)=>file.endsWith(".woff2") ? "data:font/woff2;base64,"+fs.readFileSync("assets/"+file).toString("base64") : "")
       .replace("/*JS*/", () => js);
     const url = "https://appassets.androidplatform.net/index.html";
     await page.route(url, (r) => r.fulfill({ contentType: "text/html", body }));
@@ -300,10 +336,26 @@ window.verifyRace=()=>{
         type,
         touchPoints: x == null ? [] : [{ x, y }],
       });
-    await contact("touchStart", 280, 140);
-    await contact("touchMove", 296, 140);
-    await contact("touchCancel");
-    assert.deepEqual(await read(), [yaw, pitch, null, 0]);
+    await page.evaluate(()=>showDrill());
+    await page.evaluate(()=>document.fonts.ready);
+    const next=await page.getByText("Suivant",{exact:true}).boundingBox();
+    await contact("touchStart",next.x+next.width/2,next.y+next.height/2);
+    await contact("touchEnd");
+    await page.getByRole("heading",{name:"Anneau 1 sur 12",exact:true}).waitFor({timeout:3000});
+    await page.evaluate(()=>{berteKey(4,true,9);berteKey(4,false,9)});
+    assert.equal(await page.innerText("h2"),"Anneau 12 sur 12");
+    for(const [width,height] of [[320,200],[360,203],[533,300],[360,640]]){
+      await page.setViewportSize({width,height});
+      const fits=await page.locator("#panel").evaluate(p=>[
+        p.scrollHeight-p.clientHeight,p.scrollWidth-p.clientWidth,
+        Math.min(...[...p.querySelectorAll("button")].map(b=>b.offsetHeight)),
+      ]);
+      if(process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-exercice-"+width+"-"+height+".jpg",quality:96});
+      assert.ok(fits[0]<=1 && fits[1]<=1 && fits[2]>=48,JSON.stringify({width,height,fits}));
+    }
+    await page.setViewportSize({width:568,height:320});
+    await page.evaluate(()=>restartRace());
     await contact("touchStart", 280, 140);
     await contact("touchMove", 338, 140);
     await contact("touchMove", 396, 140);
@@ -313,6 +365,14 @@ window.verifyRace=()=>{
     await contact("touchMove", 280, 60);
     await contact("touchEnd");
     assert.deepEqual(await read(), [yaw, pitch, 1, 1]);
+    await page.evaluate(()=>showDrill());
+    await page.getByText("Suivant",{exact:true}).tap();
+    await page.getByRole("heading",{name:"Anneau 1 sur 12",exact:true}).waitFor({timeout:3000});
+    await page.evaluate(()=>restartRace());
+    await contact("touchStart", 280, 140);
+    await contact("touchMove", 296, 140);
+    await contact("touchCancel");
+    assert.deepEqual(await read(), [yaw, pitch, null, 0]);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

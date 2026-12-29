@@ -125,6 +125,8 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 
 Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée, glisse horizontalement ou donne une impulsion sur la croix ou L1/R1 par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
 
+Dans le bilan du sprint, **Anneaux manqués** montre la piste visée et celle de Berte au passage. Utilise **Suivant**, la croix ou L1/R1 pour parcourir les erreurs. **S’entraîner** reprend à la position latérale et à la vitesse du passage précédent, les pieds au sol. L’essai s’arrête à l’anneau choisi. **Bilan** retrouve le score de la course. Seuls les sprints terminés peuvent améliorer le record et débloquer la couronne.
+
 Trois coups marquent le décompte. Le son plus aigu donne le départ. Le rappel de direction se fait entendre entre deux coups si un anneau est proche.
 
 En pause ou à la reprise de l’essorage, la barre rose indique ta position et le cercle doré la piste à viser. Si tu as déjà demandé un changement de piste, le cadre turquoise indique la direction choisie. Touche une piste ou utilise la croix gauche/droite ou L1/R1 pour la corriger sans relancer le décompte. La flèche indique si tu montes ou si tu redescends. Après le deuxième saut, attends de toucher le sol pour repartir. Dans le sprint de Berte, ce choix reste temporaire. Dans l’essorage de Micheline, il est enregistré avec le saut en cours.
