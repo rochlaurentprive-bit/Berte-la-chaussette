@@ -1821,3 +1821,6 @@ Les trois pas de Timéo se rapprochent de la gauche vers le centre. Leur amplitu
 Le répondeur accepte le balayage sur la scène 3D. En cas de quota dépassé, le nom et l’alerte partagent la même ligne. À 360 × 203, la scène passait à 47 pixels de haut. Elle conserve désormais au moins 32 % de l’écran et les boutons gardent 48 pixels.
 
 Test Android hors ligne dans Chromium avec mouvement réduit, gestes annulés ou trop courts, limites du message, manette, stockage plein puis rétabli au réveil et rechargement de la réplique. Stockage, progression et pont manette validés.
+
+## 29 décembre · Revoir les entretiens du placard
+Chez Albert, Bernadette et Téléplacard, ajout du bouton Précédent, de la progression et du balayage sur les personnages. Terminer clôt la visite. Les 17 répliques, dont les quatre bonus de Téléplacard, passent en WebView simulée à 360 × 203 avec passage du tactile à la croix et aux gâchettes de navigation. Le test de collection vérifie le cadrage sur cinq formats. Six suites MJS réussies, paquet reproductible, 12 ressources embarquées et APK 1.0 intact.

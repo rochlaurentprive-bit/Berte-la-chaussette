@@ -5028,8 +5028,8 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const phoneTouch = onAir && s.visit?.mission === 8 && studio.guest === studio.phone;
-  if (!panelTouch && !phoneTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  const visitTouch = s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -5733,7 +5733,17 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
     return navigate();
   }
   if (mission !== 8) {
-    say(speaker, line, advance);
+    if (!visitor) say(speaker, line, advance);
+    else {
+      const actions = [[last ? "Terminer" : `Suite · ${index+1}/${lines.length} ›`, advance]];
+      if (index > 0) actions.push(["Précédent", () => show(index-1), false]);
+      panel(speaker, "<p>" + line + "</p>", actions, advance, "talk");
+      const controls = document.createElement("div");
+      controls.className = "visitControls";
+      controls.append(...$("panel").querySelectorAll("button"));
+      $("panel").append(controls);
+      if (lastPad) controls.firstElementChild.focus();
+    }
     $("panel").className="conversation";
     return navigate();
   }

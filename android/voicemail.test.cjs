@@ -115,6 +115,35 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).visit.line,2);
     await key(4);
     assert.deepEqual(await read(),saved);
+    // En visite dans le placard, les deux boutons doivent laisser les visages visibles,
+    // y compris pour les longues répliques et les quatre lignes bonus de Téléplacard.
+    for (const [mission,x,z,count] of [[0,-3.8,14,6],[3,-18,1,4],[6,0,-17,7]]) {
+      await page.evaluate(({mission,x,z})=>{
+        localStorage.berteSave=JSON.stringify({step:12,pos:[x,.05,z],gift:"lunettes",
+          bestRings:12,visit:{mission,line:0}});
+      },{mission,x,z});
+      await page.reload();
+      await page.tap("#start");
+      await layout();
+      await swipe(-90);
+      assert.deepEqual((await read()).visit,{mission,line:1});
+      await tap("Précédent");
+      assert.deepEqual((await read()).visit,{mission,line:0});
+      for (let line=1;line<count;line++) {
+        await tap("Suite · "+line+"/"+count+" ›");
+        assert.deepEqual((await read()).visit,{mission,line});
+        await layout();
+      }
+      await key(13);
+      assert.equal(await page.evaluate(()=>document.activeElement.innerText),"Terminer");
+      await key(13);
+      assert.equal(await page.evaluate(()=>document.activeElement.innerText),"Précédent");
+      await key(0);
+      assert.equal((await read()).visit.line,count-2);
+      await key(5);
+      await tap("Terminer");
+      assert.equal((await read()).visit,undefined);
+    }
     assert.deepEqual(errors,[]);
     console.log("Répondeur, balayage 3D, quota et reprise en mouvement réduit validés");
   } finally {
