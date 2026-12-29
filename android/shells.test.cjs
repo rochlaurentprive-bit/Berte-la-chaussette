@@ -84,6 +84,38 @@ const { chromium } = require("playwright"),
         await tap("Épilogue");
         await tap("Tahiti");
       }
+      for (const [width, height] of [
+        [320, 200],
+        [360, 203],
+        [533, 300],
+        [360, 640],
+      ]) {
+        await page.setViewportSize({ width, height });
+        assert.ok(
+          await page
+            .locator("#panel")
+            .evaluate(
+              (panel) =>
+                panel.scrollHeight <= panel.clientHeight + 1 &&
+                panel.scrollWidth <= panel.clientWidth + 1 &&
+                [...panel.querySelectorAll("button")].every(
+                  (b) =>
+                    b.offsetHeight >= 48 && b.scrollWidth <= b.clientWidth + 1,
+                ),
+            ),
+          "Carnet du lagon " + [home, width, height],
+        );
+        if (width === 360 && height === 203)
+          await picture(home ? "maison" : "plage");
+      }
+      await page.setViewportSize({ width: 533, height: 300 });
+      await page.locator("#panel button").first().focus();
+      await key(15);
+      await key(13);
+      assert.equal(
+        await page.evaluate(() => document.activeElement.textContent),
+        home ? "Retour" : "Rentrer à la maison",
+      );
       await tap("Mes coquillages");
     };
     const picture = async (name) => {

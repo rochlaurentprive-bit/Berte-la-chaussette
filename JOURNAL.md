@@ -1445,3 +1445,7 @@ Les jumelles se retrouvent sans bonds. Le coquillage passe de Berte à Micheline
 ## 29 décembre · Son des coquillages
 
 Le tintement rejoint le centre depuis la position du coquillage dans le champ stéréo. La troisième trouvaille utilise une fin plus longue du même effet. Deux ordres de collecte et quatre cadences validés. Rendu Web Audio à 48 kHz dans les deux directions, retour au centre et absence de saturation vérifiés sur les effets seuls au volume maximal.
+
+## 29 décembre · Carnet de Tahiti sur petit écran
+
+Débordement reproduit à 320 × 200. Les actions occupent deux colonnes, avec des cibles de 48 px minimum et navigation à la croix dans la colonne choisie. Accès depuis la maison et la plage validés sur quatre formats, collection sur cinq formats et 570 dispositions de jeu sans chevauchement. Les douze ressources restent embarquées.

@@ -7166,6 +7166,7 @@ function beachBook() {
          ...gallery,
          ...(s.shells?.length === 3 ? [["Écouter la mer",()=>listenToShell(0, beachBook)]] : []),
          ["Retour",back]], back);
+  $("panel").className="lagoonBook";
 }
 function collectShell() {
   const i = focus.shell;
@@ -9355,7 +9356,7 @@ function menuKey(i) {
     j >= 0 &&
     i >= 12 &&
     i <= 15 &&
-    $("panel").classList.contains("casebook") &&
+    $("panel").matches(".casebook,.lagoonBook") &&
     getComputedStyle($("panel")).display === "grid"
   ) {
     notebookTarget(list, j, i, true)?.focus();
