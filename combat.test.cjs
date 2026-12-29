@@ -518,6 +518,32 @@ window.checkCombat=(gallery)=>{
  check(mode==="talk"&&s.pos[0]===0&&s.pos[2]===19,"point de retour");
  check(dist(buddy.position.x,buddy.position.z)<2&&!warningMarks.visible,"retour des jumelles");
  check(!s.fight,"défaite encore en mémoire");
+ // Retenter depuis la démo ou le bilan replace les deux partenaires hors du tir.
+ for (const f of foes) {
+   s={step:f.id ? 12 : 4, pos:[f.x,.05,f.z+1],coins:[2],won:f.id?[0]:[]};
+   place();play();combat(0);
+   f.hp=1;health=1;dash=.73;attack=.34;inv=.16;
+   loseEncounter(f);
+   const home=loadGame(storage);
+   check(!home.fight&&home.pos[2]===19&&health===5&&dash===0&&attack===0,"repli propre");
+   const press=label=>{
+     const b=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);
+     check(b,"Bouton absent "+label);b.click();
+   };
+   press("Conseil de Timi");
+   check(lesson&&!loadGame(storage).fight,"démo au placard");
+   if(f.id%2) menuBack();
+   press("Retenter");
+   const again=loadGame(storage);
+   check(mode==="play"&&stageBoss===f&&f.timer===reactionTime&&f.turn===0,"relance "+f.id);
+   check(!blocked(P.x,P.z)&&Math.abs(dist(f.x,f.z)-5)<.001,"placement "+f.id);
+   check(!shots.length&&!pendingVolley&&health===5&&f.hp===f.max,"début équitable");
+   check(again.fight.id===f.id&&again.fight.hearts===5&&again.fight.hp===f.max,"reprise "+f.id);
+   check(again.coins[0]===2&&JSON.stringify(again.won)===JSON.stringify(home.won),"butin intact");
+   if(buddy.visible)check(dist(buddy.position.x,buddy.position.z)<2,"jumelle éloignée");
+   loseEncounter(f);menuBack();
+   check(mode==="play"&&!stageBoss&&!loadGame(storage).fight,"rester au placard");
+ }
  for(const f of foes){
    s={step:4,pos:[f.x,.05,f.z+(f.id===3?-3:3)],coins:[],won:[]};
    place();play();combat(.01);

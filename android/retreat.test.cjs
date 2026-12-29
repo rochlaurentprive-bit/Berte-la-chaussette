@@ -96,6 +96,45 @@ const { chromium } = require("playwright"),
     await start();
     assert.equal(await page.isVisible("#hud"), true);
     assert.equal(await page.innerText("#boss"), "");
+    // Laisser le Kraken enlever le dernier cœur. La démo ne doit ni
+    // lancer une revanche ni écraser la sauvegarde de retour au placard.
+    await page.evaluate(() => {
+      berteSleep();
+      localStorage.berteSave = JSON.stringify({
+        step: 4,
+        pos: [-18, 0.05, 19],
+        coins: [0, 1],
+        timi: true,
+        fight: { id: 0, hp: 2, hearts: 1 },
+      });
+    });
+    await start();
+    await tap("Reprendre le combat");
+    await page
+      .getByRole("button", { name: "Retenter", exact: true })
+      .waitFor({ timeout: 90000 });
+    const home = await read();
+    assert.deepEqual(home.pos, [0, 0.05, 19]);
+    assert.equal(home.fight, undefined);
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({ path: "/tmp/berte-retenter.jpg", quality: 95 });
+    await tap("Conseil de Timi");
+    await page.evaluate(() => {
+      berteSleep();
+      berteWake();
+    });
+    assert.deepEqual(await read(), home);
+    await tap("Retour");
+    await tap("Conseil de Timi");
+    await tap("Retenter");
+    const fresh = await read();
+    assert.deepEqual(fresh.pos, [-18, 0.05, 21]);
+    assert.equal(fresh.fight.hearts, 5);
+    assert.equal(fresh.fight.hp, 5);
+    assert.deepEqual(fresh.coins, [0, 1]);
+    await key(9);
+    await start();
+    assert.match(await page.innerText("#panel"), /5 \/ 5/);
     assert.deepEqual(errors, []);
     console.log("Repli depuis la pause, annulation, quota et reprise validés");
   } finally {

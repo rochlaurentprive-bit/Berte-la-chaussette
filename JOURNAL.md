@@ -1285,3 +1285,9 @@ La capture du soin montrait la poussière et le cœur gagné mais Micheline disp
 ## 29 décembre · Se replier depuis la pause
 
 Le repli est accessible en plein combat de campagne. La confirmation peut être annulée sans modifier le point de contrôle. En cas de manque de place, le jeu avertit et réessaie à la reprise. Test hors ligne sur la page Android avec touches de manette, retour Android, annulation tactile, quota, veille et rechargement. Le chapitre, Timi et les boutons ont été conservés.
+
+## 29 décembre · Retenter après une défaite
+
+Les cinq combats de campagne peuvent redémarrer directement depuis le bilan ou la démonstration de Timi. Les deux camps ont tous leurs cœurs et aucun projectile ne subsiste. Le point de contrôle n’est déplacé du placard qu’au choix de retenter.
+
+Cinq gardiens testés, duels et parcours des gardiens validés. Dans la page Android hors ligne, perte réelle du dernier cœur au Kraken, consultation de la leçon, veille, retour, nouvelle tentative et rechargement à cinq cœurs. Tests de reprise de la riposte et des commandes de la démonstration réussis.

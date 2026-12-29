@@ -6964,6 +6964,63 @@ function resetActions() {
   shield.visible = halo.visible = false;
   for (const a of spark) a.visible = false;
 }
+function faceGuardian(f) {
+  // Les points de départ sont au sol, face à chaque adversaire.
+  const [dx, dz] = [
+    [0, 5],
+    [0, 5],
+    [-3, 4],
+    [0, -5],
+    [5, 0],
+  ][f.id];
+  P.set(f.x + dx, ground(f.x + dx, f.z + dz), f.z + dz);
+  angle = Math.atan2(dx, dz);
+  pitch = 0.55;
+  hero.rotation.y = angle + pi;
+  hero.position.copy(P);
+  combatView = 0;
+  combatOffset.set(0, 0, 0);
+  focus = null;
+  guidance = null;
+}
+function retryGuardian(f) {
+  resetActions();
+  faceGuardian(f);
+  if (buddy.visible) positionTwin();
+  combat(0);
+  saveCheckpoint();
+  if (saveStatus.conflict) return saveConflict();
+  play();
+  hud();
+}
+function lossPanel(f) {
+  panel(
+    f.name,
+    "<p>" + guardians[f.id].tip + "</p>" + saveWarning(),
+    [
+      ["Retenter", () => retryGuardian(f)],
+      ["Conseil de Timi", () => showLesson(f, true)],
+      ["Rester au placard", play],
+    ],
+    play, "talk",
+  );
+}
+function loseEncounter(f) {
+  // Tant que la joueuse hésite ou regarde la démo, le point de reprise
+  // reste au placard. Retenter enregistre ensuite une rencontre neuve.
+  clearAttacks();
+  resetActions();
+  health = 5;
+  f.hp = f.max;
+  stageBoss = null;
+  focus = null;
+  P.set(0, 0.05, 19);
+  hero.position.copy(P);
+  if (buddy.visible) positionTwin();
+  saveCheckpoint();
+  if (saveStatus.conflict) return saveConflict();
+  lossPanel(f);
+}
 function startDuel(f) {
   if (
     s.step !== 12 ||
@@ -6980,19 +7037,7 @@ function startDuel(f) {
   resetActions();
   stageBoss = null;
   health = 1;
-  // Les points de départ sont au sol, face à chaque adversaire.
-  const [dx, dz] = [
-    [0, 5],
-    [0, 5],
-    [-3, 4],
-    [0, -5],
-    [5, 0],
-  ][f.id];
-  P.set(f.x + dx, ground(f.x + dx, f.z + dz), f.z + dz);
-  angle = Math.atan2(dx, dz);
-  pitch = 0.55;
-  hero.rotation.y = angle + pi;
-  hero.position.copy(P);
+  faceGuardian(f);
   buddy.visible = false;
   focus = null;
   for (const other of foes) other.a.visible = other === f;
@@ -7649,7 +7694,8 @@ let lesson, lessonSet;
 function guardianHelp(f) {
   return ["Conseil de Timi", () => showLesson(f)];
 }
-function showLesson(f) {
+function showLesson(f, afterLoss = false) {
+  const back = afterLoss ? () => lossPanel(f) : pause;
   panel(
     f.name,
     "<p>" +
@@ -7658,10 +7704,10 @@ function showLesson(f) {
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
       "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
     [
-      ["Retour à la pause", pause],
-      ["Reprendre", play],
+      [afterLoss ? "Retour" : "Retour à la pause", back],
+      afterLoss ? ["Retenter", () => retryGuardian(f)] : ["Reprendre", play],
     ],
-    pause,
+    back,
   );
   $("overlay").classList.add("lesson");
   const card = $("panel");
@@ -9629,22 +9675,7 @@ function combat(dt, dashMoved = false) {
     sound("pop");
     if (!health) {
       if (duel) return endDuel("loss");
-      P.set(0, 0.05, 19);
-      hero.position.copy(P);
-      if (buddy.visible) positionTwin();
-      vy = jumps = 0;
-      saveCheckpoint();
-      health = 5;
-      f.hp = f.max;
-      stageBoss = null;
-      clearAttacks();
-      say(
-        "Micheline",
-        "Ouf ! " +
-          guardians[f.id].warning +
-          " Et pour riposter, approche-toi à moins de quatre mètres.",
-      );
-      return;
+      return loseEncounter(f);
     }
   }
   if (f.id === 2) updateSilk(f);
