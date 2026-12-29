@@ -64,6 +64,7 @@ run("android/test.cjs", "--upgrade", html);
 run("android/recovery.test.cjs", html);
 run("android/call.test.cjs", html);
 run("android/notes.test.cjs", html);
+run("android/alarm.test.cjs", html);
 run("android/broadcast.test.cjs", html);
 run("android/clue.test.cjs", html);
 run("android/reunion.test.cjs", html);

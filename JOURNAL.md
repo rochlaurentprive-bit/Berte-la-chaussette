@@ -1231,3 +1231,9 @@ Tests de double chargement réussis sur chacun des quatre gardiens facultatifs s
 ## 29 décembre · Première relecture de la sauvegarde
 
 Une modification concurrente juste après l’écriture apparaissait comme une panne de stockage. La première relecture signale maintenant le conflit et abandonne la rotation en attente. Une écriture silencieusement refusée reste réessayable. Reproduction avant correction, puis tests de remplacement et d’effacement depuis une partie principale et une copie récupérée. Tests storage, progress et restauration de la page Android hors ligne réussis.
+
+## 29 décembre · Le réveil du Bac
+
+Le premier indice donne accès à un réveil 3D. En retrouvant l’heure du flash, on peut écouter deux échanges inédits autour de la pince à linge et des mouches de José. La grande aiguille suit le doigt, y compris au passage de midi. Les boutons et les tranches de la manette avancent par cinq minutes.
+
+Tests de progression, valeurs invalides, carnet et ouverture réussis. Sur la page Android hors ligne, gestes circulaires dans les deux sens, deux erreurs, mise en veille à 6 h 10, reprise et réussite à 6 h 30. Le chapitre et les boutons collectés sont conservés. Le panneau de l’entretien à trois choix occupait trop de hauteur à 360 × 203. Les trois choix sont désormais côte à côte.

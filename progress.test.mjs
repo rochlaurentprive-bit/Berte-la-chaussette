@@ -548,3 +548,23 @@ for (const step of [0,1,2,3,4,5,6,7,8,11,12]) {
     }
   }
 }
+
+import { airTime, dialStep, dialTime, turnDial } from "./alarm.mjs";
+assert.equal(dialTime(airTime), "06 h 30");
+for (let i = 60; i <= 95; i++) {
+  const restored = read({step: 1, alarm: i, onTime: true});
+  assert.equal(restored.alarm, i);
+  assert.equal(!!restored.onTime, i === airTime);
+  assert.equal(read({step: 0, alarm: i}).alarm, undefined);
+}
+for (const alarm of [-1,59,96,78.5,true,null,"78",{}]) {
+  const state = read({step:12,alarm,onTime:true});
+  assert.equal(state.alarm,undefined);
+  assert.equal(state.onTime,undefined);
+}
+assert.equal(turnDial(61,-5),60);
+assert.equal(turnDial(94,3),95);
+for (const sign of [-1,1]) {
+  const a = Math.PI*11/12*sign;
+  assert.ok(Math.abs(dialStep(a,-a)-sign)<1e-8);
+}

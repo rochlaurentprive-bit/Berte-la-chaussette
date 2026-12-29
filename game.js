@@ -143,7 +143,9 @@ function retryPendingSave() {
   if (mode === "play") return;
   // La croix ne doit pas écrire à chaque déplacement. À la suspension,
   // conserver la carte visée sans retourner de carte ni ajouter de coup.
-  if (!saveStatus.conflict && pairRound && s.pairs && pairRound.column !== s.pairs.column) {
+  if (!saveStatus.conflict && alarmRound && !s.onTime && s.alarm!==alarmRound.value) {
+    storeAlarm();
+  } else if (!saveStatus.conflict && pairRound && s.pairs && pairRound.column !== s.pairs.column) {
     s.pairs.column = pairRound.column;
     writeCheckpoint(s);
   } else if (!saveStatus.conflict && pendingCheckpoint?.report === loadReport) {
@@ -360,7 +362,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -439,6 +441,7 @@ function mix() {
   }
 }
 function invalidateStillScenes() {
+  if (alarmRound) alarmRound.dirty = true;
   if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
@@ -2899,6 +2902,7 @@ function resize() {
   if (insideWasher || teddyPart || fitting) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
+  if(alarmRound){studioPress=null;alarmRound.width=0;}
   if (lesson) {
     studioPress = null;
     lesson.w = 0;
@@ -3045,6 +3049,7 @@ function resumeInfo() {
   return "";
 }
 function ui() {
+  alarmRound=null;
   if (lesson) {
     delete $("overlay").dataset.cue;
     for (const key of ["--demo-time","--board-x","--board-h"]) $("overlay").style.removeProperty(key);
@@ -4181,6 +4186,194 @@ function stitchRound(level, returnToNotes) {
   if (count) start();
   else preview();
 }
+import { airTime, startTime, dialTime, turnDial, dialStep } from "./alarm.mjs";
+let alarmScene, alarmRound;
+function alarmFace() {
+  const face = document.createElement("canvas");
+  face.width = face.height = 512;
+  const ctx = face.getContext("2d");
+  ctx.translate(256,256);
+  ctx.fillStyle = "#fff1cc";
+  ctx.fillRect(-256,-256,512,512);
+  ctx.strokeStyle = "#ac774c";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.arc(0,0,243,0,tau);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font="bold 54px sans-serif";
+  for(let i=0;i<60;i++){
+    const a=tau*i/60;
+    const big = i%5===0;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.fillStyle = big ? "#b02151" : "#593c49";
+    ctx.fillRect(big?-4:-2,-232,big?8:4,big?18:9);
+    ctx.restore();
+    if(big){
+      ctx.fillStyle="#24203e";
+      ctx.fillText(String(i/5||12),174*Math.sin(a),4-174*Math.cos(a));
+    }
+  }
+  ctx.fillStyle="#954224";
+  ctx.font="bold 18px sans-serif";
+  ctx.fillText("TÉLÉPLACARD",0,-82);
+  const map=new T.CanvasTexture(face);
+  map.colorSpace=T.SRGBColorSpace;
+  return new T.MeshBasicMaterial({map});
+}
+function makeAlarmScene(){
+  const shot=morningRoom(), {room,eye}=shot;
+  const clock=group(room,0,1.38,0);
+  const body=group(clock);
+  const paint=0xcd335c;
+  ball(body,paint,0,0,0,1.21,1.21,.62);
+  ring(body,paint,0,0,.21,1.06,.16);
+  ring(body,0x683742,0,0,.36,1.035,.085);
+  ring(body,gold,0,0,.411,1.055,.049);
+  // Le cadran est légèrement devant le boîtier bombé.
+  mesh(body,new T.CircleGeometry(1.02,64),alarmFace(),0,0,.64);
+  ring(body,gold,0,0,.62,1.04,.047);
+  for(const side of [-1,1]){
+    const bell=group(body,side*.83,.97,0);
+    bell.rotation.z=-side*.64;
+    box(bell,wood,0,.05,0,.11,.44,.11);
+    ball(bell,paint,0,.24,0,.52,.31,.39);
+    ball(bell,gold,0,.51,0,.09);
+    ball(bell,gold,0,.18,0,.55,.08,.41);
+    box(body,wood,side*.69,-1.1,0,.19,.55,.24).rotation.z=side*.42;
+    ball(body,0x522347,side*.79,-1.31,0,.185,.068,.21);
+  }
+  ring(body,gold,0,1.27,0,.28,.045);
+  batch(body);
+  function hand(length,width,color,z){
+    const arm=group(clock,0,0,z);
+    box(arm,color,0,(length-.11)/2,0,width,length+.11,.048,.022);
+    ball(arm,color,0,length,0,width*.54);
+    return batch(arm);
+  }
+  const hour=hand(.51,.102,0x302552,.70);
+  const minute=hand(.855,.064,0xc12152,.78);
+  ball(clock,gold,0,0,.83,.109,.109,.055);
+  const shade=shadow.clone();
+  shade.visible=true;
+  shade.position.set(0,.015,0);
+  shade.scale.set(2.4,1,1.2);
+  room.add(shade);
+  eye.position.set(0,1.51,5.96);
+  eye.lookAt(0,1.51,0);
+  return {...shot,clock,hour,minute};
+}
+function drawAlarm(dt){
+  const a=alarmRound,{eye,room,clock,hour,minute}=alarmScene;
+  if(a.width!==innerWidth||a.height!==innerHeight){
+    a.width=innerWidth;a.height=innerHeight;
+    const rect=$("panel").getBoundingClientRect();
+    const stacked=innerHeight>=innerWidth;
+    const w=stacked?innerWidth:rect.left;
+    const h=stacked?rect.top:innerHeight;
+    eye.aspect=innerWidth/innerHeight;
+    eye.zoom=Math.min(h/innerHeight,1.18*w/innerHeight);
+    eye.setViewOffset(innerWidth,innerHeight,(innerWidth-w)/2,(innerHeight-h)/2,innerWidth,innerHeight);
+    eye.updateMatrixWorld();
+    const point=new V(0,1.38,.78).project(eye);
+    a.cx=(1+point.x)*innerWidth/2;
+    a.cy=(1-point.y)*innerHeight/2;
+    a.radius=(new V(1,1.38,.78).project(eye).x-point.x)*innerWidth/2;
+    a.dirty=true;
+  }
+  if(!a.dirty && !a.shake)return;
+  a.shake=Math.max(0,a.shake-dt);
+  clock.rotation.z=.075*Math.sin(a.shake*48)*a.shake/.34;
+  hour.rotation.z=-a.value*tau/144;
+  minute.rotation.z=-a.value*tau/12;
+  a.dirty=false;
+  r.render(room,eye);
+}
+function storeAlarm(){
+  if(!alarmRound || s.onTime || s.alarm===alarmRound.value)return;
+  s.alarm=alarmRound.value;
+  save();
+}
+function turnAlarm(delta){
+  const a=alarmRound;
+  const value=turnDial(a.value,delta);
+  if(value===a.value)return;
+  a.value=value;
+  a.dirty=true;
+  a.shake=0;
+  $("alarmTime").textContent=dialTime(value);
+  $("alarmHint").textContent=a.clue;
+  sound("button",Math.sin(value*tau/12)*.35,.32);
+}
+function alarmInterview(back,part="micro"){
+  const again=()=>alarmInterview(back);
+  const reply=(title,line,buttons,answer)=>{
+    panel(title,"<p>"+line+"</p>"+pendingNotice("Souvenir non enregistré"),buttons,back,"talk");
+    frameInterview(answer);
+    $("panel").className=buttons.length===3?"studio broadcast pegCard":"studio interview pegCard";
+  };
+  if(part==="micro")return reply("Le Bac à linge · 06 h 30",
+    "Trois, deux… Micheline ! C’est un micro. Tu peux lâcher la pince à linge.",
+    [["Pourquoi cette pince ?",()=>alarmInterview(back,"pin")],["Et José ?",()=>alarmInterview(back,"jose")],["Retour aux indices",back]],false);
+  if(part==="pin")return reply("Micheline",
+    "Hier, Berte et moi, on tenait à deux sous cette pince. Ce matin, elle tient toute seule. Vous trouvez ça normal, vous ?",
+    [["La garder pour Berte",()=>alarmInterview(back,"promise")],["Retour au micro",again]],true);
+  if(part==="promise")return reply("Le Bac à linge",
+    "Je la garde ici, sur le bord du panier. Dès que vous serez deux, on coupera le micro pour la photo.",
+    [["Retour au micro",again],["Retour aux indices",back]],false);
+  reply("Micheline",
+    "José a proposé qu’on fasse la paire. J’ai dit que je voulais bien en parler en tête à tête. Il est venu avec ses six mouches !",
+    [["Retour au micro",again],["Retour aux indices",back]],true);
+}
+function openAlarm(back){
+  const leave=()=>{storeAlarm();back()};
+  function ringAlarm(){
+    const a=alarmRound;
+    if(a.value!==airTime){
+      a.shake=matchMedia("(prefers-reduced-motion: reduce)").matches?0:.34;
+      $("alarmHint").textContent=a.value<airTime?"Trop tôt ! Avance les aiguilles.":"Trop tard ! Recule les aiguilles.";
+      sound("bump",0,.34);
+      return;
+    }
+    if(!s.onTime){
+      s.alarm=airTime;
+      s.onTime=true;
+      save();
+    }
+    sound("ring",-.35,.58,.35);
+    alarmInterview(back);
+  }
+  const value=s.alarm??startTime;
+  const clue="Timéo se lève à 7 h. Le flash commence une demi-heure avant.";
+  panel("Le réveil du Bac",
+    '<output id="alarmTime" aria-live="polite">'+dialTime(value)+'</output>'+
+    '<p id="alarmHint" role="status">'+clue+'</p>'+
+    '<small>Tourne la grande aiguille ou utilise L1 et R1.</small>',
+    [["− 5 min",()=>turnAlarm(-1),false],["+ 5 min",()=>turnAlarm(1),false],
+     ["Sonner",ringAlarm,false],["Retour",leave]],leave,"talk");
+  $("panel").className="alarmCard";
+  $("overlay").className="alarm";
+  alarmScene??=makeAlarmScene();
+  alarmRound={value,clue,shake:0};
+  cycleRoom=turnAlarm;
+  drawAlarm(0);
+}
+function dragAlarm(press,e){
+  const a=alarmRound,dx=e.clientX-a.cx,dy=e.clientY-a.cy;
+  if(Math.hypot(dx,dy)<a.radius*.22){
+    press.angle=null;
+    return;
+  }
+  const angle=Math.atan2(dx,-dy);
+  if(press.angle!=null){
+    press.mark=turnDial(press.mark,dialStep(press.angle,angle));
+    turnAlarm(Math.round(press.mark)-a.value);
+  }
+  press.angle=angle;
+}
+
 function readNotes(index = s.step - 1, back = book) {
   const pages = availableNotes(s.step);
   if (!pages.length)
@@ -4197,6 +4390,8 @@ function readNotes(index = s.step - 1, back = book) {
       "Revoir le flash info",
       () => opening(() => readNotes(0, back)),
     ]);
+  if(index===0 && back===book)
+    buttons.push(["Le réveil du Bac",()=>openAlarm(()=>readNotes(0,back))]);
   if (index === 1 && back === book)
     buttons.push([
       "Revoir le témoin",
@@ -4964,6 +5159,15 @@ function motifAt(e) {
 }
 $("overlay").addEventListener("pointerdown", e => {
   if (e.button !== 0 || !e.isPrimary) return;
+  if (alarmRound && e.target === $("overlay") && !sleeping && !document.hidden) {
+    const {cx,cy,radius,value}=alarmRound;
+    const d=Math.hypot(e.clientX-cx,e.clientY-cy);
+    if(d<radius*.22||d>radius*1.22)return;
+    studioPress={id:e.pointerId,dial:true,angle:null,mark:value};
+    dragAlarm(studioPress,e);
+    if(e.isTrusted)$("overlay").setPointerCapture(e.pointerId);
+    return;
+  }
   if (lesson && e.target === $("overlay") && !sleeping && !document.hidden) {
     if (e.clientX > lesson.span || e.clientY > lesson.depth) return;
     studioPress = { id:e.pointerId, x:e.clientX, start:lesson.t, preview:true };
@@ -5013,6 +5217,7 @@ function dragWasher(press,e) {
 $("overlay").addEventListener("pointermove", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
+  if (press.dial && alarmRound) return dragAlarm(press,e);
   if (press.preview) {
     if (lesson && Math.abs(e.clientX-press.x)>4) press.scrub = true;
     if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
@@ -5036,6 +5241,7 @@ $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
+  if (press.dial && alarmRound) return dragAlarm(press,e);
   if (press.preview) {
     if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
     return;
@@ -9960,6 +10166,7 @@ function tagAngle(dt) {
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
+  if(alarmRound)return drawAlarm(dt);
   if (reviewingTag) {
     frameSet(tagStudio, 1.98, 3.65, 0.86);
     tagStudio.tag.rotation.y = tagAngle(dt);

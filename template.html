@@ -292,6 +292,30 @@ article.fourChoices button{padding:5px 2px;margin:0;min-height:48px;font-size:cl
  #overlay.lesson{place-items:end center;padding:0 0 2vh}
  #panel.lessonCard{width:94vw;max-height:50vh}
 }
+#overlay.alarm{backdrop-filter:none;background:none;justify-items:end;padding-right:3vw}
+#panel.alarmCard{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:45vw;max-height:96vh;padding:clamp(12px,3vh,32px);font-size:clamp(14px,2vw,21px)}
+.alarmCard h2,.alarmCard p,.alarmCard output,.alarmCard small{grid-column:1/-1;margin:0}
+.alarmCard h2{font-size:1.28em}
+.alarmCard output{font:bold 1.66em Nun,sans-serif;color:#1c4661;font-variant-numeric:tabular-nums}
+.alarmCard button{margin:0;padding:.25em;min-height:48px}
+.alarmCard button:nth-of-type(3){background:#ae214b}
+@media(max-height:370px){.alarmCard small{display:none}.alarmCard p{line-height:1.18}}
+@media(max-height:300px){
+ #panel.alarmCard{width:54vw;font-size:13px;gap:3px;padding:10px}
+ .alarmCard h2{display:none}
+ .alarmCard output{font-size:1.15em}
+ .alarmCard p{line-height:1.12}
+}
+@media(orientation:portrait){
+ #overlay.alarm{place-items:end center;padding:0 0 2vh}
+ #panel.alarmCard{width:94vw;max-height:51vh}
+}
+@media(orientation:landscape) and (max-height:270px){
+ article.studio.pegCard{gap:2px;padding:7px 9px;max-height:68vh}
+ article.pegCard h2{font-size:14px}
+ article.pegCard p{font-size:12px;line-height:1.1}
+ article.pegCard button{font-size:12px;line-height:1.1;padding:2px}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

@@ -1,3 +1,4 @@
+import { airTime, validDial } from "./alarm.mjs";
 import { guardians, reactionTime, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 // Coordonnées au sol partagées par les objectifs et la validation avant
@@ -105,6 +106,10 @@ export function restoreProgress(raw) {
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;
+  if (step > 0 && validDial(data.alarm)) {
+    state.alarm = data.alarm;
+    if (data.alarm === airTime && data.onTime === true) state.onTime = true;
+  }
   if (step === 12 && bounded(data.pin, 23) && !coins.includes(data.pin))
     state.pin = data.pin;
   if (step === 12 && ["chaton", "fleur"].includes(data.signature))
