@@ -43,6 +43,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 - Pour revoir le flash de 6 h 30, ouvre le premier indice. « Et hier soir ? » donne la parole à Micheline sur la lessive de la veille. Après la réponse de Micheline, « Décrire Berte » permet de préparer un avis de recherche avec le Bac à linge. Touche une broderie ou sélectionne-la avec gauche ou droite et confirme avec A. Tu peux aussi choisir « Mener l’enquête » immédiatement.
 - Chez Bernadette, chaque programme validé reste coché même si tu te trompes ou si tu fermes le jeu.
 - Après les retrouvailles, « En direct sur Téléplacard » propose trois questions du Bac à linge. À la fin du direct, choisis « Les témoins » pour répondre à Albert, Timi et Jean-Patrique-Michel. Le score est propre à chaque émission.
+- Dans le carnet en paysage, maintiens le stick ou la croix vers le haut ou le bas pour parcourir une colonne. Le défilement s’arrête au bord. Relâche puis appuie de nouveau pour revenir à l’autre extrémité.
 - Pour régler le volume à la manette, maintiens la croix ou le stick vers la gauche ou la droite. Les curseurs avancent de 5 en 5.
 
 - Dans « Mes indices », glisse sur le texte vers la gauche pour avancer et vers la droite pour revenir. Les boutons L1 et R1 permettent aussi de feuilleter le carnet. Pendant le direct de Téléplacard, il est possible de consulter ses notes puis de revenir à la question.

@@ -228,6 +228,27 @@ window.checkInputs=()=>{
  options();
  if(heldMenu||document.activeElement!==$("theme"))throw Error("Maintien entre deux menus");
  send(0,0,0,0);
+ // Les deux colonnes du carnet restent indépendantes au maintien.
+ for(const count of [7,8]){
+   panel("Carnet","",Array.from({length:count},(_,i)=>["Page "+i,()=>{throw Error("Activation au maintien")}]),play);
+   $("panel").className="casebook expanded";
+   const pages=[...$("panel").querySelectorAll("button")];
+   pages[1].focus();
+   send(0,.85,0,0);
+   if(!heldMenu||document.activeElement!==pages[3])throw Error("Maintien du carnet absent");
+   repeatMenu(old,heldMenu.next);
+   if(document.activeElement!==pages[5])throw Error("Changement de colonne");
+   repeatMenu(old,heldMenu.next);
+   repeatMenu(old,heldMenu.next);
+   if(heldMenu||document.activeElement!==pages.at(-1))throw Error("Fin du carnet dépassée");
+   send(0,0,0,0);send(0,-.85,0,0);
+   if(document.activeElement!==pages[5])throw Error("Retour depuis la ligne pleine");
+   repeatMenu(old,heldMenu.next);
+   $("panel").className="";
+   repeatMenu(old,heldMenu.next);
+   if(heldMenu||document.activeElement!==pages[3])throw Error("Grille modifiée au maintien");
+   send(0,0,0,0);
+ }
  s.stitches=3;
  openWorkshop(play);
  const models=[...$("panel").querySelectorAll("button")];

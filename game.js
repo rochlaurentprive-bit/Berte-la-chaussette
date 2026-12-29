@@ -7359,6 +7359,18 @@ function act(k) {
 }
 // Le maintien ne doit jamais activer un choix ou passer au menu suivant.
 let heldMenu = null;
+// Une dernière ligne impaire occupe toute la largeur. Conserver la colonne
+// d’arrivée pour le trajet inverse, même en maintenant le stick.
+function notebookTarget(list, index, key, wrap) {
+  const solo = list.length % 2 && index === list.length - 1;
+  if (!solo) notebookColumn = index % 2;
+  if (key >= 14) return solo ? null : list[index ^ 1];
+  const rows = Math.ceil(list.length / 2);
+  const next = Math.floor(index / 2) + (key === 12 ? -1 : 1);
+  if (!wrap && (next < 0 || next >= rows)) return null;
+  const row = (next + rows) % rows;
+  return list[Math.min(row * 2 + notebookColumn, list.length - 1)];
+}
 function repeatMenu(buttons, now) {
   if (!heldMenu) return;
   const { el, key, next } = heldMenu;
@@ -7379,7 +7391,10 @@ function repeatMenu(buttons, now) {
     if (vertical) {
       const list = [...$("panel").querySelectorAll("button,input")];
       const index = list.indexOf(el);
-      const target = list[index + (key === 12 ? -1 : 1)];
+      const grid = getComputedStyle($("panel")).display === "grid";
+      const target = grid !== heldMenu.grid ? null : grid
+        ? notebookTarget(list, index, key, false)
+        : list[index + (key === 12 ? -1 : 1)];
       // Un appui maintenu s'arrête au bord de la liste. Un nouvel appui boucle.
       if (index < 0 || !target) {
         heldMenu = null;
@@ -7480,15 +7495,7 @@ function menuKey(i) {
     $("panel").classList.contains("casebook") &&
     getComputedStyle($("panel")).display === "grid"
   ) {
-    const solo = list.length % 2 && j === list.length - 1;
-    if (!solo) notebookColumn = j % 2;
-    if (i === 14 || i === 15) {
-      if (!solo) list[j ^ 1].focus();
-      return;
-    }
-    const rows = Math.ceil(list.length / 2);
-    const next = (Math.floor(j / 2) + rows + (i === 12 ? -1 : 1)) % rows;
-    list[Math.min(next * 2 + notebookColumn, list.length - 1)].focus();
+    notebookTarget(list, j, i, true)?.focus();
     return;
   }
   list[
@@ -7738,14 +7745,16 @@ function gamepad() {
         menuKey(i);
         if ((i === 12 || i === 13) && mode === "menu" && !now[i ^ 1]) {
           const panel = $("panel");
+          const grid = getComputedStyle(panel).display === "grid";
           if (
             panel.contains(document.activeElement) &&
             panel.querySelectorAll("button,input").length >= 5 &&
-            getComputedStyle(panel).display !== "grid"
+            (!grid || panel.classList.contains("casebook"))
           ) {
             heldMenu = {
               el: document.activeElement,
               key: i,
+              grid,
               next: performance.now() + 470,
             };
           }
