@@ -7572,7 +7572,22 @@ function makeShell(color) {
   shellPrototypes.set(color,batch(shell));
   return shell.clone();
 }
+$("shellBag").onclick = () => {
+  if (!s.beachTrip || mode !== "play") return;
+  if (!s.shells?.length) return book();
+  saveCheckpoint();
+  openShellGallery(play, s.shells.length - 1);
+};
 function refreshShells() {
+  const bag = $("shellBag");
+  bag.hidden = !s.beachTrip;
+  $("life").hidden = !!s.beachTrip;
+  if (s.beachTrip) {
+    const count = s.shells?.length || 0;
+    bag.querySelector("span").textContent = count + " / 3";
+    bag.setAttribute("aria-label", (count ? "Mes coquillages" : "Les trésors du lagon") +
+      " · " + count + " sur 3");
+  }
   if (s.beachTrip && !shellModels.length) {
     for (const [x,z,,color] of shellSpots) {
       const model = makeShell(color);
@@ -7679,10 +7694,9 @@ function displayShell(shot,id) {
   shot.model=model;
   shot.yaw=shot.target=shot.width=0;
 }
-function openShellGallery() {
+function openShellGallery(back = beachBook, index = 0) {
   const shot=shellGallery??=makeShellGallery();
   const collection=s.shells;
-  let index=0;
   function change(delta){
     index=(index+collection.length+delta)%collection.length;
     const id=collection[index], [,,name]=shellSpots[id];
@@ -7695,8 +7709,8 @@ function openShellGallery() {
   panel("Coquillages","",[
     ...(cycle ? [["Précédent",()=>change(-1),false],["Suivant",()=>change(1),false]] : []),
     ["Tourner",()=>{shot.target+=pi; sound("swish",0,.28);},false],
-    ["Retour",beachBook],
-  ],beachBook,"talk");
+    ["Retour",back],
+  ],back,"talk");
   $("panel").className="studio interview fourChoices"+(cycle ? "" : " singleShell");
   $("panel").querySelector("h2").setAttribute("aria-live","polite");
   inspectingShell=true;

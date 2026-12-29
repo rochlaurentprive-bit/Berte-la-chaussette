@@ -47,6 +47,13 @@ const { chromium } = require("playwright"),
     const home = {step:12, pos:[0,.05,20], pin:7, signature:"fleur",coins:[2], side:true,
       gift:"lunettes",won:[0,1,2,3,4],view:{yaw:.6,pitch:.42}};
     await install({...home,shells:[2,0],beachTrip:{pos:[0,.05,15],pin:1}});
+    assert.equal(await page.innerText("#shellBag"),"2 / 3");
+    await tap("Mes coquillages · 2 sur 3");
+    assert.match(await page.innerText("h2"),/Corail/);
+    await key(4);
+    assert.match(await page.innerText("h2"),/Soleil/);
+    await key(1);
+    assert.ok(await page.isVisible("#hud"));
     await key(2);
     assert.equal(await page.innerText("h2"),"La valise de Gérard");
     assert.match(await page.innerText("#panel"),/Bac à linge/);
@@ -75,6 +82,8 @@ const { chromium } = require("playwright"),
     await tap("Tahiti");
     await tap("Partir avec Berte");
     assert.match(await page.innerText("#quest"),/Corail/);
+    await tap("Les trésors du lagon · 0 sur 3");
+    await tap("Continuer");
     await page.tap("#quest");
     assert.equal(await page.innerText("h2"), "Plan de Tahiti");
     await key(5);

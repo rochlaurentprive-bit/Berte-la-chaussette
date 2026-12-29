@@ -37,6 +37,9 @@ const { readFileSync } = require("node:fs");
       await p.setViewportSize({ width, height });
       for (const right of [false,true]) for (const mode of [
         "guide",
+        "lagoon",
+        "padLagoon",
+        "padLagoonTravel",
         "rail",
         "prompt",
         "boss",
@@ -110,6 +113,16 @@ const { readFileSync } = require("node:fs");
           el("quest").innerHTML =
             '<b><span class="mapIcon"></span> Royaume de la mousse</b><br>Défie Seigneur des orphelines';
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
+          const lagoon=mode==="lagoon" || mode.startsWith("padLagoon");
+          el("shellBag").hidden=!lagoon;
+          el("life").hidden=lagoon;
+          if(lagoon){
+            el("shellBag").querySelector("span").textContent="2 / 3";
+            el("quest").innerHTML='<b><span class="mapIcon"></span> Tahiti</b><br>Lavande · 2/3';
+            el("guide").textContent="➤ 48 m";
+            el("prompt").hidden=mode==="padLagoonTravel";
+            el("prompt").textContent=pad?"X / □　Ramasser":"Ramasser";
+          }
           if (mode === "rail") {
             el("quest").innerHTML = "<b>Tyrolienne</b><br>Valise mystérieuse";
             el("guide").textContent = "100 % · ↻";
@@ -129,6 +142,7 @@ const { readFileSync } = require("node:fs");
             el("prompt").hidden = false;
             el("prompt").textContent = "X / □　Vers Valise mystérieuse";
           }
+          if (mode === "padLagoonTravel") el("tip").textContent="LT • Plan　 RT • Viser";
           if (mode === "padTravel") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
           if (mode === "padBoss" || mode === "padWave") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
           if (mode === "padSpin") el("tip").textContent = "Stick ou croix • Bouger　 A / ✕ • Saut";

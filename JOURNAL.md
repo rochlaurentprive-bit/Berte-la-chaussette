@@ -1637,3 +1637,7 @@ Les 4 094 combinaisons de réussites et d’erreurs des records de 1 à 11 ont �
 ## 29 décembre · La valise de Gérard
 
 Retour prématuré reproduit en passant près de la valise. Berte peut désormais rester ou rentrer, avec trois répliques selon la récolte. Le bouton Retour annule et « Rester » recadre le trajet. Le troisième coquillage conserve le retour direct. Position, repère de plage et maison vérifiés à 20, 30, 60 et 90 Hz. Paquet hors ligne validé dans Chromium, dont quatre tailles d’écran, croix, veille et photo au crépuscule.
+
+## 29 décembre · Collection sur la plage
+
+À Tahiti, un coquillage remplace les cœurs de combat pendant la collecte. Il ouvre le carnet à vide puis la dernière trouvaille en 3D. Retour direct sur la plage, ordre des modèles, navigation L1 et position de retour vérifiés hors ligne. Les 660 configurations de 360 à 1 024 pixels passent. À 320 × 200, le test supplémentaire révèle des chevauchements du guidage et des commandes.
