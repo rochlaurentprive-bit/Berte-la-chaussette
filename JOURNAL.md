@@ -1739,3 +1739,9 @@ Blocage reproduit puis corrigé sur le flux Java vers JavaScript. Tests réussis
 ## 29 décembre · Effacement concurrent
 
 Une suppression pendant la dernière lecture du secours recréait une copie après l’effacement. Le jeu revérifie maintenant la partie principale juste avant d’écrire le secours. Deux simulations de suppression et de remplacement confirment zéro écriture résiduelle. Tests de stockage, progression, récupération et retour à l’accueil réussis sous Node et Chromium.
+
+## 29 décembre · Raccourcis sur clavier externe
+
+Maintenir Entrée ne remplace plus une commande pendant son attribution. La touche d’interaction personnalisée valide aussi les menus, sauf Tab qui garde la navigation. La sélection revient à la commande modifiée après validation, Échap ou Retour Android.
+
+Répétition reproduite avant correction. Tests des entrées, de treize écrans de réglages, du défilement manette et de 936 configurations réussis dans Chromium.

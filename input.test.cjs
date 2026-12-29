@@ -26,6 +26,24 @@ const assert = require("node:assert/strict");
           `
 window.checkInputs=()=>{
  window.sounds={};init();play();hud();
+ pause();help();
+ const sendCode=(code,repeat=false)=>window.dispatchEvent(new KeyboardEvent("keydown",{code,repeat,cancelable:true}));
+ const chooseUse=()=>Array.from($("panel").querySelectorAll("button")).find(b=>b.textContent.startsWith("Interaction")).focus();
+ chooseUse();sendCode("Enter");sendCode("Enter",true);
+ if(remap!=="use"||cfg.keys.use)throw Error("Répétition capturée comme raccourci");
+ sendCode("KeyV");
+ if(cfg.keys.use!=="KeyV")throw Error("Interaction non réattribuée");
+ if(document.activeElement.textContent!=="Interaction · V")throw Error("Focus après attribution");
+ sendCode("KeyV");
+ if(remap!=="use")throw Error("Interaction personnalisée ignorée dans les menus");
+ sendCode("Escape");
+ if(remap||cfg.keys.use!=="KeyV")throw Error("Annulation de commande");
+ if(document.activeElement.textContent!=="Interaction · V")throw Error("Focus après annulation");
+ sendCode("KeyV");window.berteBack();
+ if(remap||document.activeElement.textContent!=="Interaction · V")throw Error("Retour Android pendant attribution");
+ sendCode("KeyV");sendCode("KeyE");
+ if(cfg.keys.use!=="KeyE")throw Error("Retour au raccourci initial");
+ cfg.keys={};play();hud();
  const dt=1/30;
  const origin=P.clone();
  const send=(x,y,hatX,hatY)=>window.berteAxes([x,y,.19,0,hatX,hatY,0,0,0,0],17);

@@ -9621,10 +9621,17 @@ function keyLabel(action) {
   if (code === "ControlRight") return "Ctrl droit";
   return code.replace(/^Key([A-Z])$/, "$1").replace(/^Digit([0-9])$/, "$1");
 }
+function finishRemap() {
+  const index = Object.keys(actions).indexOf(remap);
+  remap = null;
+  help();
+  // La première commande vient juste après le bouton Retour.
+  if (index >= 0) $("panel").querySelectorAll("button")[index + 1]?.focus();
+}
 function help() {
   panel(
     "Commandes",
-    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>L1 / R1 • Tourner de 45°, changer de piste ou feuilleter les indices<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj, L3 ou bord du joystick tactile　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT (maintiens RT ou Frappe pour enchaîner)　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Touche une commande pour la réattribuer au clavier.</small><br>",
+    "<p>Déplacement • ZQSD, WASD, flèches, stick gauche ou croix directionnelle<br>Caméra • Glisser ou stick droit<br>L1 / R1 • Tourner de 45°, changer de piste ou feuilleter les indices<br>Recentrer • Touche la flèche ou le gardien affiché en haut, ou appuie sur R3<br>Course • Maj, L3 ou bord du joystick tactile　 Pause • Échap ou Menu</p><p>Double saut • A / ✕　 Parler • X / □<br>Frappe • clic / RT (maintiens RT ou Frappe pour enchaîner)　 Bouclier • clic droit / LT<br>Esquive • B / ○　 Carnet • Y / △</p><small>Choisis une commande pour la réattribuer au clavier. Interaction valide aussi les choix du menu, sauf avec Tab.</small><br>",
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
@@ -9635,11 +9642,8 @@ function help() {
             "<p>Appuie sur une touche pour « " +
             v +
             ' » ou sur Échap pour annuler.</p><button id="cancel">Annuler</button>';
-          $("cancel").onclick = () => {
-            remap = null;
-            help();
-          };
-          menuBack = $("cancel").onclick;
+          $("cancel").onclick = menuBack = finishRemap;
+          $("cancel").focus();
         },
       ]),
       [
@@ -10165,6 +10169,10 @@ window.onkeydown = (e) => {
   document.documentElement.classList.remove("padFocus");
   lastPad = false;
   if (remap) {
+    // Une pression prolongée sur la touche de validation ne doit pas
+    // réattribuer la commande que l’on vient de sélectionner.
+    e.preventDefault();
+    if (e.repeat) return;
     if (assignable(c)) {
       let other = Object.keys(actions).find(
         (i) => (cfg.keys[i] || defaults[i]) === c,
@@ -10173,9 +10181,7 @@ window.onkeydown = (e) => {
       cfg.keys[remap] = c;
       persistSettings("keys");
     }
-    remap = null;
-    help();
-    e.preventDefault();
+    finishRemap();
     return;
   }
   if (mode !== "play") {
@@ -10189,6 +10195,8 @@ window.onkeydown = (e) => {
       ArrowLeft: 14,
       ArrowRight: 15,
     }[c];
+    // Tab reste disponible pour atteindre les contrôles du panneau.
+    if (i == null && c !== "Tab" && c === cfg.keys.use) i = 0;
     if (i != null) {
       e.preventDefault();
       if (!e.repeat) menuKey(i);
