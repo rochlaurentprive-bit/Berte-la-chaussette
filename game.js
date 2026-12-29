@@ -7504,7 +7504,22 @@ function livePanel(speaker, title, line, buttons, back) {
   onAir = true;
 }
 const shellModels = [];
-const pickups = shellSpots.map((_,shell) => ({shell, label:"Ramasser"}));
+const pickups = shellSpots.map(([,,name],shell) => ({shell, label:"Ramasser " + name}));
+let shellCircle;
+function makeShellCircle() {
+  // Une seule couronne de points cousus, déplacée entre les trois trouvailles.
+  const circle = group(ocean,0,.09,0);
+  for (let i=0;i<20;i++) {
+    const a=i*tau/20;
+    const stitch=ball(circle,i%5 ? 0xfff6ce : 0xba275b,
+      .86*Math.sin(a),0,.86*Math.cos(a),.102,.036,.048);
+    stitch.rotation.y=a;
+  }
+  batch(circle);
+  circle.visible=false;
+  for (const mesh of circle.children) mesh.castShadow=mesh.receiveShadow=false;
+  return circle;
+}
 const beachReturn = {shell:-1, label:"Rentrer"};
 let beachGoal;
 // Chaque souvenir garde la même silhouette sur le sable et dans le carnet.
@@ -7592,7 +7607,9 @@ function refreshShells() {
     bag.setAttribute("aria-label", (count ? "Mes coquillages" : "Les trésors du lagon") +
       " · " + count + " sur 3");
   }
+  if (shellCircle) shellCircle.visible = false;
   if (s.beachTrip && !shellModels.length) {
+    shellCircle=makeShellCircle();
     for (const [x,z,,color] of shellSpots) {
       const model = makeShell(color);
       model.position.set(x,.28,z);
@@ -8572,7 +8589,17 @@ function selectShell(pin) {
   refreshShells();
   guidance = null;
 }
+function nearbyDetour() {
+  const id = focus?.shell;
+  return s.beachTrip && id >= 0 && id !== beachGoal[4] && shellModels[id]?.visible &&
+    nearShell(id,P.x,P.y,P.z) ? shellModels[id].position : null;
+}
+function shellAction() {
+  return nearbyDetour() ? "Cadrer" : (s.shells?.length || 0) < 2 ? "Suivant" : "Viser";
+}
 function nextShell() {
+  const local = nearbyDetour();
+  if (local) return centerCamera(local);
   const available = pickups.filter(p => shellModels[p.shell].visible);
   if (available.length < 2) return centerCamera();
   const current = Math.max(0, available.findIndex(p => p.shell === s.beachTrip.pin));
@@ -9785,9 +9812,9 @@ function touchFeedback() {
   );
   actionMeter("hit", attack, 0.46);
   const hit = touchActions.hit;
-  const action = beach ? ((s.shells?.length || 0) < 2 ? "Suivant" : "Viser") : "Frappe";
+  const action = beach ? shellAction() : "Frappe";
   if (hit.textContent !== action) hit.textContent = action;
-  const reach = beach ? (action === "Viser" ? "aim" : "shell") : !stageBoss ? "free" :
+  const reach = beach ? (action === "Cadrer" ? "frame" : action === "Viser" ? "aim" : "shell") : !stageBoss ? "free" :
     dist(stageBoss.x, stageBoss.z) >= meleeRange ? "far" :
     foamStrike ? "bonus" : "near";
   const buffered = attack > 0 && attack <= hitWindow &&
@@ -9797,6 +9824,7 @@ function touchFeedback() {
   if (hit.dataset.reach !== reach) {
     hit.dataset.reach = reach;
     const hint = {
+      frame: "Voir le coquillage proche sans changer de destination",
       aim: "Orienter la caméra vers le chemin",
       shell: "Guider Berte vers le coquillage suivant",
       far: "Approche-toi du gardien",
@@ -9811,7 +9839,7 @@ const hitWindow = .12;
 function act(k, hitOffset = 0) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
-  if (k === "center") return centerCamera();
+  if (k === "center") return centerCamera(nearbyDetour());
   if (riding) return;
   if (drum && k !== "jump") return;
   if (drum?.ready > 0) {
@@ -11258,7 +11286,7 @@ function stepCamera(direction) {
     t: 0,
   };
 }
-function centerCamera() {
+function centerCamera(local = null) {
   if (mode !== "play" || drum) return;
   let yaw;
   if (riding) {
@@ -11269,13 +11297,13 @@ function centerCamera() {
     yaw = heading + (buddy.visible ? side * 0.65 : 0);
   } else {
     const target = stageBoss ? null : guideTarget();
-    const point = stageBoss || (target && directions(target[0], target[1])[0]);
+    const point = local || stageBoss || (target && directions(target[0], target[1])[0]);
     yaw =
       point && dist(point.x, point.z) > 0.1
         ? Math.atan2(P.x - point.x, P.z - point.z)
         : hero.rotation.y + pi;
     // À portée, voir le coquillage à côté de Berte, du côté le plus proche.
-    if (s.beachTrip && nearBeachGoal()) {
+    if (local || (s.beachTrip && nearBeachGoal())) {
       const side = Math.sin(angle - yaw) < 0 ? -1 : 1;
       yaw += side * 1.26;
     }
@@ -11288,7 +11316,8 @@ function centerCamera() {
     t: 0,
   };
 }
-$("guide").onclick = $("boss").onclick = centerCamera;
+// La flèche garde le cap choisi, même devant un autre coquillage.
+$("guide").onclick = $("boss").onclick = () => centerCamera();
 function railBlend() {
   return Math.sin(pi * riding.t) ** 2;
 }
@@ -11784,6 +11813,8 @@ function hud() {
   if (s.beachTrip) {
     const i = shellSpots.findIndex((_,id) => !s.shells?.includes(id) && nearShell(id,P.x,P.y,P.z));
     focus = i >= 0 ? pickups[i] : nearSuitcase() ? beachReturn : null;
+    shellCircle.visible = i >= 0;
+    if (i >= 0) shellCircle.position.set(shellSpots[i][0],.09,shellSpots[i][1]);
   }
   if (duel) focus = null;
   if (!radarHidden.matches) radar(target);
@@ -11878,7 +11909,7 @@ function hud() {
               : "")
         : s.beachTrip
           ? (lastPad ? "LT • Plan　 RT • " : "Clic droit • Plan　 Clic • ") +
-            ((s.shells?.length || 0) < 2 ? "Suivant" : "Viser")
+            shellAction()
         : lastPad
           ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
           : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra",

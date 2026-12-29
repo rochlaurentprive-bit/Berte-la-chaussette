@@ -1661,3 +1661,7 @@ Après la démonstration, B revient sur « Conseil de Timi » et A permet de la 
 ## 29 décembre · Copie de secours en concurrence
 
 Conflit reproduit lorsque la copie seule change pendant le contrôle de la principale. Nouvelle lecture avant rotation pour préserver une copie concurrente et éviter de réécrire la même valeur. Cinq scénarios de remplacement, suppression et réparation contrôlés. Tests de progression, stockage, retour à l’accueil et récupération hors ligne après corruption validés. Le stockage Web ne garantit pas de transaction entre fenêtres.
+
+## 29 décembre · Détour par Lavande
+
+La commande nomme le coquillage à portée. Vingt points de couture réunis en un seul maillage le signalent au sol. « Cadrer », RT, R3 ou C oriente la caméra sans déplacer le repère. La flèche garde la direction choisie. Collecte de Lavande en route vers Soleil vérifiée hors ligne avec les deux repères conservés. Deux parcours, quatre fréquences, caméra, commandes et 792 configurations validés.

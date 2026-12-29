@@ -124,7 +124,7 @@ const { readFileSync } = require("node:fs");
             el("quest").innerHTML='<b><span class="mapIcon"></span> Tahiti</b><br>Lavande · 2/3';
             el("guide").textContent="➤ 48 m";
             el("prompt").hidden=mode==="padLagoonTravel";
-            el("prompt").textContent=pad?"X / □　Ramasser":"Ramasser";
+            el("prompt").textContent=pad?"X / □　Ramasser Lavande":"Ramasser Lavande";
           }
           if (mode === "rail") {
             el("quest").innerHTML = "<b>Tyrolienne</b><br>Valise mystérieuse";

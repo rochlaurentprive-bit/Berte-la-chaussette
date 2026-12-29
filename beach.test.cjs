@@ -73,12 +73,29 @@ window.walkBeach=()=>{
    s=loadGame(storage,loadReport);
    check(s.beachTrip.pin===(alternate ? 2 : undefined)&&s.pin===23,"Repères indépendants");
    place();start();hud();
+   const startPoint=P.clone(), initialYaw=angle, initialPitch=pitch;
+   const routeBefore=JSON.stringify([s,objective()]);
+   P.set(-10.5,.05,0);hud();
+   check(focus===pickups[1] && shellAction()==="Cadrer","coquillage hors itinéraire");
+   for(const key of ["center","hit"]){
+     angle=.4;act(key);
+     for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
+     check(Math.abs(angle-(pi/2-1.26))<1e-6,"cadrage de Lavande "+key);
+     check(JSON.stringify([s,objective()])===routeBefore,"repère de la carte modifié");
+     $("guide").click();
+     for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
+     const node=directions(...objective())[0];
+     check(Math.cos(angle-Math.atan2(P.x-node.x,P.z-node.z))>.999,"retour au cap");
+   }
+   P.copy(startPoint);angle=initialYaw;pitch=initialPitch;hud();
+   check(shellAction()==="Suivant","fin du détour");
    let count=0;
    for(const id of (alternate ? [2,0,1,-1] : [0,1,2,-1])){
      const goal=objective();
      const from=P.clone(), yaw=angle, tilt=pitch;
      P.set(goal[0]+2.1,.05,goal[1]);
      hud();
+     check(!shellCircle.visible,"repère hors de portée");
      check(!focus && $("guide").textContent.includes("m"),"Guidage interrompu avant "+id);
      centerCamera();
      for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
@@ -94,6 +111,12 @@ window.walkBeach=()=>{
      }
      axis=[0,0];
      check(focus?.shell===id,JSON.stringify({hz,id,goal,P,focus}));
+     check(shellCircle.visible===(id>=0),"couronne sur la valise");
+     if(id>=0){
+       check($("prompt").textContent.includes("Ramasser "+shellSpots[id][2]),"nom de la trouvaille");
+       check(shellCircle.children.length===1 && shellCircle.position.x===goal[0] &&
+         shellCircle.position.z===goal[1],"couronne déplacée");
+     }
      centerCamera();
      for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
      const side = Math.abs(Math.sin(angle - Math.atan2(P.x-goal[0],P.z-goal[1])));
@@ -135,6 +158,7 @@ window.walkBeach=()=>{
        blocker.material.dispose();
      } else act("use");
      if(id===-1)break;
+     check(!shellCircle.visible,"repère après collecte");
      check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);
      if(quota){
        const notice=$("panel").querySelector("[data-pending-progress]");
@@ -167,7 +191,8 @@ window.walkBeach=()=>{
        check(s.shells.length===1&&!s.beachTrip&&s.pin===23,"Collecte partielle conservée");
        place();start();hud();
        book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
-       check(!shellModels[id].visible,"Coquillage déjà trouvé au premier voyage");
+       check(!shellCircle.visible,"repère après collecte");
+     check(!shellModels[id].visible,"Coquillage déjà trouvé au premier voyage");
      }
    }
    check(world.visible&&buddy.visible&&!s.beachTrip&&home.distanceTo(P)<.001,"Retour à la maison");

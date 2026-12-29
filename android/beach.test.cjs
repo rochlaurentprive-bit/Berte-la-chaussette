@@ -116,6 +116,28 @@ const { chromium } = require("playwright"),
     assert.equal(first.beachTrip.pin,2);
     assert.equal(first.pin,7);
     assert.deepEqual(first.pos,home.pos);
+    // Examiner Lavande sans déplacer le repère Soleil ni le bouton de la maison.
+    await install({...first,beachTrip:{pos:[-10.5,.05,0],pin:2,view:{yaw:.4,pitch:.38}}});
+    await tap("Cadrer");
+    await page.waitForFunction(()=>document.querySelector("#prompt").textContent.includes("Lavande"));
+    await page.evaluate(async()=>{
+      let duration=0, last=await new Promise(requestAnimationFrame);
+      while(duration<400){
+        const next=await new Promise(requestAnimationFrame);
+        duration+=Math.min(50,next-last);
+        last=next;
+      }
+    });
+    await picture("detour-lavande");
+    assert.match(await page.innerText("#quest"),/Soleil/);
+    await tap("Ramasser Lavande");
+    const detour=await read();
+    assert.equal(detour.beachTrip.pin,2);
+    assert.equal(detour.pin,7);
+    assert.equal(detour.beachTrip.found,1);
+    assert.ok(Math.abs(detour.beachTrip.view.yaw-(Math.PI/2-1.26))<.01);
+    await tap("Continuer");
+    assert.match(await page.innerText("#quest"),/Soleil/);
     // Le test de déplacement parcourt les trois trajets au stick. Ici on
     // recharge juste avant le dernier ramassage pour éprouver la WebView.
     await install({...first,shells:[0,1],beachTrip:{pos:[10.5,.05,-14.3],view:{yaw:0,pitch:.3}}});
