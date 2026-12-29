@@ -95,6 +95,23 @@ const { chromium } = require("playwright"),
       await page.evaluate(() => JSON.parse(localStorage.berteSave).gift),
       "chemise",
     );
+    await page.tap("#book");
+    const tap = name => page.getByRole("button",{name,exact:true}).tap();
+    await tap("Mes indices · 11");
+    const snapshot = () => page.evaluate(() => [localStorage.berteSave,localStorage.berteBackup]);
+    const before = await snapshot();
+    await tap("Revoir le vol");
+    assert.match(await page.innerText("#panel"), /Papeete/);
+    await page.setViewportSize({width:360,height:203});
+    const back = await page.locator("#panel button").boundingBox();
+    assert.ok(back.height>=48 && back.y+back.height<=203);
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/vol-replay.jpg",quality:95});
+    await tap("Retour aux indices");
+    assert.equal(await page.innerText("h2"),"Le billet retour");
+    assert.deepEqual(await snapshot(),before);
+    await page.evaluate(() => berteBack());
+    assert.match(await page.innerText("h2"),/Carnet/);
     assert.deepEqual(errors, []);
     console.log("Retour depuis la page Android validé");
   } finally {

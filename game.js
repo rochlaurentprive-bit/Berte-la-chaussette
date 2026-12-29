@@ -268,15 +268,15 @@ function mix() {
   } = levels({
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
-    step: viewingCard ? 9 : s.step,
-    position: viewingCard ? null : P,
+    step: watchingFlight ? 10 : viewingCard ? 9 : s.step,
+    position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
     combat: !!stageBoss,
     incoming: !!pendingVolley,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
-    airborne: s.boarding && mode === "talk" ? climbRatio(time - departureTime) : 0,
+    airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
     studio: (onAir && !voicemail) || interviewing,
     speaking: narrator.speaking,
@@ -2496,6 +2496,7 @@ let voicemail = false,
   tagBack = false,
   tagTurn = 0,
   watchingProof = false,
+  watchingFlight = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2531,6 +2532,7 @@ function ui() {
   comparingThread = false;
   tagBack = false;
   watchingProof = false;
+  watchingFlight = false;
   interviewing = false;
   viewingCard = false;
   onAir = false;
@@ -3260,6 +3262,11 @@ function readNotes(index = s.step - 1, back = book) {
       "Relire la carte",
       () => reviewCard(() => readNotes(index, back)),
     ]);
+  if (index === 10)
+    buttons.push([
+      "Revoir le vol",
+      () => returnFlight(() => readNotes(index, back)),
+    ]);
   if (index === 11)
     buttons.push([
       "Revoir les retrouvailles",
@@ -3895,13 +3902,16 @@ function interact() {
   if (s.step === 11) return reunite("micheline");
   reply();
 }
-function returnFlight() {
-  if (!s.boarding) {
+const boardingSound = { x: boardingSpot[0], z: boardingSpot[1] };
+function returnFlight(reviewDone = null) {
+  if (!reviewDone && !s.boarding) {
     s.boarding = true;
     saveCheckpoint();
   }
   departureTime = time;
-  say(missions[10][3], missions[10][4], next, "Retour à la maison");
+  say(missions[10][3], missions[10][4], reviewDone || next,
+    reviewDone ? "Retour aux indices" : "Retour à la maison");
+  watchingFlight = true;
   $("panel").className = "clue boarding";
 }
 function inspectTag(face, turning = false) {
@@ -7116,7 +7126,58 @@ const frameAim = new V(),
   daylight = new T.Color(0xfff0db),
   lagoonFog = new T.Color(0x9fe5ff),
   homeFog = new T.Color(0xffe4cf);
+function lightWorld(center) {
+  sun.position.copy(center).add(sunOffset);
+  sun.target.position.copy(center);
+  const day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);
+  sun.intensity = 0.48 + 1.67 * day;
+  sky.intensity = 1.08 + 0.82 * day;
+  sky.color.set(0x9898ff).lerp(daylight, day);
+  scene.fog.density = ocean.visible ? 0.016 : 0.022;
+  scene.fog.color
+    .set(0x504877)
+    .lerp(ocean.visible ? lagoonFog : homeFog, day);
+}
+// Réutiliser les décors de la plage sans téléporter les jumelles ni lancer
+// les interactions de Tahiti pendant la consultation du carnet.
+const offCamera = [];
+function drawFlight() {
+  animateLagoon(true);
+  if (!dialogueSpace) {
+    dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
+    cam.zoom = 1;
+    cam.setViewOffset(innerWidth, innerHeight, 0, (innerHeight - dialogueSpace) / 2, innerWidth, innerHeight);
+  }
+  const aim = frameAim;
+  // Suivre l’avion dans l’espace disponible au-dessus du texte.
+  const azimuth = floatplane.rotation.y - 0.55 + 0.065 * Math.sin(time * 0.37);
+  const range = Math.max(10, 5.15 * innerHeight / dialogueSpace);
+  aim.copy(floatplane.position);
+  aim.y += 1.53;
+  cam.position.set(
+    aim.x - range * Math.sin(azimuth),
+    aim.y + range * 0.13,
+    aim.z - range * Math.cos(azimuth),
+  );
+  cam.lookAt(aim);
+  const atSea = ocean.visible;
+  ocean.visible = true;
+  for (const child of scene.children) {
+    if (!child.visible || child === ocean || child.isLight || child === sun.target) continue;
+    offCamera.push(child);
+    child.visible = false;
+  }
+  try {
+    lightWorld(aim);
+    r.render(scene, cam);
+  } finally {
+    for (const child of offCamera) child.visible = true;
+    offCamera.length = 0;
+    ocean.visible = atSea;
+  }
+}
 function draw(dt) {
+  if (watchingFlight) return drawFlight();
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
   if (onAir) return drawStudio(dt);
@@ -7178,8 +7239,7 @@ function draw(dt) {
     const size = 1.6 + Math.min(4, y - h) * 0.15;
     twinShadow.scale.set(size, 1, size);
   }
-  const boarding = talk && s.step === 10 && focus === "main";
-  if (ocean.visible) animateLagoon(boarding);
+  if (ocean.visible) animateLagoon();
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)
     elevation = T.MathUtils.lerp(elevation, 0.17, railBlend());
@@ -7193,13 +7253,7 @@ function draw(dt) {
     elevation = 0.26;
   }
   // Garder le regard des témoins au-dessus des choix sans toucher au réglage du joueur.
-  if (boarding) {
-    if (!dialogueSpace) {
-      dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
-      cam.zoom = 1;
-      cam.setViewOffset(innerWidth, innerHeight, 0, (innerHeight - dialogueSpace) / 2, innerWidth, innerHeight);
-    }
-  } else if (inspecting) {
+  if (inspecting) {
     if (!dialogueSpace) {
       dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
       // Garder la caméra dans la clairière, même avec peu de place au-dessus du texte.
@@ -7221,7 +7275,7 @@ function draw(dt) {
       if (close) aim.y += 0.05;
       distance = (close ? 1.15 : 1.92) * innerHeight / dialogueSpace;
     }
-  } else if (talk && !boarding && !inspecting && focus && dist(...speaker) < 3) {
+  } else if (talk && !inspecting && focus && dist(...speaker) < 3) {
     const washer = speaker[0] === -18 && speaker[1] === 1;
     if (!dialogueSpace) {
       dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
@@ -7259,18 +7313,6 @@ function draw(dt) {
     dialogueSpace = 0;
   }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
-  if (boarding) {
-    // Suivre l’avion dans l’espace disponible au-dessus du texte.
-    const azimuth = floatplane.rotation.y - 0.55 + 0.065 * Math.sin(time * 0.37);
-    const range = Math.max(10, 5.15 * innerHeight / dialogueSpace);
-    aim.copy(floatplane.position);
-    aim.y += 1.53;
-    cam.position.set(
-      aim.x - range * Math.sin(azimuth),
-      aim.y + range * 0.13,
-      aim.z - range * Math.cos(azimuth),
-    );
-  }
   cam.lookAt(aim);
   clearView();
   for (let i in actors) {
@@ -7305,17 +7347,7 @@ function draw(dt) {
   drawBubbles();
   if (inspecting) sparkleMesh.visible = false;
   else drawSparks();
-  sun.position.copy(P).add(sunOffset);
-  sun.target.position.copy(P);
-  let day = ocean.visible ? 1 : 0.5 + 0.5 * Math.cos(time * 0.029);
-  sun.intensity = 0.48 + 1.67 * day;
-  sky.intensity = 1.08 + 0.82 * day;
-  sky.color.set(0x9898ff).lerp(daylight, day);
-  scene.fog.density = ocean.visible ? 0.016 : 0.022;
-  scene.fog.color
-    .set(0x504877)
-    .lerp(ocean.visible ? lagoonFog : homeFog, day);
-
+  lightWorld(P);
   marker.visible =
     mode === "play" &&
     !riding &&

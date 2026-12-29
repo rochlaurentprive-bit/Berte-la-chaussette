@@ -202,6 +202,14 @@ window.checkAnimation=()=>{
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")
  place();check(dist(buddy.position.x,buddy.position.z)>1.4,"resume with twin")
+ const stored=JSON.stringify(s),locationBefore=P.clone();
+ const visibleBefore=scene.children.map(o=>o.visible);
+ returnFlight(play);
+ draw(.02);
+ check(watchingFlight&&!ocean.visible&&world.visible&&buddy.visible,"relecture du voyage");
+ check(scene.children.every((o,i)=>o.visible===visibleBefore[i]),"décor restauré");
+ menuBack();draw(.02);
+ check(!watchingFlight && !cam.view?.enabled && P.equals(locationBefore) && JSON.stringify(s)===stored,"aucune téléportation");
  const gifts=companion.userData.gifts
  check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
  s.gift="chemise";showGift()

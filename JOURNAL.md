@@ -911,3 +911,7 @@ L’hydravion accélère, monte et vire au-dessus du lagon. Le suivi de caméra 
 ## 29 décembre · Sillage et prise d’altitude
 
 Les deux flotteurs laissent des remous à leurs positions passées, regroupés dans un seul objet de rendu. Le ressac baisse avec la montée sans modifier le thème de Tahiti. Trajectoire et disparition du sillage, rendu, 100 niveaux du mixage, neuf sons décodés, reprise et arrivée contrôlés dans les tests Node et Chromium.
+
+## 29 décembre · Le billet retour
+
+Le onzième indice permet de relancer le vol depuis le placard. La scène réutilise le lagon et masque temporairement les autres éléments. Vérifications sur les chapitres 11 et 12, sauvegarde et copie inchangées, retour au même indice, conservation de la position et des objets visibles. Douze pages sur cinq formats sans défilement, animation et caméra validées.
