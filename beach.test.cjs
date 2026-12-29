@@ -123,6 +123,10 @@ window.walkBeach=()=>{
      check(s.beachTrip&&s.beachTrip.pin===undefined&&s.pos[2]===20&&s.pin===23&&s.gift==="chemise","Sauvegarde distincte");
      place();start();hud();
      check(P.distanceTo(point)<.001&&!shellModels[id].visible,"Reprise "+id);
+     check(mode==="talk"&&inspectingShell&&s.beachTrip.found===id&&soundsAtPickup.length===1,"Dialogue restauré "+id);
+     check(shellGallery.model===shellGallery.models[id],"Modèle de la trouvaille");
+     if(count===2) menuBack(); else click("Continuer");
+     check(mode==="play"&&!inspectingShell&&loadGame(storage).beachTrip.found===undefined,"Dialogue terminé");
      if(count===1 && hz===30){
        book();click("Rentrer à la maison");
        check(mode==="play"&&!s.beachTrip&&home.distanceTo(P)<.001,"Retour anticipé");

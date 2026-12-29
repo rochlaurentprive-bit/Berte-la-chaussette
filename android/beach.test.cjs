@@ -94,6 +94,26 @@ const { chromium } = require("playwright"),
     await key(2);
     assert.match(await page.innerText("#panel"),/Pacifique/);
     assert.deepEqual((await read()).shells,[0,1,2]);
+    const found=await read();
+    assert.equal(found.beachTrip.found,2);
+    await page.reload();
+    assert.match(await page.innerText("body"),/Tahiti · Soleil/);
+    await page.tap("#start");
+    assert.match(await page.innerText("#panel"),/Pacifique/);
+    assert.deepEqual(await read(),found);
+    for(const [width,height] of [[320,200],[360,203],[360,640],[533,300]]){
+      await page.setViewportSize({width,height});
+      const layout=await page.locator("#panel").evaluate(el=>({
+        top:el.getBoundingClientRect().top,
+        overflow:Math.max(el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight),
+        buttons:[...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48&&b.scrollWidth<=b.clientWidth+1)
+      }));
+      assert.ok(layout.top>=Math.min(100,height*.30)&&layout.overflow<=1&&layout.buttons,
+        JSON.stringify({width,height,layout}));
+      if(width===320&&process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-trouvaille-mini.jpg",quality:95});
+    }
+    await picture("trouvaille");
     await tap("Rentrer à la maison");
     assert.match(await page.innerText("#panel"),/oreille/);
     await key(0);

@@ -182,6 +182,7 @@ function retryPendingSave() {
   if (!warning) return;
   const message = saveWarning();
   if (advising) adviceRoom.width = 0;
+  if (inspectingShell) shellGallery.width = 0;
   if (message) warning.outerHTML = message;
   else warning.remove();
   if (!message || saveStatus.conflict) {
@@ -1693,7 +1694,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -3096,6 +3097,7 @@ function resumeInfo() {
   if (s.stitchDraft) return "Atelier · Maille " + (s.stitchDraft.length + 1) +
     "/" + stitchPatterns[s.stitches || 0].length;
   if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
+  if (s.beachTrip?.found != null) return "Tahiti · " + shellSpots[s.beachTrip.found][2];
   if (s.beachTrip) return "Tahiti · Coquillages " + (s.shells?.length || 0) + "/3";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
@@ -3362,6 +3364,7 @@ function start() {
     return playPairs();
   }
   if (s.stitchDraft) return openWorkshop(() => readNotes(2));
+  if (s.beachTrip?.found != null) return showFoundShell(s.beachTrip.found);
   if (s.shellLine != null) return listenToShell(s.shellLine);
   if (s.step || s.pos) return play();
   opening();
@@ -6948,11 +6951,6 @@ function livePanel(speaker, title, line, buttons, back) {
   studio.speaker = speaker;
   onAir = true;
 }
-const shellSpots = [
-  [7, 9, "Corail", 0xf55573],
-  [-12, 0, "Lavande", 0x9665ec],
-  [12, -15, "Soleil", 0xff9b27],
-];
 const shellModels = [];
 const pickups = shellSpots.map((_,shell) => ({shell, label:"Ramasser"}));
 const beachReturn = {shell:-1, label:"Rentrer"};
@@ -7110,24 +7108,29 @@ function makeShellGallery() {
   room.add(shade);
   return {room,eye,models:[]};
 }
+function displayShell(shot,id) {
+  if(studioPress?.turn===shot) studioPress=null;
+  if(shot.model) shot.model.visible=false;
+  const color=shellSpots[id][3];
+  const model=shot.models[id]??=makeShell(color);
+  if(!model.parent) shot.room.add(model);
+  model.visible=true;
+  model.scale.setScalar(1.84);
+  // Les points les plus bas diffèrent pour la spire, le pied et l’éventail.
+  const shape=model.children[0].geometry;
+  if(!shape.boundingBox) shape.computeBoundingBox();
+  model.position.y=.29-shape.boundingBox.min.y*model.scale.y;
+  shot.model=model;
+  shot.yaw=shot.target=shot.width=0;
+}
 function openShellGallery() {
   const shot=shellGallery??=makeShellGallery();
   const collection=s.shells;
   let index=0;
   function change(delta){
-    if(shot.model) shot.model.visible=false;
     index=(index+collection.length+delta)%collection.length;
-    const id=collection[index], [,,name,color]=shellSpots[id];
-    const model=shot.models[id]??=makeShell(color);
-    if(!model.parent) shot.room.add(model);
-    model.visible=true;
-    model.scale.setScalar(1.84);
-    // Les points les plus bas diffèrent pour la spire, le pied et l’éventail.
-    const shape=model.children[0].geometry;
-    if(!shape.boundingBox) shape.computeBoundingBox();
-    model.position.y=.29-shape.boundingBox.min.y*model.scale.y;
-    shot.model=model;
-    shot.yaw=shot.target=shot.width=0;
+    const id=collection[index], [,,name]=shellSpots[id];
+    displayShell(shot,id);
     $("panel").querySelector("h2").textContent=name+" · "+["Éventail","Nautile","Buccin"][id]+
       "　"+(index+1)+"/"+collection.length;
     if(delta) sound("turnTag",.34*delta,.32);
@@ -7177,7 +7180,17 @@ function collectShell() {
   const done = s.shells.length === 3;
   burst(shellModels[i].position);
   sound(...shellCue(P, shellModels[i].position, angle, done));
+  s.beachTrip.found = i;
   saveCheckpoint();
+  showFoundShell(i);
+}
+function showFoundShell(i) {
+  const done = s.shells.length === 3;
+  function resume() {
+    delete s.beachTrip.found;
+    save();
+    play();
+  }
   focus = null;
   panel("Berte · " + shellSpots[i][2],
     "<p>" + (done ? "Trois ! Micheline, prépare tes oreilles. J’ai mis tout le Pacifique dans ma poche !"
@@ -7185,7 +7198,10 @@ function collectShell() {
          "Celui-là sent la lavande. Bernadette, tu es venue à la nage ?",
          "Il est chaud comme le sable. Je vais le garder au bout du pied."][i]) +
     "</p>" + pendingNotice("Coquillage non enregistré"),
-    [["Continuer",play],...(done ? [["Rentrer à la maison",()=>switchBeach(false)]] : [])], play);
+    [["Continuer",resume],...(done ? [["Rentrer à la maison",()=>switchBeach(false)]] : [])], resume,"talk");
+  $("panel").className="studio interview foundShell";
+  inspectingShell=true;
+  displayShell(shellGallery??=makeShellGallery(),i);
 }
 function ending() {
   panel(
@@ -11063,7 +11079,7 @@ function hud() {
   if (station) focus = "rail";
 
   if (s.beachTrip) {
-    const i = shellSpots.findIndex(([x,z],id) => !s.shells?.includes(id) && dist(x,z)<1.75);
+    const i = shellSpots.findIndex((_,id) => !s.shells?.includes(id) && nearShell(id,P.x,P.y,P.z));
     focus = P.y > 1.2 ? null : i >= 0 ? pickups[i]
       : dist(0,15)<2 ? beachReturn : null;
   }

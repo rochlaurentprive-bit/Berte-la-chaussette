@@ -1451,3 +1451,7 @@ Le tintement rejoint le centre depuis la position du coquillage dans le champ st
 Débordement reproduit à 320 × 200. Les actions occupent deux colonnes, avec des cibles de 48 px minimum et navigation à la croix dans la colonne choisie. Accès depuis la maison et la plage validés sur quatre formats, collection sur cinq formats et 570 dispositions de jeu sans chevauchement. Les douze ressources restent embarquées.
 
 Contrôle de la page embarquée après intégration. Parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz, caméra, accueil et réglages sur treize formats, défilement à la manette et retour de Tahiti hors ligne validés. Commandes Android compilées en DEX avec l’API 35. Empreinte 1.0 inchangée. Aucun essai sur appareil physique pendant cette reprise.
+
+## 29 décembre · Reprise des trouvailles du lagon
+
+La collecte et la réplique de Berte sont enregistrées ensemble. La reprise affiche le coquillage manipulable en 3D sans répéter le son de récompense. Un identifiant incohérent ou une position hors de portée annule seulement la réplique. Validation de la progression, des deux ordres de collecte à 20, 30, 60 et 90 Hz et du retour hors ligne. Contrôle des boutons de 48 px et du texte sur quatre formats dès 320 × 200 dans Chromium.

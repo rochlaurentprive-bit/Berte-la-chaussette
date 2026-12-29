@@ -496,6 +496,15 @@ assert.equal(read({...visit,fight:{id:2,hp:2,hearts:3}}).beachTrip,undefined);
 for (const pin of [0,1,2,3,-1,"0",.5])
   assert.equal(read({...visit,beachTrip:{...visit.beachTrip,pin}}).beachTrip.pin, pin===0 ? 0 : undefined);
 
+const discovery = {pos:[7,.05,9],found:0,pin:2};
+const picked = {...visit,shells:[1,0],beachTrip:discovery};
+assert.deepEqual(read(picked).beachTrip, discovery);
+for (const found of [null, "0", 1, 2, 3, -1, .5])
+  assert.equal(read({...picked,beachTrip:{...discovery,found}}).beachTrip.found,undefined);
+for (const pos of [[7,1.21,9],[8.75,0,9],[0,0,0]])
+  assert.equal(read({...picked,beachTrip:{...discovery,pos}}).beachTrip.found,undefined);
+assert.equal(read({...picked,shells:[0,1]}).beachTrip.found,undefined);
+
 const listened = {step:12,pos:[0,.05,20],shells:[0,1,2],shellLine:0};
 for (const shellLine of [0,1,2,3,4,-1,.1,"1",null])
   assert.equal(read({...listened,shellLine}).shellLine,

@@ -5,6 +5,15 @@ import { validRide, rails, boardingEnd } from "./cables.mjs";
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
 export const threadNames = ["Rose", "Lagon", "Lavande", "Soleil"];
 export const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
+export const shellSpots = [
+  [7, 9, "Corail", 0xf55573],
+  [-12, 0, "Lavande", 0x9665ec],
+  [12, -15, "Soleil", 0xff9b27],
+];
+export function nearShell(id, x, y, z) {
+  const [sx, sz] = shellSpots[id];
+  return y <= 1.2 && Math.hypot(x - sx, z - sz) < 1.75;
+}
 export const timiSpot = [-13.6, 2.8];
 export function nearTimi(x, y, z) {
   return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
@@ -309,6 +318,9 @@ export function restoreProgress(raw) {
       state.beachTrip = {pos:point};
       const pin = data.beachTrip.pin;
       if (bounded(pin, 2) && !shells.includes(pin)) state.beachTrip.pin = pin;
+      const found = data.beachTrip.found;
+      if (bounded(found, 2) && shells[shells.length - 1] === found && nearShell(found, ...point))
+        state.beachTrip.found = found;
       restoreMotion(data.beachTrip, state.beachTrip);
     }
     if (shells.length === 3 && state.pos && !state.shellHeard && !state.beachTrip &&
