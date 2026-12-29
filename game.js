@@ -380,7 +380,7 @@ function mix() {
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
     proofZoom: watchingProof ? proofFocus(proofScene) : null,
-    sunsetPhoto: photoSession?.index === 3,
+    sunsetPhoto: inspectingShell || photoSession?.index === 3,
     shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
     step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
@@ -392,7 +392,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -475,6 +475,7 @@ function invalidateStillScenes() {
   if (alarmRound) alarmRound.dirty = true;
   if (advising) adviceRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
+  if (inspectingShell) shellGallery.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
   if (lesson) lesson.dirty = true;
@@ -2939,6 +2940,7 @@ function resize() {
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
+  if (inspectingShell) shellGallery.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
   if (portholeScene) portholeScene.width = 0;
@@ -2947,7 +2949,7 @@ function resize() {
   if (advising) adviceRoom.width = 0;
   // Un geste commencé dans l’ancienne orientation ne change pas de page.
   noteGesture = null;
-  if (insideWasher || teddyPart || fitting) studioPress = null;
+  if (insideWasher || teddyPart || fitting || inspectingShell) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   if(photoSession)photoSet.width=0;
@@ -3130,6 +3132,7 @@ function ui() {
   studioPress = null;
   showingBow = false;
   fitting = false;
+  inspectingShell = false;
   sewing = false;
   stitchStatus = null;
   stitchButtons = null;
@@ -5091,6 +5094,18 @@ function postcardLandscape(room, sunset) {
 function sunsetStage(room) {
   const root = group(room, 0, .41, 0);
   const boat = postcardLandscape(root, true);
+  sunsetSky(root,9,-12);
+  const shells = group(root);
+  shellSpots.forEach(([,,,color], i) => {
+    const shell = makeShell(color);
+    shell.position.set((i-1)*.56, .09, 1.15 + (i%2)*.17);
+    shell.rotation.set(-.35, .13*(i-1), .29*(1-i));
+    shell.scale.setScalar(.52);
+    shells.add(shell);
+  });
+  return {root, boat};
+}
+function sunsetSky(root,height,depth) {
   const gradient = document.createElement("canvas");
   gradient.width = 2;
   gradient.height = 128;
@@ -5104,19 +5119,10 @@ function sunsetStage(room) {
   ctx.fillRect(0, 0, 2, 128);
   const map = new T.CanvasTexture(gradient);
   map.colorSpace = T.SRGBColorSpace;
-  const horizon = new T.Mesh(new T.PlaneGeometry(90, 9),
+  const horizon = new T.Mesh(new T.PlaneGeometry(90, height),
     new T.MeshBasicMaterial({ map }));
-  horizon.position.set(0, 4, -12);
+  horizon.position.set(0, height/2-.5, depth);
   root.add(horizon);
-  const shells = group(root);
-  shellSpots.forEach(([,,,color], i) => {
-    const shell = makeShell(color);
-    shell.position.set((i-1)*.56, .09, 1.15 + (i%2)*.17);
-    shell.rotation.set(-.35, .13*(i-1), .29*(1-i));
-    shell.scale.setScalar(.52);
-    shells.add(shell);
-  });
-  return {root, boat};
 }
 function showCard(gift) {
   postcardSet ??= makePostcard();
@@ -5718,8 +5724,9 @@ $("overlay").addEventListener("pointerdown", e => {
     if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
     return;
   }
-  if (fitting && e.target === $("overlay") && !sleeping && !document.hidden) {
-    studioPress = { id:e.pointerId, x:e.clientX, yaw:fittingRoom.yaw, turn:true };
+  if ((fitting || inspectingShell) && e.target === $("overlay") && !sleeping && !document.hidden) {
+    const turn=inspectingShell ? shellGallery : fittingRoom;
+    studioPress = { id:e.pointerId, x:e.clientX, yaw:turn.yaw, turn };
     if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
     return;
   }
@@ -5768,7 +5775,7 @@ $("overlay").addEventListener("pointermove", e => {
     return;
   }
   if (press.turn) {
-    if(Math.abs(e.clientX-press.x)>5) fittingRoom.yaw = dragOutfit(press,e);
+    if(Math.abs(e.clientX-press.x)>5) press.turn.yaw = dragDisplay(press,e);
     return;
   }
   if (press.radius) return dragWasher(press,e);
@@ -5777,7 +5784,7 @@ $("overlay").addEventListener("pointermove", e => {
 for (const type of ["pointercancel","lostpointercapture"])
   $("overlay").addEventListener(type, e => {
     if (studioPress?.id === e.pointerId) {
-      if (studioPress.turn) fittingRoom.yaw = studioPress.yaw;
+      if (studioPress.turn) studioPress.turn.yaw = studioPress.yaw;
       studioPress = null;
     }
   });
@@ -5801,8 +5808,8 @@ $("overlay").addEventListener("pointerup", e => {
   }
   if (press.turn) {
     if (Math.abs(e.clientX-press.x)>5) {
-      fittingRoom.target=dragOutfit(press,e)%tau;
-      fittingRoom.yaw=fittingRoom.target;
+      press.turn.target=dragDisplay(press,e)%tau;
+      press.turn.yaw=press.turn.target;
     }
     return;
   }
@@ -6019,14 +6026,10 @@ function tryOutfit() {
   stitchStatus=describe;
   change(0);
 }
-function dragOutfit(press,e) {
+function dragDisplay(press,e) {
   return press.yaw + (e.clientX-press.x)*pi/Math.min(260,innerWidth*.4);
 }
-function drawFitting(dt){
-  const shot=fittingRoom;
-  const still = reducedMotion.matches;
-  const t = still ? 0 : (shot.t += dt);
-  const body=shot.model;
+function rotateDisplay(shot,dt,still){
   if (!studioPress?.turn) {
     const stick = padAxis(2);
     if (stick) {
@@ -6034,7 +6037,15 @@ function drawFitting(dt){
     } else {
       shot.yaw = still ? shot.target : T.MathUtils.damp(shot.yaw, shot.target, 8, dt);
     }
+    if (Math.abs(shot.yaw-shot.target)<.001) shot.yaw=shot.target;
   }
+}
+function drawFitting(dt){
+  const shot=fittingRoom;
+  const still = reducedMotion.matches;
+  const t = still ? 0 : (shot.t += dt);
+  const body=shot.model;
+  rotateDisplay(shot,dt,still);
   if (still && shot.still && shot.lastYaw === shot.yaw &&
       shot.width === innerWidth && shot.height === innerHeight) return;
   shot.lastYaw = shot.yaw;
@@ -6934,18 +6945,74 @@ const shellModels = [];
 const pickups = shellSpots.map((_,shell) => ({shell, label:"Ramasser"}));
 const beachReturn = {shell:-1, label:"Rentrer"};
 let beachGoal;
+// Chaque souvenir garde la même silhouette sur le sable et dans le carnet.
+// Les trois décors partagent les géométries assemblées, jamais les poses.
+const shellPrototypes = new Map();
 function makeShell(color) {
+  if (shellPrototypes.has(color)) return shellPrototypes.get(color).clone();
   const shell = new T.Group();
-  for (let i = -5; i <= 5; i++) {
-    const a = i * .188, length = .48 - .0045 * i * i;
-    const rib = pebble(shell, i % 2 ? color : cream,
-      Math.sin(a) * length, Math.cos(a) * length, .105 - .004 * i * i,
-      .117, length, .104);
-    rib.rotation.z = -a;
+  if (color === shellSpots[1][3]) {
+    // Nautile. Le tube s'élargit avec la croissance de la spirale.
+    const points = [];
+    for (let i=0; i<=64; i++) {
+      const t=i/64, a=1.8 - 1.88*tau*(1-t), radius=.028+.33*t*t;
+      points.push(new V(Math.sin(a)*radius-.04, .48+Math.cos(a)*radius, .19-.11*t));
+    }
+    const coil = new T.TubeGeometry(new T.CatmullRomCurve3(points),80,1,12,false);
+    const pos = coil.attributes.position;
+    const center = new V(), v = new V();
+    for(let i=0;i<=80;i++){
+      coil.parameters.path.getPointAt(i/80,center);
+      for(let j=0;j<=12;j++){
+        const k=i*13+j;
+        v.fromBufferAttribute(pos,k).sub(center).multiplyScalar(.024+.153*(i/80)).add(center);
+        pos.setXYZ(k,v.x,v.y,v.z);
+      }
+    }
+    coil.computeVertexNormals();
+    mesh(shell,coil,color,0,0,0);
+    ball(shell,0x663485,0,.46,-.046,.334,.335,.122);
+    for(let i=0;i<12;i++){
+      const p=points[64-i];
+      const lip=ring(shell,i ? 0xe9bcff : cream,p.x,p.y,p.z,.17-i*.005,i ? .009 : .028);
+      lip.quaternion.setFromUnitVectors(new V(0,0,1),v.subVectors(p,points[63-i]).normalize());
+    }
+    ball(shell,0x45285c,.31,.39,.08,.146,.04,.15).rotation.z=.07;
+    ball(shell,cream,.31,.352,.14,.071);
+  } else if (color === shellSpots[2][3]) {
+    // Buccin à spire étagée, lèvre nacrée et ouverture ambrée.
+    for(let i=0;i<5;i++){
+      const r=.346-.069*i;
+      const band=ball(shell,i%2 ? 0xffbb56 : color,0,.356+.21*i-.015*i*i,0,r,r*.88,r*.82);
+      band.rotation.z=-.18;
+      const rim=ring(shell,cream,0,band.position.y+.018,0,r*.97,.017);
+      rim.rotation.set(pi/2,0,-.18,"ZXY");
+      rim.scale.y=.82;
+    }
+    ball(shell,color,-.07,.17,.06,.116,.17,.12).rotation.z=-.34;
+    const mouth=group(shell,.115,.278,.219);
+    mouth.rotation.z=-.46;
+    ball(mouth,0xffefbf,0,0,0,.173,.265,.104);
+    ball(mouth,0xb94734,0,0,.037,.139,.23,.09);
+    ball(mouth,0x70253c,.01,.03,.068,.103,.162,.067);
+    ball(mouth,cream,-.015,-.097,.15,.067);
+    for(let i=0;i<10;i++){
+      const a=i*tau/10;
+      pebble(shell,0xffde86,.296*Math.sin(a),.473,.24*Math.cos(a),.058,.071,.058);
+    }
+  } else {
+    for (let i=-5; i<=5; i++) {
+      const a=i*.188, length=.48-.0045*i*i;
+      const rib=ball(shell,i%2 ? color : 0xffb7ad,
+        Math.sin(a)*length,Math.cos(a)*length,.105-.004*i*i,.117,length,.104);
+      rib.rotation.z=-a;
+      pebble(shell,cream,1.83*Math.sin(a)*length,1.83*Math.cos(a)*length,.166-.004*i*i,.039,.039,.039);
+    }
+    ball(shell,gold,0,.1,.13,.32,.15,.1);
+    ball(shell,cream,0,.16,.245,.137);
   }
-  pebble(shell, gold, 0, .1, .13, .32, .15, .1);
-  pebble(shell, cream, 0, .16, .245, .137, .137, .137);
-  return batch(shell);
+  shellPrototypes.set(color,batch(shell));
+  return shell.clone();
 }
 function refreshShells() {
   if (s.beachTrip && !shellModels.length) {
@@ -6983,15 +7050,108 @@ function switchBeach(enter) {
   if (enter) centerCamera();
   else if (s.shellLine != null) listenToShell();
 }
+let shellGallery, inspectingShell = false;
+function makeShellGallery() {
+  const room = new T.Scene(), eye = new T.PerspectiveCamera(38,1,.05,80);
+  room.background = new T.Color(0xffb694);
+  room.add(new T.HemisphereLight(0xfff6e8,0xb783ca,1.48));
+  for (const [x,y,z,c,power] of [[-4,6,4,0xffe4bc,2.25],[3,2,-3,0xffcc84,3.2]]) {
+    const light = new T.DirectionalLight(c,power);
+    light.position.set(x,y,z);
+    room.add(light);
+  }
+  const set = group(room);
+  box(set,0x1a9fa4,0,-.22,-2,54,.32,10);
+  box(set,0x72d7c0,0,-.13,.1,54,.24,3.7);
+  sunsetSky(room,5.25,-8);
+  const sun = new T.Mesh(new T.CircleGeometry(.71,48),
+    new T.MeshBasicMaterial({color:0xffefaf}));
+  sun.position.set(3.44,1.06,-6.5);
+  room.add(sun);
+  for(let i=0;i<6;i++)
+    pebble(set,0xffe6b0,2.82+.3*Math.sin(4*i),-.052,-5.2+i*.56,.58-.064*i,.017,.056);
+  for(let i=0;i<4;i++){
+    const h=[1.1,1.92,1.34,.64][i];
+    mesh(set,new T.CylinderGeometry(.16,.98,h,9),i%2 ? 0x446b76 : 0x427f79,
+      -4.8+i*.82,h/2-.09,-5+i*.14).rotation.z=.16;
+  }
+  for(let i=0;i<34;i++){
+    const x=5*Math.sin(i*2.4), z=-.6-(i%8)*.65;
+    pebble(set,i%3 ? 0xffefa5 : 0xc3f9ed,x,z < -1.75 ? -.06 : -.01,z,.13+.16*(i%4),.012,.034);
+  }
+  ball(set,0xfbd491,0,-.18,.36,4.8,.32,1.92);
+  mesh(set,new T.CylinderGeometry(1.02,1.09,.19,48),0x783d44,0,.16,0);
+  mesh(set,new T.CylinderGeometry(1,1,.046,48),0x274960,0,.26,0);
+  ring(set,gold,0,.267,0,1.01,.023).rotation.x=pi/2;
+  for(const side of [-1,1]){
+    for(let i=0;i<6;i++){
+      const leaf=ball(set,i%2 ? 0x31886a : 0x195c55,side*(2.2+.17*i),.16,-.16,.16,.54+.29*(i%3),.12);
+      leaf.rotation.z=side*(.96-i*.37);
+    }
+    flower(set,side*1.89,.27,.14,.18);
+  }
+  batch(set);
+  const shade=shadow.clone();
+  shade.visible=true;
+  shade.scale.set(1.3,1,.84);
+  shade.position.set(0,.29,0);
+  room.add(shade);
+  return {room,eye,models:[]};
+}
+function openShellGallery() {
+  const shot=shellGallery??=makeShellGallery();
+  const collection=s.shells;
+  let index=0;
+  function change(delta){
+    if(shot.model) shot.model.visible=false;
+    index=(index+collection.length+delta)%collection.length;
+    const id=collection[index], [,,name,color]=shellSpots[id];
+    const model=shot.models[id]??=makeShell(color);
+    if(!model.parent) shot.room.add(model);
+    model.visible=true;
+    model.scale.setScalar(1.84);
+    // Les points les plus bas diffèrent pour la spire, le pied et l’éventail.
+    const shape=model.children[0].geometry;
+    if(!shape.boundingBox) shape.computeBoundingBox();
+    model.position.y=.29-shape.boundingBox.min.y*model.scale.y;
+    shot.model=model;
+    shot.yaw=shot.target=shot.width=0;
+    $("panel").querySelector("h2").textContent=name+" · "+["Éventail","Nautile","Buccin"][id]+
+      "　"+(index+1)+"/"+collection.length;
+    if(delta) sound("turnTag",.34*delta,.32);
+  }
+  const cycle=collection.length>1;
+  panel("Coquillages","",[
+    ...(cycle ? [["Précédent",()=>change(-1),false],["Suivant",()=>change(1),false]] : []),
+    ["Tourner",()=>{shot.target+=pi; sound("swish",0,.28);},false],
+    ["Retour",beachBook],
+  ],beachBook,"talk");
+  $("panel").className="studio interview fourChoices"+(cycle ? "" : " singleShell");
+  $("panel").querySelector("h2").setAttribute("aria-live","polite");
+  inspectingShell=true;
+  if(cycle) flipNote=change;
+  change(0);
+}
+function drawShellGallery(dt){
+  const shot=shellGallery;
+  rotateDisplay(shot,dt,reducedMotion.matches);
+  if(shot.lastYaw===shot.yaw && shot.width===innerWidth && shot.height===innerHeight) return;
+  shot.lastYaw=shot.yaw;
+  frameSet(shot,2.6,4.1,1.18);
+  shot.model.rotation.y=shot.yaw;
+  r.render(shot.room,shot.eye);
+}
 function beachBook() {
+  const gallery = s.shells?.length ? [["Mes coquillages",openShellGallery]] : [];
   const visiting = !!s.beachTrip;
   const back = visiting ? play : ending;
   panel("Les trésors du lagon",
     "<p>Berte · « Micheline voulait entendre la mer. Trois coquillages, ça devrait suffire pour une petite marée ! »</p><p>" +
     (s.shells?.length || 0) + " / 3 coquillages · " +
     (visiting ? "Suis le fil rose ou rentre à tout moment." : "Ta place dans la maison est gardée.") + "</p>",
-    visiting ? [["Continuer",play],["Voir le plan",()=>tripMap()],["Rentrer à la maison",()=>switchBeach(false)]]
+    visiting ? [["Continuer",play],["Voir le plan",()=>tripMap()],...gallery,["Rentrer à la maison",()=>switchBeach(false)]]
       : [["Partir avec Berte",()=>switchBeach(true)],
+         ...gallery,
          ...(s.shells?.length === 3 ? [["Écouter la mer",()=>listenToShell(0, beachBook)]] : []),
          ["Retour",back]], back);
 }
@@ -9130,7 +9290,7 @@ function menuKey(i) {
     list[i - 14].focus();
     return;
   }
-  if ((fitting || teddyPart==="question") && i>=12 && i<=15 && innerWidth<480 && innerHeight>=280) {
+  if ((fitting || (inspectingShell && list.length===4) || teddyPart==="question") && i>=12 && i<=15 && innerWidth<480 && innerHeight>=280) {
     list[j<0 ? 0 : (j ^ (i>=14 ? 1 : 2))].focus();
     return;
   }
@@ -11308,6 +11468,7 @@ function draw(dt) {
   if (teddyPart) return drawTeddy(dt);
   if (insideWasher) return drawPorthole(dt);
   if (pairRound) return drawPairs(dt);
+  if (inspectingShell) return drawShellGallery(dt);
   if (fitting) return drawFitting(dt);
   if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
@@ -11376,8 +11537,10 @@ function draw(dt) {
   }
   if (ocean.visible) animateLagoon();
   if (s.beachTrip) shellModels.forEach((model,i) => {
-    model.rotation.set(-.22, angle + .24*Math.sin(time*1.6+i), .09*Math.sin(time*2+i),"YXZ");
-    model.position.y = .28 + .09*Math.sin(time*2.7+i);
+    if (!model.visible) return;
+    const motion = reducedMotion.matches ? 0 : 1;
+    model.rotation.set(-.22, angle + motion*.24*Math.sin(time*1.6+i), motion*.09*Math.sin(time*2+i),"YXZ");
+    model.position.y = .28 + motion*.09*Math.sin(time*2.7+i);
   });
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)

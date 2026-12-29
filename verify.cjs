@@ -73,6 +73,7 @@ run("android/broadcast.test.cjs", html);
 run("android/clue.test.cjs", html);
 run("android/reunion.test.cjs", html);
 run("android/beach.test.cjs", html);
+run("android/shells.test.cjs", html);
 run("android/witness.test.cjs", html);
 run("android/signature.test.cjs", html);
 run("android/stitches.test.cjs", html);

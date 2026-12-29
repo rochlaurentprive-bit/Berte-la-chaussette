@@ -136,7 +136,32 @@ window.walkBeach=()=>{
      menuBack();
    }
    check(mode==="play"&&!reunionPart&&loadGame(storage).shellHeard,"Fin du dialogue");
-   book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
+   book();click("Épilogue");click("Tahiti");click("Mes coquillages");
+   const savedShells=JSON.stringify(s);
+   const oldPad=pad, render=r.render;
+   let calls=0;
+   r.render=()=>calls++;
+   for (const id of s.shells) {
+     const shot=shellGallery;
+     check(shot.model===shot.models[id],"ordre de collecte");
+     const model=shot.model;
+     check(model!==shellModels[id] && model.children.length===1 &&
+       model.children[0].geometry===shellModels[id].children[0].geometry,"géométrie partagée");
+     const bounds=new T.Box3().setFromObject(model);
+     check(Math.abs(bounds.min.y-.29)<.001,"contact du socle");
+     pad={axes:[0,0,.6,0],buttons:[]};
+     for(let n=0;n<hz;n++)drawShellGallery(1/hz);
+     check(Math.abs(shot.yaw-1.5)<.0001,"rotation au stick "+hz);
+     pad=null;
+     const before=calls;
+     drawShellGallery(1/hz);
+     check(calls===before,"rendu immobile");
+     flipNote(1);
+   }
+   r.render=render;pad=oldPad;
+   menuBack();
+   check(!inspectingShell && JSON.stringify(s)===savedShells,"collection altérée");
+   click("Partir avec Berte");
    book();click("Rentrer à la maison");
    check(mode==="play"&&!reunionPart,"Ne pas imposer la relecture");
  }
