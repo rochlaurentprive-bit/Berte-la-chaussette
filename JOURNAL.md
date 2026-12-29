@@ -1517,3 +1517,7 @@ Deux plans 3D montrent comment Berte a retenu Albert par la ceinture. Le souveni
 ## 29 décembre · Bruitage du geste d’Albert
 
 Le souffle suit le mouvement à 0,36 s puis un choc assourdi marque le retour dans le panier à 1,02 s. Les deux effets existants restent silencieux en pose fixe ou en reprise. Déclenchement unique vérifié à cinq fréquences et dans la scène à quatre fréquences. Rendu stéréo isolé à 48 kHz sans saturation, neuf fichiers décodés et reprise audio validée. Tests de combat et de Tahiti réussis, y compris les deux ordres de collecte et le retour anticipé.
+
+## 29 décembre · Feuilleter à la manette
+
+La croix suit les rangées des indices, y compris les trois boutons au-dessus de deux en paysage. Après une relecture, la sélection revient au souvenir lancé. Tests des commandes et des douze pages hors ligne réussis en portrait et paysage, avec rotation et retour du caddie.

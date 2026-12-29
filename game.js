@@ -4865,7 +4865,7 @@ function dragAlarm(press, e) {
   }
   press.angle = angle;
 }
-function readNotes(index = s.step - 1, back = book) {
+function readNotes(index = s.step - 1, back = book, selected = 0) {
   const pages = availableNotes(s.step);
   if (!pages.length)
     return panel(
@@ -4876,62 +4876,70 @@ function readNotes(index = s.step - 1, back = book) {
     );
   const [heading, description] = pages[index];
   const buttons = [["Retour", back]];
+  // Rendre le focus au souvenir lancé, y compris si son compteur a changé.
+  let replaySlot = 0;
+  const resumeNote = () => readNotes(index, back, replaySlot);
   if (index === 0)
     buttons.push([
       "Revoir le flash info",
-      () => opening(() => readNotes(0, back)),
+      () => opening(resumeNote),
     ]);
   if(index===0 && back===book)
-    buttons.push(["Le réveil du Bac",()=>openAlarm(()=>readNotes(0,back))]);
+    buttons.push(["Le réveil du Bac",()=>openAlarm(resumeNote)]);
   if (index === 0 && back === book)
-    buttons.push(["Le caddie",()=>cartMemory("cart",()=>readNotes(0,back))]);
+    buttons.push(["Le caddie",()=>cartMemory("cart",resumeNote)]);
   if (index === 1 && back === book)
     buttons.push([
       "Revoir le témoin",
-      () => witness("intro", () => readNotes(index, back)),
+      () => witness("intro", resumeNote),
     ]);
   if (index === 2 && back === book)
     buttons.push([
       "Atelier · " + (s.stitches || 0) + "/3",
-      () => openWorkshop(() => readNotes(index, back)),
+      () => openWorkshop(resumeNote),
     ]);
   if (index === 5)
     buttons.push([
       "Revoir le chaton",
-      () => showProof(() => readNotes(index, back), true),
+      () => showProof(resumeNote, true),
     ]);
   if (index === 6 && back === book)
     buttons.push([
       "Revoir le direct",
-      () => broadcast("question", () => readNotes(index, back)),
+      () => broadcast("question", resumeNote),
     ]);
   if (index === 7)
     buttons.push([
       "Revoir l’étiquette",
-      () => inspectTag("code", false, () => readNotes(index, back)),
+      () => inspectTag("code", false, resumeNote),
     ]);
   if (index === 8)
     buttons.push([
       "Revoir l’appel",
-      () => callGerard(null, () => readNotes(index, back)),
+      () => callGerard(null, resumeNote),
     ]);
   if (index === 9)
     buttons.push([
       "Relire la carte",
-      () => reviewCard(() => readNotes(index, back)),
+      () => reviewCard(resumeNote),
     ]);
   if (index === 10)
     buttons.push([
       "Revoir le vol",
-      () => returnFlight(() => readNotes(index, back)),
+      () => returnFlight(resumeNote),
     ]);
   if (index === 11)
     buttons.push([
       "Revoir les retrouvailles",
-      () => reunite("micheline", () => readNotes(index, back)),
+      () => reunite("micheline", resumeNote),
     ]);
   if(index===11 && s.peg && back===book)
-    buttons.push(["Photo du Bac",()=>twinsPhoto(()=>readNotes(11,back),s.photo??0,s.photo!=null)]);
+    buttons.push(["Photo du Bac",()=>twinsPhoto(resumeNote,s.photo??0,s.photo!=null)]);
+  buttons.forEach((entry,slot)=>{
+    if(!slot)return;
+    const launch=entry[1];
+    entry[1]=()=>{replaySlot=slot;launch()};
+  });
   if (index > 0)
     buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
   if (index + 1 < pages.length)
@@ -4956,6 +4964,8 @@ function readNotes(index = s.step - 1, back = book) {
     buttons,
     back,
   );
+  notebookColumn = selected % 2;
+  if(lastPad && selected) $("panel").querySelectorAll("button")[selected]?.focus();
   $("panel").className = buttons.length===5 ? "note fiveActions" : "note";
   flipNote = (delta) => {
     const nextPage = index + delta;
@@ -9470,6 +9480,16 @@ let heldMenu = null;
 // Une dernière ligne impaire occupe toute la largeur. Conserver la colonne
 // d’arrivée pour le trajet inverse, même en maintenant le stick.
 function notebookTarget(list, index, key, wrap) {
+  // En paysage compact, trois souvenirs et commandes en haut, deux en bas.
+  if (list.length===5 && $("panel").classList.contains("fiveActions") &&
+      list[2].offsetTop===list[0].offsetTop) {
+    if (key>=14) {
+      const start=index<3 ? 0 : 3, count=start ? 2 : 3;
+      return list[start+(index-start+count+(key===14 ? -1 : 1))%count];
+    }
+    if (!wrap && (key===12)===(index<3)) return null;
+    return list[[3,3,4,0,2][index]];
+  }
   const solo = list.length % 2 && index === list.length - 1;
   if (!solo) notebookColumn = index % 2;
   if (key >= 14) return solo ? null : list[index ^ 1];
@@ -9610,7 +9630,7 @@ function menuKey(i) {
     j >= 0 &&
     i >= 12 &&
     i <= 15 &&
-    $("panel").matches(".casebook,.lagoonBook") &&
+    $("panel").matches(".casebook,.lagoonBook,.note") &&
     getComputedStyle($("panel")).display === "grid"
   ) {
     notebookTarget(list, j, i, true)?.focus();
@@ -9878,7 +9898,7 @@ function gamepad() {
           if (
             panel.contains(document.activeElement) &&
             panel.querySelectorAll("button,input").length >= 5 &&
-            (!grid || panel.classList.contains("casebook"))
+            (!grid || panel.matches(".casebook,.note"))
           ) {
             heldMenu = {
               el: document.activeElement,

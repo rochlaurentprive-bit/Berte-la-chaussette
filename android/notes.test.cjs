@@ -74,6 +74,16 @@ const assert = require("node:assert/strict");
         berteKey(k, true, 8);
         berteKey(k, false, 8);
       }, key);
+    const grid=async(width,height,start,steps)=>{
+      await page.setViewportSize({width,height});
+      await page.locator(".note button").nth(start).focus();
+      for(const [direction,slot] of steps){
+        await turn(direction);
+        const active=await page.evaluate(()=>[...document.querySelectorAll(".note button")].indexOf(document.activeElement));
+        assert.equal(active,slot,"Croix "+direction+" à "+width+" × "+height);
+      }
+    };
+    await grid(568,320,1,[[13,2],[12,1],[14,0],[13,2],[13,0]]);
     for(let i=0;i<4;i++) await turn(4);
     await check(8);
     const tap = name => page.getByRole("button",{name,exact:true}).tap();
@@ -97,6 +107,7 @@ const assert = require("node:assert/strict");
     }
     await tap("Retour aux indices");
     await check(8);
+    await grid(568,320,1,[[13,3],[14,2],[12,0],[15,1]]);
     assert.equal(await read(),before);
     for(let i=0;i<4;i++) await turn(5);
     await check(12);
@@ -119,6 +130,14 @@ const assert = require("node:assert/strict");
         await page.screenshot({ path: "/tmp/Berte-Carnet.jpg", quality: 95 });
     }
     await turn(4);
+    await check(1);
+    await grid(360,203,0,[[15,1],[15,2],[13,4],[14,3],[12,0],[14,2]]);
+    await grid(360,640,1,[[13,3],[13,4],[12,3],[14,2],[12,0]]);
+    await grid(533,300,0,[[13,3]]);
+    await turn(0);
+    assert.match(await page.innerText("#panel"),/ceinture/);
+    await turn(1);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Le caddie");
     await check(1);
     for (const [width, height] of [
       [360, 203],
