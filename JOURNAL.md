@@ -1545,3 +1545,7 @@ Le test de reprise comparait la position au sixième anneau à celle enregistré
 ## 29 décembre · Reporter le départ
 
 Retour lançait la course. « Plus tard », Retour Android et la croix suivie de A permettent désormais de revenir dans la maison avec les trois programmes et la piste choisis. A après sélection tactile démarre sur la piste affichée. Validation des sauvegardes, pause, rechargement et retour chez Bernadette sur la page hors ligne.
+
+## 29 décembre · Faire un détour en pleine course
+
+Pause → Explorer la maison garde la position dans le tambour indépendamment des déplacements dans la maison. Bernadette permet de retrouver la course et le jeu demande confirmation avant de la remettre à zéro. Tests des données invalides, rechargement Android simulé, annulation du redémarrage, saut en cours et piste choisie réussis. Essorage à 30 et 60 Hz, victoire, défaite et mode histoire validés.

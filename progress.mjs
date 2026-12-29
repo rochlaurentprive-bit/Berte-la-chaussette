@@ -125,7 +125,8 @@ export function restoreProgress(raw) {
       bounded(data.power, 3) && data.power * 2 <= coins.length ? data.power : 0,
   };
   // Un passage est validé une seule fois, même après fermeture de la WebView.
-  const spin = data.spin;
+  const resting = !data.spin && data.pausedSpin != null;
+  const spin = resting ? data.pausedSpin : data.spin;
   if (
     step === 5 &&
     bounded(spin?.passed, 12) &&
@@ -138,8 +139,12 @@ export function restoreProgress(raw) {
     const motion = spinMotion(spin);
     if (motion) state.spin.motion = motion;
   }
+  if (resting && state.spin) {
+    if(state.spin.miss<5 && state.spin.passed<12) state.pausedSpin=state.spin;
+    delete state.spin;
+  }
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
-  if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
+  if (step === 5 && !state.spin && !state.pausedSpin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;
   if(state.program===3 && [-1,0,1].includes(data.startLane))state.startLane=data.startLane;
   if (step > 0 && validDial(data.alarm)) {
@@ -300,7 +305,7 @@ export function restoreProgress(raw) {
     if (pairs) state.pairs = pairs;
   }
   // Un programme en pause reste acquis pendant un détour dans la maison.
-  if(step===5 && !state.spin){
+  if(step===5 && !state.spin && !state.pausedSpin){
     if(state.program && (data.washMode==="away" ||
         (state.program<3 && state.pos && !canResumeDialogue(state,washerSpot)))) state.washMode="away";
     if(!state.program && data.washMode==="start" && canResumeDialogue(state,washerSpot))

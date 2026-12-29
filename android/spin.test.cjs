@@ -233,6 +233,26 @@ window.jumpAtRing=()=>{
  const {t,x,y,target}=drum;
  return {t,x,y,vy,jumps,target};
 };
+window.returnFromBreak=()=>{
+      const sample=()=>{const {t,x,y,target}=drum;return {t,x,y,vy,jumps,target}};
+      const start=sample();
+      const draw=r.render;r.render=()=>{};
+      for(let i=0;i<30;i++)spinFrame(1/30);
+      r.render=draw;
+      return {start,frozen:sample()};
+};
+window.breakInDrum=()=>{
+ pause();
+ parkSpin();
+ if(drum || mode!=="play" || vy!==0 || jumps!==0 || s.spin)
+   throw Error("Saut du tambour transféré dans la maison");
+ const saved=JSON.parse(localStorage.berteSave);
+ s=loadGame(storage,loadReport);
+ place();start();hud();
+ if(focus!=="main"||mode!=="play"||!s.pausedSpin)throw Error("Détour perdu");
+ interact();
+ return saved.pausedSpin;
+};
 window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacles.filter(o=>o.passed).length,miss:drum?.miss,x:drum?.x});
 `;
     const js = require("esbuild").buildSync({
@@ -276,6 +296,11 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const stored = await page.evaluate(() => JSON.parse(localStorage.berteSave).spin);
     assert.equal(stored.passed,1);
     assert.deepEqual(stored.motion,ring);
+    assert.deepEqual(await page.evaluate(()=>breakInDrum()),stored);
+    await button("Continuer l’essorage");
+    const returned=await page.evaluate(()=>window.returnFromBreak());
+    assert.deepEqual(returned.start,ring);
+    assert.deepEqual(returned.frozen,ring);
     await seed();
     const airborne = await page.evaluate(() => jumpInDrum());
     assert.ok(airborne.y > 0 && airborne.vy > 0 && airborne.target === 1);

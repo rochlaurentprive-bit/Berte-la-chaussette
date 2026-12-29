@@ -679,3 +679,16 @@ for(const startLane of [-1,0,1]){
   for(const patch of [{step:6},{program:2},{spin},{startLane:"1"},{startLane:1.5},{startLane:-2}])
     assert.equal(read({...ready,...patch}).startLane,undefined);
 }
+
+const parked={step:5,pos:[-18,.05,2],pausedSpin:{
+  passed:4,x:2,miss:1,motion:{t:6.5,x:-2,y:1,vy:4,jumps:1,target:1},
+}};
+assert.deepEqual(read(parked).pausedSpin,parked.pausedSpin);
+assert.deepEqual(read(read(parked)),read(parked));
+assert.equal(read({...parked,program:3}).program,undefined);
+assert.equal(read({...parked,spin}).pausedSpin,undefined);
+assert.equal(read({...parked,step:6}).pausedSpin,undefined);
+assert.equal(read({...parked,stitchDraft:"R"}).stitchDraft,"R");
+for(const patch of [{passed:12},{passed:5,miss:5},{passed:-1},{x:88}]){
+  assert.equal(read({...parked,pausedSpin:{...parked.pausedSpin,...patch}}).pausedSpin,undefined);
+}

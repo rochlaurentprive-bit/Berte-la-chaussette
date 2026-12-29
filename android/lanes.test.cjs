@@ -31,6 +31,7 @@ const fs = require("node:fs");
       () =>
         (localStorage.berteSave = JSON.stringify({
           step: 5,
+          pos:[-18,.05,2],
           spin: {
             passed: 4,
             x: 2,
@@ -75,6 +76,32 @@ const fs = require("node:fs");
     assert.equal(await p.innerText(".chosen.goldLane"), "Centre");
     assert.equal(await p.innerText(".goldLane"), "Centre");
     assert.equal(await p.innerText(".here"), "Gauche");
+    const tap=name=>p.getByRole("button",{name,exact:true}).tap();
+    const read=()=>p.evaluate(()=>JSON.parse(localStorage.berteSave));
+    const frozen=(await read()).spin;
+    await tap("Explorer la maison");
+    assert.deepEqual((await read()).pausedSpin,frozen);
+    assert.equal((await read()).spin,undefined);
+    await p.reload();
+    await p.tap("#start");
+    assert.ok(await p.locator("#hud").isVisible());
+    assert.match(await p.innerText("#quest"),/Essorage/);
+    await p.tap("#prompt");
+    await tap("Repartir du début");
+    assert.deepEqual((await read()).spin,frozen);
+    await tap("Garder ma course");
+    await p.evaluate(()=>berteBack());
+    assert.deepEqual((await read()).pausedSpin,frozen);
+    await p.tap("#prompt");
+    await tap("Continuer l’essorage");
+    await p.tap("#pause");
+    assert.deepEqual((await read()).spin.motion,frozen.motion);
+    await tap("Explorer la maison");
+    await p.tap("#prompt");
+    await tap("Repartir du début");
+    await tap("Recommencer");
+    assert.equal((await read()).spin.passed,0);
+    assert.equal((await read()).pausedSpin,undefined);
     assert.deepEqual(errors, []);
     console.log(
       "Piste de reprise, position en cours et pause vérifiées sur la page hors ligne",

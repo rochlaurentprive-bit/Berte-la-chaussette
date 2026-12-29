@@ -3131,6 +3131,7 @@ function resumeInfo() {
   if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
   if (s.beachTrip?.found != null) return "Tahiti · " + shellSpots[s.beachTrip.found][2];
   if (s.beachTrip) return "Tahiti · Coquillages " + (s.shells?.length || 0) + "/3";
+  if (s.pausedSpin) return "Maison · Essorage "+s.pausedSpin.passed+"/12";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
   if (s.step || s.pos) return "Enquête · " + (s.step + 1) + "/12";
@@ -6681,6 +6682,12 @@ function interact() {
     reply = () => say(who, line, done);
   if (s.step === 1) return witness();
   if (s.step === 5) {
+    if(s.pausedSpin){
+      s.spin=s.pausedSpin;
+      delete s.pausedSpin;
+      saveCheckpoint();
+      return resumeSpin();
+    }
     if(s.program)delete s.washMode;
     else s.washMode="start";
     saveCheckpoint();
@@ -9222,6 +9229,7 @@ function pause() {
       "<p>Essorage · " + s.spin.passed + " / 12</p>" + ringPreview(drum) + warning,
       [
         ["Reprendre", resume],
+        ["Explorer la maison",parkSpin],
         ...(warning ? [["Réessayer la sauvegarde", pause]] : []),
       ],
       resume,
@@ -11467,7 +11475,8 @@ function hud() {
       ? "Double saut sur les serviettes"
       : who === "bouton" && d < 3 && P.y < h - 0.12
         ? "Saute sur la pile · " + s.coins.length + "/24"
-        : caption;
+        : s.pausedSpin && target===missions[5] ? "Essorage · "+s.pausedSpin.passed+"/12"
+    : caption;
   region = world.visible ? zones[zoneIndex(P.x, P.z)] : "Tahiti";
   const path = target ? directions(x, z) : [];
   const heading = target ? Math.atan2(path[0].x - P.x, path[0].z - P.z) : 0;
@@ -12724,6 +12733,16 @@ function ringPreview(state) {
     '"><small><i></i> ' + who + (moving ? " → " + direction : "") +
     '　·　Anneau en or</small><div>' + cells.join("") + '</div></div>';
 }
+// La position dans le tambour et celle dans la maison sont indépendantes.
+// La pause a déjà mémorisé le saut, la piste visée et le temps de course.
+function parkSpin(){
+  s.pausedSpin=s.spin;
+  delete s.spin;
+  if(drum)leaveDrum();
+  saveCheckpoint();
+  play();
+  hud();
+}
 function resumeSpin() {
   const state = s.spin;
   if (state.miss === 5) return state.story ? spinResult() : spinLoss();
@@ -12738,9 +12757,14 @@ function resumeSpin() {
       (state.miss === 4 ? " cœur</p>" : " cœurs</p>") + ringPreview(state),
     [
       ["Continuer l’essorage", resume],
-      ["Repartir du début", beginSpin],
+      ["Repartir du début", () => panel(
+        "Repartir du début ?",
+        "<p>Les "+state.passed+" passages franchis seront remis à zéro.</p>",
+        [["Garder ma course",resumeSpin],["Recommencer",beginSpin]],
+        resumeSpin,
+      )],
     ],
-    resume,
+    parkSpin,
   );
 }
 function createSpinSet() {
