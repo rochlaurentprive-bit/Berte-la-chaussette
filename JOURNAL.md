@@ -1669,3 +1669,7 @@ La commande nomme le coquillage à portée. Vingt points de couture réunis en u
 ## 29 décembre · Le double saut guidé
 
 Sur les deux piles de serviettes, « Saute ! » puis « Encore ! » suivent la hauteur et la vitesse de Micheline. Le bouton tactile change de couleur et le bandeau indique la commande manette ou clavier. Parcours jusqu’aux retrouvailles à 20, 30, 60 et 90 Hz, 20 reprises en vol, cinq gardiens et 864 configurations validés. Sur la page hors ligne dans Chromium, fermeture et rechargement entre les deux impulsions réussis dans la maison et à Tahiti.
+
+## 29 décembre · Repère sonore du saut
+
+Un signal discret accompagne « Encore ! » une seule fois par saut, y compris à la réouverture en vol. Les 20 cas du test d’interface contrôlent ce déclenchement. Avec 100 puis 200 ms de réaction à 60 et 90 Hz, un seul saut suffit parfois à Tahiti. Le parcours contrôle désormais la réception sur chaque pile et atteint les retrouvailles aux quatre fréquences. Neuf fichiers audio décodés, deux pages Android identiques, tests de manette Java et empreinte de la 1.0 vérifiés.

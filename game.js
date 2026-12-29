@@ -32,6 +32,7 @@ let scene,
   time = 0,
   vy = 0,
   jumps = 0,
+  climbCuePlayed = false,
   jumpBuffer = 0,
   health = 5,
   inv = 0,
@@ -3003,6 +3004,7 @@ function resize() {
 }
 window.onresize = resize;
 function place() {
+  climbCuePlayed = false;
   for (const [i, a] of stars.entries()) a.visible = !s.coins.includes(i);
   optionalTarget = null;
   shortcut = null;
@@ -9865,6 +9867,7 @@ function act(k, hitOffset = 0) {
   if (k === "jump" && jumps < 2) {
     jumpBuffer = 0;
     vy = s.power === 2 ? 10 : 8.6;
+    if (!jumps) climbCuePlayed = false;
     jumps++;
     sound("leap", 0, 0.62);
   }
@@ -11762,6 +11765,10 @@ function hud() {
   const d = dist(x, z),
     h = ground(x, z);
   const climb = climbHint(target,d,h);
+  if (climb && jumps === 1 && !climbCuePlayed && mode === "play" && !document.hidden) {
+    climbCuePlayed = true;
+    sound("beacon", 0, .32);
+  }
   const title =
     climb ? (lastPad ? "A / ✕ · " : touch ? "" : (cfg.keys.jump || "Espace").replace("Key","") + " · ") + climb
     : s.step === 9 && d < 4.5 && P.y < h - 0.12

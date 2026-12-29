@@ -38,7 +38,8 @@ window.testRun=(hz)=>{
  ]
  let travelled=0,leaps=0
  function walk(x,z,climb){
-   let jumpsHere=0;
+   let jumpsHere=0, reactAt=Infinity;
+   const delayed=hz>=60;
    for(let frame=0;frame<12*hz;frame++){
      check(mode==='play','walk interrupted')
      const dx=x-P.x,dz=z-P.z,length=Math.hypot(dx,dz)
@@ -46,7 +47,11 @@ window.testRun=(hz)=>{
      if(climb && jumpsHere<2){
        hud();
        if($("quest").textContent.includes(jumpsHere?"Encore !":"Saute !")){
-         press(0);leaps++;jumpsHere++;
+         // Temps de réaction à la seconde indication, en conservant le stick.
+         reactAt=Math.min(reactAt,frame+(delayed ? Math.round(hz*(jumpsHere ? .20 : .10)) : 0));
+       }
+       if(frame>=reactAt){
+         press(0);leaps++;jumpsHere++;reactAt=Infinity;
        }
      }
      fake.axes[0]=length<.16?0:dx/length
@@ -56,7 +61,11 @@ window.testRun=(hz)=>{
      travelled+=Math.hypot(P.x-prevX,P.z-prevZ)
    }
    fake.axes[0]=fake.axes[1]=0;hud()
-   if(climb)check(jumpsHere===2,"signaux de saut "+jumpsHere+" à "+hz);
+   if(climb){
+     check(jumpsHere===2 || (delayed && jumpsHere===1),"signaux de saut "+jumpsHere+" à "+hz);
+     check(!jumps && P.y===ground(x,z) && P.y>1.5,"réception sur les serviettes");
+     check(!$("quest").textContent.includes("Encore !"),"relance après réception");
+   }
    check(dist(x,z)<.2,'blocked at '+P.toArray()+' towards '+[x,z])
  }
  for(let j=1;j<=11;j++){
