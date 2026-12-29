@@ -1769,3 +1769,9 @@ Après un clic sur la flèche ou le gardien, Espace recentrait encore la caméra
 Un médaillon 3D à deux chevrons permet de toucher directement le départ actif. Un seul maillage suit la caméra. Le bouton de destination et la commande manette restent disponibles. Un glissement ou un contact annulé ne lance pas le trajet.
 
 Quatre départs tactiles, 12 traversées et 52 départs décalés simulés dans Chromium. Sur la page Android hors ligne en 533 × 300, contrôle visuel, toucher du médaillon, trajet retour à la manette, veille et reprise réussis.
+
+## 29 décembre · Gestes rapides
+
+Un aller-retour du doigt regroupé par la WebView pouvait provoquer une frappe ou perdre un changement de piste. Le jeu lit les positions intermédiaires lorsqu’elles sont disponibles et garde une seule action par geste dans le tambour.
+
+Échec reproduit avant correction. Tests des entrées et de l’essorage à 30 et 60 Hz réussis, y compris veille, reprise, échec et victoire.

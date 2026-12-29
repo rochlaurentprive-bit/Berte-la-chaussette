@@ -145,6 +145,18 @@ window.checkInputs=()=>{
  view.onpointerdown(finger(10));window.dispatchEvent(new Event("resize"));view.onpointerup(finger(10,-60));
  if(drag||Math.abs(angle-startAngle)>1e-8||attack)throw Error("Rotation parasite après redimensionnement");
  pitch=startPitch;
+ // Une WebView peut livrer un aller-retour entier dans le même événement.
+ const grouped=(...samples)=>({...finger(66),getCoalescedEvents:()=>samples.map(x=>finger(66,x))});
+ view.onpointerdown(finger(66));view.onpointermove(grouped(21,0));view.onpointerup(finger(66));
+ if(attack||Math.abs(angle-startAngle)>1e-8)throw Error("Frappe sur aller-retour groupé");
+ drum={x:0,target:0};
+ for(const dir of [-1,1]){
+   drum.target=0;
+   view.onpointerdown({...finger(66),pointerType:"touch"});
+   view.onpointermove(grouped(dir*60,-dir*60,0));view.onpointerup(finger(66));
+   if(drum.target!==dir)throw Error("Changement de piste groupé "+dir);
+ }
+ drum=null;
  view.onpointerdown(finger(9));view.onpointermove(finger(9,3));view.onpointerup(finger(9,3));
  if(attack<=0)throw Error("Frappe sans glissement");
  const standby=old;

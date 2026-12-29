@@ -10525,8 +10525,17 @@ $("quest").onpointerdown = $("view").onpointerdown = (e) => {
 };
 $("quest").onpointermove = $("view").onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
-  if (drum) return swipeDrum(e);
-  dragCamera(e);
+  // Un aller-retour peut revenir au point de départ dans la même image.
+  // Respecter les seuils intermédiaires puis la position finale de la WebView.
+  const movePointer = drum ? swipeDrum : dragCamera;
+  const samples = e.getCoalescedEvents?.();
+  if (samples) {
+    for (const sample of samples) {
+      movePointer(sample);
+      if (drag.consumed) return;
+    }
+  }
+  movePointer(e);
 };
 function dragCamera(e) {
   if (!drag.moved) {
