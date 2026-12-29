@@ -427,6 +427,34 @@ window.checkAnimation=()=>{
    check(Math.abs(shot.twins[0].position.x+.79)<1e-6,"position des retrouvailles");
    menuBack();check(!reunionPart&&mode==="play"&&JSON.stringify(s)===saved,"fin de relecture");
  }
+ // Relecture au calme. Changer de réplique ou restaurer le contexte doit
+ // rafraîchir le plan, sans mouvements ni appels de rendu supplémentaires.
+ cfg.reduceMotion=true;
+ let twinFrames=0;
+ r.render=()=>twinFrames++;
+ const quietLine=()=>{
+   const start=twinFrames;
+   for(let i=0;i<30;i++)draw(.05);
+   check(twinFrames===start+1,"rendu continu en mode réduit");
+   invalidateStillScenes();draw(.04);
+   check(twinFrames===start+2,"réveil du plateau");
+   resize();draw(.04);
+   check(twinFrames===start+3,"rotation du plateau");
+ };
+ const storedTwins=JSON.stringify(s);
+ reunite("micheline",play);
+ quietLine();
+ check(Math.abs(reunionScene.twins[0].position.x+.79)<.001,"retrouvailles sans bond");
+ menuBack();quietLine();menuBack();
+ listenToShell(0,play);
+ for(let i=0;i<4;i++){
+   quietLine();
+   const handed=reunionScene.shells[0].position.x<0;
+   check(handed===(i>0),"côté du coquillage "+i);
+   menuBack();
+ }
+ check(mode==="play"&&!reunionPart&&JSON.stringify(s)===storedTwins,"souvenirs modifiés");
+ cfg.reduceMotion=false;
  // Les motifs du jeu de José doivent rester secrets avant le premier choix.
  const beforePairs=JSON.stringify(s);
  let pairFrames=0;

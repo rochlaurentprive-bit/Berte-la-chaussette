@@ -171,7 +171,7 @@ function retryPendingSave() {
     if (photoSession) photoSet.width = 0;
     if (viewingCard) postcardSet.width = 0;
     if (insideWasher) portholeScene.width = 0;
-    if (reunionPart === "shell") reunionScene.width = 0;
+    if (reunionPart) reunionScene.width = 0;
     if (teddyPart) teddyStudio.width = 0;
     if (witnessPart) witnessScene.width = 0;
   } else if (notice && saveStatus.conflict) {
@@ -476,6 +476,7 @@ function invalidateStillScenes() {
   if (advising) adviceRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (inspectingShell) shellGallery.width = 0;
+  if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
   if (lesson) lesson.dirty = true;
@@ -2941,6 +2942,7 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (inspectingShell) shellGallery.width = 0;
+  if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
   if (portholeScene) portholeScene.width = 0;
@@ -6565,9 +6567,18 @@ function listenToShell(index = 0, reviewDone = null) {
     }
   });
 }
+// Chaque réplique invalide le cadrage. En mode réduit, montrer directement
+// la pose correspondante sans rejouer le trajet du coquillage au réveil.
+function holdTwinPose(shot) {
+  const still = reducedMotion.matches;
+  const cached = still && shot.still && shot.width === innerWidth && shot.height === innerHeight;
+  shot.still = still;
+  return cached;
+}
 function drawShellScene(dt) {
   const shot = reunionScene;
-  const t = shot.t += dt;
+  if (holdTwinPose(shot)) return;
+  const t = shot.t = shot.still ? (shot.line ? 1.8 : 0) : shot.t + dt;
   frameSet(shot, 2.8, 6.5, 1.14);
   const pass = T.MathUtils.smootherstep(t, .25, 1.58);
   const arch = Math.sin(pi * pass);
@@ -6591,7 +6602,8 @@ function drawShellScene(dt) {
 function drawReunion(dt) {
   if (reunionPart === "shell") return drawShellScene(dt);
   const shot = reunionScene;
-  const t = shot.t += dt;
+  if (holdTwinPose(shot)) return;
+  const t = shot.t = shot.still ? 1.8 : shot.t + dt;
   frameSet(shot, 2.78, 7.9, 1.12);
   const meet = T.MathUtils.smootherstep(t, 0.05, 1.15);
   const settle = T.MathUtils.smoothstep(t, 1.15, 1.62);

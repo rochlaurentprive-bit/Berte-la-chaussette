@@ -1437,3 +1437,7 @@ Le stick à 20,1 % donnait immédiatement 20,1 % de vitesse latérale. La vitess
 Trois silhouettes partagées entre la plage, la collection, les retrouvailles et la photo. Dès la première trouvaille, « Mes coquillages » permet de faire tourner le modèle au doigt, au stick droit ou par demi-tour. L1 et R1 suivent l’ordre de collecte. Le décor reprend le coucher de soleil et le mixage de la photo. Un seul dessin 3D par coquillage et arrêt du rendu immobile.
 
 Tests hors ligne sur cinq formats, collection partielle et complète, tactile, manette, veille, écoute, photo et point de retour. Le stick tourne à la même vitesse à 20, 30, 60 et 90 Hz. Essayage de José vérifié après mutualisation de la rotation.
+
+## 29 décembre · Retrouvailles en mode réduit
+
+Les jumelles se retrouvent sans bonds. Le coquillage passe de Berte à Micheline entre deux répliques et reste du bon côté au réveil. Le test a reproduit le rendu continu, puis vérifié un rendu par plan sur les six répliques, avec actualisation après veille et redimensionnement. Les animations normales et l’exploration de Tahiti passent aussi les tests.
