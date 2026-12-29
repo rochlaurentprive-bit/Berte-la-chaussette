@@ -166,6 +166,7 @@ function retryPendingSave() {
   pairRound?.status();
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
+  if (notice && inspectingShell) shellGallery.width = 0;
   if (notice && saveStatus.progress) {
     notice.remove();
     if (photoSession) photoSet.width = 0;
@@ -182,7 +183,6 @@ function retryPendingSave() {
   if (!warning) return;
   const message = saveWarning();
   if (advising) adviceRoom.width = 0;
-  if (inspectingShell) shellGallery.width = 0;
   if (message) warning.outerHTML = message;
   else warning.remove();
   if (!message || saveStatus.conflict) {
@@ -7050,9 +7050,17 @@ function refreshShells() {
   beachGoal = shellDestination(s.beachTrip?.pin);
 }
 function shellDestination(pin) {
-  const spot = shellSpots[pin] ?? shellSpots.find((_,i) => shellModels[i]?.visible);
-  return spot ? [spot[0],spot[1],spot[2] + " · " + (s.shells?.length || 0) + "/3","Ramasser"]
-    : [0,15,"Les trois coquillages !","Rentrer"];
+  const id = pin ?? shellModels.findIndex(model => model.visible);
+  const spot = shellSpots[id];
+  return spot ? [spot[0],spot[1],spot[2] + " · " + (s.shells?.length || 0) + "/3","Ramasser",id]
+    : [0,15,"Les trois coquillages !","Rentrer",-1];
+}
+function nearSuitcase() {
+  return P.y <= 1.2 && dist(0,15) < 2;
+}
+function nearBeachGoal() {
+  const id = beachGoal[4];
+  return id === -1 ? nearSuitcase() : nearShell(id,P.x,P.y,P.z);
 }
 function switchBeach(enter) {
   if (enter) {
@@ -10580,7 +10588,7 @@ function centerCamera() {
         ? Math.atan2(P.x - point.x, P.z - point.z)
         : hero.rotation.y + pi;
     // À portée, voir le coquillage à côté de Berte, du côté le plus proche.
-    if (s.beachTrip && target && dist(target[0],target[1]) < 2.3) {
+    if (s.beachTrip && nearBeachGoal()) {
       const side = Math.sin(angle - yaw) < 0 ? -1 : 1;
       yaw += side * 1.26;
     }
@@ -11047,7 +11055,7 @@ function hud() {
     "innerHTML",
   );
   hideControl("quest", !!stageBoss);
-  if (!stageBoss && d > 2.3) {
+  if (!stageBoss && (s.beachTrip ? !nearBeachGoal() : d > 2.3)) {
     label(
       "guide",
       '<span style="display:inline-block">➤</span> ' + Math.ceil(length) + " m",
@@ -11090,8 +11098,7 @@ function hud() {
 
   if (s.beachTrip) {
     const i = shellSpots.findIndex((_,id) => !s.shells?.includes(id) && nearShell(id,P.x,P.y,P.z));
-    focus = P.y > 1.2 ? null : i >= 0 ? pickups[i]
-      : dist(0,15)<2 ? beachReturn : null;
+    focus = i >= 0 ? pickups[i] : nearSuitcase() ? beachReturn : null;
   }
   if (duel) focus = null;
   if (!radarHidden.matches) radar(target);

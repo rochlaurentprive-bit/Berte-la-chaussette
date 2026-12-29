@@ -66,6 +66,14 @@ window.walkBeach=()=>{
    let count=0;
    for(const id of (alternate ? [2,0,1,-1] : [0,1,2,-1])){
      const goal=objective();
+     const from=P.clone(), yaw=angle, tilt=pitch;
+     P.set(goal[0]+2.1,.05,goal[1]);
+     hud();
+     check(!focus && $("guide").textContent.includes("m"),"Guidage interrompu avant "+id);
+     centerCamera();
+     for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
+     check(Math.sin(angle)>.99,"Visée latérale prématurée "+id);
+     angle=yaw; pitch=tilt; P.copy(from); hud();
      for(let n=0;n<16*hz;n++){
        const node=directions(goal[0],goal[1])[0];
        const x=node.x-P.x,z=node.z-P.z, length=Math.max(.1,Math.hypot(x,z));
@@ -81,6 +89,9 @@ window.walkBeach=()=>{
      const side = Math.abs(Math.sin(angle - Math.atan2(P.x-goal[0],P.z-goal[1])));
      check(side>.85,"Cadrage latéral");
      soundsAtPickup.length=0;
+     const quota=hz===60 && id>=0;
+     const write=storage.setItem;
+     if(quota) storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
      const pan=id>=0?stereoPan(P,shellModels[id].position,angle):0;
      if (id>=0 && hz===30) {
        draw(.016);
@@ -115,6 +126,16 @@ window.walkBeach=()=>{
      } else act("use");
      if(id===-1)break;
      check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);
+     if(quota){
+       const notice=$("panel").querySelector("[data-pending-progress]");
+       check(notice && !saveStatus.progress,"Avertissement absent");
+       drawShellGallery(.016);
+       const model=shellGallery.model;
+       storage.setItem=write;
+       retryPendingSave();
+       check(saveStatus.progress&&!notice.isConnected&&model===shellGallery.model&&shellGallery.width===0,
+         "Reprise après quota");
+     }
      const [cue]=soundsAtPickup;
      check(soundsAtPickup.length===1 && cue[0]===(count===3?"treasure":"ring") &&
        cue[1]===pan && cue[3]===0,"panoramique de collecte "+[id,hz,cue,pan]);

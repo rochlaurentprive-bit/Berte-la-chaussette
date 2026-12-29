@@ -1459,3 +1459,7 @@ La collecte et la réplique de Berte sont enregistrées ensemble. La reprise aff
 ## 29 décembre · Du tactile à la manette
 
 Défaut reproduit sur l’essayage avec R1 avant de lever le doigt. Un changement de modèle, la veille et la rotation d’écran annulent le geste en cours. Les tests Chromium hors ligne comparent les poses avant et après la sélection, le demi-tour, l’annulation et le retour. Essayage et collection validés.
+
+## 29 décembre · Derniers pas sur le sable
+
+À 2,1 m, la flèche disparaissait et la caméra pivotait avant que Berte puisse agir. Le guidage reste frontal jusqu’à portée de chaque coquillage et de la valise. Le cadrage du socle se recalcule quand l’avertissement de sauvegarde disparaît. Parcours du lagon validé à quatre fréquences, avec trois pannes d’écriture simulées à 60 Hz et reprise sans double son. Tests caméra et modules passés.
