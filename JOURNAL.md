@@ -953,3 +953,7 @@ Les deux formes et l’erreur emploient trois bruitages existants distincts. Leu
 ## 29 décembre · Conservation des modèles
 
 Quatre parties sans atelier, des chapitres 3, 6, 11 et 12, ont reçu les trois modèles sans perdre les boutons, le cadeau ni le record de sprint. La copie de secours retrouve le modèle précédent après corruption. Un test de veille vérifie aussi que déplacer la position en mémoire après une panne n’altère pas le point de contrôle à réessayer. Deux pages Android identiques, douze ressources locales embarquées.
+
+## 29 décembre · Conflits pendant la copie
+
+La partie principale est vérifiée aussi après écriture de la copie. Si une autre fenêtre a effacé ou remplacé la partie pendant cette opération, le jeu signale le conflit et ne poursuit pas l’écriture des réglages. Tests Node réussis pour les deux conflits et pour le rétablissement après quota avec copie absente ou illisible.

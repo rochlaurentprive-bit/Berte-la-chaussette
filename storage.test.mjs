@@ -463,3 +463,43 @@ for (const step of [3, 6, 11, 12]) {
   assert.equal(loadGame(storage,report).stitches,2);
   assert.equal(report.source,"backup");
 }
+
+// Après une panne sans copie lisible, dupliquer le dernier modèle réussi.
+for (const raw of [null, "{"]) {
+  entries.clear();
+  const before = JSON.stringify({ step: 3, stitches: 1 });
+  entries.set("berteSave", before);
+  if (raw) entries.set("berteBackup", raw);
+  const next = { step: 3, stitches: 2 };
+  loadGame(storage, report);
+  blocked.add("berteBackup");
+  assert.ok(storeGame(storage, next, undefined, report).progress);
+  blocked.clear();
+  assert.equal(report.pendingBackup, before);
+  assert.ok(storeGame(storage, next, undefined, report).progress);
+  assert.equal(entries.get("berteBackup"), JSON.stringify(next));
+  assert.equal(report.pendingBackup, undefined);
+}
+
+// Une nouvelle partie peut aussi arriver pendant la confirmation de la copie.
+for (const replacement of [null, '{"step":9}']) {
+  entries.clear();
+  entries.set("berteSave", '{"step":3}');
+  loadGame(storage, report);
+  const concurrent = {
+    ...storage,
+    setItem(key, value) {
+      storage.setItem(key, value);
+      if (key === "berteBackup") {
+        entries.clear();
+        if (replacement) entries.set("berteSave", replacement);
+      }
+    },
+  };
+  const result = storeGame(concurrent, { step: 4 }, cfg, report);
+  assert.equal(result.conflict, true);
+  assert.equal(result.progress, false);
+  assert.equal(report.pendingBackup, undefined);
+  assert.equal(storage.getItem("berteSave"), replacement);
+  assert.equal(entries.has("berteOptions"), false);
+}
