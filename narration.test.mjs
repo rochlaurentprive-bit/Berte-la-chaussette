@@ -65,6 +65,7 @@ for (const title of [
   "Berte",
   "José",
   "Albert le pantalon",
+  "Timéo",
   "Timi",
   "Nounours",
   "Jean-Patrique-Michel · Exact !",
@@ -81,10 +82,11 @@ for (const title of [
       line.rate >= 0.9 &&
       line.rate <= 1.1,
   );
+  assert.notEqual(line.pitch, 1, title);
   profiles.add(line.pitch);
   line.onend();
 }
-assert.equal(profiles.size, 11);
+assert.equal(profiles.size, 12);
 synth.speak = () => {
   throw Error("indisponible");
 };

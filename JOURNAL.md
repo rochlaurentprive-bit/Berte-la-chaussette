@@ -1888,3 +1888,8 @@ Synthèse française simulée dans Chromium, texte et hauteur vérifiés. Tests 
 
 ## 29 décembre · Dernier choix après une panne
 Tests supplémentaires sur les deux cadeaux après quatre changements sous quota, avec ou sans partie concurrente. Le dernier choix reste provisoire jusqu’à la confirmation et les boutons collectés sont préservés. Une écriture concurrente bloque la reprise sans modifier les données. Procédure de contrôle sur téléphone ajoutée au README de développement.
+
+## 29 décembre · Timéo au répondeur
+Timéo dispose d’un registre vocal distinct de celui de Timi. Test de synthèse locale simulée avant et après relance sous quota, puis passage à Micheline et Berte. Les douze profils sont distincts. L’interprétation réelle dépend de la voix française installée.
+
+Six suites MJS, répondeur, parcours complet à 20, 30, 60 et 90 Hz, pont manette, DEX des commandes et 12 ressources validés. Deux paquets WebView identiques. Empreinte APK 1.0 inchangée. Aucun APK intermédiaire.

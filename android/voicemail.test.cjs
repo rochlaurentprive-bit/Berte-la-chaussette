@@ -26,6 +26,18 @@ const { chromium } = require("playwright"),
       errors.push("Requête externe inattendue");
       return route.abort();
     });
+    await page.addInitScript(() => {
+      localStorage.berteOptions = JSON.stringify({voice:50});
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; }
+      };
+      Object.defineProperty(window, "speechSynthesis", {value:{
+        getVoices: () => [{lang:"fr-FR",localService:true}],
+        speak: u => { window.spoken = { text:u.text, pitch:u.pitch }; u.onend(); },
+        cancel() {}
+      }});
+    });
+    const voice = () => page.evaluate(() => window.spoken);
     await page.goto(url);
     const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
     const key = (i) =>
@@ -94,6 +106,8 @@ const { chromium } = require("playwright"),
       };
     });
     await tap("Écouter Timéo");
+    assert.equal((await voice()).pitch, 1.19);
+    assert.match((await voice()).text, /valise/);
     await page.locator("[data-pending-progress]").waitFor();
     await layout();
     await swipe(-90);
@@ -107,8 +121,11 @@ const { chromium } = require("playwright"),
     await page.reload();
     await page.tap("#start");
     assert.match(await page.innerText("#panel"),/cloche-pied/);
+    assert.equal((await voice()).pitch, 1.19);
     await key(5);
+    assert.equal((await voice()).pitch, 1.25);
     await swipe(-90);
+    assert.equal((await voice()).pitch, 1.14);
     await swipe(-90);
     assert.equal((await read()).visit.line,3);
     await swipe(90);
