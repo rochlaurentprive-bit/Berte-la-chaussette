@@ -1019,3 +1019,7 @@ Après l’ajout des paires, les cinq duels, les combats, 225 dispositions et le
 ## 29 décembre · Reprendre une manche chez José
 
 Le plateau, les cartes ouvertes, les paires trouvées et le nombre de coups sont enregistrés après chaque choix. Un retour volontaire ferme la manche. Trois reprises Chromium validées après une carte, une erreur et deux paires trouvées. Les tests de stockage et de progression couvrent les cartes incohérentes, le quota et la copie de secours. Les tests d’animation et de commandes passent aussi.
+
+## 29 décembre · Commandes des paires
+
+Le compteur affiche les coups et signale les écritures refusées. À la manette, gauche et droite sautent les paires trouvées. Test de la page Android hors ligne sous Chromium réussi, y compris le quota simulé, la nouvelle tentative au réveil et la navigation dans les deux sens.

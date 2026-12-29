@@ -125,6 +125,7 @@ function retryPendingSave() {
     persistSettings();
   } else return;
   voiceNotice?.();
+  pairRound?.status();
   // Rafraîchir le bilan sans rejouer la scène ni déplacer la sélection.
   const warning = $("panel").querySelector("[data-save-warning]");
   if (!warning) return;
@@ -4247,13 +4248,22 @@ function playPairs() {
   const title = panelEl.querySelector("h2");
   if (s.bestPairs) title.textContent = "3 paires · Record " + s.bestPairs;
   title.setAttribute("aria-live", "polite");
-  pairRound = { deck, found, open, column: 0, still: false };
+  const attempts = document.createElement("small");
+  attempts.setAttribute("role", "status");
+  function status() {
+    attempts.textContent = !saveStatus.progress
+      ? "Non enregistré"
+      : turns + (turns === 1 ? " coup" : " coups");
+    attempts.classList.toggle("warning", !saveStatus.progress);
+  }
+  pairRound = { deck, found, open, column: 0, still: false, status };
   pairStudio ??= makePairStudio();
   pairStudio.width = 0;
   for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
   if (previous) {
     pairRound.column = previous.column;
     refresh();
+    status();
     if (lastPad) buttons[previous.column].focus();
   }
   function flip(i) {
@@ -4261,6 +4271,7 @@ function playPairs() {
     if (open.length === 2) open.length = 0;
     if (open.includes(i)) return;
     open.push(i);
+    pairRound.column = i;
     pairRound.still = false;
     const match = open.length === 2 && deck[open[0]] === deck[i];
     if (open.length === 2) turns++;
@@ -4273,6 +4284,7 @@ function playPairs() {
     if (found.size < 6) {
       s.pairs = { deck, found: [...found], open: [...open], turns, column: i };
       save();
+      status();
       return;
     }
     delete s.pairs;
@@ -4300,6 +4312,7 @@ function playPairs() {
         : open.length === 2
           ? "Essaie encore"
           : emblems[deck[open[0]]]);
+    title.append(attempts);
   }
   function finish() {
     challengeResult(
@@ -6153,7 +6166,14 @@ function menuKey(i) {
     if (j >= 0 && j < 6) pairRound.column = j;
     if (j < 0 || j === 6) list[pairRound.column].focus();
     else if (i === 12 || i === 13) list[6].focus();
-    else list[(j + (i === 14 ? 5 : 1)) % 6].focus();
+    else {
+      // Une paire déjà retournée reste visible, mais ne bloque pas la croix.
+      const step = i === 14 ? 5 : 1;
+      let next = j;
+      do next = (next + step) % 6;
+      while (next !== j && pairRound.found.has(next));
+      list[next].focus();
+    }
     return;
   }
   // Trois modèles sur la première rangée, récompense et retour en dessous.

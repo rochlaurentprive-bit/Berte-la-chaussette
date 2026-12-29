@@ -119,16 +119,44 @@ const { chromium } = require("playwright"),
       assert.match(await page.innerText("#start small"), /paires de José/);
       await page.tap("#start");
       assert.deepEqual(await read(), saved);
-      assert.equal(await page.locator('[data-face="found"]').count(), expected.found.length);
-      assert.equal(await page.locator('[data-face="open"]').count(), expected.open.length);
+      assert.equal(
+        await page.innerText("h2 small"),
+        expected.turns + (expected.turns === 1 ? " coup" : " coups"),
+      );
+      await layout();
+      assert.equal(
+        await page.locator('[data-face="found"]').count(),
+        expected.found.length,
+      );
+      assert.equal(
+        await page.locator('[data-face="open"]').count(),
+        expected.open.length,
+      );
     }
     const deck = [0, 0, 1, 1, 2, 2];
     await pick(1);
-    await resume({deck, found: [], open: [0], turns: 0, column: 0});
+    await resume({ deck, found: [], open: [0], turns: 0, column: 0 });
     await pick(1);
     assert.match(await page.innerText("h2"), /Fleur/);
+    await page.evaluate(() => {
+      const write = Storage.prototype.setItem;
+      window.unblock = () => {
+        Storage.prototype.setItem = write;
+      };
+      Storage.prototype.setItem = function (k, v) {
+        if (k === "berteSave") throw Error("Quota");
+        return write.call(this, k, v);
+      };
+    });
     await pick(3);
-    await resume({deck, found: [], open: [0,2], turns: 1, column: 2});
+    assert.match(await page.innerText("h2 small"), /Non enregistré/);
+    await page.evaluate(() => {
+      unblock();
+      berteSleep();
+      berteWake();
+    });
+    assert.equal(await page.innerText("h2 small"), "1 coup");
+    await resume({ deck, found: [], open: [0, 2], turns: 1, column: 2 });
     assert.match(await page.innerText("h2"), /Essaie encore/);
     await pick(1);
     await pick(2);
@@ -137,7 +165,7 @@ const { chromium } = require("playwright"),
     await pick(3);
     await pick(4);
     await pick(5);
-    await resume({deck, found:[0,1,2,3], open:[4], turns:3, column:4});
+    await resume({ deck, found: [0, 1, 2, 3], open: [4], turns: 3, column: 4 });
     if (process.argv.includes("--galerie")) {
       await page.evaluate(
         () =>
@@ -153,10 +181,24 @@ const { chromium } = require("playwright"),
     await pick(6);
     assert.match(await page.innerText("#panel"), /4 coups/);
     assert.deepEqual(await read(), { ...before, bestPairs: 4 });
-    await page.evaluate(() => { Math.random = () => 0.999; });
+    await page.evaluate(() => {
+      Math.random = () => 0.999;
+    });
     await tap("Rejouer");
     for (let i = 1; i <= 6; i++) {
       if (i > 1) await key(15);
+      if (i === 3) {
+        await key(14);
+        assert.equal(
+          await page.evaluate(() => document.activeElement.innerText),
+          "6",
+        );
+        await key(15);
+        assert.equal(
+          await page.evaluate(() => document.activeElement.innerText),
+          "3",
+        );
+      }
       await key(0);
     }
     assert.equal((await read()).bestPairs, 3);
