@@ -314,6 +314,13 @@ window.verifyRace=()=>{
      reviewSprint(sample,gate.i,play);
      check($("panel").textContent.includes("Bloc évité"),"saut non expliqué");
      choose(slow?"Ralenti":"S’entraîner");
+     spinFrame(0);
+     const path=spinSet.stitches;
+     check(drum.obstacles.filter(o=>o.a.visible).length===1 && drum.obstacles[gate.i].a.visible,"anneau unique");
+     check(path.visible && path.count<=20,"chemin d’entraînement");
+     const tail=new T.Matrix4();
+     path.getMatrixAt(path.count-1,tail);
+     check(Math.abs(tail.elements[12]+2*ringLanes[gate.i])<.05,"mauvaise arrivée du fil");
      const distance=7*drum.t+drum.t*drum.t/8;
      check(Math.abs(distance-(gate.i?ringDistance(gate.i-1):0))<1e-7,"distance de départ");
      const goal=-ringLanes[gate.i];
@@ -328,6 +335,7 @@ window.verifyRace=()=>{
      check(!drum && $("panel").textContent.includes("Bravo"),"essai "+[gate.i,hz]);
    }
  }
+ check(!spinSet.stitches.visible,"fil après les exercices");
  check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
  play();startRace();run(60,true,true,[0,8]);
  check(saved().bestRings===10,"record partiel");
@@ -352,6 +360,11 @@ window.verifyRace=()=>{
  window.restartRace=()=>{play();hud();startRace();drum.ready=0;spinFrame(.016)};
  delete view.setPointerCapture;
  play();hud();startRace();drum.ready=0;spinFrame(.016);
+ window.renderDrill=()=>{
+    drum.x=2;
+    spinFrame(0);
+    return r.info.render.calls;
+ };
  window.readGesture=()=>[angle,pitch,drum.target,jumps];
  r.render=render;
  return {durations,bestRings};
@@ -416,6 +429,9 @@ window.verifyRace=()=>{
     }
     await page.setViewportSize({width:568,height:320});
     await page.getByRole("button",{name:"Ralenti"}).tap();
+    assert.ok(await page.evaluate(()=>renderDrill())<=32);
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/Berte-fil-essai.jpg",quality:96});
     await page.evaluate(()=>{berteSleep();berteWake()});
     assert.match(await page.innerText("#panel"),/Ralenti · Anneau/);
     await page.getByText("Quitter l’essai",{exact:true}).tap();

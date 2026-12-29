@@ -1615,3 +1615,7 @@ Progression, 10/12 puis 9/12 et 12/12, rechargement hors ligne, navigation R1 et
 ## 29 décembre · Ralenti d’entraînement
 
 Le bouton « Ralenti » réduit à 60 % le temps de simulation après le décompte, y compris dans l’image du départ. La course classée reste inchangée. Les 72 essais couvrent douze passages, deux vitesses et trois fréquences. Durées contrôlées à une image près. Veille, pause et quatre formats tactiles validés.
+
+## 29 décembre · Le fil de l’entraînement
+
+Un fil turquoise suit les déplacements de Berte jusqu’au seul anneau de l’exercice. Les mailles partagent une géométrie. Sur 72 essais, contrôle de l’anneau visible, de la destination du fil et de sa disparition au retour. Capture en 568 × 320 et budget de 32 appels de rendu vérifiés dans Chromium. Tests de progression, pont Android, compilation DEX des commandes et empreinte de l’APK 1.0 validés.

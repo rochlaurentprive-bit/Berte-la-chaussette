@@ -13183,9 +13183,35 @@ function createSpinSet() {
   halo.visible = halo.castShadow = halo.receiveShadow = false;
   return { room, roller, obstacles, body, tread, footprint, laneLight, spray, halo };
 }
+// Un point avant mène de Berte à l’anneau de l’exercice. Une seule
+// géométrie pour toutes les mailles, créée au premier entraînement.
+function guideStitches(d, gate, gap) {
+  if (!d.race?.drill || !gate || gap < 2) {
+    if (spinSet.stitches) spinSet.stitches.visible = false;
+    return;
+  }
+  const path = spinSet.stitches ??= effectBatch(20, new T.SphereGeometry(1,8,5),
+    new T.MeshBasicMaterial({color:0x82fff1}), d.room);
+  path.visible = true;
+  const dx = 2 * gate.safe - d.x;
+  const length = gap - 1.36;
+  const count = Math.min(20, Math.ceil(Math.hypot(length,dx) / .58));
+  path.count = count;
+  for(let i=0;i<count;i++){
+    const u = (i+.5)/count;
+    const slope = dx * 6*u*(1-u);
+    transform.position.set(d.x + dx*u*u*(3-2*u),.064,-.54-length*u);
+    transform.rotation.set(0,-Math.atan2(slope,length),0);
+    transform.scale.set(.064,.035,.34*Math.hypot(slope,length)/count);
+    transform.updateMatrix();
+    path.setMatrixAt(i,transform.matrix);
+  }
+  path.instanceMatrix.needsUpdate = true;
+}
 function spinFeedback(d, distance) {
   const gate = d.obstacles[d.passed];
   const gap = 12 + d.passed * 10 - distance;
+  guideStitches(d,gate,gap);
   const strip = d.laneLight;
   strip.visible = !!gate && gap > 0.25;
   if (strip.visible) {
@@ -13251,6 +13277,7 @@ function drumZoom() {
 }
 function leaveDrum() {
   const race = drum.race;
+  if (spinSet.stitches) spinSet.stitches.visible = false;
   drum = null;
   if (cam.zoom !== 1) {
     cam.zoom = 1;
@@ -13486,6 +13513,11 @@ function spinFrame(dt) {
   const lead = d.race ? (7 + 0.25 * d.t) * 0.9 + 0.125 * 0.9 ** 2 : 6.3;
   d.tread.position.z = distance % 1.5;
   for (let [i, o] of d.obstacles.entries()) {
+    // Un seul anneau à lire et à entendre pendant un exercice.
+    if (d.race?.drill && i !== d.race.drill.gate.i) {
+      o.a.visible = false;
+      continue;
+    }
     let z = distance - 12 - i * 10;
     o.a.position.z = z;
     // Les blocs passent sous le tapis après le contact, devant la caméra.
