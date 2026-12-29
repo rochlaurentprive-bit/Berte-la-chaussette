@@ -1031,3 +1031,7 @@ Deux écussons par tapis, avec les mêmes motifs et couleurs sur le plan. Après
 ## 29 décembre · Plan interactif
 
 Le toucher et L1/R1 permettent de consulter le nom d’une pièce et son nombre de boutons restants sans changer la destination. Tests Chromium du plan sur quatre formats de 432 × 243 à 1 024 × 768, sauvegarde intacte et Tahiti inchangé. Parcours jusqu’au chapitre 12 à 20, 30, 60 et 90 Hz réussi. Adaptateur Android, DEX et 12 ressources hors ligne vérifiés.
+
+## 29 décembre · Caméra sous les cordes à linge
+
+Une serviette qui masque Micheline ou Berte disparaît individuellement. Les 34 serviettes partagent deux lots dont les matrices restent inchangées à visibilité constante. Vérifications sur les deux cordes, 1 944 orientations et 97 appels de rendu au départ. Capture de contrôle dans la maison. Validation Chromium de la page Android hors ligne, de 225 dispositions et de la reprise d’une sauvegarde issue de la page extraite de l’APK 1.0. Aucun appareil physique.

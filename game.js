@@ -1375,6 +1375,56 @@ function stitchRug(base, x, z) {
       side === 1 ? 0 : pi;
   }
 }
+// Les serviettes suspendues ne bloquent pas la marche. Un seul modèle sert
+// aux deux cordes, en séparant la couleur du tissu de celle des pinces.
+const hanging = [], laundryMeshes = [], viewBounds = new T.Box3();
+function hangLaundry(parent) {
+  const model = new T.Group();
+  box(model, "#ffffff", 0, -1.04, 0, 1.54, 2.25, 0.25);
+  box(model, cream, 0, -1.83, 0, 1.55, 0.14, 0.27);
+  for (const t of [-1, 1])
+    box(model, 0xf5b978, t * 0.53, 0, 0.16, 0.17, 0.74, 0.18);
+  batch(model);
+  const bounds = new T.Box3().setFromObject(model);
+  for (const z of [11, -10]) {
+    for (let i = -8; i <= 8; i++) {
+      const x = i * 3.4;
+      const matrix = new T.Matrix4().makeRotationZ(Math.sin(i) * 0.14);
+      matrix.setPosition(x, 6.7 + 2.3 * (x / 29) ** 2, z);
+      const area = bounds.clone().applyMatrix4(matrix);
+      hanging.push({
+        matrix,
+        color: new T.Color(colors[(i + 8) % 6]),
+        hide: area.clone().expandByScalar(0.32),
+        reveal: area.expandByScalar(0.55),
+        visible: true,
+      });
+    }
+  }
+  for (const {geometry, material} of model.children) {
+    const row = new T.InstancedMesh(geometry, material, hanging.length);
+    row.frustumCulled = false;
+    row.receiveShadow = row.castShadow = true;
+    parent.add(row);
+    laundryMeshes.push(row);
+  }
+  updateLaundry();
+}
+// Réécrire les matrices uniquement au passage d’un seuil de visibilité.
+function updateLaundry() {
+  for (const row of laundryMeshes) {
+    let count = 0;
+    for (const item of hanging) {
+      if (!item.visible) continue;
+      row.setMatrixAt(count, item.matrix);
+      if (row.material.map) row.setColorAt(count, item.color);
+      count++;
+    }
+    row.count = count;
+    row.instanceMatrix.needsUpdate = true;
+    if (row.instanceColor) row.instanceColor.needsUpdate = true;
+  }
+}
 function scenery() {
   badges = rugBadges();
   world = group(scene);
@@ -1434,17 +1484,8 @@ function scenery() {
       ],
       0.055,
     );
-    for (let i = -8; i <= 8; i++) {
-      let x = i * 3.4,
-        y = 6.7 + 2.3 * (x / 29) ** 2,
-        b = group(base, x, y, z);
-      b.rotation.z = Math.sin(i) * 0.14;
-      box(b, colors[(i + 8) % 6], 0, -1.04, 0, 1.54, 2.25, 0.25);
-      box(b, cream, 0, -1.83, 0, 1.55, 0.14, 0.27);
-      for (let t of [-1, 1])
-        box(b, 0xf5b978, t * 0.53, 0, 0.16, 0.17, 0.74, 0.18);
-    }
   }
+  hangLaundry(world);
   // Les cinq bacs sont jointifs à l’échelle de Micheline.
   twinWalls.push({ left: 11.4, right: 24.6, top: -25.9, bottom: -24.1 });
   for (let i = -2; i <= 2; i++) {
@@ -7823,14 +7864,28 @@ function positionCamera(aim, yaw, distance, elevation) {
   const partner = cameraPartner();
   const primary = sightLength(sight, P);
   const secondary = partner ? sightLength(secondSight, partner.position) : 0;
-  for (const { object, hide, reveal } of furniture) {
-    const box = object.visible ? hide : reveal;
-    object.visible = !(
+  function visible(box) {
+    return !(
       box.containsPoint(cam.position) ||
       cutsView(box, sight, primary) ||
       (partner && cutsView(box, secondSight, secondary))
     );
   }
+  for (const { object, hide, reveal } of furniture)
+    object.visible = visible(object.visible ? hide : reveal);
+  // Écarter le linge hors du volume reliant la caméra aux personnages.
+  viewBounds.makeEmpty().expandByPoint(cam.position).expandByPoint(sight.origin);
+  if (partner) viewBounds.expandByPoint(secondSight.origin);
+  let changed = false;
+  for (const item of hanging) {
+    const box = item.visible ? item.hide : item.reveal;
+    const show = !viewBounds.intersectsBox(box) || visible(box);
+    if (show !== item.visible) {
+      item.visible = show;
+      changed = true;
+    }
+  }
+  if (changed) updateLaundry();
 }
 function sightLength(ray, position) {
   ray.origin.copy(position);

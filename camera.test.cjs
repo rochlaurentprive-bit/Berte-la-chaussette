@@ -94,6 +94,25 @@ window.checkCamera=()=>{
    positionCamera(aim,0,8,.2);check(!object.visible,"occlusion")
    positionCamera(aim,pi,8,.2);check(object.visible,"restore")
  }
+ check(hanging.length===34&&laundryMeshes.length===2,"linge suspendu");
+ for(const z of [-10,11]){
+   const aim=new V(0,1.05,z-5);
+   P.set(0,.05,z-5);
+   positionCamera(aim,0,8,.7);
+   check(laundryMeshes.every(o=>o.count===33),"une seule serviette dans le champ");
+   const revision=laundryMeshes[0].instanceMatrix.version;
+   positionCamera(aim,0,8,.7);
+   check(laundryMeshes[0].instanceMatrix.version===revision,"caméra fixe");
+   P.z=z+3;
+   positionCamera(aim,0,8,.7);
+   check(laundryMeshes.every(o=>o.count===34),"Micheline dégagée");
+   buddy.visible=true;buddy.position.set(0,.05,z-5);
+   positionCamera(aim,0,8,.7);
+   check(laundryMeshes.every(o=>o.count===33),"linge devant Berte");
+   buddy.visible=false;P.z=z-5;
+   positionCamera(aim,0,8,.18);
+   check(laundryMeshes.every(o=>o.count===34),"vue sous la corde");
+ }
  for(const side of [-1,1]){
    const rack=furniture.find(f=>f.box.containsPoint(new V(side*7,3,24)));
    const size=rack.box.getSize(new V());
