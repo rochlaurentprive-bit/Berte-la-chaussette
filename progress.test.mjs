@@ -668,3 +668,10 @@ for(const program of [1,2]){
   assert.equal(legacy.victory,1);
   assert.deepEqual(read(legacy),legacy);
 }
+
+for(const startLane of [-1,0,1]){
+  const ready={step:5,program:3,startLane};
+  assert.equal(read(ready).startLane,startLane);
+  for(const patch of [{step:6},{program:2},{spin},{startLane:"1"},{startLane:1.5},{startLane:-2}])
+    assert.equal(read({...ready,...patch}).startLane,undefined);
+}

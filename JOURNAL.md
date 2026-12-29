@@ -1531,3 +1531,9 @@ La réplique des cinq gardiens se recharge avec la victoire et le butin. Le cons
 Le savon, la goutte et la spirale tournent avec le tambour. Un appui sur un symbole ou la croix et A valident le choix. La sélection est cerclée en or et chaque réussite reçoit une coche. Le rendu s’arrête quand le tambour est immobile. La sauvegarde distingue une fermeture en cours de programmation d’un retour volontaire dans la maison. Les étapes cochées restent acquises pendant les détours.
 
 Vérifiés hors ligne sur cinq formats de 320 × 200 à 360 × 640 et 800 × 360. Reprise dès l’ouverture, panne de stockage, erreur, détour, toucher sur la goutte, manette, inspection de l’ancien hublot et entrée dans le tambour réussis. 570 dispositions, tests de rendu, parcours à quatre fréquences et quatre gardiens facultatifs avec reprise de leurs répliques validés.
+
+## 29 décembre · Choisir son départ dans le tambour
+
+Avant de lancer l’essorage, le joueur peut toucher une piste ou la choisir avec la croix et L1/R1. Un anneau signale la première cible. La coche et la position de départ sont enregistrées, puis la course prend le relais. Vérification des trois départs sur le parcours complet à 20, 30, 60 et 90 Hz. Fermeture et panne de stockage simulées, reprise au bon emplacement. Onze tailles vérifiées avec alerte, 570 dispositions de commandes et reprise de piste validées.
+
+Les tests de modules et du pont Android passent. Compilation DEX API 35 réussie. Les deux assemblages hors ligne sont identiques avec douze ressources, empreinte de l’APK 1.0 inchangée. Tests sous Chromium, sans téléphone physique. Aucune version stable publiée.

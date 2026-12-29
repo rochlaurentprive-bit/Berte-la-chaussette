@@ -141,6 +141,7 @@ export function restoreProgress(raw) {
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;
+  if(state.program===3 && [-1,0,1].includes(data.startLane))state.startLane=data.startLane;
   if (step > 0 && validDial(data.alarm)) {
     state.alarm = data.alarm;
     if (data.alarm === airTime && data.onTime === true) {

@@ -7573,15 +7573,53 @@ function ending() {
   );
   $("panel").className = "ending";
 }
+// Préparer le premier passage sans lancer la course pendant le choix.
+function prepareSpin(){
+  const launch=()=>beginSpin({passed:0,x:(s.startLane??0)*2,miss:0});
+  const choose=lane=>{
+    if((s.startLane??0)!==lane){
+      s.startLane=lane;
+      saveCheckpoint();
+      sound("tick",lane*.6,.46);
+    }
+    update();
+  };
+  function update(){
+    const lane=s.startLane??0;
+    const panel=$("panel");
+    panel.querySelectorAll("[data-start-lane]").forEach(b=>{
+      b.setAttribute("aria-pressed",String(+b.dataset.startLane===lane));
+    });
+    panel.querySelector(".launchStatus").innerHTML=pendingNotice("Départ non enregistré");
+  }
+  panel("Bernadette",
+    "<p>Choisis ta piste. Vise les anneaux d’or. "+
+      (lastPad ? "Appuie sur A pour sauter les blocs roses." :
+       touch ? "Glisse vers le haut pour sauter les blocs roses." :
+       "Appuie sur Espace pour sauter les blocs roses.")+"</p>"+
+    '<div class="launchStatus"></div>',
+    [["Entrer dans le tambour",launch],
+     ...laneNames.map((label,i)=>[label,()=>choose(i-1),false])],
+    launch,"talk");
+  const card=$("panel");
+  card.className="launch";
+  const [start,...choices]=card.querySelectorAll("button");
+  choices.forEach((button,i)=>{
+    button.dataset.startLane=i-1;
+    if(i-1===ringLanes[0]){
+      button.classList.add("goldLane");
+      button.setAttribute("aria-label",laneNames[i]+" · premier anneau");
+    }
+  });
+  flipNote=dir=>{
+    choose(clamp((s.startLane??0)+dir,-1,1));
+    start.focus();
+  };
+  update();
+}
 function puzzle() {
   const count = s.program || 0;
-  if (count === 3)
-    return say(
-      "Bernadette",
-      "Vise les anneaux ou saute par-dessus les blocs roses ! Touche la piste dorée ou glisse sur l’écran. Glisse vers le haut pour sauter. À la manette, utilise le stick ou la croix.",
-      beginSpin,
-      "Entrer dans le tambour",
-    );
+  if(count===3)return prepareSpin();
   const names = ["Lavage", "Rinçage", "Essorage"];
   function leaveWash(){
     if(count)s.washMode="away";
@@ -9699,6 +9737,11 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  if(mode==="talk" && $("panel").classList.contains("launch") && i>=12 && i<=15){
+    if(i>=14)flipNote(i===14?-1:1);
+    else list[0].focus();
     return;
   }
   if(washPanel && i>=12 && i<=15){
@@ -12969,6 +13012,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     motion?.t ?? (state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0);
   if (!race) {
     delete s.program;
+    delete s.startLane;
     s.spin = { ...state };
     saveCheckpoint();
   }

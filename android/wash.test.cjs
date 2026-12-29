@@ -115,10 +115,44 @@ const { chromium } = require("playwright"),
     await key(0);
     assert.equal((await read()).program, 3);
     await start();
+    const lane=()=>page.locator("#panel [aria-pressed=true]").getAttribute("data-start-lane");
+    assert.equal(await lane(),"0");
+    await page.setViewportSize({width:320,height:200});
+    assert.ok(await page.locator(".launch").evaluate(el=>el.scrollHeight<=el.clientHeight+1 &&
+      [...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48&&b.scrollWidth<=b.clientWidth+1)));
+    await page.evaluate(()=>{
+      const write=Storage.prototype.setItem;
+      window.allowSave=()=>{Storage.prototype.setItem=write};
+      Storage.prototype.setItem=function(k,v){
+        if(k==="berteSave")throw Error("Quota");
+        write.call(this,k,v);
+      };
+    });
+    await tap("Gauche");
+    assert.match(await page.innerText("[role=alert]"),/Départ non enregistré/);
+    assert.equal((await read()).startLane,undefined);
+    assert.ok(await page.locator(".launch").evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+    await page.evaluate(()=>{berteSleep();allowSave();berteWake()});
+    assert.equal(await page.locator("[role=alert]").count(),0);
+    assert.equal((await read()).startLane,-1);
+    assert.equal(await lane(),"-1");
+    await key(15);
+    assert.equal(await lane(),"0");
+    await key(5);
+    await key(15);
+    assert.equal(await lane(),"1");
+    assert.equal((await read()).startLane,1);
+    await page.setViewportSize({width:533,height:300});
+    await start();
+    assert.equal(await lane(),"1");
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/Berte-depart.jpg",quality:96});
     await tap("Entrer dans le tambour");
     const saved = await read();
     assert.equal(saved.program, undefined);
+    assert.equal(saved.startLane,undefined);
     assert.equal(saved.spin.passed, 0);
+    assert.equal(saved.spin.x,2);
     assert.equal(saved.timi, true);
     assert.deepEqual(errors, []);
     console.log(

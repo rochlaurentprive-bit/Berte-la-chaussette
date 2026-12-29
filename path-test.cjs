@@ -95,6 +95,13 @@ window.testRun=(hz)=>{
  if(j===9){check(!s.call,"fin appel");press(13);press(0)}
  if(j===11){press(0);check($('panel').textContent.includes('lunettes'),'souvenir')}
  if(j===5){for(let name of ['Lav','Rin','Ess'])Array.from($('panel').querySelectorAll('button')).find(b=>b.textContent.startsWith(name)).click()}
+ if(j===5){
+   const start=hz===20 ? -1 : hz===30 ? 0 : 1;
+   if(start)press(start<0 ? 14 : 15);
+   check(!drum && (s.startLane??0)===start,"piste avant départ");
+   press(0);
+   check(drum && drum.x===start*2 && s.spin.x===drum.x && s.startLane==null,"piste au départ");
+ }
  for(let i=0;i<5&&mode==='talk';i++)press(0)
  if(j===5){check(drum,'drum');let render=r.render;r.render=()=>{};for(let t=0;t<20*hz&&drum;t++){let o=drum.obstacles.find(o=>!o.passed);fake.axes[0]=o?clamp(o.safe*2-drum.x,-1,1):0;spinFrame(1/hz)}fake.axes[0]=0;r.render=render;check(mode==='talk','spin finished');press(0)}
  check(s.step===j+1,'mission '+j)
