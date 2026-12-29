@@ -43,6 +43,8 @@ const { readFileSync } = require("node:fs");
         "bonus",
         "wave",
         "padWave",
+        "parry",
+        "padParry",
         "spin",
         "sprint",
         "Vers Chambre de Timéo",
@@ -69,8 +71,13 @@ const { readFileSync } = require("node:fs");
           if (mode === "wave" && (getComputedStyle(jump).backgroundColor !== "rgb(255, 221, 126)" ||
               getComputedStyle(jump,"::before").backgroundColor !== "rgb(52, 35, 68)"))
             return ["Contraste du signal de saut"];
-          const boss = wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
-          document.querySelector("[data-a=spell]").textContent =
+          const parry = mode === "parry" || mode === "padParry";
+          const spell = document.querySelector("[data-a=spell]");
+          spell.toggleAttribute("data-parry",parry);
+          if (mode === "parry" && getComputedStyle(spell).backgroundColor !== "rgb(255, 221, 126)")
+            return ["Contraste du signal de parade"];
+          const boss = parry || wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
+          spell.textContent = parry ? "Renvoie !" :
             mode === "boss"
               ? "Actif 2 s"
               : mode === "prompt"
@@ -91,6 +98,8 @@ const { readFileSync } = require("node:fs");
               : "";
           if (wave) el("boss").innerHTML = "<strong>Vague en approche !</strong><br><span>♥♥♥♥♥</span> · " +
             (pad ? "A / ✕ · Saute !" : "Saute !");
+          if (parry) el("boss").innerHTML = "<strong>Aspiration !</strong><br><span>♥♥♥♥♥♥</span> · " +
+            '<i style="font-style:normal">' + (pad ? "LT · Renvoie !" : "Bouclier !") + "</i>";
           const station = mode.startsWith("Vers ");
           el("prompt").hidden = mode !== "prompt" && !station;
           el("prompt").textContent = station ? mode : "Jean-Patrique-Michel";

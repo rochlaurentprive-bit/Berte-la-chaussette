@@ -131,3 +131,5 @@ Quand une invite apparaît, tu peux aussi toucher directement le personnage ou l
 ### L’étiquette de Timi
 
 Avant de montrer le fil rose à Bernadette, tu peux choisir « Inspecter le hublot ». Touche un objet pour le placer dans le cercle doré, puis touche-le à nouveau pour l’examiner. Tu peux aussi utiliser « Tourner », glisser sur le texte ou utiliser L1/R1 puis A. « Retour » ramène à l’interrogatoire. La découverte se retrouve dans la conversation avec Bernadette après les retrouvailles.
+
+Face à Aspirator 3000, active le bouclier quand « Renvoie ! » apparaît ou que tu entends le signal. À la manette, presse LT/L2. Si ton bouclier recharge, sors de la trajectoire du bouton. Le tuyau se bouche quand tu réussis le renvoi.

@@ -1135,3 +1135,7 @@ Le toucher utilise le modèle 3D à portée, distingue le glissement et ignore l
 ## 29 décembre · Le hublot de Bernadette
 
 Inspection 3D facultative de trois objets. Le tambour suit le toucher et les boutons de tranche. Le son de la machine accompagne sa rotation et baisse sous la voix. L’étiquette de Timi modifie une réplique après les retrouvailles. Progression et mixage testés, trois objets visés en 3D, glissement annulé et budgets de rendu vérifiés. Test Android hors ligne sous Chromium avec rechargement des trois descriptions puis passage au Kraken.
+
+## 29 décembre · Renvoi contre Aspirator
+
+Le signal de parade suit l’aspiration et le trajet réel du bouton. Un seul son directionnel par salve, un bouton doré ou une consigne LT, et une invitation à esquiver pendant la recharge. Le décompte conserve son élément pendant les changements de texte. Vingt combinaisons de distance et de cadence avec réaction après 200 ms, sorties latérales, combats, duels, interface au repos et 285 configurations d’affichage validés. Les tests de Timi, des paires et du choix des motifs passent également.

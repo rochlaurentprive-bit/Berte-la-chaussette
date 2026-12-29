@@ -8,8 +8,8 @@ export const guardians = [
     victory: "",
   },
   {
-    warning: "Aspiration ! Décale-toi !",
-    tip: "Évite la poussière dorée ou renvoie le bouton avec ton bouclier. Son tuyau se bouche, profite-en pour frapper !",
+    warning: "Aspiration !",
+    tip: "Évite la poussière dorée ou active le bouclier au signal pour renvoyer le bouton. Son tuyau se bouche, profite-en pour frapper !",
     period: 1.85,
     color: 0xff9549,
     victory:

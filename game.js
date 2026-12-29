@@ -342,7 +342,7 @@ function mix() {
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
     combat: !!stageBoss,
-    incoming: !!pendingVolley || waveCueActive,
+    incoming: !!pendingVolley || waveCueActive || parryCueActive,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
@@ -6980,7 +6980,7 @@ function touchFeedback() {
   jumpFeedback();
   const beach = !!s.beachTrip;
   const protection = shieldTime();
-  const text = beach ? "Plan" :
+  const text = beach ? "Plan" : parryCueActive ? "Renvoie !" :
     protection > 0
       ? "Actif " + Math.ceil(protection) + " s"
       : spell > 0
@@ -7908,7 +7908,7 @@ function updateSilk(f) {
   if (!duel) saveCheckpoint();
 }
 function clearAttacks() {
-  waveCueActive = false;
+  waveCueActive = parryCueActive = false;
   if (silk) silk.visible = false;
   foamStrike = false;
   counterTime = 0;
@@ -8534,7 +8534,38 @@ function pathLength(path, previous = P) {
   return length;
 }
 const waveStart = 0.7, waveMargin = 0.46;
-let waveCueActive = false;
+let waveCueActive = false, parryCueActive = false;
+function suctionParryCue() {
+  const f = stageBoss;
+  if (f?.id !== 1 || spell > 0 || jumps || P.y >= 1.22) return false;
+  const shot = shots[0];
+  if (shot?.returning) return false;
+  const volley = shot?.volley ?? pendingVolley;
+  if (!volley) return false;
+  // Le bouton vise la position au début de l’annonce. Une esquive
+  // latérale qui en sort doit retirer l’invite, même à courte distance.
+  const dx = P.x - f.x, dz = P.z - f.z;
+  const sin = Math.sin(volley.direction), cos = Math.cos(volley.direction);
+  const spec = volley.specs[0];
+  const radius = .48 + spec.size;
+  let along = dx*sin + dz*cos, across = dx*cos - dz*sin;
+  if (along <= 0) return false;
+  if (!shot) {
+    // Même intégrale que le déplacement, jusqu’au départ du projectile.
+    const pull = 1 - suction(f.timer);
+    along *= pull;
+    across *= pull;
+  }
+  if (Math.abs(across) >= radius) return false;
+  const contact = (along - Math.sqrt(radius*radius-across*across))/spec.speed;
+  const eta = contact + (shot ? -shot.elapsed : f.timer);
+  if (eta < .08 || eta > .56) return false;
+  if (!volley.parryHeard) {
+    volley.parryHeard = true;
+    sound("beacon", stereoPan(P,f,angle), .47);
+  }
+  return true;
+}
 function waveJumpCue() {
   if (stageBoss?.id !== 0 || jumps || P.y > .56 || shieldTime() > 0) return false;
   const range = dist(stageBoss.x, stageBoss.z);
@@ -8676,6 +8707,9 @@ function hud() {
                       ? missions[s.step][3]
                       : who)),
   );
+  const parryNow = parryCueActive = suctionParryCue();
+  if (touchActions.spell.hasAttribute("data-parry") !== parryNow)
+    touchActions.spell.toggleAttribute("data-parry",parryNow);
   const leapNow = waveCueActive = waveJumpCue();
   if (touchActions.jump.hasAttribute("data-wave") !== leapNow)
     touchActions.jump.toggleAttribute("data-wave", leapNow);
@@ -8704,11 +8738,16 @@ function hud() {
           : bonus ? "Bobine au centre !" : name) +
         "<br><span>" +
         "♥".repeat(hp) +
-        "</span> · " +
-        (leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
-          counterTime > 0 ? counterNotice : action),
+        '</span> · <i id="bossAction" style="font-style:normal"></i>',
       "innerHTML",
     );
+    // Le repère de temps reste en place pendant les changements de consigne.
+    const instruction = leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
+      parryNow ? (lastPad ? "LT · Renvoie !" : "Bouclier !") :
+      id === 1 && warning && spell > 0 && !shieldTime() ? "Décale-toi !" :
+      counterTime > 0 ? counterNotice : action;
+    const hint = $("bossAction");
+    if (hint.textContent !== instruction) hint.textContent = instruction;
   } else label("boss", "");
   hideControl("mobile", !touch || lastPad);
   if (touch && !lastPad) touchFeedback();

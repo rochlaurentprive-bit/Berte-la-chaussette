@@ -101,7 +101,9 @@ window.checkCombat=(gallery)=>{
    const locked=pendingVolley.direction;
    P.x+=1.5;combat(.01);
    check(pendingVolley.direction===locked,"cible verrouillée")
-   check(cues.length===1&&cues[0].name===["swish","slide","beacon","ring","leap"][f.id]&&Number.isFinite(cues[0].pan),"alerte sonore unique")
+   const parryCount=f.id===1 ? 1 : 0;
+   if(parryCount)check(cues[1]?.name==="beacon","Signal de parade distinct");
+   check(cues.length===1+parryCount&&cues[0].name===["swish","slide","beacon","ring","leap"][f.id]&&Number.isFinite(cues[0].pan),"alerte sonore unique")
    P.x=f.x;
    check($('boss').textContent.includes(guardians[f.id].warning),'warning')
    f.timer=.001;combat(.01)
@@ -110,7 +112,7 @@ window.checkCombat=(gallery)=>{
    guardianPose(f,0,.18);check(half<1&&half>pose(),"relâchement "+f.id);
    hud();check(!$("boss").querySelector("strong"),"décompte persistant");
    check(!pendingVolley&&!warningMarks.visible,"alerte retirée")
-   check(cues.length===2 && cues[1].name===["foam","button","wings","spokes","curl"][f.id],"départ unique "+f.id);
+   check(cues.length===2+parryCount && cues[1+parryCount].name===["foam","button","wings","spokes","curl"][f.id],"départ unique "+f.id);
    counts.push(shots.length)
    if(f.id){
      const shape=projectileShape(f.id);
@@ -177,6 +179,34 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01);
  }
  angle=0;
+ // Un bouclier déclenché au signal bloque Aspirator après le délai humain.
+ for(const hz of [20,30,60,90,120])for(const range of [1.7,3,4.5,5.6]){
+   const f=foes[1],dt=1/hz;
+   P.set(0,.05,19);combat(dt);
+   P.set(f.x,.05,f.z+range);spell=dash=inv=vy=jumps=0;
+   const hearts=health;
+   cues.length=0;
+   let signal=-1;
+   for(let n=0;n<hz*2&&!shots[0]?.returning;n++){
+     move(dt);hud();
+     if(signal<0 && touchActions.spell.hasAttribute("data-parry")){
+       check($("boss").textContent.includes("Bouclier !"),"Signal de renvoi");
+       signal=n;
+     }
+     if(signal>=0&&n===signal+Math.round(hz*.2))act("spell");
+   }
+   check(signal>=0 && health===hearts && shots[0]?.returning,"Signal Aspirator "+[hz,range,signal,health]);
+   check(cues.filter(c=>c.name==="beacon").length===1&&!parryCueActive,"Un seul son de parade");
+   f.timer=0;
+ }
+ P.set(0,.05,19);combat(.01);
+ const aspirator=foes[1];
+ P.set(aspirator.x,.05,aspirator.z+3);spell=0;combat(.01);aspirator.timer=.3;combat(.01);
+ P.x+=2;hud();
+ check(!parryCueActive,"Esquive latérale");
+ P.x-=2;spell=.5;hud();check(!parryCueActive&&$("boss").textContent.includes("Décale-toi !"),"Bouclier indisponible");
+ spell=0;lastPad=true;hud();check($("boss").textContent.includes("LT · Renvoie !")&&!$("boss").textContent.includes("Décale-toi"),"Manette");
+ lastPad=false;P.set(0,.05,19);combat(.01);
  // Un bouton renvoyé repart dans le tuyau, même si le bouclier expire.
  for(const hz of [20,30,60,120]){
    const f=foes[1],dt=1/hz;
