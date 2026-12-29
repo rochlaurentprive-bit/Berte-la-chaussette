@@ -118,7 +118,7 @@ Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le spri
 
 Trois coups marquent le décompte. Le son plus aigu donne le départ. Le rappel de direction se fait entendre entre deux coups si un anneau est proche.
 
-En pause ou à la reprise de l’essorage, la barre rose indique ta position et le cercle doré la piste à viser.
+En pause ou à la reprise de l’essorage, la barre rose indique ta position et le cercle doré la piste à viser. Si tu as déjà demandé un changement de piste, le cadre turquoise indique la direction choisie. Tu peux la corriger pendant le décompte.
 
 Pour stabiliser les pistes et arrêter la rotation du décor, active **Animations réduites** dans **Réglages → Confort**. Un cercle doré indique un anneau réussi et un cercle rose signale un choc.
 

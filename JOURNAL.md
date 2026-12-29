@@ -1405,3 +1405,7 @@ En pause et à la reprise, une barre rose marque la position du personnage et un
 ## 29 décembre · Départ sonore
 
 Trois coups centrés accompagnent les chiffres, puis un son plus aigu marque le départ. Le signal de piste reste plus fort et tombe entre deux coups à la reprise. Tests à sept cadences de 20 à 120 Hz, rappel gauche, pause et départ anticipé. Mixage et rendu Web Audio validés avec les neuf fichiers existants.
+
+## 29 décembre · Direction mémorisée
+
+Le cadre turquoise et la flèche signalent la direction déjà demandée avant la pause. Le lecteur d’écran distingue position, destination et anneau. Au décompte, la direction est rappelée à la manette. Rechargement hors ligne sur cinq tailles d’écran, correction tactile pendant le décompte et choix par R1 dans le sprint validés.

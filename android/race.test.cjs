@@ -94,6 +94,12 @@ window.verifyRace=()=>{
  choose("Reprendre");
  check(drum.ready===countdown,"compte à rebours modifié");
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
+ berteKey(5,true,9);berteKey(5,false,9);
+ spinFrame(.01);
+ check($("tip").textContent==="Direction choisie · Droite","direction choisie à la manette");
+ pause();
+ check($("panel").querySelector(".chosen")?.textContent==="Droite","direction en pause");
+ choose("Reprendre");
  // La dernière image du décompte peut chevaucher le départ.
  for(const hz of [20,25,30,59,60,90,120]){
    cfg.reduceMotion=hz%2===1;

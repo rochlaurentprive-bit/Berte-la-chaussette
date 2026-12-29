@@ -11966,16 +11966,22 @@ function ringPreview(state) {
   const x = state.motion?.x ?? state.x;
   const current = Math.round(x / 2);
   const who = state.race ? "Berte" : "Micheline";
+  const target = state.motion?.target ?? state.target;
+  const moving = target != null && target !== current;
+  const direction = moving ? laneNames[target + 1] : "";
   const description = who + " · " + laneNames[current+1] +
+    (moving ? ". Direction choisie · " + direction : "") +
     ". Prochain anneau · " + laneNames[next+1];
   const cells = laneNames.map((name, i) => {
     const aim = i === next + 1;
     const here = i === current + 1;
-    return '<span class="' + (aim ? "goldLane " : "") + (here ? "here" : "") +
+    const chosen = moving && i === target + 1;
+    return '<span class="' + (aim ? "goldLane " : "") + (here ? "here" : chosen ? "chosen" : "") +
       '">' + name + '</span>';
   });
   return '<div class="ringPreview" role="img" aria-label="' + description +
-    '"><small><i></i> ' + who + '　·　Prochain anneau en or</small><div>' + cells.join("") + '</div></div>';
+    '"><small><i></i> ' + who + (moving ? " → " + direction : "") +
+    '　·　Anneau en or</small><div>' + cells.join("") + '</div></div>';
 }
 function resumeSpin() {
   const state = s.spin;
@@ -12445,6 +12451,8 @@ function spinFrame(dt) {
     "tip",
     touch && !lastPad
       ? ""
+      : waiting && d.target != null && d.target !== Math.round(d.x / 2)
+        ? "Direction choisie · " + laneNames[d.target + 1]
       : lastPad
         ? "Stick ou croix • Bouger　 A / ✕ • Saut"
         : "← → • Bouger　 Espace • Saut",

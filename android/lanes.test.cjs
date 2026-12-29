@@ -35,7 +35,7 @@ const fs = require("node:fs");
             passed: 4,
             x: 2,
             miss: 1,
-            motion: { t: 6.5, x: -2, y: 0, vy: 0, jumps: 0, target: null },
+            motion: { t: 6.5, x: -2, y: 0, vy: 0, jumps: 0, target: 1 },
           },
         })),
     );
@@ -51,6 +51,8 @@ const fs = require("node:fs");
       await p.setViewportSize({ width, height });
       assert.equal(await p.innerText(".goldLane"), "Centre");
       assert.equal(await p.innerText(".here"), "Gauche");
+      assert.equal(await p.innerText(".chosen"), "Droite");
+      assert.match(await p.getAttribute(".ringPreview", "aria-label"), /Gauche.*Direction choisie · Droite.*Centre/);
       const fits = await p
         .locator("#panel")
         .evaluate(
@@ -68,7 +70,9 @@ const fs = require("node:fs");
       assert.ok(fits, "Reprise " + width);
     }
     await p.tap("#panel button");
+    await p.tap("#lanes .next");
     await p.tap("#pause");
+    assert.equal(await p.innerText(".chosen.goldLane"), "Centre");
     assert.equal(await p.innerText(".goldLane"), "Centre");
     assert.equal(await p.innerText(".here"), "Gauche");
     assert.deepEqual(errors, []);
