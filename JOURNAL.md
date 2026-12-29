@@ -1087,3 +1087,5 @@ Les 24 boutons dorés ont quatre trous traversants et un bord biseauté. Le bout
 Le plan propose Suivant ou LT/RT dans les pièces où il reste plusieurs boutons. La croix rejoint les trajets sur la ligne du dessous. La sélection reprend dans la pièce épinglée. La visibilité des boutons est rétablie au placement et à la sortie des duels, sans recalcul à chaque image.
 
 Vérifié dans Chromium sur la page Android hors ligne avec une cible tactile d’au moins 48 × 48 à 533 × 300, changement de bouton, trajet en tyrolienne, reprise et annulation. Tests des neuf pièces avec 0 puis 12 boutons ramassés, collecte des 24, cinq duels, commandes, pont Android et DEX réussis. Aucun chevauchement dans les 225 configurations du HUD. Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Aucun essai sur téléphone physique.
+
+Contrôles complémentaires réussis sur la branche de développement. Plans maison et Tahiti, collection complète, combats, HUD, déplacements des jumelles (15 traversées, 12 trajets en tyrolienne, 52 départs), décodage des neuf fichiers audio, transitions et reprise sonore. Empreinte SHA-256 de l’APK 1.0 inchangée.
