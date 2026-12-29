@@ -1109,3 +1109,7 @@ Une pile occultée par la caméra emporte son bouton à l’écran sans le retir
 Le Kraken annonce la vague puis affiche « Saute ! » en fonction du temps avant impact. Le bouton Saut devient doré immédiatement. La manette affiche A / ✕. Un bruitage existant ponctue le signal une seule fois par salve avec baisse temporaire du mixage.
 
 Tests réussis à quatre distances de 1,7 à 5,1 m et cinq fréquences de 20 à 120 Hz. Le test Android hors ligne confirme le saut manette et la riposte tactile après reprise. Vérifications du HUD sur 255 configurations, des quatre autres gardiens, du parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz, des 12 ressources embarquées et du pont natif avec DEX réussies.
+
+## 29 décembre · Commandes après veille
+
+Les sticks, la croix analogique et les gâchettes maintenus avant la veille attendent leur propre retour au repos. Les autres commandes et la seconde manette restent utilisables. Tests du pont, de la sélection dans la pause, de la reprise de marche et de frappe, du changement de manette et du DEX réussis.

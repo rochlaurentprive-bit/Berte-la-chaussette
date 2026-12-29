@@ -1,5 +1,16 @@
 // Android peut transmettre une gâchette ou la croix à la fois comme touche et comme axe.
-let nativePad = null;
+let nativePad = null, suspendedAxes = null;
+// Les gâchettes peuvent arriver sur deux axes différents pour le même geste.
+// Seuls les groupes déjà sollicités avant la veille attendent leur relâchement.
+const axisGroups = [[0,1], [2,3], [4,5], [6,9], [7,8]];
+function heldGroups(device) {
+  return [
+    Math.max(Math.abs(device.axes[0]), Math.abs(device.axes[1])) > .2,
+    Math.max(Math.abs(device.axes[2]), Math.abs(device.axes[3])) > .2,
+    device.buttons.slice(12,16).some(b => b.analog),
+    device.buttons[6].analog, device.buttons[7].analog,
+  ];
+}
 function controller(id) {
   if (nativePad?.id !== id) {
     // Une autre manette ne doit pas attendre le recentrage de la précédente.
@@ -59,6 +70,17 @@ window.berteMenuAxes = (values, id) => {
 };
 window.berteAxes = (values, id = 0) => {
   if (sleeping || document.hidden) return;
+  if (suspendedAxes?.id === id) {
+    values = values.slice();
+    const blocked = suspendedAxes.groups;
+    axisGroups.forEach((indices, group) => {
+      if (!blocked[group]) return;
+      const threshold = group === 2 ? .3 : .2;
+      blocked[group] = indices.some(i => Math.abs(values[i]) > threshold);
+      for (const i of indices) values[i] = 0;
+    });
+    if (!blocked.some(Boolean)) suspendedAxes = null;
+  }
   // Un axe au repos ou une fin de geste sur une autre manette ne prend pas la main.
   if (
     nativePad &&
@@ -82,6 +104,7 @@ window.berteAxes = (values, id = 0) => {
   gamepad();
 };
 window.berteReset = (id) => {
+  if (id !== undefined && suspendedAxes?.id === id) suspendedAxes = null;
   if (id !== undefined && nativePad?.id !== id) return;
   const pauseOnDisconnect = id !== undefined && lastPad && mode === "play";
   menuDirection = null;
@@ -105,6 +128,12 @@ window.berteSleep = () => {
   sleeping = true;
   // La WebView peut suspendre les images avant le prochain rendu.
   invalidateStillScenes();
+  if (nativePad) {
+    const groups = heldGroups(nativePad);
+    if (suspendedAxes?.id === nativePad.id)
+      groups.forEach((held, i) => { suspendedAxes.groups[i] ||= held; });
+    else suspendedAxes = groups.some(Boolean) ? { id: nativePad.id, groups } : null;
+  }
   window.berteReset();
   if (mode === "play") pause();
   else retryPendingSave();

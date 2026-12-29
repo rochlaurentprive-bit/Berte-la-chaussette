@@ -344,6 +344,20 @@ window.checkInputs=()=>{
  if(mode!=="menu"||!lastPad)throw Error("Première commande de la deuxième manette perdue");
  window.berteKey(3,false,26);play();
  window.berteReset();
+ // Le stick maintenu en marche ne doit pas choisir un autre bouton de pause.
+ const tilt=[0,1,0,0,0,0,0,.8,0,0];
+ window.berteAxes(tilt,26);
+ window.berteSleep();window.berteWake();
+ const selection=document.activeElement;
+ window.berteAxes(tilt,26);
+ if(mode!=="menu"||document.activeElement!==selection||padAxis(1)||held.trigger)
+   throw Error("Commande native rejouée au réveil");
+ window.berteAxes(tilt.map(()=>0),26);
+ window.berteKey(9,true,26);window.berteKey(9,false,26);
+ if(mode!=="play")throw Error("Impossible de reprendre avec Menu");
+ window.berteAxes(tilt,26);
+ if(!held.trigger||padAxis(1)!==1)throw Error("Commande perdue après recentrage");
+ window.berteReset();
  // Une manette visible via l’API Web peut déjà avoir A ou Menu enfoncé
  // quand la WebView se réveille, sans nouvel événement du pont Android.
  const fallback={axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))};

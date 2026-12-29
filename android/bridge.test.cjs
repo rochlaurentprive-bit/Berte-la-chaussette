@@ -180,4 +180,37 @@ state.window.berteWake();
 assert.equal(state.retries, 4);
 assert.equal(state.invalidations, 3);
 assert.equal(state.pauses, 2);
-console.log("OK: simultaneous inputs, disconnect and reconnect");
+
+// Le réveil ne doit pas transformer une gâchette maintenue en nouvelle
+// attaque, ni déplacer la sélection avec le stick de la marche précédente.
+const heldAxes = [.81,0,0,0,0,1,0,.77,0,0];
+axes(heldAxes, 5);
+state.window.berteSleep();
+state.window.berteWake();
+axes(heldAxes, 5);
+assert.equal(state.pad.axes[0], 0);
+assert.equal(pressed(13), false);
+assert.equal(pressed(7), false);
+axes([0,.7,.8,0,0,.4,1,0,.6,0], 5);
+assert.equal(state.pad.axes[1], 0);
+assert.equal(state.pad.axes[2], .8);
+assert.equal(pressed(6), true);
+assert.equal(pressed(7), false);
+axes(neutral, 5);
+axes(heldAxes, 5);
+assert.equal(state.pad.axes[0], .81);
+assert.equal(pressed(13), true);
+assert.equal(pressed(7), true);
+state.window.berteSleep();
+state.window.berteWake();
+axes(heldAxes, 8);
+assert.equal(state.pad.axes[0], .81);
+assert.equal(pressed(7), true);
+// Une ancienne manette encore inclinée ne doit pas reprendre la main.
+axes(heldAxes, 5);
+assert.equal(state.pad.id, 8);
+reset(5);
+axes(heldAxes, 5);
+assert.equal(state.pad.id, 5);
+assert.equal(state.pad.axes[0], .81);
+console.log("Commandes simultanées, déconnexion et recentrage après veille validés");
