@@ -1885,3 +1885,6 @@ Tests tactiles Chromium à 533 × 300 et 360 × 203, annulation, glissement alle
 La narration locale conserve le registre de Berte sur les deux faces de la carte, même avec un titre différent du prénom. Le geste de comparaison est affiché séparément du dialogue pour ne pas être lu à voix haute.
 
 Synthèse française simulée dans Chromium, texte et hauteur vérifiés. Tests de choix, de lecture, de reprise du pyjama de Nounours et de correction réussis. Les 12 ressources sont embarquées et les deux paquets WebView sont identiques.
+
+## 29 décembre · Dernier choix après une panne
+Tests supplémentaires sur les deux cadeaux après quatre changements sous quota, avec ou sans partie concurrente. Le dernier choix reste provisoire jusqu’à la confirmation et les boutons collectés sont préservés. Une écriture concurrente bloque la reprise sans modifier les données. Procédure de contrôle sur téléphone ajoutée au README de développement.

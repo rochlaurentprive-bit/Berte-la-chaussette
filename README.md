@@ -25,6 +25,14 @@ Après installation des dépendances avec `npm ci`, exécuter `npm test` à la r
 
 La commande fonctionne sans serveur local, sans SDK Android et sans clé de signature. Le contrôle final ouvre la page HTML destinée à WebView dans Chromium. L’installation, le rendu et les performances sur un téléphone réel restent à vérifier séparément.
 
+### Vérifier la carte de Tahiti sur la branche android-v1.1
+
+1. À Tahiti, toucher la chemise ou les lunettes au-dessus de la valise. Les boutons permettent aussi de choisir avec la manette.
+2. Balayer la scène ou appuyer sur L1 ou R1. Le souvenir change sans valider le départ. Fermer le jeu puis le rouvrir. Le sous-titre de « Continuer » doit nommer le dernier choix.
+3. Valider avec « Glisser la carte dans la valise ». Dans le carnet, ouvrir « Mes indices » puis « Relire la carte ». Le recto doit montrer le cadeau retenu.
+4. Retourner la carte au doigt ou à la manette. Vérifier que le mot de Berte et l’adresse restent lisibles, que le ressac s’atténue et que la musique continue. Au recto, le cadeau doit réapparaître.
+5. Refaire la lecture depuis la conversation avec José en mode avion, avec les animations réduites. Si une voix française locale est disponible et activée, vérifier que Berte ne lit pas les consignes de commande.
+
 ## Contrôle d’un APK compilé
 
 Le script node android/test.cjs extrait le jeu de l’APK et lance Chromium avec une fenêtre tactile en paysage. Il vérifie le démarrage, le saut, les événements de la manette simulée, la pause et la sauvegarde. Il nécessite Chromium dans /usr/bin/chromium et unzip. Il ne teste pas l’installation sur un appareil Android.

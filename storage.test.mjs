@@ -1045,3 +1045,41 @@ for (const caller of [{timeo:true}, {}]) {
   assert.equal(restored.pendingGift, "chemise");
   assert.ok(!restored.gift);
 }
+
+// Si la sauvegarde revient après plusieurs comparaisons, seule la dernière
+// proposition peut être confirmée. Une autre partie reste prioritaire.
+for (const gift of ["lunettes", "chemise"]) {
+  const other = gift === "chemise" ? "lunettes" : "chemise";
+  for (const concurrent of [false, true]) {
+    entries.clear();
+    const session = {};
+    loadGame(storage, session);
+    const start = {step: 9, pos: [-3, 1.59, -10.95], coins: [2, 7]};
+    assert.ok(storeGame(storage, start, undefined, session).progress);
+    blocked.add("berteSave");
+    for (const pendingGift of [other, gift, other, gift]) {
+      const change = storeGame(storage, {...start, pendingGift}, undefined, session);
+      assert.equal(change.progress, false);
+      assert.deepEqual(JSON.parse(entries.get("berteSave")), start);
+    }
+    blocked.clear();
+    if (concurrent)
+      entries.set("berteSave", JSON.stringify({...start, step:10, gift:other}));
+    const snapshot = new Map(entries);
+    const retry = storeGame(storage, {...start, pendingGift:gift}, undefined, session);
+    if (concurrent) {
+      assert.equal(retry.conflict, true);
+      assert.deepEqual(entries, snapshot);
+      continue;
+    }
+    assert.ok(retry.progress);
+    assert.equal(loadGame(storage).pendingGift, gift);
+    assert.ok(storeGame(storage, {...start, step:10, gift}, undefined, session).progress);
+    const saved = loadGame(storage);
+    assert.equal(saved.step, 10);
+    assert.equal(saved.gift, gift);
+    assert.equal(saved.pendingGift, undefined);
+    assert.deepEqual(saved.coins, start.coins);
+    assert.deepEqual(JSON.parse(entries.get("berteBackup")), {...start, pendingGift:gift});
+  }
+}
