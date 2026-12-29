@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { loadGame, storeGame, readOptions, assignable } from "./storage.mjs";
+import { rails } from "./cables.mjs";
 const entries = new Map();
 const blocked = new Set();
 const storage = {
@@ -945,4 +946,26 @@ for (const replacement of [null, '{"step":12}']) {
   assert.equal(storage.getItem("berteSave"), replacement);
   assert.equal(storage.getItem("berteBackup"), null);
   assert.equal(tracking.pendingBackup, undefined);
+}
+
+// L’attache doit rester exploitable depuis la copie de secours après
+// une panne de quota suivie d’une interruption pendant la traversée.
+for (const [id, {x,z}] of rails.entries()) {
+  entries.clear();
+  const tracking = {};
+  loadGame(storage, tracking);
+  const ride = { id, t:0, attached:true, twin:[x+1.7,.05,z] };
+  const state = { step:12, pos:[x,.05,z], ride, gift:"lunettes" };
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage,state,undefined,tracking).progress,false);
+  assert.equal(entries.size,0);
+  blocked.clear();
+  assert.ok(storeGame(storage,state,undefined,tracking).progress);
+  const middle = {...state, ride:{id,t:.51}};
+  assert.ok(storeGame(storage,middle,undefined,tracking).progress);
+  entries.set("berteSave",'{"step":12,"ride":');
+  const restored = loadGame(storage,tracking);
+  assert.equal(tracking.source,"backup");
+  assert.deepEqual(restored.ride,ride);
+  assert.equal(restored.gift,"lunettes");
 }

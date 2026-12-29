@@ -1797,3 +1797,9 @@ Quand les commandes tactiles disparaissent au départ, le jeu annule les appuis 
 Les commandes tactiles affichent « Saute ! » face à la vague et « Soin +1 » quand l’élan peut rendre un cœur. Les libellés habituels reviennent dès que l’action cesse d’être possible.
 
 Cinq gardiens, contre, soin, reprise et affichage validés. Les 1 008 configurations du test tactile et manette passent sans chevauchement dans Chromium.
+
+## 29 décembre · Récupération des quatre départs
+
+Test ajouté pour un quota épuisé, une nouvelle tentative réussie puis une principale tronquée à mi-parcours. La copie restitue le départ, Berte et son cadeau sur les quatre trajets.
+
+Six suites de modules, pont manette, tyrolienne hors ligne et parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz réussis sur ordinateur. Deux pages Android identiques avec douze ressources embarquées et empreinte de la 1.0 inchangée.
