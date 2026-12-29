@@ -17,7 +17,13 @@ Prérequis : Node.js 22+, npm, JDK 17 ou 21, Android SDK Platform 35, Build Tool
     npm ci
     bash android/build.sh
 
-La compilation crée Berte.html puis Berte-1.0.apk à la racine. Au premier lancement du script, une clé privée est générée dans android/private avec un mot de passe aléatoire. Conserver ces deux fichiers en sécurité, hors du dépôt. Les versions suivantes doivent utiliser la même clé et un versionCode supérieur pour pouvoir mettre à jour une installation existante. Une autre compilation à partir des sources seules génère sa propre signature.
+Cette commande produit `Berte-local.apk` avec une clé de développement distincte. Utiliser un appareil de test séparé pour éviter de désinstaller la version 1.0 et de perdre sa sauvegarde. Le script s’arrête si la destination existe.
+
+### Contrôler une mise à jour Android 1.1
+
+Sur Linux, définir `BERTE_SIGNING_DIR` vers le dossier protégé contenant la clé et son fichier de mot de passe d’origine. Les conserver hors du dépôt. Avec le SDK configuré, `bash android/tests/check-update.sh` vérifie en lecture seule le certificat de la 1.0 et les refus de signatures ou versions incompatibles.
+
+Une fois les tests terminés et le manifeste passé à 1.1 avec un `versionCode` supérieur à 1, lancer `bash android/build.sh --update`. Ce mode exige la clé d’origine, vérifie la signature, l’alignement et le contenu embarqué puis dépose `Berte-1.1.apk` à la racine. Pour répéter le contrôle de compatibilité, exécuter `bash android/update-check.sh Berte-1.1.apk`. Ces commandes ne publient aucune version.
 
 ## Tests de la branche de développement
 

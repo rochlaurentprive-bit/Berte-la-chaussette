@@ -1,11 +1,36 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
+umask 077
 cd "$(dirname "$0")/.."
 SDK=${ANDROID_HOME:?}
 TOOLS=${TOOLS:-$SDK/build-tools/35.0.0}
 PLATFORM=${PLATFORM:-$SDK/platforms/android-35/android.jar}
-OUT=$(mktemp -d)
-mkdir -p "$OUT/assets" "$OUT/classes" android/private
+case "${1:-}" in
+  --update)
+    source android/update-check.sh
+    check_signing
+    node -e '
+      const xml=require("fs").readFileSync("android/AndroidManifest.xml","utf8");
+      if (!xml.includes("android:versionName=\"1.1\"") ||
+          !(Number(xml.match(/android:versionCode="([0-9]+)"/)?.[1]) > 1))
+        throw Error("La mise à jour exige la version 1.1 et un versionCode supérieur à 1");
+    '
+    TARGET=Berte-1.1.apk
+    ;;
+  "")
+    TARGET=Berte-local.apk
+    KEY=android/private/local.p12
+    PASS=android/private/local-password
+    ;;
+  *) echo "Usage: bash android/build.sh [--update]" >&2; exit 1 ;;
+esac
+if [[ -e "$TARGET" || -L "$TARGET" ]]; then
+  echo "$TARGET existe déjà. Aucun fichier remplacé." >&2
+  exit 1
+fi
+OUT=$(mktemp -d "$PWD/.berte-build.XXXXXX")
+trap 'rm -rf -- "$OUT"' EXIT
+mkdir -p "$OUT/assets" "$OUT/classes"
 node build.cjs
 node android/package.cjs "$OUT/assets/index.html"
 "$TOOLS/aapt2" compile --dir android/res -o "$OUT/res.zip"
@@ -18,14 +43,17 @@ fi
 "$TOOLS/d8" --min-api 26 --lib "$PLATFORM" --output "$OUT" "$OUT"/classes/fr/plouflesbains/berte/*.class
 (cd "$OUT" && zip -q app.apk classes.dex)
 "$TOOLS/zipalign" -f 4 "$OUT/app.apk" "$OUT/aligned.apk"
-KEY=android/private/berte.p12
-PASS=android/private/password
-umask 077
-if [ ! -f "$KEY" ]; then
-openssl rand -hex 32 > "$PASS"
-keytool -genkeypair -alias berte -keyalg RSA -keysize 3072 -validity 12000 -storetype PKCS12 -keystore "$KEY" -storepass:file "$PASS" -dname "CN=Berte, O=Plouf-les-Bains"
+if [[ "$TARGET" == Berte-local.apk && ! -e "$KEY" ]]; then
+  mkdir -p android/private
+  (set -C; openssl rand -hex 32 > "$PASS")
+  keytool -genkeypair -alias berte -keyalg RSA -keysize 3072 -validity 12000 -storetype PKCS12 -keystore "$KEY" -storepass:file "$PASS" -dname "CN=Berte local"
 fi
-"$TOOLS/apksigner" sign --ks "$KEY" --ks-pass file:"$PASS" --ks-key-alias berte --out Berte-1.0.apk "$OUT/aligned.apk"
-"$TOOLS/apksigner" verify --verbose --print-certs Berte-1.0.apk
-"$TOOLS/zipalign" -c 4 Berte-1.0.apk
-"$TOOLS/aapt2" dump badging Berte-1.0.apk | head -15
+"$TOOLS/apksigner" sign --ks "$KEY" --ks-pass file:"$PASS" --ks-key-alias berte --out "$OUT/signed.apk" "$OUT/aligned.apk"
+"$TOOLS/apksigner" verify "$OUT/signed.apk"
+"$TOOLS/zipalign" -c 4 "$OUT/signed.apk"
+if [[ "$TARGET" == Berte-1.1.apk ]]; then
+  check_update "$OUT/signed.apk"
+fi
+unzip -p "$OUT/signed.apk" assets/index.html | cmp - "$OUT/assets/index.html"
+ln -T "$OUT/signed.apk" "$TARGET"
+echo "$TARGET vérifié."

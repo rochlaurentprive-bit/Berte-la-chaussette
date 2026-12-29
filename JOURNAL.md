@@ -1935,3 +1935,6 @@ Droite sélectionne directement le verso après une commande tactile. A conserve
 
 ## 29 décembre · Retrouvailles à deux voix
 Balayage et L1/R1 alternent les deux répliques sans recommencer le saut ni terminer l’enquête. Alerte en cas de panne et récupération vérifiées à 360 × 203. Tests Chromium des deux reprises, du cadeau de Tahiti, de la fin puis du carnet réussis. Continuité de l’animation contrôlée à 20, 30, 60 et 120 Hz.
+
+## 29 décembre · Contrôler la compatibilité de signature
+Le mode de mise à jour exige la clé existante et protège les fichiers déjà présents. Le mode local utilise des noms séparés. Le certificat disponible correspond à celui de la 1.0 signée, dont l’empreinte reste intacte. Syntaxe Bash et contrôles de refus testés (clé absente, certificat différent, identifiant ou version incorrects). Aucun nouvel APK construit ou signé à ce stade. La validation du binaire reste à faire lors de la dernière reprise.

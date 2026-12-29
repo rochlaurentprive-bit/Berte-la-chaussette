@@ -9,3 +9,5 @@ generated_images/
 *.zip
 *.apk
 Berte.html
+
+.berte-build.*/
