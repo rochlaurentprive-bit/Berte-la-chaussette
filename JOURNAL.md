@@ -1055,3 +1055,7 @@ Après les trois modèles, le présentoir propose quatre fils au toucher ou avec
 ## 29 décembre · Écouter les paires
 
 Fleur, mouche et étoile ont des bruitages distincts parmi les effets existants. Sur une paire, le tintement relie les cartes. Le premier rendu présentait une dominante gauche, corrigée en centrant cette source avant son déplacement. Mesure des énergies gauche et droite dans les deux sens sous Web Audio, neuf fichiers décodés, transitions et reprise validées. Le présentoir des nœuds conserve désormais l’acoustique de l’atelier.
+
+## 29 décembre · L’avis de recherche
+
+Nouvel échange facultatif avec le Bac à linge lors du flash de 6 h 30. Deux tambours à broder reprennent les motifs de José et de Berte. Le choix, la rectification et la réponse se mémorisent pendant l’introduction. Le carnet rejoue la scène sans toucher à la partie. Tests du flash hors ligne, des sauvegardes, du cadrage et du retour de veille réussis. Capture vérifiée à 800 × 420 et commandes testées à 360 × 203.

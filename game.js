@@ -391,10 +391,17 @@ function mix() {
     }
   }
 }
+function invalidateStillScenes() {
+  if (sewing) sewingRoom.still = false;
+  if (portraitPart) portraitStudio.width = 0;
+  if (pairRound) {
+    pairRound.still = false;
+    pairRound.press = null;
+  }
+}
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    if (sewing) sewingRoom.still = false;
-    if (pairRound) { pairRound.still = false; pairRound.press = null; }
+    invalidateStillScenes();
     retryPendingSave();
     narrator.sleep();
   }
@@ -2602,6 +2609,7 @@ function resize() {
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
   if (pairStudio) pairStudio.width = 0;
+  if (portraitStudio) portraitStudio.width = 0;
   dialogueSpace = 0;
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
@@ -2751,6 +2759,7 @@ function ui() {
   stitchStatus = null;
   stitchButtons = null;
   interviewing = false;
+  portraitPart = null;
   viewingCard = false;
   onAir = false;
   reunionPart = null;
@@ -3073,18 +3082,46 @@ function opening(reviewDone = null) {
   }
   function reply() {
     mark("reply");
-    say(
+    panel(
       "Micheline",
-      "Si je ne retrouve pas ma jumelle, je vais devoir faire la paire avec José, la chaussette à imprimé mouche ! Ou finir à la poubelle…",
+      "<p>Si je ne retrouve pas ma jumelle, je vais devoir faire la paire avec José, la chaussette à imprimé mouche ! Ou finir à la poubelle…</p>",
+      [[finishLabel(), done], ["Décrire Berte", () => portrait("portrait")]],
       done,
-      s.step ? "Retour aux indices" : "Mener l’enquête",
+      "talk",
     );
     frameInterview(true);
+  }
+  function finishLabel() {
+    return reviewDone ? "Retour aux indices" : "Mener l’enquête";
+  }
+  function portrait(part) {
+    mark(part);
+    const identify = () => portrait("portrait");
+    if (part === "fly") {
+      say("Micheline", "La mouche ? C’est José ! Si vous diffusez ça, il va débarquer avec toute sa famille.", identify, "Rectifier le portrait");
+    } else if (part === "kitten") {
+      say("Micheline", "Oui ! Rose bonbon, des fleurs et un chaton sur le bout du pied. Quand on se touche les orteils, nos chatons se font un bisou.", done, finishLabel());
+    } else {
+      panel(
+        "Monsieur le Bac à linge",
+        "<p>Vite, avant le flash de Téléplacard ! Quel motif faut-il mettre sur l’avis de recherche ?</p>",
+        [["Une mouche", () => portrait("fly")], ["Fleurs et chaton", () => portrait("kitten")]],
+        reply,
+        "talk",
+      );
+    }
+    portraitStudio ??= buildPortrait();
+    portraitStudio.width = portraitStudio.t = 0;
+    portraitPart = part;
+    interviewing = true;
+    $("panel").className = "studio interview";
+    if (part !== "portrait") sound(part === "fly" ? "wings" : "petal", part === "fly" ? -.46 : .46, .36);
   }
   if (!reviewDone) {
     if (s.intro === "evening") return evening();
     if (s.intro === "timi") return timiStory();
     if (s.intro === "reply") return reply();
+    if (["portrait", "fly", "kitten"].includes(s.intro)) return portrait(s.intro);
   }
   question();
 }
@@ -3307,7 +3344,58 @@ function buildMorning() {
   room.add(albert);
   return { room, eye, reporter, guest, phone, waves, albert };
 }
+// Deux tambours à broder sur le plateau du flash de 6 h 30.
+let portraitStudio, portraitPart;
+function buildPortrait() {
+  const shot = morningRoom();
+  shot.hoops = [-1, 1].map(side => {
+    const hoop = group(shot.room, side * 1.38, 1.21, 0);
+    const kitten = side === 1;
+    const cloth = kitten ? "#ef5588" : "#509b98";
+    ball(hoop, cloth, 0, 0, 0, 1.01, 1.01, .09);
+    ring(hoop, wood, 0, 0, 0, 1.04, .085);
+    ring(hoop, gold, 0, 0, .055, 1.015, .038);
+    for (const k of [-1,1])
+      box(hoop, gold, k*.12, 1.09, 0, .1, .22, .18, .023);
+    box(hoop, cream, 0, 1.16, 0, .54, .065, .09);
+    const motif = group(hoop);
+    const scale = kitten ? 2.86 : 3.15;
+    motif.position.set(0, -.34 * scale, .12 - .9 * scale);
+    motif.scale.setScalar(scale);
+    if (kitten) {
+      embroiderKitten(motif);
+      for (const k of [-1,1]) flower(hoop, k*.54, k*.54, .11, .114);
+    } else embroiderFly(motif);
+    const shade = shadow.clone();
+    shade.visible = true;
+    shade.position.set(hoop.position.x, .018, 0);
+    shade.scale.set(1.95,1,1.1);
+    shot.room.add(shade);
+    return batch(hoop);
+  });
+  return shot;
+}
+function drawPortrait(dt) {
+  const shot = portraitStudio;
+  if (shot.width === innerWidth && shot.height === innerHeight &&
+      (portraitPart === "portrait" || shot.t >= .48)) return;
+  frameSet(shot, 3.14, 5.83, 1.36);
+  const t = shot.t += dt;
+  const focus = portraitPart === "kitten" ? 1 : portraitPart === "fly" ? 0 : -1;
+  const ease = T.MathUtils.smootherstep(t,0,.48);
+  shot.hoops.forEach((hoop, index) => {
+    const side = index ? 1 : -1;
+    const emphasis = focus < 0 ? 0 : ease * (index === focus ? 1 : -1);
+    hoop.position.z = .48 * emphasis;
+    hoop.position.y = 1.21 + Math.max(0, emphasis) * .1;
+    hoop.rotation.y = -side * (.14 - emphasis * .1);
+    hoop.rotation.z = index === focus
+      ? (index ? .12 : .24) * Math.sin(t * 16) * (1 - ease) : 0;
+  });
+  r.render(shot.room, shot.eye);
+}
 function drawInterview(dt) {
+  if (portraitPart) return drawPortrait(dt);
   const { eye, room, reporter, guest, answer, phone, waves, albert } = morning;
   const t = (morning.t += dt);
   frameSet(morning, 2.82, 5.9, 1.16);
@@ -8393,8 +8481,7 @@ function frame(t) {
   const dt = Math.min(0.05, elapsed);
   last = t;
   if (sleeping || document.hidden) {
-    if (sewing) sewingRoom.still = false;
-    if (pairRound) { pairRound.still = false; pairRound.press = null; }
+    invalidateStillScenes();
     quality.reset();
     requestAnimationFrame(frame);
     return;

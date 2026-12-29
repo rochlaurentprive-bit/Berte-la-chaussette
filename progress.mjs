@@ -143,7 +143,7 @@ export function restoreProgress(raw) {
     p[1] <= 8
   )
     state.pos = p;
-  if (step === 0 && !state.pos && ["evening", "timi", "reply"].includes(data.intro))
+  if (step === 0 && !state.pos && ["evening", "timi", "reply", "portrait", "fly", "kitten"].includes(data.intro))
     state.intro = data.intro;
   // Les revanches de Téléplacard ne sont jamais des combats de campagne.
   const fight = data.fight;

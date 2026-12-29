@@ -128,6 +128,18 @@ const { chromium } = require("playwright"),
     await resume("timi", /trois ans/);
     await key(0);
     await resume("reply", /José/);
+    await tap("Décrire Berte");
+    await compact();
+    await key(0);
+    await resume("fly", /José/);
+    await tap("Rectifier le portrait");
+    if (process.argv.includes("--galerie")) {
+      await page.setViewportSize({width:800,height:420});
+      await page.screenshot({path:"/tmp/berte-portrait.jpg",quality:95});
+      await page.setViewportSize({width:360,height:203});
+    }
+    await tap("Fleurs et chaton");
+    await resume("kitten", /orteils/);
     await tap("Mener l’enquête");
     await page.locator("#hud").waitFor({ state: "visible" });
     const initial = JSON.parse(await state());
@@ -149,6 +161,10 @@ const { chromium } = require("playwright"),
     const before = await state();
     await tap("Revoir le flash info");
     await tap("Écouter Micheline");
+    await tap("Décrire Berte");
+    await key(1);
+    await tap("Décrire Berte");
+    await tap("Fleurs et chaton");
     await tap("Retour aux indices");
     assert.match(await page.innerText("h2"), /Albert/);
     assert.equal(await state(), before);

@@ -25,6 +25,33 @@ window.checkAnimation=()=>{
  window.sounds={};init();play()
  function check(ok,label){if(!ok)throw Error(label)}
  const snapshot=P.clone();
+ const initialState=JSON.stringify(s);
+ const renderPortrait=r.render;
+ let portraitFrames=0;
+ r.render=(room,eye)=>{portraitFrames++;room.updateMatrixWorld();eye.updateMatrixWorld()};
+ opening(play);
+ const answer=i=>$("panel").querySelectorAll("button")[i].click();
+ answer(0);answer(1);
+ for(const [part,choice] of [["portrait",0],["fly",0],["portrait",1],["kitten",0]]){
+   check(portraitPart===part,"portrait "+part);
+   for(let i=0;i<40;i++)draw(1/60);
+   const fixed=portraitFrames;
+   draw(.05);
+   check(fixed===portraitFrames,"rendu du portrait au repos");
+   invalidateStillScenes();draw(.05);
+   check(portraitFrames===fixed+1,"réveil du portrait");
+   const top=$("panel").getBoundingClientRect().top;
+   for(const hoop of portraitStudio.hoops){
+     for(const y of [-1.1,1.2]){
+       const pt=hoop.localToWorld(new V(0,y,0)).project(portraitStudio.eye);
+       const sy=(1-pt.y)*innerHeight/2;
+       check(sy>0 && sy<top,"tambour masqué "+part+" "+sy+"/"+top);
+     }
+   }
+   answer(choice);
+ }
+ check(!portraitPart&&mode==="play"&&JSON.stringify(s)===initialState,"portrait dans le carnet");
+ r.render=renderPortrait;
  P.set(timi.at[0],.05,timi.at[1]+1.6);hud();
  check(focus===timi && !blocked(...timi.at),"Timi accessible");
  act("use");$("panel").querySelector("button").onclick();menuBack();
