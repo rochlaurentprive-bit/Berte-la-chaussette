@@ -1725,3 +1725,7 @@ Tests réussis sur 40 situations de collecte de 20 à 120 Hz, deux traversées a
 Un glissement droite-bas dans un seul événement Android perdait la première direction. Les menus reçoivent maintenant les variations en diagonale. La marche garde la dernière position. Le pont réutilise le tableau des sticks et évite trois tableaux temporaires par mouvement courant.
 
 Échec reproduit puis corrigé dans le flux Java vers JavaScript. Accueil, pause, dialogues, DEX, 512 changements de commandes simulés, entrées et deux montées tactiles avec veille validés.
+
+## 29 décembre · Collection tactile
+
+La commande de saut s’allume à proximité d’un bouton en hauteur et retrouve son libellé dès le décollage. Le compteur reste visible. Les 24 trajets depuis le placard ont réussi avec cette seule indication de saut dans Chromium tactile simulé. José et 936 configurations d’écran validés.

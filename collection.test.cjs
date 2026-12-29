@@ -63,7 +63,11 @@ window.checkCollection=()=>{
      if(objective()!==goal)throw Error("Repère perdu "+pin);
      const node=directions(goal[0],goal[1])[0],l=dist(node.x,node.z);
      axis=[(node.x-P.x)/Math.max(.1,l),(node.z-P.z)/Math.max(.1,l)];
-     if($("quest").textContent.includes("Saute")&&!jumps)act("jump");
+     const cue=touchActions.jump.hasAttribute("data-climb");
+     const expected=$("quest").textContent.includes("Saute sur la pile")&&!jumps;
+     if(cue!==expected || touchActions.jump.textContent!==(expected?"Saute !":"Saut"))
+       throw Error("Aide tactile du bouton "+pin+" · "+$("quest").textContent+" · "+touchActions.jump.textContent);
+     if(cue)act("jump");
      time+=1/30;move(1/30);hud();
    }
    if(s.pin!=null||!s.coins.includes(pin))throw Error("Repère inaccessible "+JSON.stringify({pin,goal,P}));

@@ -11910,6 +11910,7 @@ function hud() {
   const d = dist(x, z),
     h = ground(x, z);
   const climb = climbHint(target,d,h);
+  const buttonPile = who === "bouton" && d < 3 && P.y < h - 0.12;
   if (climb && jumps === 1 && !climbCuePlayed && mode === "play" && !document.hidden) {
     climbCuePlayed = true;
     sound("beacon", 0, .32);
@@ -11918,7 +11919,7 @@ function hud() {
     climb ? (lastPad ? "A / ✕ · " : touch ? "" : keyLabel("jump") + " · ") + climb
     : s.step === 9 && d < 4.5 && P.y < h - 0.12
       ? "Double saut sur les serviettes"
-      : who === "bouton" && d < 3 && P.y < h - 0.12
+      : buttonPile
         ? "Saute sur la pile · " + s.coins.length + "/24"
         : s.pausedSpin && target===missions[5] ? "Essorage · "+s.pausedSpin.passed+"/12"
     : caption;
@@ -12058,7 +12059,7 @@ function hud() {
     if (hint.textContent !== instruction) hint.textContent = instruction;
   } else label("boss", "");
   hideControl("mobile", !touch || lastPad);
-  if (touch && !lastPad) touchFeedback(climb);
+  if (touch && !lastPad) touchFeedback(buttonPile && !jumps ? "Saute !" : climb);
   label(
     "tip",
     (touch && !lastPad) || (focus && !stageBoss)
