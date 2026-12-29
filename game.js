@@ -2693,6 +2693,7 @@ function place() {
   world.visible = !island;
   ocean.visible = island;
   placeAlbert();
+  showSignature(actors[1], s.signature);
   showGift();
   actors[11].visible = s.step === 11;
   buddy.visible = s.step >= 12;
@@ -4299,6 +4300,8 @@ function witness(part = "intro", reviewDone = null) {
   if (!witnessScene) {
     const {room, eye} = morningRoom();
     const trio = [actors[1].clone(), sock(room,"#ff5287",true), actors[0].clone()];
+    // Le souvenir précède les retrouvailles et la remise de l’écusson.
+    showSignature(trio[0]);
     const shadows = [];
     for (const [i, actor] of trio.entries()) {
       if (!actor.parent) room.add(actor);
@@ -4388,11 +4391,19 @@ const neighbours = [
     lines: () => [
       [
         "Jean-Patrique-Michel",
-        "Une seconde, les filles ! Vous pourriez signer mon col ? C’est pour la une de Téléplacard.",
+        s.signature === "chaton"
+          ? "Votre chaton a fait la une de Téléplacard ! On me demande s’il a un nom."
+          : s.signature === "fleur"
+            ? "Vos fleurs ont fait la une de Téléplacard ! On me prend pour le printemps."
+            : "Une seconde, les filles ! Vous pourriez signer mon tee-shirt ? C’est pour la une de Téléplacard.",
       ],
       [
         "Micheline",
-        "D’accord, mais au crayon. La dernière fois que tu as pris la grosse tête, on a dû élargir le col !",
+        s.signature === "chaton"
+          ? "Jean-Patrique-Miaou. Le seul et l’unique !"
+          : s.signature === "fleur"
+            ? "Et Bernadette te propose un programme arrosage ?"
+            : "D’accord, mais pas sur le col. La dernière fois que tu as pris la grosse tête, on a dû l’élargir !",
       ],
     ],
   },
@@ -4467,9 +4478,75 @@ const neighbours = [
     ],
   },
 ];
+// Les écussons partagent leur géométrie entre la chambre et le plateau.
+const signatureModels = new Map();
+function showSignature(shirt, motif) {
+  for (const child of shirt.children)
+    if (child.name.startsWith("signature:")) child.visible = child.name === "signature:" + motif;
+  if (!motif || shirt.getObjectByName("signature:" + motif)) return;
+  if (!signatureModels.has(motif)) {
+    const badge = new T.Group();
+    badge.name = "signature:" + motif;
+    ball(badge, 0x713259, 0, 0, 0, .29, .266, .032);
+    for (let i = 0; i < 16; i++) {
+      const t = i * tau / 16;
+      ball(badge, cream, .255 * Math.cos(t), .232 * Math.sin(t), .018, .013);
+    }
+    if (motif === "chaton") embroiderKitten(group(badge, 0, -.35, -.844));
+    else flower(badge, 0, 0, .058, .12);
+    signatureModels.set(motif, batch(badge));
+  }
+  const patch = signatureModels.get(motif).clone();
+  patch.position.set(-.31, .978, .396);
+  shirt.add(patch);
+}
+function studioGuest(round, model, scale) {
+  studio.guests ??= [];
+  if (!studio.guests[round]) {
+    const guest = model.clone();
+    guest.scale.setScalar(scale);
+    guest.position.copy(studio.reporter.position);
+    guest.rotation.set(0, 0, 0);
+    studio.room.add(guest);
+    studio.guests[round] = guest;
+  }
+  studio.reporter.visible = false;
+  studio.guest = studio.guests[round];
+  studio.guest.visible = true;
+  if (model === actors[1]) showSignature(studio.guest, s.signature);
+}
+function shirtPanel(speaker, name, line, actions, back) {
+  livePanel(speaker, name, line, actions, back);
+  $("panel").className = "studio interview";
+  studioGuest(2, actors[1], .83);
+}
+function signShirt(motif) {
+  if (!motif) return shirtPanel(2, "Berte",
+    "Si on lui laissait un petit bout de notre paire ?",
+    [["Un chaton", () => signShirt("chaton")], ["Une fleur", () => signShirt("fleur")]], play);
+  const confirm = () => {
+    s.signature = motif;
+    showSignature(actors[1], motif);
+    saveCheckpoint();
+    shirtPanel(0, "Jean-Patrique-Michel", motif === "chaton"
+      ? "Il ronronne ! Ah non, c’est Bernadette qui essore."
+      : "Deux fleurs ! José, dis à tes mouches de ne pas se poser sur moi !",
+      [["Retour", play]], play);
+    $("panel").querySelector("p").insertAdjacentHTML("beforeend", pendingNotice("Écusson non enregistré"));
+  };
+  shirtPanel(1, "Micheline", motif === "chaton"
+    ? "Le même chaton que sur nos orteils. Ça te va ?"
+    : "Une fleur pour chaque sœur. Ça te va ?",
+    [["Coudre", confirm], ["Changer", () => signShirt()]], () => signShirt());
+  showSignature(studio.guest, motif);
+}
 function interview(lines, index = 0) {
   const [speaker, line] = lines[index];
   const advance = index + 1 === lines.length ? play : () => interview(lines, index + 1);
+  if (focus?.mission === 1)
+    return shirtPanel(index, speaker, line, index === 0
+      ? [["Suite  ›", advance]]
+      : [[s.signature ? "Changer l’écusson" : "Signer", () => signShirt()], ["Retour", play]], advance);
   if (focus?.mission !== 8) return say(speaker, line, advance);
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
   livePanel(index < 2 ? 0 : index - 1, speaker, line,
@@ -5237,20 +5314,7 @@ function guestRound(back, round = 0, score = 0) {
     );
   const [name, model, scale, prompt, choices, solution, yes, no] =
     quizzes[round];
-  const host = () => {
-    studio.guests ??= [];
-    if (!studio.guests[round]) {
-      const guest = model.clone();
-      guest.scale.setScalar(scale);
-      guest.position.copy(studio.reporter.position);
-      guest.rotation.set(0, 0, 0);
-      studio.room.add(guest);
-      studio.guests[round] = guest;
-    }
-    studio.reporter.visible = false;
-    studio.guest = studio.guests[round];
-    studio.guest.visible = true;
-  };
+  const host = () => studioGuest(round, model, scale);
   livePanel(
     0,
     name + " · " + (round + 1) + " / 3",
@@ -6468,9 +6532,12 @@ for (let [id, cb] of Object.entries({
   options,
   pause,
   book,
-  prompt: interact,
+  prompt: () => {
+    if (mode === "play" && !riding) interact();
+  },
 }))
-  $(id).onclick = () => {
+  $(id).onclick = e => {
+    if (id === "prompt" && e.pointerType === "touch") takeTouch();
     audioStart();
     cb();
   };
@@ -7102,19 +7169,27 @@ $("view").onpointerup = (e) => {
   drag = null;
 };
 window.oncontextmenu = (e) => e.preventDefault();
-window.addEventListener("pointerdown", (e) => {
+function takeTouch() {
   document.documentElement.classList.remove("padFocus");
-  if (e.pointerType === "touch") {
-    touch = true;
-    // Ne pas reprendre la main au prochain rendu avec un stick encore incliné.
-    if (pad && activePad(pad)) {
-      waitForRelease = true;
-      pad = null;
-      held.trigger = false;
-      heldMenu = null;
-    }
-    lastPad = false;
+  touch = true;
+  // Ne pas reprendre la main au prochain rendu avec un stick encore incliné.
+  if (pad && activePad(pad)) {
+    waitForRelease = true;
+    pad = null;
+    held.trigger = false;
+    heldMenu = null;
   }
+  lastPad = false;
+}
+window.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch") {
+    document.documentElement.classList.remove("padFocus");
+    return;
+  }
+  // L’invite se déplace quand les commandes tactiles reviennent.
+  // Attendre son clic pour ne pas toucher la scène ou le dialogue suivant.
+  if (lastPad && e.target === $("prompt")) return;
+  takeTouch();
 });
 let stick = $("stick"),
   stickPointer = null,

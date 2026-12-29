@@ -128,6 +128,24 @@ window.checkCollection=()=>{
    }
    if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée");
  }
+ // Un aperçu est propre au plateau. L’écusson cousu doit aussi apparaître
+ // dans la chambre et le quiz, mais jamais dans le souvenir de l’enquête.
+ const shirt=actors[1];
+ const hasBadge=(model,motif)=>model.getObjectByName("signature:"+motif)?.visible;
+ for(const motif of ["chaton","fleur"]){
+   s.signature=motif;
+   place();play();
+   if(!hasBadge(shirt,motif))throw Error("Tee-shirt sans écusson");
+   const other=motif==="chaton"?"fleur":"chaton";
+   signShirt(other);draw(dt);
+   if(!hasBadge(studio.guest,other)||hasBadge(studio.guest,motif)||hasBadge(shirt,other))
+     throw Error("Aperçu du tee-shirt");
+   guestRound(play,2);draw(dt);
+   if(!hasBadge(studio.guest,motif)||hasBadge(studio.guest,other))throw Error("Écusson du quiz");
+   witness("intro",play);draw(dt);
+   if(hasBadge(witnessScene.trio[0],motif))throw Error("Écusson avant les retrouvailles");
+ }
+ delete s.signature;place();play();hud();
  // Le costume du plateau suit le souvenir, sans déplacer José dans le monde.
  const josePosition=companion.position.clone();
  const gift=s.gift;

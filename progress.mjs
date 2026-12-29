@@ -103,6 +103,8 @@ export function restoreProgress(raw) {
     state.program = data.program;
   if (step === 12 && bounded(data.pin, 23) && !coins.includes(data.pin))
     state.pin = data.pin;
+  if (step === 12 && ["chaton", "fleur"].includes(data.signature))
+    state.signature = data.signature;
   const medals = ids(data.medals, 4).filter((i) => won.includes(i));
   if (step === 12 && medals.length) {
     state.medals = medals;

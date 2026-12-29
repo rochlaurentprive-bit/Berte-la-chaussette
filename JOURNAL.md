@@ -1093,3 +1093,9 @@ Contrôles complémentaires réussis sur la branche de développement. Plans mai
 ## 29 décembre · Copie de secours et perte de manette
 
 Une erreur de lecture pendant une pause sans déplacement pouvait remplacer le point précédent par un doublon. Le nouvel essai conserve une copie valide et répare une copie absente ou corrompue. La perte de la manette Web active déclenche la pause même si la liste des appareils change avant l’événement. Une seconde manette avec A maintenu ne relance pas la partie. Tests de stockage, progression, récupération Android hors ligne, commandes et pont natif réussis.
+
+## 29 décembre · Le tee-shirt de Jean-Patrique-Michel
+
+Après Tahiti, les jumelles peuvent signer le tee-shirt du témoin avec une fleur ou un chaton en relief. L’aperçu reste sur le plateau. Coudre enregistre le choix pour la chambre, le quiz et les répliques suivantes. Le souvenir de l’enquête garde le costume d’origine. Le premier appui tactile sur l’invite après la manette conserve sa position jusqu’au clic.
+
+Tests réussis pour la validation des sauvegardes, les deux écussons en 3D, les commandes et la page Android hors ligne avec annulation, rechargement, repère conservé et retour au tactile. Panneaux vérifiés à 360 × 203 et 533 × 300.

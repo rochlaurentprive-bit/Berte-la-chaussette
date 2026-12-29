@@ -466,3 +466,9 @@ for (let pin=0;pin<24;pin++) {
 }
 for (const pin of ["1",null,-1,24,2.5,false])
   assert.equal(read({step:12,pin}).pin,undefined);
+
+for (const signature of ["fleur", "chaton", "inconnu", ["chaton"], 1]) {
+  assert.equal(read({step: 12, signature}).signature,
+    ["fleur", "chaton"].includes(signature) ? signature : undefined);
+  assert.equal(read({step: 1, signature}).signature, undefined);
+}
