@@ -100,7 +100,7 @@ window.berteSleep = () => {
   sleeping = true;
   window.berteReset();
   if (mode === "play") pause();
-  else if (mode === "talk") retryDialogueSave();
+  else retryPendingSave();
   narrator.sleep();
   ac?.suspend().catch(() => {});
 };

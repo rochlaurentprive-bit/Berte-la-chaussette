@@ -406,6 +406,24 @@ window.checkInputs=()=>{
  options();
  $("fx").value=19;$("fx").oninput();
  if(readOptions(storage).theme!==64||readOptions(storage).fx!==19)throw Error("La musique a changé avec les effets");
+ // Les menus peuvent rester ouverts jusqu’à la fermeture de la WebView.
+ storage.setItem=(k,v)=>{if(k==="berteOptions")throw Error("Quota");write(k,v)};
+ $("fx").value=28;$("fx").oninput();
+ storage.setItem=write;
+ window.berteSleep();window.berteWake();
+ if(readOptions(storage).fx!==28||$("settingsNotice").textContent.includes("non enregistrés"))
+   throw Error("Réglages perdus en veille");
+ play();P.z=18;
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ pause();
+ const retryPause=$("panel").querySelector("[data-save-retry]");
+ retryPause.focus();
+ s.pos[2]=9;
+ storage.setItem=write;
+ window.dispatchEvent(new Event("pagehide"));
+ if(loadGame(storage).pos[2]!==18 || retryPause.isConnected || $("panel").querySelector("[role=alert]"))
+   throw Error("Sauvegarde de pause non récupérée");
+ if(document.activeElement.innerText!=="Reprendre")throw Error("Focus de reprise perdu");
  // Une réplique sauvegardée pendant une panne ne doit pas être perdue
  // si Android ferme ensuite la WebView pendant la conversation.
  play();s.step=6;P.set(0,.05,-15.5);hud();

@@ -993,3 +993,9 @@ Deux compilations de la page allégée identiques octet par octet. Les 225 dispo
 ## 29 décembre · Course du stick de déplacement
 
 Le stick gauche et celui de caméra compensent les zones mortes Android supérieures à 20 %. La vitesse démarre progressivement au bord du seuil et atteint toujours son maximum en butée. Contrôle Java réussi sur quatre seuils, deux directions et cent positions par plage. Les boutons, les diagonales, les événements groupés et la compilation DEX passent aussi.
+
+## 29 décembre · Veille dans les menus et visibilité
+
+Une sauvegarde en attente ou des réglages refusés sont réessayés en veille et à la fermeture, même dans un menu. Après succès, la pause rend la sélection à « Reprendre ». Un effacement explicite annule la tentative en attente. Tests de commandes et de récupération Chromium réussis, dont une panne de copie avant effacement et un rechargement sans résurrection de la partie.
+
+Les serviettes et les valises restent masquées pendant les petites oscillations de caméra. La marge du gardien cesse de s’appliquer à la fin du duel. Le premier essai masquait encore une pile après le combat. Correction vérifiée par les tests de caméra, dont 1 944 angles et les passages en bord de valise à Tahiti.

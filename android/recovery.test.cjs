@@ -128,7 +128,26 @@ const fs = require("node:fs");
     assert.match(await page.innerText("h2"), /Effacement impossible/);
     assert.equal(await page.evaluate(() => localStorage.berteSave), primary);
     await tap("Retour");
-    await page.evaluate(() => enableErase());
+    // Laisser la réparation de secours en attente en entrant dans le menu
+    // d’effacement. pagehide ne doit pas ressusciter la partie supprimée.
+    await page.evaluate(() => {
+      enableErase();
+      berteBack();
+      berteAxes([-1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4);
+    });
+    await page.evaluate(() => new Promise(done =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    await page.evaluate(() => {
+      berteAxes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4);
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === "berteBackup") throw Error("quota");
+        return write.call(this, k, v);
+      };
+      berteBack();
+      Storage.prototype.setItem = write;
+    });
+    assert.match(await page.innerText("[role=alert]"), /Copie de secours/);
     await tap("Recommencer");
     await tap("Effacer");
     await page.getByRole("button", { name: /Jouer/ }).waitFor();

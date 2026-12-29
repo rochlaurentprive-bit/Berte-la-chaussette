@@ -13,7 +13,7 @@ const state = {
   lastPad: false,
   mode: "play",
   retries: 0,
-  retryDialogueSave() { state.retries++; },
+  retryPendingSave() { state.retries++; },
   pauses: 0,
   pause() {
     state.pauses++;
@@ -170,11 +170,11 @@ state.window.berteWake();
 state.window.berteWake();
 assert.deepEqual(audioEvents, ["pause", "reprise"]);
 assert.equal(state.pauses, 2);
-assert.equal(state.retries, 0);
+assert.equal(state.retries, 1);
 state.mode = "talk";
 state.window.berteSleep();
 state.window.berteSleep();
 state.window.berteWake();
-assert.equal(state.retries, 1);
+assert.equal(state.retries, 2);
 assert.equal(state.pauses, 2);
 console.log("OK: simultaneous inputs, disconnect and reconnect");

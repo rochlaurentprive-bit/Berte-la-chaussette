@@ -148,6 +148,10 @@ window.checkCamera=()=>{
    P.set(x,pile.userData.stackHeight,z);clearView();
    check(pile.visible,"pile disparue sous le joueur");
    if(layers===3){
+     for(const [offset,visible] of [[1.89,false],[1.94,false],[2.1,true],[1.94,true]]){
+       P.set(x+offset,.05,z-3);cam.position.set(x+offset,1.45,z+3);clearView();
+       check(pile.visible===visible,"stabilité de la pile "+offset);
+     }
      P.set(x+5,.05,z-3);cam.position.set(x,1.45,z+3);
      buddy.position.set(x,.05,z-3);
      clearView();check(pile.visible,"pile hors axe de Micheline");
@@ -177,7 +181,11 @@ window.checkCamera=()=>{
  cam.position.set(x,4,z-8);clearView();check(palm.visible,"retour du palmier");
  P.set(0,.05,13);cam.position.set(0,2,19);clearView();
  check(!actors[10].visible,"valise au premier plan");
- cam.position.set(0,2,8);clearView();check(actors[10].visible,"retour de la valise");
+ for (const [offset,visible] of [[1.42,false],[1.58,true],[1.42,true],[1.35,false]]){
+   P.x=cam.position.x=offset;clearView();
+   check(actors[10].visible===visible,"stabilité de la valise "+offset);
+ }
+ P.x=0;cam.position.set(0,2,8);clearView();check(actors[10].visible,"retour de la valise");
  P.set(-5,.05,-16);cam.position.set(-4.35,2.06,-8);clearView();
  check(!suitcaseStand.visible&&!actors[9].visible,"valise sans serviettes");
  cam.position.set(-5,3,-21);clearView();

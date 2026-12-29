@@ -116,9 +116,25 @@ function writeCheckpoint(state) {
   }
   if (!settings) persistSettings();
 }
-function retryDialogueSave() {
-  if (mode !== "talk" || saveStatus.conflict || pendingCheckpoint?.report !== loadReport) return;
-  writeCheckpoint(pendingCheckpoint.state);
+function retryPendingSave() {
+  if (mode === "play") return;
+  if (!saveStatus.conflict && pendingCheckpoint?.report === loadReport) {
+    writeCheckpoint(pendingCheckpoint.state);
+  } else if (!saveStatus.settings) {
+    persistSettings();
+  } else return;
+  voiceNotice?.();
+  // Rafraîchir le bilan sans rejouer la scène ni déplacer la sélection.
+  const warning = $("panel").querySelector("[data-save-warning]");
+  if (!warning) return;
+  const message = saveWarning();
+  if (message) warning.outerHTML = message;
+  else warning.remove();
+  if (!message || saveStatus.conflict) {
+    const retry = $("panel").querySelector("[data-save-retry]");
+    if (retry === document.activeElement) $("panel").querySelector("button:not([data-save-retry])")?.focus();
+    retry?.remove();
+  }
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
@@ -375,7 +391,7 @@ function mix() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (sewing) sewingRoom.still = false;
-    retryDialogueSave();
+    retryPendingSave();
     narrator.sleep();
   }
   else if (!sleeping) narrator.wake();
@@ -2639,6 +2655,7 @@ function panel(title, body, buttons, back, type = "menu") {
   for (let [label, cb, clickSound = true] of buttons) {
     let b = document.createElement("button");
     b.innerText = label;
+    if (label === "Réessayer la sauvegarde") b.dataset.saveRetry = "";
     b.onclick = () => {
       audioStart();
       if (clickSound) sound("pop");
@@ -3529,7 +3546,7 @@ function stitchRound(level, back) {
         ? "Modèle enregistré. Copie de secours en attente."
         : "Modèle réussi. Sauvegarde indisponible.";
       actions.unshift(["Réessayer la sauvegarde", () => {
-        retryDialogueSave();
+        retryPendingSave();
         result();
       }]);
     }
@@ -5483,13 +5500,13 @@ function challengeResult(title, body, actions) {
 }
 function saveWarning() {
   if (saveStatus.conflict)
-    return "<p role='alert'>Partie modifiée ailleurs. Résultat non enregistré.</p>";
+    return "<p role='alert' data-save-warning>Partie modifiée ailleurs. Résultat non enregistré.</p>";
   return !saveStatus.progress
-    ? "<p role='alert'>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
+    ? "<p role='alert' data-save-warning>Progression non enregistrée. Vérifie l’espace disponible avant de quitter.</p>"
     : loadReport.pendingBackup
-      ? "<p role='alert'>Partie enregistrée. Copie de secours non actualisée.</p>"
+      ? "<p role='alert' data-save-warning>Partie enregistrée. Copie de secours non actualisée.</p>"
       : !saveStatus.settings
-        ? "<p role='alert'>Partie enregistrée. Réglages non enregistrés.</p>"
+        ? "<p role='alert' data-save-warning>Partie enregistrée. Réglages non enregistrés.</p>"
         : "";
 }
 function pause() {
@@ -5584,6 +5601,8 @@ function pause() {
                 "Effacer",
                 () => {
                   try {
+                    // Ne pas rétablir la partie sur pagehide après un effacement.
+                    pendingCheckpoint = null;
                     if (!eraseGame(storage, loadReport)) return saveConflict();
                     location.reload();
                   } catch {
@@ -7497,10 +7516,16 @@ function clearView() {
           distSq < (3.16 + margin) ** 2)
       );
     }
+    // Sur le bord du cadre, ne pas faire réapparaître un objet entre deux
+    // petits mouvements du stick. Le rayon initial reste inchangé.
+    const margin = ob.visible || !!ob.userData.hiddenByPartner !== (subject !== P)
+      ? 0 : 0.16;
     if (ob.parent === ocean && (ob === actors[9] || ob === actors[10]))
-      return height > -0.4 && height < 1.92 && distSq < 1.9;
-    // Une serviette isolée reste visible sous le regard des personnages.
-    return t > 0.1 && height < ob.userData.stackHeight + 0.18 && distSq < 3.61;
+      return height > -0.4 - margin && height < 1.92 + margin &&
+        distSq < (Math.sqrt(1.9) + margin) ** 2;
+    // Ne jamais masquer la serviette sur laquelle repose le personnage.
+    return t > 0.1 && height < ob.userData.stackHeight + 0.18 + margin &&
+      distSq < (1.9 + margin) ** 2;
   }
   // Masquer seulement le maillage. La présence du groupe commande la carte
   // et le déclenchement du combat, même quand le gardien est au premier plan.
@@ -7512,10 +7537,14 @@ function clearView() {
         (!obscures(a) && !(partner && obscures(a, partner.position)));
     }
   }
-  for (const ob of props)
-    if (ob.parent.visible)
-      ob.visible =
-        !obscures(ob) && !(partner && obscures(ob, partner.position));
+  for (const ob of props) {
+    if (!ob.parent.visible) continue;
+    const hidden = obscures(ob);
+    const behindPartner = !hidden && !!partner && obscures(ob, partner.position);
+    ob.visible = !hidden && !behindPartner;
+    // Après un duel la marge du gardien ne doit pas masquer le décor de Micheline.
+    if (!ob.visible) ob.userData.hiddenByPartner = behindPartner;
+  }
   if (ocean.visible) {
     // La valise ne doit pas flotter quand ses serviettes masquent Berte.
     actors[9].visible = suitcaseStand.visible && !obscures(actors[9]);
@@ -7830,7 +7859,7 @@ function draw(dt) {
   }
 }
 window.addEventListener("pagehide", () => {
-  retryDialogueSave();
+  retryPendingSave();
   if (mode === "play" && P) {
     saveCheckpoint();
   }
