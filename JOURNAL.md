@@ -985,3 +985,7 @@ La commande `npm test -- --atelier` recompile la page Android et valide sauvegar
 ## 29 décembre · Allègement de la page Android
 
 Le dégradé portrait est superposé à l’unique image du menu. La page passe de 13 932 063 à 10 723 206 octets. Captures PNG identiques avant et après à 360 × 203, 800 × 420, 420 × 800 et 480 × 480. Les menus passent sur treize formats. Le nouveau test détecte le doublon sur l’ancienne page et confirme que les douze ressources sont présentes une seule fois sur la nouvelle. Ces mesures concernent le HTML hors ligne.
+
+## 29 décembre · Contrôles de fin de reprise à 00 h 59 UTC
+
+Deux compilations de la page allégée identiques octet par octet. Les 225 dispositions, le tactile, la manette simulée, la pause, la reprise et l’enregistrement local passent sur cette page. Le test de récupération après corruption sur la page précédente a également abouti. Empreinte de l’APK 1.0 inchangée. Pas d’essai sur matériel physique ni de signature.
