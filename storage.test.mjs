@@ -1029,3 +1029,19 @@ for (const caller of [{timeo:true}, {}]) {
   assert.deepEqual(loadGame(storage),recovered);
   assert.equal(JSON.parse(entries.get("berteSave")).fight,undefined);
 }
+
+// Comparer deux cadeaux ne valide ni la carte ni le départ de Tahiti.
+{
+  entries.clear();
+  const session = {};
+  loadGame(storage, session);
+  for (const pendingGift of ["chemise", "lunettes"])
+    assert.equal(storeGame(storage, {step: 9, pendingGift}, cfg, session).progress, true);
+  assert.equal(loadGame(storage).pendingGift, "lunettes");
+  entries.set("berteSave", "{");
+  const restored = loadGame(storage, session);
+  assert.equal(session.source, "backup");
+  assert.equal(restored.step, 9);
+  assert.equal(restored.pendingGift, "chemise");
+  assert.ok(!restored.gift);
+}

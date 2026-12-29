@@ -36,14 +36,15 @@ const { chromium } = require("playwright"),
     const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
     const layout = async () => {
       const box = await page.locator("#panel").boundingBox();
-      assert.ok(box.y >= 100, JSON.stringify(box));
+      const {width, height} = page.viewportSize();
+      assert.ok(box.y >= height * .32, JSON.stringify(box));
       for (const button of await page.locator("#panel button").all()) {
         const b = await button.boundingBox();
         assert.ok(
           b.height >= 48 &&
             b.x >= 0 &&
-            b.x + b.width <= 533 &&
-            b.y + b.height <= 300,
+            b.x + b.width <= width &&
+            b.y + b.height <= height,
           JSON.stringify(b),
         );
       }
@@ -73,6 +74,13 @@ const { chromium } = require("playwright"),
     });
     await tap("Une chemise à fleurs");
     assert.match(await page.innerText("[role=alert]"), /non enregistré/);
+    await page.setViewportSize({width:360,height:203});
+    await key(5);
+    assert.match(await page.innerText("h2"), /lunettes/);
+    await layout();
+    await key(4);
+    assert.match(await page.innerText("h2"), /chemise/);
+    assert.equal((await read()).step, 9);
     await page.evaluate(() => {
       berteSleep();
       allowSave();
@@ -80,6 +88,9 @@ const { chromium } = require("playwright"),
     });
     assert.equal(await page.locator("[role=alert]").count(), 0);
     assert.equal((await read()).pendingGift, "chemise");
+    await layout();
+    assert.ok(await page.locator(".giftHint").isVisible());
+    await page.setViewportSize({width:533,height:300});
     await reboot();
     assert.match(await page.innerText("h2"), /chemise/);
     await key(1);
@@ -87,7 +98,20 @@ const { chromium } = require("playwright"),
     await key(13);
     await key(0);
     assert.equal((await read()).pendingGift, "lunettes");
-    await reboot();
+    const gestures = await page.context().newCDPSession(page);
+    const swipe = async dx => {
+      for(const [type,touchPoints] of [
+        ["touchStart",[{x:225,y:48}]],["touchMove",[{x:225+dx,y:48}]],["touchEnd",[]]
+      ]) await gestures.send("Input.dispatchTouchEvent",{type,touchPoints});
+    };
+    await swipe(110);
+    assert.equal((await read()).pendingGift, "chemise");
+    await swipe(-110);
+    assert.equal((await read()).pendingGift, "lunettes");
+    assert.equal((await read()).step, 9);
+    await page.reload();
+    assert.equal(await page.innerText("#start small"), "José · Lunettes");
+    await page.tap("#start");
     assert.match(await page.innerText("h2"), /lunettes/);
     await layout();
     await tap("Glisser la carte dans la valise");

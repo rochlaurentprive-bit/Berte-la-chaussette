@@ -1867,3 +1867,8 @@ Six suites MJS, combat, leçon, repli avec panne de quota et appel hors ligne av
 Depuis le carnet ou José, retourner la carte dévoile un mot inédit pour Micheline, un cœur en fil et un timbre sur papier quadrillé. La valise se retire au verso pour laisser l’adresse visible. Le cadeau et la progression restent inchangés.
 
 Sauvegarde, progression, collection, cadeaux et José validés dans les tests locaux. Contrôle visuel à 533 × 300, balayage et annulation simulés à 360 × 203, manette simulée et mouvements réduits. Ressources hors ligne vérifiées.
+
+## 29 décembre · Comparer les souvenirs
+Un balayage ou L1/R1 fait essayer l’autre cadeau sans confirmer le départ. L’accueil nomme le choix provisoire et une copie de secours restaurée reste à Tahiti. Sur très petit écran, priorité au geste ou à l’alerte de sauvegarde.
+
+Tests des cadeaux à 360 × 203 et 533 × 300, quota, relance, annulation, comparaison et confirmation. Six suites MJS, parcours simulé de 20 à 90 Hz, collection complète, pont et DEX des commandes Android validés. Empreinte de la 1.0 intacte.

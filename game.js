@@ -3157,6 +3157,8 @@ function resumeInfo() {
   if (s.beachTrip) return "Tahiti · Coquillages " + (s.shells?.length || 0) + "/3";
   if (s.pausedSpin) return "Maison · Essorage "+s.pausedSpin.passed+"/12";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
+  if (s.step === 9 && s.pendingGift)
+    return s.pendingGift === "lunettes" ? "José · Lunettes" : "José · Chemise";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
   if (s.step || s.pos) return "Enquête · " + (s.step + 1) + "/12";
   return "";
@@ -5414,7 +5416,7 @@ function previewGift() {
         ? "Les lunettes de José"
         : "La chemise de José"),
     "<p>" +
-      missions[9][4] +
+      '<span class="giftLine">' + missions[9][4] + '</span><span class="giftHint">Balaye ou utilise L1/R1 pour comparer</span>' +
       "</p>" +
       pendingNotice("Choix non enregistré"),
     [
@@ -5425,6 +5427,11 @@ function previewGift() {
     "talk",
   );
   showCard(s.pendingGift);
+  $("panel").classList.add("interview", "postcard");
+  flipNote = delta => {
+    sound("turnTag", delta * .25, .4);
+    chooseGift(s.pendingGift === "lunettes" ? "chemise" : "lunettes");
+  };
 }
 let witnessScene;
 // Gros plan du motif RRB, repris sur la pince et à l’atelier.
