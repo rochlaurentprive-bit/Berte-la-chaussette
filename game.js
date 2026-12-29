@@ -156,6 +156,8 @@ function retryPendingSave() {
     persistSettings();
   } else return;
   if (mode === "play") return;
+  if (mode === "menu" && $("panel").querySelector("[data-home-save]"))
+    return homeSavePanel();
   voiceNotice?.();
   pairRound?.status();
   stitchStatus?.();
@@ -244,17 +246,33 @@ function saveConflict() {
 }
 function returnHome() {
   save();
+  if (!saveWarning()) return location.reload();
+  homeSavePanel();
+}
+// Une réparation automatique pendant la veille ne doit pas fermer la partie.
+// Garder la décision de quitter au joueur et préciser ce qui manque encore.
+function homeSavePanel() {
   if (saveStatus.conflict) return saveConflict();
-  if (saveStatus.progress && saveStatus.settings) return location.reload();
+  const backup = !!loadReport.pendingBackup;
+  const complete = saveStatus.progress && saveStatus.settings && !backup;
+  const title = !saveStatus.progress ? "Sauvegarde impossible"
+    : backup ? "Copie de secours en attente"
+    : !saveStatus.settings ? "Réglages non enregistrés" : "Partie enregistrée";
+  const detail = !saveStatus.progress
+    ? "Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie."
+    : complete ? "La partie et les réglages sont enregistrés."
+    : "La partie principale est enregistrée." +
+      (backup ? " La copie de secours n’a pas pu être actualisée." : "") +
+      (saveStatus.settings ? "" : " Les derniers réglages seront perdus en quittant.");
   panel(
-    saveStatus.progress ? "Réglages non enregistrés" : "Sauvegarde impossible",
-    saveStatus.progress
-      ? "<p>La partie est enregistrée. Revenir à l’accueil fera perdre tes derniers réglages.</p>"
-      : "<p>Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie.</p>",
+    title,
+    '<p data-home-save role="status">' + detail + "</p>",
     [
       ["Reprendre", play],
-      ["Réessayer", returnHome],
-      ["Quitter sans sauvegarder", () => location.reload()],
+      ...(complete ? [["Accueil", returnHome]] : [
+        ["Réessayer", returnHome],
+        [!saveStatus.progress ? "Quitter sans sauvegarder" : "Quitter quand même", () => location.reload()],
+      ]),
     ],
     play,
   );

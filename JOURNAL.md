@@ -1333,3 +1333,7 @@ Un seul maillage de flèches apparaît à proximité du bord et disparaît quand
 Tests des cinq duels, du déplacement à la manette simulée et de la reprise hors arène. Rendu audio hors ligne à 48 kHz des effets d’élan et de choc superposés au volume maximal, crête inférieure à 0,684 pour les deux directions testées. Neuf fichiers décodés, transitions et reprise audio vérifiées sous Chromium. Écoute sur appareil Android à faire.
 
 Vérifications complémentaires sur la page Android reconstruite après le réglage du choc. Migration réussie depuis la page extraite de l’APK 1.0, 285 configurations de commandes sans chevauchement, douze ressources intégrées et collection de médailles utilisable hors ligne. Parcours des gardiens et retour après interruption du duel vérifiés avec la passerelle Android simulée. L’APK 1.0 conserve son empreinte.
+
+## 29 décembre · Quitter sans perdre la copie
+
+Le retour à l’accueil signale aussi une copie de secours en attente quand la partie principale est déjà enregistrée. Une réparation pendant la veille met à jour le message et laisse le joueur décider de quitter. Test sur la page Android hors ligne avec quota, nouvel essai, veille, reprise à la manette et modification concurrente de la partie.
