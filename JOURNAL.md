@@ -1315,3 +1315,9 @@ En duel et en sprint, la pause signale les erreurs de sauvegarde et permet de r�
 ## 29 décembre · Timi entraîne les duellistes
 
 Après une défaite en duel, Timi montre la miniature du gardien et sa parade au ralenti. Réessayer depuis la démonstration relance le duel à un cœur. Le conseil sur les rayons tient compte de l’absence de soin en duel. Tests réussis sur les cinq gardiens, les démonstrations et 50 bilans en campagne et en duel, y compris en mode animations réduites.
+
+## 29 décembre · Mes étoiles
+
+Les victoires à un cœur débloquent une médaille réversible par gardien. Timi commente chaque étoile dans le carnet. Un seul cadre 3D et les modèles existants servent à toute la collection. La tenue Nuit étoilée reste la récompense des cinq victoires.
+
+Tests réussis sur les cinq duels et 75 bilans et vues de collection. Sur la page Android hors ligne, comparaison des captures recto et verso au toucher et via L1/R1 simulés, filtrage des doublons et des médailles invalides, veille, retour et sauvegarde inchangée. Accueil et réglages vérifiés sur treize formats.

@@ -42,6 +42,10 @@ const assert = require("node:assert/strict");
         resize();draw(.016);
         return before+1===r.info.render.frame;
       };
+      window.drawBack=()=>{
+        draw(.016);
+        if(Math.abs(adviceRoom.medal.rotation.y+Math.PI+.2)>.001)throw Error("Mauvais revers");
+      };
       window.shoulder=i=>{
         const pad={index:0,connected:true,axes:[0,0,0,0],
           buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
@@ -55,8 +59,15 @@ const assert = require("node:assert/strict");
       window.showCoach=(i,rematch)=>{
         const f=foes[i],body=f.a.children[0];
         const before=body.morphTargetInfluences[0];
-        lossPanel(f,rematch);draw(.016);
+        if(rematch==="medal"){
+          s.medals=[0,1,2,3,4];
+          medalPanel(f);
+        }else lossPanel(f,rematch);
+        draw(.016);
         const shot=adviceRoom;
+        if(rematch==="medal"){
+          if(!shot.medal.visible||shot.model.parent!==shot.medal)throw Error("Relief absent");
+        }else if(shot.medal?.visible||shot.model.parent!==shot.room)throw Error("Médaille en combat");
         const count=r.info.render.frame;
         draw(.016);
         const card=$("panel");
@@ -85,7 +96,7 @@ const assert = require("node:assert/strict");
     ]) {
       await p.setViewportSize({ width, height });
       await p.evaluate(() => resizeCoach());
-      for (const rematch of [false, true])
+      for (const rematch of ["medal", false, true])
         for (let id = 0; id < 5; id++) {
           const result = await p.evaluate(
             ([i, duel]) => showCoach(i, duel),
@@ -97,7 +108,11 @@ const assert = require("node:assert/strict");
           )
             await p.screenshot({
               path:
-                (rematch ? "/tmp/duel-" : "/tmp/timi-") +
+                (rematch === "medal"
+                  ? "/tmp/medal-"
+                  : rematch
+                    ? "/tmp/duel-"
+                    : "/tmp/timi-") +
                 width +
                 "-" +
                 height +
@@ -106,6 +121,17 @@ const assert = require("node:assert/strict");
                 ".jpg",
               quality: 94,
             });
+          if (rematch === "medal") {
+            await p.evaluate(() => {
+              shoulder(5);
+              drawBack();
+            });
+            if (process.argv.includes("--galerie") && width === 900)
+              await p.screenshot({
+                path: "/tmp/emblem-" + id + ".jpg",
+                quality: 94,
+              });
+          }
           const {
             count,
             room,
@@ -153,7 +179,7 @@ const assert = require("node:assert/strict");
     assert.equal(await angle(), start - Math.PI / 4);
     assert.deepEqual(errors, []);
     console.log(
-      "50 bilans, boutons, géométrie partagée et réduction des animations validés",
+      "75 bilans, boutons, géométrie partagée et réduction des animations validés",
     );
   } finally {
     await browser.close();

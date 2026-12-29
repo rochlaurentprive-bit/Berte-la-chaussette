@@ -1,0 +1,98 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const b = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+    ],
+  });
+  try {
+    const page = await b.newPage({
+      isMobile: true,
+      reducedMotion: "reduce",
+      hasTouch: true,
+      viewport: { width: 568, height: 320 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html";
+    const body = fs.readFileSync(process.argv[2]);
+    await page.route("**/*", (route) =>
+      route.request().url() === url
+        ? route.fulfill({ contentType: "text/html", body })
+        : route.abort(),
+    );
+    await page.goto(url);
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 18);
+        berteKey(i, false, 18);
+      }, i);
+    const shot = async (name) => {
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({
+          path: "/tmp/Berte-medaille-" + name + ".jpg",
+          quality: 95,
+        });
+    };
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({
+        step: 12,
+        won: [0, 1, 3],
+        medals: [1, 3, 3, 2],
+        coins: [1, 2],
+        pos: [0, 0.05, 14],
+      });
+    });
+    await page.reload();
+    await page.tap("#start");
+    await page.tap("#book");
+    await tap("Défis de Téléplacard · 2/5");
+    await tap("Mes étoiles · 2/5");
+    const state = await read();
+    assert.deepEqual(state.medals, [1, 3]);
+    assert.match(await page.innerText("h2"), /Seigneur/);
+    const canvas = async () =>
+      (
+        await page.screenshot({
+          clip: { x: 235, y: 10, width: 98, height: 102 },
+        })
+      ).toString("base64");
+    const front = await canvas();
+    await shot("face");
+    await tap("Retourner");
+    const back = await canvas();
+    assert.ok(front !== back, "recto identique au verso");
+    await shot("dos");
+    await key(4);
+    assert.ok((await canvas()) === front, "L1 sans effet");
+    await key(5);
+    assert.ok((await canvas()) === back, "R1 sans effet");
+    await tap("Étoile suivante");
+    assert.match(await page.innerText("h2"), /Aspirator/);
+    await page.evaluate(() => {
+      berteSleep();
+      berteWake();
+    });
+    await tap("Étoile suivante");
+    assert.match(await page.innerText("h2"), /Seigneur/);
+    await page.evaluate(() => berteBack());
+    assert.match(await page.innerText("h2"), /Téléplacard/);
+    assert.deepEqual(await read(), state);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Collection hors ligne, recto-verso, manette, veille et retour validés",
+    );
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

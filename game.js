@@ -6967,6 +6967,7 @@ function rematches() {
       "</p>",
     [
       ["Retour au carnet", book],
+      ...(count ? [["Mes étoiles · " + count + "/5", () => medalPanel(foes[s.medals[count-1]])]] : []),
       ...foes
         .filter((f) => s.won.includes(f.id))
         .map((f) => [
@@ -7055,14 +7056,132 @@ function makeAdviceRoom() {
   }
   return { room, eye, shirt, eyes, badge, models: [] };
 }
-function setAdvice(f) {
+// Une seule médaille pour toute la vitrine. Seuls l’émail et le relief
+// au dos changent quand on passe d’une étoile à la suivante.
+function makeMedal(room) {
+  const medal = group(room);
+  const frame = group(medal, 0, 0.7, 0);
+  const star = new T.Shape();
+  for (let i = 0; i < 10; i++) {
+    const t = (i * pi) / 5,
+      radius = i % 2 ? 0.32 : 0.55;
+    const x = Math.sin(t) * radius,
+      y = Math.cos(t) * radius;
+    if (i) star.lineTo(x, y);
+    else star.moveTo(x, y);
+  }
+  star.closePath();
+  const relief = new T.ExtrudeGeometry(star, {
+    depth: 0.052,
+    bevelSize: 0.029,
+    bevelThickness: 0.025,
+    bevelSegments: 2,
+  });
+  mesh(frame, relief, 0xffcb44, 0, 0, 0.095);
+  mesh(
+    frame,
+    new T.CylinderGeometry(0.65, 0.65, 0.15, 48),
+    0xc57430,
+    0,
+    0,
+    0,
+  ).rotation.x = pi / 2;
+  for (const sign of [-1, 1]) {
+    ring(frame, 0xffcd66, 0, 0, sign * 0.073, 0.63, 0.048);
+    for (let i = 0; i < 30; i++) {
+      const t = (i * tau) / 30;
+      ball(
+        frame,
+        0xffefa9,
+        Math.sin(t) * 0.624,
+        Math.cos(t) * 0.624,
+        sign * 0.118,
+        0.021,
+      );
+    }
+  }
+  ring(frame, 0xb85c29, 0, 0, 0.18, 0.124, 0.025);
+  ball(frame, cream, 0, 0, 0.18, 0.11, 0.11, 0.042);
+  batch(frame);
+  const enamel = mesh(
+    medal,
+    new T.CylinderGeometry(0.592, 0.592, 0.18, 48),
+    new T.MeshStandardMaterial({ roughness: 0.38, metalness: 0.14 }),
+    0,
+    0.7,
+    0,
+  );
+  enamel.rotation.x = pi / 2;
+  return { medal, enamel };
+}
+const trophies = [
+  "Timi · Même à l’essorage, tu gardes pied !",
+  "Timi · Un bouton dans le tuyau et le voilà qui tousse !",
+  "Timi · Merci pour mes manches ! Elles ont déjà rétréci.",
+  "Timi · Il perd sa couronne et tu gagnes une étoile !",
+  "Timi · Deux peluches d’un coup ! Ça fait la paire.",
+];
+function medalPanel(f, victory = false, reverse = false) {
+  const count = s.medals.length;
+  const next = () => {
+    const back = Math.abs(Math.round(adviceRoom.targetYaw / pi) % 2) === 1;
+    medalPanel(
+      foes[s.medals[(s.medals.indexOf(f.id) + 1) % count]],
+      false,
+      back,
+    );
+    if (lastPad) $("panel").lastElementChild.focus();
+  };
+  const warning = saveWarning();
+  panel(
+    (victory ? "★ Défi réussi !" : "★ " + f.name) + " · " + count + "/5",
+    "<p>" +
+      (victory && count === 5
+        ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
+        : trophies[f.id]) +
+      "</p>" +
+      warning,
+    [
+      ...(warning && !saveStatus.conflict
+        ? [["Réessayer la sauvegarde", retryPendingSave]]
+        : []),
+      ["Autres défis", rematches],
+      ["Retourner", () => flipNote(1), false],
+      !victory && count > 1
+        ? ["Étoile suivante", next]
+        : ["Retour à la maison", play],
+    ],
+    victory ? play : rematches,
+    "talk",
+  );
+  $("panel").className = "studio broadcast pegCard";
+  setAdvice(f, true);
+  if (reverse) adviceRoom.yaw = adviceRoom.targetYaw = pi;
+}
+function setAdvice(f, award = false) {
   const shot = (adviceRoom ??= makeAdviceRoom());
   if (shot.model) shot.model.visible = false;
   const model = (shot.models[f.id] ??= f.a.children[0].clone());
-  if (!model.parent) shot.room.add(model);
+  shot.award = award;
+  if (award && !shot.medal) Object.assign(shot, makeMedal(shot.room));
+  if (shot.medal) shot.medal.visible = award;
+  if (award) {
+    shot.enamel.material.color
+      .setHex(guardians[f.id].color)
+      .multiplyScalar(0.28);
+    shot.medal.add(model);
+  } else shot.room.add(model);
   model.visible = true;
   const { radius, height } = f.a.userData.outline;
-  model.scale.setScalar(Math.min(0.78 / radius, 1.37 / height));
+  if (award) {
+    const size = Math.min(0.43 / radius, 0.88 / height);
+    model.scale.set(size, size, 0.11 / radius);
+    model.position.set(0, 0.7 - (height * size) / 2, -0.18);
+    model.rotation.set(0, pi, 0);
+  } else {
+    model.position.set(0, 0, 0);
+    model.scale.setScalar(Math.min(0.78 / radius, 1.37 / height));
+  }
   shot.model = model;
   if (shot.color !== hero.userData.color || !shot.player) {
     if (shot.player) {
@@ -7080,7 +7199,7 @@ function setAdvice(f) {
   shot.width = shot.t = shot.yaw = shot.targetYaw = 0;
   advising = true;
   flipNote = (delta) => {
-    shot.targetYaw -= (delta * pi) / 4;
+    shot.targetYaw -= delta * (award ? pi : pi / 4);
     shot.width = 0;
     sound("turnTag", delta * 0.32, 0.34);
   };
@@ -7099,11 +7218,12 @@ function drawAdvice(dt) {
   shot.still = still;
   frameSet(shot, 2.91, 7.4, 1.14);
   const t = still ? 0 : (shot.t += dt);
-  model.position.y = 0.94 + 0.044 * Math.sin(3 * t);
+  const display = shot.award ? shot.medal : model;
+  display.position.y = 0.94 + 0.044 * Math.sin(3 * t);
   shot.yaw = still
     ? shot.targetYaw
     : T.MathUtils.damp(shot.yaw, shot.targetYaw, 14, dt);
-  model.rotation.y = shot.yaw - 0.2 + 0.32 * Math.sin(t * 1.43);
+  display.rotation.y = shot.yaw - 0.2 + 0.32 * Math.sin(t * 1.43);
   model.morphTargetInfluences[0] = 0.26 + 0.24 * Math.sin(t * 3);
   shirt.rotation.set(0, 0.45, 0.04 * Math.sin(4 * t));
   const blink = Math.max(0, 1 - Math.abs((t % 3.6) - 1.8) / 0.12);
@@ -7113,7 +7233,8 @@ function drawAdvice(dt) {
   player.userData.arms[0].rotation.z = -0.74 - 0.11 * Math.cos(3 * t);
   r.render(room, eye);
 }
-const duelDodge = "Les huit rayons tournent à chaque salve. Traverse un rayon avec ton élan pour l’éviter !";
+const duelDodge =
+  "Les huit rayons tournent à chaque salve. Traverse un rayon avec ton élan pour l’éviter !";
 function lossPanel(f, rematch = false) {
   const retry = rematch ? () => startDuel(f) : () => retryGuardian(f);
   const hint = rematch && f.id === 3 ? duelDodge : advice[f.id];
@@ -7125,7 +7246,9 @@ function lossPanel(f, rematch = false) {
       [rematch ? "Réessayer" : "Retenter", retry],
       ["Conseil de Timi", () => showLesson(f, rematch ? "duel" : "campaign")],
       [rematch ? "Retour à la maison" : "Rester au placard", play],
-      ...(warning && !saveStatus.conflict ? [["Réessayer la sauvegarde", retryPendingSave]] : []),
+      ...(warning && !saveStatus.conflict
+        ? [["Réessayer la sauvegarde", retryPendingSave]]
+        : []),
     ],
     play,
     "talk",
@@ -7216,15 +7339,7 @@ function endDuel(outcome) {
     save();
   }
   sound("magic");
-  challengeResult(
-    "★ Défi réussi !",
-    "<p>" + f.name + "</p><p>" +
-      (s.medals.length === 5
-        ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
-        : "Étoiles gagnées · " + s.medals.length + "/5") +
-      "</p>",
-    [["Autres défis", rematches], ["Retour à la maison", play]],
-  );
+  medalPanel(f,true);
 }
 // Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
 let shortcut = null;

@@ -102,6 +102,8 @@ Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison,
 
 Après une défaite en duel, « Conseil de Timi » montre la parade au ralenti. Choisis « Réessayer » dans la démonstration pour relancer le même défi à un cœur.
 
+Dans « Mes étoiles », touche « Retourner », balaie horizontalement ou utilise L1 et R1 pour voir le portrait au dos de la médaille. « Étoile suivante » garde le même côté visible.
+
 Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les cinq victoires et la sauvegarde de la tenue.
 
 Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie » puis ouvre la pause pour enregistrer cette progression. Si les deux copies sont illisibles, « Réessayer » relit le stockage. « Commencer quand même » peut remplacer les données illisibles.

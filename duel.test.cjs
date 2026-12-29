@@ -109,6 +109,21 @@ window.checkDuel=()=>{
    check(s.medals?.includes(f.id),"Victoire "+f.name);
    menuBack();
  }
+ const medalsBefore=entries.get("berteSave");
+ book();click("Défis de Téléplacard");click("Mes étoiles");
+ click("Retourner");
+ check(Math.abs(adviceRoom.targetYaw)===pi,"revers inaccessible");
+ const plate=adviceRoom.medal;
+ for(const id of [4,0,1,2,3,4]){
+   const shot=adviceRoom;
+   check(advising&&shot.award&&shot.model===shot.models[id]&&shot.medal===plate,"étoile "+id);
+   check(Math.abs(shot.targetYaw)===pi,"revers perdu");
+   click("Étoile suivante");
+ }
+ menuBack();
+ check(!advising&&$("panel").textContent.includes("Mes étoiles"),"sortie collection");
+ check(entries.get("berteSave")===medalsBefore,"lecture destructive");
+ menuBack();menuBack();
  const resumed=loadGame(storage);
  check(resumed.medals.length===5 && resumed.costume===4 && hero.userData.color==="#313268","Récompense persistante");
  check(resumed.gift==="chemise" && resumed.timi && resumed.power===3,"Souvenirs");
