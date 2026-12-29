@@ -233,8 +233,10 @@ function saveCheckpoint() {
   if (drum && s.spin) {
     const { t, x, y, target } = drum;
     s.spin.motion = { t, x, y, vy, jumps, target };
-  } else if (riding && riding.id != null && riding.t > 0) {
+  } else if (riding && riding.id != null) {
     s.ride = { id: riding.id, t: riding.t };
+    if (riding.t === 0) s.ride.attached = true;
+    delete s.flight;
     if (riding.manual) s.ride.manual = true;
     if (buddy.visible && riding.t < boardingEnd)
       s.ride.twin = riding.twin.toArray();
@@ -13086,12 +13088,15 @@ function followTwin(dt) {
   buddy.rotation.y +=
     Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt));
 }
-function boardRail(rail, t = 0) {
+function boardRail(rail, savedTime) {
   if (!rail || riding) return;
   cameraTurn = null;
   shortcut = null;
   delete s.detour;
-  if (!t) saveCheckpoint();
+  // Une reprise au départ est déjà attachée, même à la première image.
+  const starting = savedTime === undefined;
+  const t = savedTime ?? 0;
+  if (starting) rememberPosition();
   const heading = Math.atan2(rail.u - rail.x, rail.v - rail.z);
   const relative = Math.atan2(
     Math.sin(angle - heading),
@@ -13113,7 +13118,8 @@ function boardRail(rail, t = 0) {
   hero.rotation.z = hero.children[0].rotation.y = 0;
   shield.visible = halo.visible = false;
   twinPath = null;
-  if (!t) {
+  if (starting) {
+    saveCheckpoint();
     // Le déclic vient du mât puis la poulie suit le sens du câble.
     const mast = dockPoints.get(rail);
     const destination = { x: rail.u, z: rail.v };

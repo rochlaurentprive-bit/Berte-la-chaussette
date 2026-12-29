@@ -1781,3 +1781,9 @@ Un aller-retour du doigt regroupé par la WebView pouvait provoquer une frappe o
 Le bruit de départ part du mât actif, la glissade suit le câble et la descente revient au centre. Les effets existants gardent leur volume et ne redémarrent pas à la reprise.
 
 Vérifications sous Chromium à 48 kHz dans les deux sens, sans saturation des effets mesurés séparément. Neuf fichiers décodés, 12 traversées, six suites de modules, pont manette et parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz réussis. Deux pages Android identiques avec douze ressources embarquées. Empreinte de la 1.0 inchangée. Écoute sur téléphone à vérifier.
+
+## 29 décembre · Sauvegarde dès l’attache
+
+Une fermeture juste après l’embarquement ramenait les jumelles au quai. Le premier enregistrement contient maintenant le départ et les deux positions. Seule une attache confirmée autorise une progression nulle. Au retour, aucun nouveau déclic.
+
+Défaut reproduit puis corrigé sur les quatre départs. Tests de progression, stockage, traversées et reprise immédiate après veille à la manette réussis dans Node et Chromium sur la page Android hors ligne.

@@ -82,8 +82,17 @@ const { chromium } = require("playwright"),
     await page.evaluate(() => {
       berteKey(2, true, 4);
       berteKey(2, false, 4);
+      berteSleep();
     });
-    await page.waitForFunction(() => document.getElementById("book").hidden);
+    const attached = await read();
+    assert.equal(attached.ride.id, 0);
+    assert.equal(attached.ride.t, 0);
+    assert.equal(attached.ride.attached, true);
+    assert.equal(attached.flight, undefined);
+    await start();
+    await page.waitForFunction(() => document.getElementById("guide").textContent.includes("%"));
+    await page.evaluate(() => berteSleep());
+    assert.equal((await read()).ride.id, 0);
     // Au format 533 × 300, toucher le médaillon du mât sans utiliser
     // le bouton d’embarquement ni la manette.
     await page.evaluate(raw => localStorage.berteSave = raw, initial);

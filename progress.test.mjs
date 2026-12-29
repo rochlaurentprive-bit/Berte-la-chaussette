@@ -138,6 +138,11 @@ const cable = {
   flight: { vy: 2, jumps: 1 },
 };
 assert.deepEqual(read(cable).ride, cable.ride);
+const attached={id:2,t:0,attached:true};
+assert.deepEqual(read({...cable,ride:attached}).ride,attached);
+for (const flag of [false,1,"true",null])
+  assert.equal(read({...cable,ride:{...attached,attached:flag}}).ride,undefined);
+assert.deepEqual(read({...cable,ride:{...cable.ride,attached:true}}).ride,cable.ride);
 for (const manual of [true, false, 1, "true", null]) {
   const restored = read({ ...cable, ride: { ...cable.ride, manual } });
   assert.equal(restored.ride.manual, manual === true ? true : undefined);

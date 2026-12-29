@@ -217,6 +217,14 @@ window.checkTwins=()=>{
      Math.abs(clip.pan-stereoPan(P,dockPoints.get(rail),angle))<1e-6,"Déclic au mât");
    check(roll.key==="slide" && roll.pan===0 &&
      Math.abs(roll.endPan-.68*stereoPan(P,{x:rail.u,z:rail.v},angle))<1e-6,"Panorama du câble");
+   // La WebView peut disparaître entre le toucher et la première image.
+   const docked=P.clone(),other=buddy.position.clone();
+   s=loadGame(storage,loadReport);
+   check(s.ride?.t===0 && s.ride.id===rails.indexOf(rail),"Départ perdu avant la première image");
+   place();start();
+   check(riding?.t===0 && trolley.visible && twinTrolley.visible,"Attache après reprise immédiate");
+   check(docked.distanceTo(P)<1e-6 && other.distanceTo(buddy.position)<1e-6,"Position initiale modifiée");
+   check(launches.length===launchCount,"Déclic répété au chargement");
    travel(.12);releaseRailCamera();angle+=pi;
    const twin=buddy.position.clone(),player=P.clone();
    saveCheckpoint();s=loadGame(storage,loadReport);place();start();

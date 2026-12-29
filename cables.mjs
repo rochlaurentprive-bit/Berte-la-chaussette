@@ -17,7 +17,8 @@ export function validRide(ride, state) {
   if (
     !Number.isInteger(ride?.id) ||
     !Number.isFinite(ride.t) ||
-    ride.t <= 0 ||
+    ride.t < 0 ||
+    (ride.t === 0 && ride.attached !== true) ||
     ride.t >= 1
   )
     return false;

@@ -283,6 +283,7 @@ export function restoreProgress(raw) {
   restoreMotion(data, state);
   if (validRide(data.ride, state)) {
     state.ride = { id: data.ride.id, t: data.ride.t };
+    if (data.ride.t === 0) state.ride.attached = true;
     if (data.ride.manual === true) state.ride.manual = true;
     const twin = data.ride.twin;
     if (
