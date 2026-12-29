@@ -383,6 +383,7 @@ window.checkCombat=(gallery)=>{
    check(instant?.id===f.id&&instant.dash===.9&&instant.inv===.32,"esquive non enregistrée "+f.id);
    f.hp-=2;health=2;f.timer=.01;combat(.02);
    if(f.id===1)f.timer=2.53;
+   const beforeReload=f.timer;
    recharge=f.id%2?2:3;spell=f.id%2?1.5:4.25;inv=.21;attack=.31;dash=.79;
    rememberPosition();
    check(s.fight?.id===f.id,"identité du gardien "+f.id);
@@ -390,7 +391,7 @@ window.checkCombat=(gallery)=>{
    spell=inv=attack=dash=0;recharge=3;
    place();resumeEncounter(f);
    $("panel").querySelector("button").click();
-   if(f.id===1)check(f.timer===2.53,"reprise du tuyau bouché");
+   check(f.timer===beforeReload,"riposte raccourcie "+f.id);
    check(inv===.21&&spell===(f.id%2?1.5:4.25)&&shieldTime()===(f.id%2?0:1.25),"bouclier restauré "+f.id);
    const before=P.clone();
    act("hit");act("dash");

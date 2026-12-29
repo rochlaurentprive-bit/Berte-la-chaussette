@@ -164,6 +164,8 @@ function rememberPosition() {
     if (foamStrike) s.fight.foam = true;
     if (stageBoss.id === 1 && stageBoss.timer > guardians[1].period)
       s.fight.jammed = stageBoss.timer;
+    else if (stageBoss.timer > reactionTime)
+      s.fight.cooldown = stageBoss.timer;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
   s.view = { yaw: angle % tau, pitch };
@@ -820,7 +822,7 @@ function stack(p, x, z, n = 3) {
     box(b, cream, -1.12, 0.001, 0, 0.05, 0.54, 2.71);
   }
   a.userData.stackHeight = n * 0.53;
-  floor.push({ p, x, z, h: a.userData.stackHeight, w: 1.9, d: 1.35 });
+  floor.push({ p, x, z, stack: a, h: a.userData.stackHeight, w: 1.9, d: 1.35 });
   props.push(batch(a));
   return a;
 }
@@ -2394,7 +2396,9 @@ function drawButtons() {
   let count = 0;
   for (let i = 0; i < stars.length; i++) {
     const star = stars[i];
-    if (!star.visible) continue;
+    // La caméra masque la pile et son bouton ensemble. Sur la carte,
+    // le bouton reste disponible tant que Micheline ne l’a pas ramassé.
+    if (!star.visible || !floor[i].stack.visible) continue;
     buttonBounds.center.copy(star.position);
     if (!buttonView.intersectsSphere(buttonBounds)) continue;
     const t = 2.2 * time + i * 1.8;
@@ -3067,7 +3071,8 @@ function resumeEncounter(f) {
     f.hp = hp;
     combat(0);
     f.turn = phase;
-    if (s.fight.jammed) f.timer = s.fight.jammed;
+    // Garder la fenêtre de riposte déjà gagnée après une salve.
+    f.timer = s.fight.jammed ?? s.fight.cooldown ?? reactionTime;
     foamStrike = s.fight.foam === true;
     play();
     hud();
@@ -7267,7 +7272,7 @@ touchActions.hit.onpointerup =
     (e) => {
       if (e.pointerId === held.finger) held.finger = null;
     };
-import { guardians, jamPeriod, volley, trajectory, warningFor } from "./guardians.mjs";
+import { guardians, reactionTime, jamPeriod, volley, trajectory, warningFor } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
 let warningMarks,
   pendingVolley,
@@ -7596,7 +7601,7 @@ function combat(dt, dashMoved = false) {
   if (!stageBoss) return;
   const f = stageBoss;
   if (last !== f) {
-    f.timer = 1.15;
+    f.timer = reactionTime;
     f.turn = 0;
   }
   f.timer -= dt;

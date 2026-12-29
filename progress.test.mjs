@@ -1,4 +1,5 @@
 import { restoreProgress } from "./progress.mjs";
+import { guardians, reactionTime } from "./guardians.mjs";
 import assert from "node:assert/strict";
 const read = (data) => restoreProgress(JSON.stringify(data));
 for (const step of [null, -1, 1.5, 13, "2"])
@@ -472,3 +473,12 @@ for (const signature of ["fleur", "chaton", "inconnu", ["chaton"], 1]) {
     ["fleur", "chaton"].includes(signature) ? signature : undefined);
   assert.equal(read({step: 1, signature}).signature, undefined);
 }
+
+for (const [id, {period}] of guardians.entries()) {
+  for (const cooldown of [0, reactionTime, 1.16, period, period+.01, "1.5", null]) {
+    const fight = { ...fighting.fight, id, cooldown };
+    assert.equal(read({...fighting, fight}).fight.cooldown,
+      cooldown===period || cooldown===1.16 ? cooldown : undefined);
+  }
+}
+assert.equal(read({...fighting, fight:{...fighting.fight,id:1,jammed:2.4,cooldown:1.5}}).fight.cooldown,undefined);

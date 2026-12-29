@@ -31,7 +31,7 @@ window.sample=()=>{
  if(through(0,0))throw Error("Centre du bouton absent");
  for(const x of [-.104,.104])for(const y of [-.104,.104])
    if(!through(x,y))throw Error("Trou de bouton bouché");
- const inView=stars.filter(a=>a.visible && buttonView.containsPoint(a.position));
+ const inView=stars.filter((a,i)=>a.visible && floor[i].stack.visible && buttonView.containsPoint(a.position));
  if(!inView.length||buttonBatch.count<inView.length||buttonBatch.count>=24)
    throw Error("Filtrage des boutons");
  const size=buttonBatch.count;
@@ -49,6 +49,14 @@ window.sample=()=>{
    }
  }
  if(scaled!==1)throw Error("Le repère doit distinguer un seul bouton");
+ const support=floor[pin].stack;
+ support.visible=false;
+ drawButtons();
+ if(buttonBatch.count!==size-1 || !stars[pin].visible || s.pin!==pin)
+   throw Error("Bouton flottant ou repère perdu");
+ support.visible=true;
+ drawButtons();
+ if(buttonBatch.count!==size)throw Error("Bouton disparu après rotation");
  delete s.pin;
  stars[pin].visible=false;
  drawButtons();

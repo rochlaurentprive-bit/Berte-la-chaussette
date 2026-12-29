@@ -1099,3 +1099,7 @@ Une erreur de lecture pendant une pause sans déplacement pouvait remplacer le p
 Après Tahiti, les jumelles peuvent signer le tee-shirt du témoin avec une fleur ou un chaton en relief. L’aperçu reste sur le plateau. Coudre enregistre le choix pour la chambre, le quiz et les répliques suivantes. Le souvenir de l’enquête garde le costume d’origine. Le premier appui tactile sur l’invite après la manette conserve sa position jusqu’au clic.
 
 Tests réussis pour la validation des sauvegardes, les deux écussons en 3D, les commandes et la page Android hors ligne avec annulation, rechargement, repère conservé et retour au tactile. Panneaux vérifiés à 360 × 203 et 533 × 300.
+
+## 29 décembre · Caméra et reprise des combats
+
+Une pile occultée par la caméra emporte son bouton à l’écran sans le retirer du plan. Les cinq gardiens conservent leur délai après une salve si celui-ci dépasse les 1,15 s de sécurité à la reprise. Les durées incohérentes sont écartées. Tests de caméra, rendu, collecte, sauvegarde, combat, duel, Téléplacard et témoin réussis.

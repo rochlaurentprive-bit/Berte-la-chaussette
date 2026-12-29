@@ -1,4 +1,4 @@
-import { guardians, jamPeriod } from "./guardians.mjs";
+import { guardians, reactionTime, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 // Coordonnées au sol partagées par les objectifs et la validation avant
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
@@ -174,6 +174,11 @@ export function restoreProgress(raw) {
       fight.jammed > guardians[1].period &&
       fight.jammed <= jamPeriod
     ) state.fight.jammed = fight.jammed;
+    else if (
+      Number.isFinite(fight.cooldown) &&
+      fight.cooldown > reactionTime &&
+      fight.cooldown <= guardians[fight.id].period
+    ) state.fight.cooldown = fight.cooldown;
     const { spell, recharge, inv, attack, dash } = fight;
     if (
       [2, 3].includes(recharge) &&

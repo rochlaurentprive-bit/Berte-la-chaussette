@@ -40,6 +40,8 @@ export const guardians = [
       "Je me rends ! Mais surtout, pas de balai. J’ai mis trois ans à me faire cette coiffure.",
   },
 ];
+// Délai minimum pour se réorienter à l’entrée ou à la reprise du combat.
+export const reactionTime = 1.15;
 export const jamPeriod = guardians[1].period + 0.95;
 export function warningFor(id, turn = 0) {
   if (turn % 2) {
