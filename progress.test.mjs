@@ -652,3 +652,19 @@ for (const [id,[x,z]] of guardianSpots.entries()){
 }
 assert.equal(read({step:4,won:[0],pos:[-18,.05,18]}).victory,0);
 assert.equal(read({step:5,won:[0],pos:[-18,.05,18]}).victory,undefined);
+
+const atWasher={step:5,pos:[-18,.05,2],washMode:"start"};
+assert.equal(read(atWasher).washMode,"start");
+for(const patch of [{pos:null},{pos:[1,0,1]},{step:3},{program:1},{spin},{washMode:"away"}])
+  assert.equal(read({...atWasher,...patch}).washMode,undefined);
+for(const program of [1,2]){
+  const away={...atWasher,program,washMode:"away"};
+  assert.equal(read(away).washMode,"away");
+  const knitting=read({...away,stitchDraft:"R"});
+  assert.equal(knitting.stitchDraft,"R");
+  assert.equal(knitting.program,program);
+  const legacy=read({step:5,pos:[18,.05,2],program,won:[0,1],victory:1});
+  assert.equal(legacy.washMode,"away");
+  assert.equal(legacy.victory,1);
+  assert.deepEqual(read(legacy),legacy);
+}

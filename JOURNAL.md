@@ -1525,3 +1525,9 @@ La croix suit les rangées des indices, y compris les trois boutons au-dessus de
 ## 29 décembre · Fermer le jeu au dernier coup
 
 La réplique des cinq gardiens se recharge avec la victoire et le butin. Le conseil de Bernadette reste accessible après une fermeture sur le Kraken, y compris pour une ancienne sauvegarde de l’étape 4. La validation ne saute pas le lavage. Tests de progression, combat avec rechargement des cinq victoires et parcours jusqu’à l’étape 12 à quatre fréquences réussis.
+
+## 29 décembre · La mémoire de Bernadette en 3D
+
+Le savon, la goutte et la spirale tournent avec le tambour. Un appui sur un symbole ou la croix et A valident le choix. La sélection est cerclée en or et chaque réussite reçoit une coche. Le rendu s’arrête quand le tambour est immobile. La sauvegarde distingue une fermeture en cours de programmation d’un retour volontaire dans la maison. Les étapes cochées restent acquises pendant les détours.
+
+Vérifiés hors ligne sur cinq formats de 320 × 200 à 360 × 640 et 800 × 360. Reprise dès l’ouverture, panne de stockage, erreur, détour, toucher sur la goutte, manette, inspection de l’ancien hublot et entrée dans le tambour réussis. 570 dispositions, tests de rendu, parcours à quatre fréquences et quatre gardiens facultatifs avec reprise de leurs répliques validés.

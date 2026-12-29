@@ -119,7 +119,7 @@ window.sample=()=>{
  inspectPorthole();
  const tapPocket=(index,slide=false)=>{
    draw(.05);
-   const shot=portholeScene;
+   const shot=washPanel?washScene:portholeScene;
    const point=new V(0,1.08,.24).applyAxisAngle(new V(0,0,1),shot.wheel.rotation.z-index*tau/3);
    point.project(shot.eye);
    const event={isPrimary:true,pointerType:"touch",pointerId:4,button:0,
@@ -194,6 +194,29 @@ window.sample=()=>{
  if(!s.coldWash)throw Error("Étiquette perdue");
  menuBack();
  if(insideWasher||s.pocket!=null||s.step!==3)throw Error("Quitter le hublot");
+ s.step=5;play();puzzle();draw(.05);
+ if(!washPanel || mode!=="talk" || stableFrame(drawWash)!==0)throw Error("Mémoire du lavage");
+ for(const button of $("panel").querySelectorAll("button")){
+   button.focus();stableFrame(drawWash);
+   const target=washScene.tokens[button.dataset.wash];
+   if(washScene.cursor.visible!==!!target || target && washScene.cursor.position.distanceTo(target.position)>.001)
+     throw Error("Curseur du programme");
+ }
+ tapPocket(0,true);
+ if(s.program)throw Error("Un balayage a choisi le savon");
+ for(const i of [0,1]){
+   tapPocket(i);
+   if(s.program!==i+1)throw Error("Choix du symbole "+i);
+   stableFrame(drawWash);
+   if(!washScene.checks[i].visible || stableFrame(drawWash)!==0)throw Error("Fin de rotation");
+   invalidateStillScenes();if(stableFrame(drawWash)!==1)throw Error("Réveil du lavage");
+   resize();if(stableFrame(drawWash)!==1)throw Error("Format du lavage");
+   tapPocket(i);
+   if(!washPanel || s.program!==i+1)throw Error("Symbole déjà validé");
+ }
+ tapPocket(2);
+ if(washPanel || s.program!==3)throw Error("Trois symboles");
+ delete s.program;play();s.step=3;
  teddyVisit("thanks",play);
  const frames=stableFrame(drawTeddy);
  if(frames<84||frames>85||stableFrame(drawTeddy)!==0)throw Error("Repos de Nounours");

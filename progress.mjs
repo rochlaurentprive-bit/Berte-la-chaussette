@@ -298,9 +298,17 @@ export function restoreProgress(raw) {
     const pairs = restorePairs(data.pairs);
     if (pairs) state.pairs = pairs;
   }
+  // Un programme en pause reste acquis pendant un détour dans la maison.
+  if(step===5 && !state.spin){
+    if(state.program && state.program<3 && (data.washMode==="away" ||
+        (state.pos && !canResumeDialogue(state,washerSpot)))) state.washMode="away";
+    if(!state.program && data.washMode==="start" && canResumeDialogue(state,washerSpot))
+      state.washMode="start";
+  }
+  const washingNow=state.washMode==="start" || (state.program && state.washMode!=="away");
   // Accepter également une conversation ouverte pendant la descente d’un saut.
   if (step !== 9 && step !== 10 && state.pos && nearTimi(...state.pos) &&
-      !state.fight && !state.ride && !state.spin && !state.program && state.pocket == null) {
+      !state.fight && !state.ride && !state.spin && !washingNow && state.pocket == null) {
     const part = data.teddyPart;
     const washing = state.coldWash && !state.teddy &&
       ["question", "hot", "dry", "cold", "thanks"].includes(part);
@@ -313,7 +321,7 @@ export function restoreProgress(raw) {
   const draft = data.stitchDraft;
   if (step >= 3 && model && typeof draft === "string" && draft.length > 0 &&
       draft.length < model.length && model.startsWith(draft) &&
-      !state.fight && !state.spin && !state.program && !state.ride &&
+      !state.fight && !state.spin && !washingNow && !state.ride &&
       !state.teddyPart && state.pocket == null && !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
       !state.boarding && !state.reunion && !state.pairs)
     state.stitchDraft = draft;
@@ -371,7 +379,7 @@ export function restoreProgress(raw) {
   const win = data.step===4 && won.includes(0) && data.victory===undefined ? 0 : data.victory;
   if (bounded(win,guardianSpots.length-1) && won.includes(win) && state.pos &&
       step!==9 && step!==10 && (win!==0 || step===5) &&
-      !state.fight && !state.ride && !state.spin && !state.program && !state.beachTrip &&
+      !state.fight && !state.ride && !state.spin && !washingNow && !state.beachTrip &&
       !state.stitchDraft && !state.teddyPart && !state.visit && !state.enquiry &&
       !state.pairs && state.shellLine==null && !state.witness && !state.broadcast &&
       !state.call && !state.tag && !state.reunion && state.pocket==null) {

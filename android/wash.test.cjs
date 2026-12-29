@@ -46,8 +46,33 @@ const { chromium } = require("playwright"),
         berteKey(i, true, 8);
         berteKey(i, false, 8);
       }, i);
+    async function layout() {
+      for(const [width,height] of [[320,200],[360,203],[360,640],[800,360],[533,300]]){
+        await page.setViewportSize({width,height});
+        const metrics=await page.locator("#panel").evaluate(el=>{
+          const rect=el.getBoundingClientRect();
+          return {space:innerWidth>innerHeight ? rect.left : rect.top,
+            overflow:Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth),
+            fits:[...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48 && b.clientWidth>=b.scrollWidth-1)};
+        });
+        assert.ok(metrics.space>=110 && metrics.overflow<=1 && metrics.fits,JSON.stringify({width,height,metrics}));
+        if(process.argv.includes("--galerie") && (width===800 || height===640 || width===320)){
+          await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+          await page.screenshot({path:"/tmp/Berte-lavage-"+width+"-"+await page.locator(".done").count()+".jpg",quality:96});
+        }
+      }
+    }
     await start();
     await page.tap("#prompt");
+    assert.equal((await read()).washMode,"start");
+    await start();
+    assert.equal(await page.locator(".washSteps .done").count(),0);
+    await layout();
+    await page.getByRole("button",{name:"Essorage"}).focus();
+    await key(13);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Rinçage");
+    await key(15);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Retour");
     await page.evaluate(() => {
       const write = Storage.prototype.setItem;
       window.allowSave = () => { Storage.prototype.setItem = write; };
@@ -69,10 +94,19 @@ const { chromium } = require("playwright"),
     await key(0);
     assert.equal(await page.locator(".washSteps .done").count(), 1);
     await tap("Retour");
+    assert.equal((await read()).washMode,"away");
+    await start();
+    assert.ok(await page.locator("#hud").isVisible());
     await page.tap("#prompt");
+    assert.equal((await read()).washMode,undefined);
     await start();
     assert.equal(await page.locator(".washSteps .done").count(), 1);
-    await tap("Rinçage");
+    await layout();
+    // La goutte est en bas à droite après le lavage.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    const area=await page.locator("#panel").boundingBox();
+    await page.touchscreen.tap(area.x*.647,150+area.x*.084);
+    assert.equal((await read()).program,2);
     await start();
     assert.equal(await page.locator(".washSteps .done").count(), 2);
     assert.equal((await read()).program, 2);

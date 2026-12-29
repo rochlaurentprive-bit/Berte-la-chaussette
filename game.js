@@ -175,6 +175,7 @@ function retryPendingSave() {
     if (photoSession) photoSet.width = 0;
     if (viewingCard) postcardSet.width = 0;
     if (insideWasher) portholeScene.width = 0;
+    if (washPanel) washScene.width = 0;
     if (reunionPart) reunionScene.width = 0;
     if (teddyPart) teddyStudio.width = 0;
     if (witnessPart) witnessScene.width = 0;
@@ -405,7 +406,7 @@ function mix() {
     studio: !!cartPart || inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
-    closeUp: comparingThread || insideWasher,
+    closeUp: comparingThread || insideWasher || washPanel,
     drumPan: insideWasher ? Math.sin(s.pocket*tau/3 - portholeScene.wheel.rotation.z)*.54 : null,
     voicemail,
     talk: mode === "talk",
@@ -501,6 +502,7 @@ function invalidateStillScenes() {
   if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
+  if (washPanel) washScene.width = 0;
   if (teddyPart) teddyStudio.width = 0;
   if (witnessPart) witnessScene.width = 0;
   if (sewing) sewingRoom.still = false;
@@ -2966,13 +2968,14 @@ function resize() {
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
   if (portholeScene) portholeScene.width = 0;
+  if (washPanel) washScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
   if (witnessScene) witnessScene.width = 0;
   if (advising) adviceRoom.width = 0;
   // Un geste commencé dans l’ancienne orientation ne change pas de page.
   noteGesture = null;
   if (studioPress?.turn) cancelDisplayTurn(studioPress.turn);
-  if (insideWasher || teddyPart) studioPress = null;
+  if (insideWasher || washPanel || teddyPart) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   if(photoSession)photoSet.width=0;
@@ -3117,6 +3120,8 @@ function resumeInfo() {
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
   if (s.call) return "Appel à Gérard";
   if (s.intro) return "Flash info · 6 h 30";
+  if (s.washMode==="start" || (s.program && s.washMode!=="away"))
+    return "Lavage · " + (s.program||0) + "/3";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.victory != null) return "Victoire · " + (s.victory===0 ? "Kraken" : "Gardien");
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
@@ -3153,6 +3158,7 @@ function ui() {
   voicemail = false;
   comparingThread = false;
   insideWasher = false;
+  washPanel = false;
   teddyPart = null;
   tagBack = false;
   watchingProof = false;
@@ -3350,7 +3356,7 @@ function start() {
     delete s.enquiry;
   }
   if (s.step === 5 && s.spin) return resumeSpin();
-  if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 5 && s.washMode!=="away" && (s.program || s.washMode==="start")) return puzzle();
   if (s.step === 1 && s.witness) {
     if (dist(...witnessSpot) < 2.55 && Math.abs(P.y - ground(...witnessSpot)) < 1.15) {
       focus = "main";
@@ -5782,7 +5788,7 @@ function drawPairs(dt) {
 // de chaque carte et de la résolution choisie pour le rendu mobile.
 let studioPress;
 function motifAt(e) {
-  const shot = teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  const shot = washPanel ? washScene : teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
   if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   const ray = new T.Raycaster();
@@ -5803,7 +5809,7 @@ function motifAt(e) {
   const face = new T.Plane(new V(0, 0, 1), -0.24);
   const hit = ray.ray.intersectPlane(face, new V());
   if (!hit) return -1;
-  if (insideWasher) {
+  if (insideWasher || washPanel) {
     for (let i=0; i<3; i++) {
       const angle = i*tau/3 - shot.wheel.rotation.z;
       if (Math.hypot(hit.x-1.08*Math.sin(angle),hit.y-1.08*Math.cos(angle)) <= .9) return i;
@@ -5936,6 +5942,10 @@ $("overlay").addEventListener("pointerup", e => {
   }
   if (press.index < 0 || motifAt(e) !== press.index) return;
   if (teddyPart === "question") return askLaundryHint(press.index);
+  if(washPanel){
+    $("panel").querySelector('[data-wash="'+press.index+'"]')?.click();
+    return;
+  }
   if (insideWasher && s.examinedPocket && press.index === s.pocket) return;
   if (insideWasher && press.index !== s.pocket)
     return flipNote((press.index-s.pocket+3)%3===1 ? 1 : -1);
@@ -6232,7 +6242,74 @@ function snowflake(parent,x,y,z,scale) {
       box(arm,0x146a9b,d*.043,.174,0,.035,.12,.03).rotation.z=-d*.84;
   }
 }
-function buildPorthole() {
+// Les symboles suivent le tambour mais restent droits, y compris pendant la rotation.
+let washScene, washPanel=false;
+function washSymbol(room,i) {
+  const token=group(room);
+  if(i===0) {
+    const bar=group(token,0,-.1,0);
+    bar.rotation.z=.32;
+    box(bar,0xeb5188,0,0,0,1.1,.6,.32,.15);
+    box(bar,0xff92b6,0,.055,.08,1.07,.53,.23,.11);
+    for(let n=0;n<5;n++){
+      const a=tau*n/5;
+      ball(bar,cream,.133*Math.sin(a),.05+.133*Math.cos(a),.21,.096,.1,.044);
+    }
+    ball(bar,gold,0,.05,.23,.079);
+    for(const [x,y,r] of [[-.39,.25,.16],[-.14,.41,.11],[.15,.46,.065]]){
+      ball(token,0x86ddff,x,y,0,r);
+      ball(token,cream,x-r*.28,y+r*.37,r*.85,r*.3);
+    }
+  } else if(i===1) {
+    const profile=[[0,-.56],[.22,-.5],[.37,-.32],[.409,-.1],[.34,.12],[.16,.37],[0,.65]];
+    mesh(token,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),24),0x36bbfa,0,0,0);
+    ball(token,cream,-.2,.027,.32,.064,.147,.056).rotation.z=-.34;
+    ball(token,0xb7faff,-.224,-.216,.31,.045);
+  } else {
+    const spiral=[];
+    for(let n=0;n<=40;n++){
+      const a=n*.29,r=.052+n*.013;
+      spiral.push([r*Math.cos(a),r*Math.sin(a),0]);
+    }
+    cord(token,0xffc542,spiral,.073);
+    ball(token,cream,...spiral[0],.095);
+    ball(token,0xffc542,...spiral[40],.075);
+  }
+  batch(token);
+  return token;
+}
+function drawWash(dt){
+  const shot=washScene, {eye,wheel}=shot;
+  const count=s.program||0;
+  if(shot.width!==innerWidth || shot.height!==innerHeight){
+    const rect=$("panel").getBoundingClientRect();
+    const side=rect.left>innerWidth*.25;
+    const w=side?rect.left:innerWidth, h=side?innerHeight:rect.top;
+    const height=6.3*innerHeight/Math.max(50,Math.min(w,h));
+    eye.position.set(0,0,height/(2*Math.tan(eye.fov*pi/360))+.4);
+    eye.setViewOffset(innerWidth,innerHeight,(innerWidth-w)/2,(innerHeight-h)/2,innerWidth,innerHeight);
+    eye.updateMatrixWorld();
+    shot.width=innerWidth;
+    shot.height=innerHeight;
+  } else if(shot.still && shot.selected===document.activeElement)return;
+  shot.selected=document.activeElement;
+  const target=(count-1)*tau/3;
+  const delta=target-wheel.rotation.z;
+  shot.still=reducedMotion.matches||Math.abs(delta)<.001;
+  wheel.rotation.z=shot.still?target:target-delta*Math.exp(-11*dt);
+  shot.tokens.forEach((token,i)=>{
+    const angle=i*tau/3-wheel.rotation.z;
+    token.position.set(1.08*Math.sin(angle),1.08*Math.cos(angle),.24);
+    token.scale.setScalar(i<count ? .72 : 1);
+    shot.checks[i].position.copy(token.position);
+    shot.checks[i].visible=i<count;
+  });
+  const selected=shot.tokens[shot.selected?.dataset.wash];
+  shot.cursor.visible=!!selected;
+  if(selected)shot.cursor.position.copy(selected.position);
+  r.render(shot.room,eye);
+}
+function buildPorthole(programming=false) {
   const room = new T.Scene(), eye = new T.PerspectiveCamera(36, 1, .1, 100);
   room.background = new T.Color(0x68c9bd);
   room.add(new T.HemisphereLight(0xfffaff, 0x9079bb, 1.65));
@@ -6258,6 +6335,7 @@ function buildPorthole() {
     box(section,0x9baad1,-.045,-1.48,.125,.052,1.01,.03);
     ball(section,0x3d4978,0,1.08,0,.91,.8,.14);
     ring(section,0x7184aa,0,1.08,.07,.8,.038);
+    if(programming)continue;
     const item=group(section,0,1.08,.21);
     if (i===0) {
       // Pince en bois et ressort.
@@ -6285,9 +6363,11 @@ function buildPorthole() {
     }
   }
   ball(wheel,0x7ea2c3,0,0,.1,.22,.22,.17);
-  ring(rim,gold,0,1.08,.45,.87,.067);
-  for (const d of [-1,1])
-    box(rim,gold,d*.12,2.13,.4,.13,.4,.16,.05).rotation.z=-d*.8;
+  if(!programming){
+    ring(rim,gold,0,1.08,.45,.87,.067);
+    for (const d of [-1,1])
+      box(rim,gold,d*.12,2.13,.4,.13,.4,.16,.05).rotation.z=-d*.8;
+  }
   for(const d of [-1,1]) for(let j=0;j<4;j++){
     const x=d*(3.15+j*.45),y=1.36-.4*j;
     ring(rim,0xaeefe5,x,y,0,.14+.058*j,.028);
@@ -6295,6 +6375,19 @@ function buildPorthole() {
   }
   batch(rim);
   batch(wheel);
+  if(programming){
+    const tokens=[0,1,2].map(i=>washSymbol(room,i));
+    const checks=tokens.map(()=>{
+      const badge=group(room);
+      ball(badge,0x14875c,.41,-.37,.32,.26,.26,.12);
+      box(badge,cream,.335,-.4,.44,.075,.17,.05).rotation.z=.8;
+      box(badge,cream,.45,-.37,.44,.078,.3,.05).rotation.z=-.65;
+      batch(badge);
+      return badge;
+    });
+    const cursor=ring(room,gold,0,0,0,.89,.056);
+    return {room,eye,wheel,tokens,checks,cursor};
+  }
   return {room,eye,wheel};
 }
 function drawPorthole(dt) {
@@ -6587,7 +6680,12 @@ function interact() {
   let done = s.step === 12 ? play : next,
     reply = () => say(who, line, done);
   if (s.step === 1) return witness();
-  if (s.step === 5) return puzzle();
+  if (s.step === 5) {
+    if(s.program)delete s.washMode;
+    else s.washMode="start";
+    saveCheckpoint();
+    return puzzle();
+  }
   if (s.step === 6) return broadcast();
   if (s.step === 7) return inspectTag("code");
   if (s.step === 9) return postcard();
@@ -7485,8 +7583,15 @@ function puzzle() {
       "Entrer dans le tambour",
     );
   const names = ["Lavage", "Rinçage", "Essorage"];
+  function leaveWash(){
+    if(count)s.washMode="away";
+    else delete s.washMode;
+    saveCheckpoint();
+    play();
+  }
   function choose(i) {
-    if (i !== count)
+    if (i !== count) {
+      sound("tock",0,.35);
       return say(
         "Bernadette",
         count === 0
@@ -7494,6 +7599,9 @@ function puzzle() {
           : "Il reste de la mousse dans mes moustaches ! Un peu d’eau claire avant de tourner, s’il te plaît.",
         puzzle,
       );
+    }
+    sound(["pop","swish","ring"][i],-.4,.38,-.18);
+    delete s.washMode;
     s.program = count + 1;
     saveCheckpoint();
     puzzle();
@@ -7511,21 +7619,36 @@ function puzzle() {
     .join("");
   panel(
     "La mémoire de Bernadette",
-    "<p>Savon, eau claire, puis tambour à toute allure. Choisis les trois programmes dans l’ordre.</p>" +
+    "<p>Savon, eau claire, puis essorage.</p>" +
       '<div class="washSteps" aria-label="' +
       count +
       ' sur 3">' +
       steps +
       "</div>" +
-      (count ? pendingNotice("Progression non enregistrée.") : ""),
+      pendingNotice("Lavage non enregistré"),
     [
       ...[2, 0, 1]
         .filter((i) => i >= count)
-        .map((i) => [names[i], () => choose(i)]),
-      ["Retour", play],
+        .map((i) => [names[i], () => choose(i),false]),
+      ["Retour", leaveWash],
     ],
-    play,
+    leaveWash,
+    "talk",
   );
+  $("panel").className="wash";
+  $("overlay").className="washView";
+  $("panel").querySelectorAll("button").forEach(b=>{
+    const id=names.indexOf(b.textContent);
+    if(id>=0)b.dataset.wash=id;
+  });
+  notebookColumn=0;
+  washPanel=true;
+  washScene??=buildPorthole(true);
+  washScene.width=0;
+  washScene.still=false;
+  if(!count || washScene.count!==count-1 || reducedMotion.matches)
+    washScene.wheel.rotation.z=(count-1)*tau/3;
+  washScene.count=count;
 }
 function skills() {
   let names = [
@@ -9576,6 +9699,10 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  if(washPanel && i>=12 && i<=15){
+    (j<0 ? list[0] : notebookTarget(list,j,i,true))?.focus();
     return;
   }
   if ($("panel").classList.contains("comfort") && mode !== "home" && i >= 12 && i <= 15) {
@@ -11791,6 +11918,7 @@ function draw(dt) {
     return r.render(tagStudio.room, tagStudio.eye);
   }
   if (teddyPart) return drawTeddy(dt);
+  if (washPanel) return drawWash(dt);
   if (insideWasher) return drawPorthole(dt);
   if (pairRound) return drawPairs(dt);
   if (inspectingShell) return drawShellGallery(dt);

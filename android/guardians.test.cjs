@@ -47,8 +47,18 @@ const assert = require("node:assert/strict");
    if(mode!=="menu"||!$("panel").textContent.includes("Quitter le défi"))throw Error("Veille en défi");
    return JSON.parse(localStorage.berteSave);
  };
- window.runBattle=(index)=>{
-   init();play();hud();
+ window.runBattle=(index,expected)=>{
+   start();
+   if(expected!=null){
+     if(mode!=="talk" || s.victory!==expected ||
+        $("panel").querySelector("p").textContent!==guardians[expected].victory)
+       throw Error("Réplique de victoire perdue "+expected);
+     if(index%2) $("panel").querySelector("button").click();
+     else {berteKey(0,true,3);berteKey(0,false,3)}
+     if(JSON.parse(localStorage.berteSave).victory!=null)throw Error("Victoire non acquittée");
+   }
+   if(mode!=="play")throw Error("Exploration interrompue");
+   hud();
    const hz=index%2?30:60,dt=1/hz;
    if(s.won.length!==index+1 || s.won.some(id=>foes[id].a.visible))throw Error("Reprise "+index);
    if(s.gift!=="lunettes"||!s.timi||!s.side||s.coins.length!==24)throw Error("Souvenirs");
@@ -84,7 +94,7 @@ const assert = require("node:assert/strict");
        if(hits!==foe.max||presses!==(index<2?hits:1))throw Error("Cadence "+name+" "+hits+" "+presses);
        berteSleep();
        const saved=JSON.parse(localStorage.berteSave);
-       return {initial,won:saved.won,position:P.toArray(),checkpoint:saved.pos,walk,hits,presses,damage,name};
+       return {initial,victory:saved.victory,won:saved.won,position:P.toArray(),checkpoint:saved.pos,walk,hits,presses,damage,name};
      }
    }
    throw Error("Trajet bloqué "+JSON.stringify({name,P,x,z}));
@@ -115,10 +125,11 @@ const assert = require("node:assert/strict");
           won: [0],
         })),
     );
+    let expected;
     let previous = [0, 0.05, 14];
     for (let index = 0; index <= 4; index++) {
       await page.reload();
-      const result = await page.evaluate((i) => window.runBattle(i), index);
+      const result = await page.evaluate(([i,id]) => window.runBattle(i,id), [index,expected]);
       console.log(result);
       assert.deepEqual(result.initial, previous);
       if (index === 4) {
@@ -127,6 +138,8 @@ const assert = require("node:assert/strict");
       }
       assert.equal(result.won.length, index + 2);
       assert.deepEqual(result.checkpoint, result.position);
+      assert.equal(result.victory,result.won.at(-1));
+      expected=result.victory;
       previous = result.position;
     }
     await page.evaluate(() => window.interruptDuel());
