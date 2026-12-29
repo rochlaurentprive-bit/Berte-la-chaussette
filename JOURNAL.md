@@ -1611,3 +1611,7 @@ La veille entre l’appui et le relâchement déclenchait « Suivant » au réve
 Un nouveau record incomplet mémorise les passages manqués pour « Revoir mes erreurs ». Leur validation écarte les données incohérentes sans perdre le score. Un sprint moins bon conserve les exercices et un sans-faute les retire. La réplique de Bernadette à la deuxième victoire tient désormais sur un écran de 320 × 200.
 
 Progression, 10/12 puis 9/12 et 12/12, rechargement hors ligne, navigation R1 et A, veille pendant l’essai et retour au départ validés. Aucune migration requise pour les anciens records.
+
+## 29 décembre · Ralenti d’entraînement
+
+Le bouton « Ralenti » réduit à 60 % le temps de simulation après le décompte, y compris dans l’image du départ. La course classée reste inchangée. Les 72 essais couvrent douze passages, deux vitesses et trois fréquences. Durées contrôlées à une image près. Veille, pause et quatre formats tactiles validés.

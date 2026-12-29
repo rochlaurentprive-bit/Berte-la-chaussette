@@ -125,7 +125,7 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 
 Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée, glisse horizontalement ou donne une impulsion sur la croix ou L1/R1 par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
 
-Dans le bilan du sprint, **Anneaux manqués** montre la piste visée et celle de Berte au passage. Utilise **Suivant**, la croix ou L1/R1 pour parcourir les erreurs. **S’entraîner** reprend à la position latérale et à la vitesse du passage précédent, les pieds au sol. L’essai s’arrête à l’anneau choisi. **Bilan** retrouve le score de la course. Seuls les sprints terminés peuvent améliorer le record et débloquer la couronne.
+Dans le bilan du sprint, **Anneaux manqués** montre la piste visée et celle de Berte au passage. Utilise **Suivant**, la croix ou L1/R1 pour parcourir les erreurs. **S’entraîner** reprend à la position latérale et à la vitesse du passage précédent, les pieds au sol. **Ralenti** te laisse davantage de temps pour réagir. Après le même décompte, Berte et le tambour avancent à 60 % de leur vitesse normale. L’essai s’arrête à l’anneau choisi. **Bilan** retrouve le score de la course. Seuls les sprints terminés peuvent améliorer le record et débloquer la couronne.
 
 Si tu améliores ton record sans atteindre 12, **Revoir mes erreurs** sur l’écran de départ retrouve les anneaux manqués de cette course, même après fermeture. Les anciens records sans détail restent valables.
 

@@ -9403,7 +9403,7 @@ function pause() {
     const drill = drum.race.drill;
     return panel(
       "Pause",
-      (drill ? "<p>Essai · Anneau "+(drill.gate.i+1)+" sur 12</p>" :
+      (drill ? "<p>"+(drill.slow?"Ralenti":"Essai")+" · Anneau "+(drill.gate.i+1)+" sur 12</p>" :
         "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>") + ringPreview(drum) + saveWarning(),
       [
         ["Reprendre", resume],
@@ -13273,11 +13273,11 @@ function reviewSprint(misses, index, back, result = null) {
   const lane = -ringLanes[gate.i];
   const move = delta => reviewSprint(misses, (index + delta + misses.length) % misses.length, back);
   const again = outcome => reviewSprint(misses, index, back, outcome);
-  const practice = () => {
+  const practice = (slow=false) => {
     const t = gate.i ? sprintTime(ringDistance(gate.i - 1)) : 0;
     const motion = { t, x: gate.startX, y: 0, vy: 0, jumps: 0, target: null };
     beginSpin({ passed: gate.i, miss: 0, x: motion.x, motion },
-      { score: 0, vy, jumps, drill: { gate, again } });
+      { score: 0, vy, jumps, drill: { gate, again, slow } });
   };
   const outcome = result || gate;
   const hint = outcome.hit ? "Bravo, Berte ! Anneau attrapé." :
@@ -13292,10 +13292,13 @@ function reviewSprint(misses, index, back, result = null) {
     '<p role="status">'+hint+'</p><div class="ringPreview" role="img" aria-label="Berte à la piste '+
     laneNames[Math.round(outcome.x/2)+1]+', anneau à la piste '+laneNames[lane+1]+
     '"><small><i></i> Berte · Cercle doré à viser</small><div>'+lanes+'</div></div>',
-    [["S’entraîner",practice],
+    [["S’entraîner",practice], ["Ralenti",()=>practice(true)],
       ...(misses.length>1 ? [["Suivant",()=>move(1)]] : []),
       [back===raceRules ? "Retour" : "Bilan",back]],back);
-  if (misses.length>1) flipNote=move;
+  if (misses.length>1) {
+    $("panel").classList.add("several");
+    flipNote=move;
+  }
   // Après un balayage rapide, Chromium peut livrer les deux événements
   // pointeur sans produire le clic. Chaque action remplace cette carte.
   for (const button of $("panel").querySelectorAll("button")) {
@@ -13436,6 +13439,10 @@ function spinFrame(dt) {
       act("jump");
     }
   }
+  // Seul le temps de simulation après le décompte est ralenti. Ainsi
+  // trajectoire, vitesse latérale et jugement utilisent la même horloge.
+  const slow = d.race?.drill?.slow;
+  if (slow) dt *= .6;
   const waiting = d.ready > 0;
   const startTime = d.t, startX = d.x, startY = d.y, startVy = vy;
   d.t += dt;
@@ -13559,9 +13566,9 @@ function spinFrame(dt) {
     "guide",
     waiting
       ? "Prêt · " + Math.max(1, startBeat(d.ready))
-      : d.race?.drill ? "Essai" : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
+      : slow ? "60 %" : d.race?.drill ? "Essai" : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
   );
-  label("life", "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
+  label("life", slow ? "Ralenti" : "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
   label(
     "tip",
     touch && !lastPad

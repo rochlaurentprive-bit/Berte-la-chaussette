@@ -310,15 +310,21 @@ window.verifyRace=()=>{
  const sample=ringLanes.map((lane,i)=>({i,x:lane===1?2:-2,startX:0,jumped:true}));
  const beforeDrills=JSON.stringify(saved());
  for(const hz of [20,60,90]){
-   for(const gate of sample){
+   for(const gate of sample)for(const slow of [false,true]){
      reviewSprint(sample,gate.i,play);
      check($("panel").textContent.includes("Bloc évité"),"saut non expliqué");
-     choose("S’entraîner");
+     choose(slow?"Ralenti":"S’entraîner");
      const distance=7*drum.t+drum.t*drum.t/8;
      check(Math.abs(distance-(gate.i?ringDistance(gate.i-1):0))<1e-7,"distance de départ");
      const goal=-ringLanes[gate.i];
      steer(goal,hz===20);
-     for(let frame=0;drum && frame<4*hz;frame++)spinFrame(1/hz);
+     let frames=0;
+     const duration=1.5+(sprintTime(ringDistance(gate.i))-drum.t)/(slow?.6:1);
+     while(drum && frames<5*hz){
+       spinFrame(1/hz);frames++;
+       if(frames===hz)check(drum.ready>0 && Math.abs(drum.ready-.5)<1e-6,"décompte ralenti");
+     }
+     check(Math.abs(frames/hz-duration)<1/hz+1e-6,"temps réel "+[hz,gate.i,slow]);
      check(!drum && $("panel").textContent.includes("Bravo"),"essai "+[gate.i,hz]);
    }
  }
@@ -409,6 +415,10 @@ window.verifyRace=()=>{
       assert.ok(fits[0]<=1 && fits[1]<=1 && fits[2]>=48,JSON.stringify({width,height,fits}));
     }
     await page.setViewportSize({width:568,height:320});
+    await page.getByRole("button",{name:"Ralenti"}).tap();
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    assert.match(await page.innerText("#panel"),/Ralenti · Anneau/);
+    await page.getByText("Quitter l’essai",{exact:true}).tap();
     await page.evaluate(()=>restartRace());
     await contact("touchStart", 280, 140);
     await contact("touchMove", 338, 140);
