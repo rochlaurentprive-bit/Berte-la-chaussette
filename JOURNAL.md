@@ -1389,3 +1389,7 @@ Le stick, la croix ou la gâchette encore engagés sur la première manette atte
 ## 29 décembre · Passage des anneaux
 
 À 20 Hz, un changement de piste commencé trop tard pouvait encore rapporter un anneau. Le jeu calcule maintenant la position horizontale et la hauteur au franchissement, avec l’accélération propre au sprint. Les effets partent du point de contact et la sauvegarde conserve la position de fin d’image. Quarante cas testés sur cinq cadences de 20 à 120 Hz, dont les sauts en montée et en descente. Reprise de l’essorage et sprint à 12 anneaux vérifiés.
+
+## 29 décembre · Confort dans le tambour
+
+Avec les animations réduites, le tambour ne tourne plus, les pistes restent centrées sans zoom et un cercle fixe remplace la gerbe. Les 63 cadrages de saut passent dans chaque mode. À 25 Hz, 20 ms de course étaient perdus à la fin du décompte. La dernière image conserve désormais ce temps et le saut anticipé. Départs testés à sept cadences de 20 à 120 Hz, sprint, essorage et reprise vérifiés.

@@ -10352,6 +10352,8 @@ function jumpHeight(y, dt) {
   return y + (initial + vy) * 0.5 * dt;
 }
 function advanceJump(y, floorY, dt) {
+  // Au zéro du décompte, un saut anticipé a déjà sa vitesse initiale.
+  if (dt === 0) return y;
   const initial = vy;
   const next = jumpHeight(y, dt);
   if (next > floorY) {
@@ -12121,7 +12123,12 @@ function createSpinSet() {
   );
   room.add(spray);
   spray.visible = false;
-  return { room, roller, obstacles, body, tread, footprint, laneLight, spray };
+  // En mode réduit, un cercle fixe remplace la gerbe de mousse.
+  const halo = mesh(room, new T.RingGeometry(0.57, 0.76, 28),
+    new T.MeshBasicMaterial({transparent:true, depthWrite:false}), 0, 0.047, 0);
+  halo.rotation.x = -pi / 2;
+  halo.visible = halo.castShadow = halo.receiveShadow = false;
+  return { room, roller, obstacles, body, tread, footprint, laneLight, spray, halo };
 }
 function spinFeedback(d, distance) {
   const gate = d.obstacles[d.passed];
@@ -12137,7 +12144,14 @@ function spinFeedback(d, distance) {
   // Même horloge que les obstacles pour figer la gerbe pendant une pause.
   const t = d.t - d.burstAt;
   const spray = d.spray;
-  spray.visible = t >= 0 && t < 0.54;
+  const active = t >= 0 && t < 0.54;
+  d.halo.visible = active && reducedMotion.matches;
+  if (d.halo.visible) {
+    d.halo.position.x = d.burstX;
+    d.halo.material.color.copy(spray.material.color);
+    d.halo.material.opacity = 1 - T.MathUtils.smoothstep(t, 0.24, 0.54);
+  }
+  spray.visible = active && !d.halo.visible;
   if (!spray.visible) return;
   for (let i = 0; i < spray.count; i++) {
     const a = i * 2.4;
@@ -12266,20 +12280,23 @@ function spinFrame(dt) {
   let d = drum;
   // Le son avance aussi pendant les 1,5 s où la course reste immobile.
   if (d.quietFor > 0) d.quietFor = Math.max(0, d.quietFor - dt);
-  const waiting = d.ready > 0;
   // Rappeler la direction pendant le décompte si le signal a précédé la pause.
   const reminder = d.ready > 0.75 && d.ready - dt <= 0.75;
-  if (waiting) {
-    d.ready = Math.max(0, d.ready - dt);
+  if (d.ready > 0) {
+    // L’image qui traverse zéro contient déjà un morceau de course.
+    const balance = dt - d.ready;
+    d.ready = balance < -1e-9 ? -balance : 0;
+    dt = balance > 1e-9 ? balance : 0;
     if (!d.ready && d.jumpQueued) {
       d.jumpQueued = false;
       act("jump");
     }
-    dt = 0;
   }
+  const waiting = d.ready > 0;
   const startTime = d.t, startX = d.x, startY = d.y, startVy = vy;
   d.t += dt;
-  d.roller.rotation.z = d.t * 1.35;
+  const stable = reducedMotion.matches;
+  d.roller.rotation.z = stable ? 0 : d.t * 1.35;
   // Certaines manettes envoient la croix à la fois sur HAT et sur X.
   // Un seul appui doit toujours déplacer Berte d’une seule piste.
   const stickX = pad?.axes[0] ?? 0;
@@ -12299,10 +12316,10 @@ function spinFrame(dt) {
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
   if (!waiting) d.y = advanceJump(d.y, 0, dt);
   if (touch && !lastPad) jumpFeedback();
-  d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
+  d.body.position.set(d.x, stable ? d.y : d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
   const stride = d.t * 12;
   const airborne = d.y > 0;
-  const recoil = Math.max(0, (d.hitUntil ?? 0) - d.t) / 0.32;
+  const recoil = stable ? 0 : Math.max(0, (d.hitUntil ?? 0) - d.t) / 0.32;
   d.body.rotation.z = steer * 0.12 + recoil * 0.2 * Math.sin(recoil * tau);
   d.body.rotation.x = -0.08 + recoil * 0.33;
   d.body.userData.arms.forEach((arm, i) => {
@@ -12406,12 +12423,19 @@ function spinFrame(dt) {
   // Garder le revers de Micheline et la zone de réception dans le cadre.
   // La caméra recule jusqu'au bord ouvert du tambour, sans dépasser sa paroi.
   const lift = Math.min(5, d.y);
-  cam.position.set(
-    d.x * 0.51,
-    3.55 + 0.45 * lift,
-    Math.min(9.25, (cam.aspect < 0.8 ? 8 : 6) + 0.65 * lift),
-  );
-  cam.lookAt(d.x * 0.4, 1 + 0.58 * lift, -2);
+  if (stable) {
+    // Garder les trois pistes au même endroit, sans zoom ni roulis.
+    const rise = 0.4 * lift;
+    cam.position.set(0, 4.05 + rise, 9.15);
+    cam.lookAt(0, 1.66 + rise, -2);
+  } else {
+    cam.position.set(
+      d.x * 0.51,
+      3.55 + 0.45 * lift,
+      Math.min(9.25, (cam.aspect < 0.8 ? 8 : 6) + 0.65 * lift),
+    );
+    cam.lookAt(d.x * 0.4, 1 + 0.58 * lift, -2);
+  }
   r.render(d.room, cam);
   if (d.miss >= 5 || distance >= 126) {
     leaveDrum();

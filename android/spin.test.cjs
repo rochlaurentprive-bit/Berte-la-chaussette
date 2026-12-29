@@ -98,7 +98,13 @@ window.checkLanding=()=>{
  }
  r.render=draw;
 };
-window.checkFraming=()=>{
+window.stillDrum=active=>{
+ cfg.reduceMotion=active;
+ spinFrame(0);
+ return drum.halo.visible && !drum.spray.visible && drum.halo.material.color.getHex();
+};
+window.checkFraming=(stable=false)=>{
+ cfg.reduceMotion=stable;
  const d=drum;
  const draw=r.render;
  r.render=()=>cam.updateMatrixWorld();
@@ -109,10 +115,12 @@ window.checkFraming=()=>{
      const p=new V(x,y,0).project(cam);
      if(Math.abs(p.x)>.86||p.y<-.51||p.y>.66)throw Error("Saut hors cadre "+[x,y,p.x,p.y]);
    }
+   if(stable && (cam.position.x!==0 || cam.position.z!==9.15 || d.roller.rotation.z!==0 || d.body.position.y!==d.y))
+      throw Error("Déplacement de caméra ou roulis en mode réduit");
    if(d.laneLight.position.x!==2||!d.laneLight.visible)throw Error("Piste mal indiquée");
    count++;
  }
- d.x=d.y=0;r.render=draw;
+ d.x=d.y=0;r.render=draw;cfg.reduceMotion=false;
  return count;
 };
 window.inspectBurst=()=>{
@@ -275,10 +283,17 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
       await page.evaluate(() => checkMotion()),
     );
     assert.equal(await page.evaluate(() => checkFraming()), 63);
+    assert.equal(await page.evaluate(() => checkFraming(true)), 63);
     await page.evaluate(() => drive(2, false, 30));
     assert.equal(await page.evaluate(() => inspectBurst()), 0xff6387);
+    assert.equal(await page.evaluate(()=>stillDrum(true)),0xff6387);
+    await page.evaluate(()=>stillDrum(false));
     const halfway = await page.evaluate(() => drive(6, true, 60));
     assert.equal(await page.evaluate(() => inspectBurst()), 0xffec78);
+    assert.equal(await page.evaluate(()=>stillDrum(true)),0xffec78);
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-tambour-fixe.jpg", quality:96});
+    await page.evaluate(()=>stillDrum(false));
     assert.equal(halfway.spin.miss, 2);
     assert.equal(halfway.spin.passed, 6);
     assert.ok(halfway.spin.motion.t*7>=61.76);

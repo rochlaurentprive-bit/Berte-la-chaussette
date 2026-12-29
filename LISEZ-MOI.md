@@ -116,6 +116,8 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 
 Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée, glisse horizontalement ou donne une impulsion sur la croix ou L1/R1 par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
 
+Pour stabiliser les pistes et arrêter la rotation du décor, active **Animations réduites** dans **Réglages → Confort**. Un cercle doré indique un anneau réussi et un cercle rose signale un choc.
+
 Un saut au-dessus d’un bloc évite le choc mais ne donne aucun point. Après cinq chocs, la tentative se termine. Seul le meilleur score d’une course terminée est conservé. Avec 12 anneaux sur 12, Berte porte sa couronne de fleurs dans la maison. Retrouve le Bac à linge pour une interview spéciale.
 
 Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Au moment où Micheline découvre la destination, « Écouter Albert » donne la parole au pantalon. Tu peux revenir aux indices sans changer ta progression.

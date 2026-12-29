@@ -87,6 +87,23 @@ window.verifyRace=()=>{
  choose("Reprendre");
  check(drum.ready===countdown,"compte à rebours modifié");
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
+ // La dernière image du décompte peut chevaucher le départ.
+ for(const hz of [20,25,30,59,60,90,120]){
+   cfg.reduceMotion=hz%2===1;
+   drum.ready=1.5;drum.t=drum.x=drum.y=0;vy=jumps=0;
+   drum.target=1;drum.jumpQueued=true;
+   const frames=Math.floor(1.5*hz);
+   for(let i=0;i<frames;i++)spinFrame(1/hz);
+   check(drum.t===0&&drum.x===0,"départ anticipé "+hz);
+   spinFrame(1/hz);
+   const elapsed=(frames+1)/hz-1.5;
+   check(jumps===1 && Math.abs(drum.y-elapsed*(8.6-10.5*elapsed))<1e-8,
+     "saut au premier pas "+[hz,jumps,drum.y]);
+   check(Math.abs(drum.t-elapsed)<1e-8 && Math.abs(drum.x-6.7*elapsed)<1e-8,
+     "durée du départ "+[hz,drum.t,elapsed,drum.x]);
+ }
+ cfg.reduceMotion=false;
+ drum.ready=1.5;drum.t=drum.x=drum.y=vy=jumps=0;drum.target=null;
  act("jump");act("jump");
  check(jumps===0&&vy===0,"double saut consommé avant le départ");
  for(let n=0;n<28;n++)spinFrame(1/20);
