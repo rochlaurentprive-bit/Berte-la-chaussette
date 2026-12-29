@@ -26,82 +26,131 @@ const assert = require("node:assert/strict");
         : route.abort(),
     );
     await page.goto(url);
-    const tap=name=>page.getByRole("button",{name,exact:true}).tap();
-    const read=()=>page.evaluate(()=>JSON.parse(localStorage.berteSave));
-    const key=i=>page.evaluate(i=>{berteKey(i,true,18);berteKey(i,false,18)},i);
-    const clock=()=>page.innerText("#alarmTime");
-    const enter=async()=>{
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 18);
+        berteKey(i, false, 18);
+      }, i);
+    const clock = () => page.innerText("#alarmTime");
+    const enter = async () => {
       await page.reload();
-      await page.tap("#start");await page.tap("#book");
-      await tap("Mes indices · 1");await tap("Le réveil du Bac");
+      await page.tap("#start");
+      await page.tap("#book");
+      await tap("Mes indices · 1");
+      await tap("Le réveil du Bac");
       await page.waitForSelector("#alarmTime");
     };
-    const shot=async name=>{
-      if(process.argv.includes("--galerie"))await page.screenshot({path:"/tmp/Berte-reveil-"+name+".jpg",quality:94});
+    const shot = async (name) => {
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({
+          path: "/tmp/Berte-reveil-" + name + ".jpg",
+          quality: 94,
+        });
     };
-    await page.evaluate(()=>localStorage.berteSave=JSON.stringify({step:1,pos:[0,.05,14],coins:[1]}));
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 1,
+          pos: [0, 0.05, 14],
+          coins: [1],
+        })),
+    );
     await enter();
-    assert.equal(await clock(),"06 h 00");
+    assert.equal(await clock(), "06 h 00");
     await shot(568);
     // Vrai geste circulaire dans le navigateur mobile, puis retour au départ.
-    const cdp=await page.context().newCDPSession(page);
-    const touch=async(type,minute)=>cdp.send("Input.dispatchTouchEvent",{
-      type, touchPoints:minute==null?[]:[{
-        id:2,x:147+74*Math.sin(minute*Math.PI/30),y:171-74*Math.cos(minute*Math.PI/30)
-      }]
-    });
-    await touch("touchStart",0);
-    for(const minute of [5,10,15,20,25,30,35])await touch("touchMove",minute);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = async (type, minute) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          minute == null
+            ? []
+            : [
+                {
+                  id: 2,
+                  x: 147 + 74 * Math.sin((minute * Math.PI) / 30),
+                  y: 171 - 74 * Math.cos((minute * Math.PI) / 30),
+                },
+              ],
+      });
+    await touch("touchStart", 0);
+    for (const minute of [5, 10, 15, 20, 25, 30, 35])
+      await touch("touchMove", minute);
     await touch("touchEnd");
-    assert.equal(await clock(),"06 h 35");
-    await touch("touchStart",35);
-    for(const minute of [30,25,20,15,10,5,0])await touch("touchMove",minute);
+    assert.equal(await clock(), "06 h 35");
+    await touch("touchStart", 35);
+    for (const minute of [30, 25, 20, 15, 10, 5, 0])
+      await touch("touchMove", minute);
     await touch("touchEnd");
-    assert.equal(await clock(),"06 h 00");
+    assert.equal(await clock(), "06 h 00");
     await tap("Sonner");
-    assert.match(await page.innerText("#alarmHint"),/Trop tôt/);
+    assert.match(await page.innerText("#alarmHint"), /Trop tôt/);
     await tap("+ 5 min");
     await key(5);
-    assert.equal(await clock(),"06 h 10");
-    assert.equal((await read()).alarm,undefined);
-    await page.evaluate(()=>berteSleep());
-    assert.equal((await read()).alarm,74);
-    await page.evaluate(()=>berteWake());
+    assert.equal(await clock(), "06 h 10");
+    assert.equal((await read()).alarm, undefined);
+    await page.evaluate(() => berteSleep());
+    assert.equal((await read()).alarm, 74);
+    await page.evaluate(() => berteWake());
     await enter();
-    assert.equal(await clock(),"06 h 10");
-    for(const [width,height] of [[320,200],[360,203],[533,300],[360,720],[900,506]]){
-      await page.setViewportSize({width,height});
-      await page.evaluate(()=>document.fonts.ready);
-      await shot(width+"x"+height);
-      const layout=await page.locator("#panel").evaluate(p=>({
-        overflow:p.scrollHeight-p.clientHeight, small:[...p.querySelectorAll("button")].some(b=>b.offsetHeight<48||b.scrollWidth>b.clientWidth+1)
+    assert.equal(await clock(), "06 h 10");
+    for (const [width, height] of [
+      [320, 200],
+      [360, 203],
+      [533, 300],
+      [360, 720],
+      [900, 506],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await shot(width + "x" + height);
+      const layout = await page.locator("#panel").evaluate((p) => ({
+        overflow: p.scrollHeight - p.clientHeight,
+        small: [...p.querySelectorAll("button")].some(
+          (b) => b.offsetHeight < 48 || b.scrollWidth > b.clientWidth + 1,
+        ),
       }));
-      assert.ok(layout.overflow<=1&&!layout.small,JSON.stringify({width,height,layout}));
+      assert.ok(
+        layout.overflow <= 1 && !layout.small,
+        JSON.stringify({ width, height, layout }),
+      );
     }
-    for(let i=0;i<5;i++)await key(5);
-    assert.equal(await clock(),"06 h 35");
+    for (let i = 0; i < 5; i++) await key(5);
+    assert.equal(await clock(), "06 h 35");
     await tap("Sonner");
-    assert.match(await page.innerText("#alarmHint"),/Trop tard/);
+    assert.match(await page.innerText("#alarmHint"), /Trop tard/);
     await key(4);
     await shot("antenne");
-    assert.equal(await clock(),"06 h 30");
+    assert.equal(await clock(), "06 h 30");
     await tap("Sonner");
-    assert.equal((await read()).onTime,true);
+    assert.equal((await read()).onTime, true);
     await shot("micro");
-    await page.setViewportSize({width:360,height:203});
+    await page.setViewportSize({ width: 360, height: 203 });
     await shot("micro360");
-    await page.setViewportSize({width:900,height:506});
+    await page.setViewportSize({ width: 900, height: 506 });
     await tap("Pourquoi cette pince ?");
     await tap("La garder pour Berte");
+    assert.equal((await read()).peg, true);
+    await shot("pince");
     await tap("Retour au micro");
     await tap("Et José ?");
-    assert.match(await page.innerText("#panel"),/six mouches/);
+    assert.match(await page.innerText("#panel"), /six mouches/);
     await tap("Retour aux indices");
-    const result=await read();
-    assert.equal(result.step,1);
-    assert.deepEqual(result.coins,[1]);
-    assert.equal(result.alarm,78);
-    assert.deepEqual(errors,[]);
-    console.log("Réveil, mise en veille, rechargement et deux dialogues validés");
-  }finally{await b.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+    const result = await read();
+    assert.equal(result.step, 1);
+    assert.deepEqual(result.coins, [1]);
+    assert.equal(result.alarm, 78);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Réveil, mise en veille, rechargement et deux dialogues validés",
+    );
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -1237,3 +1237,11 @@ Une modification concurrente juste après l’écriture apparaissait comme une p
 Le premier indice donne accès à un réveil 3D. En retrouvant l’heure du flash, on peut écouter deux échanges inédits autour de la pince à linge et des mouches de José. La grande aiguille suit le doigt, y compris au passage de midi. Les boutons et les tranches de la manette avancent par cinq minutes.
 
 Tests de progression, valeurs invalides, carnet et ouverture réussis. Sur la page Android hors ligne, gestes circulaires dans les deux sens, deux erreurs, mise en veille à 6 h 10, reprise et réussite à 6 h 30. Le chapitre et les boutons collectés sont conservés. Le panneau de l’entretien à trois choix occupait trop de hauteur à 360 × 203. Les trois choix sont désormais côte à côte.
+
+## 29 décembre · La photo du Bac
+
+La pince offerte par Micheline orne le chapeau du Bac. Après les retrouvailles, le dernier indice ouvre un studio avec trois poses. Le carnet mémorise la pose choisie. Les sons du réveil et du déclencheur utilisent les bruitages embarqués.
+
+Dans Chromium hors ligne, contrôle des poses au toucher et avec les touches de manette simulées, annulation, rechargement, stockage plein puis reprise, retour au direct. Aperçu et tirage contrôlés à 360 × 203, 568 × 320 et 640 × 360 avec boutons de 48 px au minimum. Tests de sauvegarde, mixage, décodage, rendu, commandes, interface et Tahiti réussis. Aucun test sur téléphone physique.
+
+Avec la réduction des animations, l’aperçu reste fixe jusqu’au changement de pose. Vérifié en comptant les effacements WebGL, puis en réactivant les animations. Les douze étapes conservent la pince au rechargement. Une pose invalide est écartée indépendamment.

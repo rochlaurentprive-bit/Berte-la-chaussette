@@ -153,6 +153,9 @@ export const cues = {
   bump: ["foley", 0.492, 0.48, 0.7],
   // Un seul départ sonore par salve, même pour huit rayons simultanés.
   foam: ["pop", 0, 0.36, 0.74],
+  tick: ["foley", 0.492, 0.106, 1.42],
+  tock: ["foley", 0.492, 0.115, 1.1],
+  shutter: ["foley", 0.492, 0.235, 1.28],
   button: ["foley", 0.492, 0.28, 1.18],
   clog: ["foley", 0.492, 0.45, 0.62],
   turnTag: ["swish", 0.024, 0.18, 1.24],

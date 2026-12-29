@@ -108,7 +108,13 @@ export function restoreProgress(raw) {
     state.program = data.program;
   if (step > 0 && validDial(data.alarm)) {
     state.alarm = data.alarm;
-    if (data.alarm === airTime && data.onTime === true) state.onTime = true;
+    if (data.alarm === airTime && data.onTime === true) {
+      state.onTime = true;
+      if (data.peg === true) {
+        state.peg = true;
+        if (step === 12 && bounded(data.photo, 2)) state.photo = data.photo;
+      }
+    }
   }
   if (step === 12 && bounded(data.pin, 23) && !coins.includes(data.pin))
     state.pin = data.pin;

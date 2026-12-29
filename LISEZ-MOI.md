@@ -154,3 +154,7 @@ Face à Aspirator 3000, active le bouclier quand « Renvoie ! » apparaît ou qu
 ## Le réveil du Bac
 
 Dans le carnet, ouvre le premier indice puis « Le réveil du Bac ». Tourne la grande aiguille, touche les boutons de cinq minutes ou utilise L1 et R1. « Sonner » lance l’entretien à l’heure du flash. En quittant le réveil ou en mettant le téléphone en veille, tu conserves ton réglage. Cette scène facultative laisse l’enquête principale à la même étape.
+
+## La photo du Bac
+
+Pendant l’entretien sur la pince à linge, choisis « La garder pour Berte ». Après les retrouvailles, ouvre le dernier indice puis « Photo du Bac ». Change de pose au toucher ou avec L1 et R1. « Clic ! » garde la pose dans le carnet, sans utiliser la caméra du téléphone. Tu peux essayer une autre pose puis revenir en arrière pour conserver la précédente.

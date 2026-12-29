@@ -159,6 +159,7 @@ function retryPendingSave() {
   const notice = $("panel").querySelector("[data-pending-progress]");
   if (notice && saveStatus.progress) {
     notice.remove();
+    if (photoSession) photoSet.width = 0;
     if (viewingCard) postcardSet.width = 0;
     if (insideWasher) portholeScene.width = 0;
     if (reunionPart === "shell") reunionScene.width = 0;
@@ -362,7 +363,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -441,6 +442,7 @@ function mix() {
   }
 }
 function invalidateStillScenes() {
+  if(photoSession)photoSet.width=0;
   if (alarmRound) alarmRound.dirty = true;
   if (lesson) lesson.dirty = true;
   noteGesture = null;
@@ -2902,6 +2904,7 @@ function resize() {
   if (insideWasher || teddyPart || fitting) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
+  if(photoSession)photoSet.width=0;
   if(alarmRound){studioPress=null;alarmRound.width=0;}
   if (lesson) {
     studioPress = null;
@@ -2928,6 +2931,7 @@ function place() {
   world.visible = !island;
   ocean.visible = island;
   placeAlbert();
+  showPeg(actors[6],!!s.peg);
   timi.badge.visible=!!s.teddy;
   showSignature(actors[1], s.signature);
   showGift();
@@ -3050,6 +3054,7 @@ function resumeInfo() {
 }
 function ui() {
   alarmRound=null;
+  photoSession=null;
   if (lesson) {
     delete $("overlay").dataset.cue;
     for (const key of ["--demo-time","--board-x","--board-h"]) $("overlay").style.removeProperty(key);
@@ -3564,6 +3569,7 @@ function phoneWaves(phone) {
 }
 function frameInterview(answer, call = false, withAlbert = false) {
   morning ??= buildMorning();
+  showPeg(morning.reporter,false);
   morning.reporter.visible = !call && !withAlbert;
   morning.albert.visible = withAlbert;
   morning.phone.visible = call;
@@ -4192,188 +4198,412 @@ function alarmFace() {
   const face = document.createElement("canvas");
   face.width = face.height = 512;
   const ctx = face.getContext("2d");
-  ctx.translate(256,256);
+  ctx.translate(256, 256);
   ctx.fillStyle = "#fff1cc";
-  ctx.fillRect(-256,-256,512,512);
+  ctx.fillRect(-256, -256, 512, 512);
   ctx.strokeStyle = "#ac774c";
-  ctx.lineWidth=3;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(0,0,243,0,tau);
+  ctx.arc(0, 0, 243, 0, tau);
   ctx.stroke();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font="bold 54px sans-serif";
-  for(let i=0;i<60;i++){
-    const a=tau*i/60;
-    const big = i%5===0;
+  ctx.font = "bold 54px sans-serif";
+  for (let i = 0; i < 60; i++) {
+    const a = (tau * i) / 60;
+    const big = i % 5 === 0;
     ctx.save();
     ctx.rotate(a);
     ctx.fillStyle = big ? "#b02151" : "#593c49";
-    ctx.fillRect(big?-4:-2,-232,big?8:4,big?18:9);
+    ctx.fillRect(big ? -4 : -2, -232, big ? 8 : 4, big ? 18 : 9);
     ctx.restore();
-    if(big){
-      ctx.fillStyle="#24203e";
-      ctx.fillText(String(i/5||12),174*Math.sin(a),4-174*Math.cos(a));
+    if (big) {
+      ctx.fillStyle = "#24203e";
+      ctx.fillText(
+        String(i / 5 || 12),
+        174 * Math.sin(a),
+        4 - 174 * Math.cos(a),
+      );
     }
   }
-  ctx.fillStyle="#954224";
-  ctx.font="bold 18px sans-serif";
-  ctx.fillText("TÉLÉPLACARD",0,-82);
-  const map=new T.CanvasTexture(face);
-  map.colorSpace=T.SRGBColorSpace;
-  return new T.MeshBasicMaterial({map});
+  ctx.fillStyle = "#954224";
+  ctx.font = "bold 18px sans-serif";
+  ctx.fillText("TÉLÉPLACARD", 0, -82);
+  const map = new T.CanvasTexture(face);
+  map.colorSpace = T.SRGBColorSpace;
+  return new T.MeshBasicMaterial({ map });
 }
-function makeAlarmScene(){
-  const shot=morningRoom(), {room,eye}=shot;
-  const clock=group(room,0,1.38,0);
-  const body=group(clock);
-  const paint=0xcd335c;
-  ball(body,paint,0,0,0,1.21,1.21,.62);
-  ring(body,paint,0,0,.21,1.06,.16);
-  ring(body,0x683742,0,0,.36,1.035,.085);
-  ring(body,gold,0,0,.411,1.055,.049);
+function makeAlarmScene() {
+  const shot = morningRoom(),
+    { room, eye } = shot;
+  const clock = group(room, 0, 1.38, 0);
+  const body = group(clock);
+  const paint = 0xcd335c;
+  ball(body, paint, 0, 0, 0, 1.21, 1.21, 0.62);
+  ring(body, paint, 0, 0, 0.21, 1.06, 0.16);
+  ring(body, 0x683742, 0, 0, 0.36, 1.035, 0.085);
+  ring(body, gold, 0, 0, 0.411, 1.055, 0.049);
   // Le cadran est légèrement devant le boîtier bombé.
-  mesh(body,new T.CircleGeometry(1.02,64),alarmFace(),0,0,.64);
-  ring(body,gold,0,0,.62,1.04,.047);
-  for(const side of [-1,1]){
-    const bell=group(body,side*.83,.97,0);
-    bell.rotation.z=-side*.64;
-    box(bell,wood,0,.05,0,.11,.44,.11);
-    ball(bell,paint,0,.24,0,.52,.31,.39);
-    ball(bell,gold,0,.51,0,.09);
-    ball(bell,gold,0,.18,0,.55,.08,.41);
-    box(body,wood,side*.69,-1.1,0,.19,.55,.24).rotation.z=side*.42;
-    ball(body,0x522347,side*.79,-1.31,0,.185,.068,.21);
+  mesh(body, new T.CircleGeometry(1.02, 64), alarmFace(), 0, 0, 0.64);
+  ring(body, gold, 0, 0, 0.62, 1.04, 0.047);
+  for (const side of [-1, 1]) {
+    const bell = group(body, side * 0.83, 0.97, 0);
+    bell.rotation.z = -side * 0.64;
+    box(bell, wood, 0, 0.05, 0, 0.11, 0.44, 0.11);
+    ball(bell, paint, 0, 0.24, 0, 0.52, 0.31, 0.39);
+    ball(bell, gold, 0, 0.51, 0, 0.09);
+    ball(bell, gold, 0, 0.18, 0, 0.55, 0.08, 0.41);
+    box(body, wood, side * 0.69, -1.1, 0, 0.19, 0.55, 0.24).rotation.z =
+      side * 0.42;
+    ball(body, 0x522347, side * 0.79, -1.31, 0, 0.185, 0.068, 0.21);
   }
-  ring(body,gold,0,1.27,0,.28,.045);
+  ring(body, gold, 0, 1.27, 0, 0.28, 0.045);
   batch(body);
-  function hand(length,width,color,z){
-    const arm=group(clock,0,0,z);
-    box(arm,color,0,(length-.11)/2,0,width,length+.11,.048,.022);
-    ball(arm,color,0,length,0,width*.54);
+  function hand(length, width, color, z) {
+    const arm = group(clock, 0, 0, z);
+    box(
+      arm,
+      color,
+      0,
+      (length - 0.11) / 2,
+      0,
+      width,
+      length + 0.11,
+      0.048,
+      0.022,
+    );
+    ball(arm, color, 0, length, 0, width * 0.54);
     return batch(arm);
   }
-  const hour=hand(.51,.102,0x302552,.70);
-  const minute=hand(.855,.064,0xc12152,.78);
-  ball(clock,gold,0,0,.83,.109,.109,.055);
-  const shade=shadow.clone();
-  shade.visible=true;
-  shade.position.set(0,.015,0);
-  shade.scale.set(2.4,1,1.2);
+  const hour = hand(0.51, 0.102, 0x302552, 0.7);
+  const minute = hand(0.855, 0.064, 0xc12152, 0.78);
+  ball(clock, gold, 0, 0, 0.83, 0.109, 0.109, 0.055);
+  const shade = shadow.clone();
+  shade.visible = true;
+  shade.position.set(0, 0.015, 0);
+  shade.scale.set(2.4, 1, 1.2);
   room.add(shade);
-  eye.position.set(0,1.51,5.96);
-  eye.lookAt(0,1.51,0);
-  return {...shot,clock,hour,minute};
+  eye.position.set(0, 1.51, 5.96);
+  eye.lookAt(0, 1.51, 0);
+  return { ...shot, clock, hour, minute };
 }
-function drawAlarm(dt){
-  const a=alarmRound,{eye,room,clock,hour,minute}=alarmScene;
-  if(a.width!==innerWidth||a.height!==innerHeight){
-    a.width=innerWidth;a.height=innerHeight;
-    const rect=$("panel").getBoundingClientRect();
-    const stacked=innerHeight>=innerWidth;
-    const w=stacked?innerWidth:rect.left;
-    const h=stacked?rect.top:innerHeight;
-    eye.aspect=innerWidth/innerHeight;
-    eye.zoom=Math.min(h/innerHeight,1.18*w/innerHeight);
-    eye.setViewOffset(innerWidth,innerHeight,(innerWidth-w)/2,(innerHeight-h)/2,innerWidth,innerHeight);
+function drawAlarm(dt) {
+  const a = alarmRound,
+    { eye, room, clock, hour, minute } = alarmScene;
+  if (a.width !== innerWidth || a.height !== innerHeight) {
+    a.width = innerWidth;
+    a.height = innerHeight;
+    const rect = $("panel").getBoundingClientRect();
+    const stacked = innerHeight >= innerWidth;
+    const w = stacked ? innerWidth : rect.left;
+    const h = stacked ? rect.top : innerHeight;
+    eye.aspect = innerWidth / innerHeight;
+    eye.zoom = Math.min(h / innerHeight, (1.18 * w) / innerHeight);
+    eye.setViewOffset(
+      innerWidth,
+      innerHeight,
+      (innerWidth - w) / 2,
+      (innerHeight - h) / 2,
+      innerWidth,
+      innerHeight,
+    );
     eye.updateMatrixWorld();
-    const point=new V(0,1.38,.78).project(eye);
-    a.cx=(1+point.x)*innerWidth/2;
-    a.cy=(1-point.y)*innerHeight/2;
-    a.radius=(new V(1,1.38,.78).project(eye).x-point.x)*innerWidth/2;
-    a.dirty=true;
+    const point = new V(0, 1.38, 0.78).project(eye);
+    a.cx = ((1 + point.x) * innerWidth) / 2;
+    a.cy = ((1 - point.y) * innerHeight) / 2;
+    a.radius =
+      ((new V(1, 1.38, 0.78).project(eye).x - point.x) * innerWidth) / 2;
+    a.dirty = true;
   }
-  if(!a.dirty && !a.shake)return;
-  a.shake=Math.max(0,a.shake-dt);
-  clock.rotation.z=.075*Math.sin(a.shake*48)*a.shake/.34;
-  hour.rotation.z=-a.value*tau/144;
-  minute.rotation.z=-a.value*tau/12;
-  a.dirty=false;
-  r.render(room,eye);
+  if (!a.dirty && !a.shake) return;
+  a.shake = Math.max(0, a.shake - dt);
+  clock.rotation.z = (0.075 * Math.sin(a.shake * 48) * a.shake) / 0.34;
+  hour.rotation.z = (-a.value * tau) / 144;
+  minute.rotation.z = (-a.value * tau) / 12;
+  a.dirty = false;
+  r.render(room, eye);
 }
-function storeAlarm(){
-  if(!alarmRound || s.onTime || s.alarm===alarmRound.value)return;
-  s.alarm=alarmRound.value;
+function storeAlarm() {
+  if (!alarmRound || s.onTime || s.alarm === alarmRound.value) return;
+  s.alarm = alarmRound.value;
   save();
 }
-function turnAlarm(delta){
-  const a=alarmRound;
-  const value=turnDial(a.value,delta);
-  if(value===a.value)return;
-  a.value=value;
-  a.dirty=true;
-  a.shake=0;
-  $("alarmTime").textContent=dialTime(value);
-  $("alarmHint").textContent=a.clue;
-  sound("button",Math.sin(value*tau/12)*.35,.32);
+function turnAlarm(delta) {
+  const a = alarmRound;
+  const value = turnDial(a.value, delta);
+  if (value === a.value) return;
+  a.value = value;
+  a.dirty = true;
+  a.shake = 0;
+  $("alarmTime").textContent = dialTime(value);
+  $("alarmHint").textContent = a.clue;
+  // Filtrer les oscillations entre deux crans pendant un geste rapide.
+  const now = performance.now();
+  if (a.lastTick == null || now - a.lastTick >= 55) {
+    sound(
+      value % 2 ? "tick" : "tock",
+      Math.sin((value * tau) / 12) * 0.35,
+      0.32,
+    );
+    a.lastTick = now;
+  }
 }
-function alarmInterview(back,part="micro"){
-  const again=()=>alarmInterview(back);
-  const reply=(title,line,buttons,answer)=>{
-    panel(title,"<p>"+line+"</p>"+pendingNotice("Souvenir non enregistré"),buttons,back,"talk");
-    frameInterview(answer);
-    $("panel").className=buttons.length===3?"studio broadcast pegCard":"studio interview pegCard";
-  };
-  if(part==="micro")return reply("Le Bac à linge · 06 h 30",
-    "Trois, deux… Micheline ! C’est un micro. Tu peux lâcher la pince à linge.",
-    [["Pourquoi cette pince ?",()=>alarmInterview(back,"pin")],["Et José ?",()=>alarmInterview(back,"jose")],["Retour aux indices",back]],false);
-  if(part==="pin")return reply("Micheline",
-    "Hier, Berte et moi, on tenait à deux sous cette pince. Ce matin, elle tient toute seule. Vous trouvez ça normal, vous ?",
-    [["La garder pour Berte",()=>alarmInterview(back,"promise")],["Retour au micro",again]],true);
-  if(part==="promise")return reply("Le Bac à linge",
-    "Je la garde ici, sur le bord du panier. Dès que vous serez deux, on coupera le micro pour la photo.",
-    [["Retour au micro",again],["Retour aux indices",back]],false);
-  reply("Micheline",
-    "José a proposé qu’on fasse la paire. J’ai dit que je voulais bien en parler en tête à tête. Il est venu avec ses six mouches !",
-    [["Retour au micro",again],["Retour aux indices",back]],true);
-}
-function openAlarm(back){
-  const leave=()=>{storeAlarm();back()};
-  function ringAlarm(){
-    const a=alarmRound;
-    if(a.value!==airTime){
-      a.shake=matchMedia("(prefers-reduced-motion: reduce)").matches?0:.34;
-      $("alarmHint").textContent=a.value<airTime?"Trop tôt ! Avance les aiguilles.":"Trop tard ! Recule les aiguilles.";
-      sound("bump",0,.34);
-      return;
+// La pince offerte au Bac reste accrochée à son chapeau dans la maison
+// et sur les plateaux, y compris ceux déjà montés avant la promesse.
+let pegModel;
+function showPeg(reporter, visible) {
+  if (!reporter) return;
+  let peg = reporter.getObjectByName("pince-des-jumelles");
+  if (!peg && visible) {
+    if (!pegModel) {
+      const model = new T.Group();
+      for (const side of [-1, 1]) {
+        const half = group(model, side * 0.069, 0, 0);
+        half.rotation.z = side * 0.16;
+        box(half, 0xf8b354, 0, 0.13, 0, 0.105, 0.36, 0.15, 0.022);
+        box(half, 0xc77138, 0, -0.14, 0, 0.106, 0.29, 0.15, 0.022);
+      }
+      ring(model, ink, 0, 0, 0.08, 0.065, 0.018);
+      ball(model, cream, 0, 0, 0.08, 0.048);
+      flower(model, 0, -0.19, 0.095, 0.103);
+      pegModel = batch(model);
+      pegModel.name = "pince-des-jumelles";
     }
-    if(!s.onTime){
-      s.alarm=airTime;
-      s.onTime=true;
+    peg = pegModel.clone();
+    peg.position.set(0.53, 2.39, 0.81);
+    peg.rotation.z = -0.3;
+    reporter.add(peg);
+  }
+  if (peg) peg.visible = visible;
+}
+let photoSet, photoSession;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const poses = ["Bien sages", "Les ailes du vol retour", "Fou rire"];
+function twinsPhoto(back, index = s.photo ?? 0, print = false) {
+  const change = (delta) => {
+    index = (index + delta + poses.length) % poses.length;
+    photoSession.index = index;
+    $("poseName").textContent = poses[index];
+    photoSet.t = 0;
+    sound("turnTag", delta * 0.33, 0.38);
+  };
+  const take = () => {
+    if (s.photo !== index || !saveStatus.progress) {
+      s.photo = index;
       save();
     }
-    sound("ring",-.35,.58,.35);
-    alarmInterview(back);
+    sound("shutter", 0, 0.68);
+    twinsPhoto(back, index, true);
+  };
+  panel(
+    print ? "La photo du Bac" : "Un sourire pour Téléplacard !",
+    '<p id="poseName">' +
+      poses[index] +
+      "</p>" +
+      (print ? pendingNotice("Photo non enregistrée") : ""),
+    print
+      ? [
+          ["Autre pose", () => twinsPhoto(back, index)],
+          ["Retour aux indices", back],
+        ]
+      : [
+          ["Changer de pose", () => change(1), false],
+          ["Clic !", take, false],
+          ["Retour", back],
+        ],
+    back,
+    "talk",
+  );
+  $("panel").className = print
+    ? "studio interview pegCard"
+    : "studio broadcast pegCard";
+  photoSet ??= buildStudio();
+  showPeg(photoSet.reporter, true);
+  dressBerte(photoSet.twins[1]);
+  photoSet.t = photoSet.width = 0;
+  photoSession = { index, print };
+  if (!print) flipNote = change;
+  else {
+    const frame = document.createElement("div");
+    frame.className = "printFrame";
+    frame.setAttribute("aria-hidden", "true");
+    $("panel").append(frame);
+    photoSession.frame = frame;
   }
-  const value=s.alarm??startTime;
-  const clue="Timéo se lève à 7 h. Le flash commence une demi-heure avant.";
-  panel("Le réveil du Bac",
-    '<output id="alarmTime" aria-live="polite">'+dialTime(value)+'</output>'+
-    '<p id="alarmHint" role="status">'+clue+'</p>'+
-    '<small>Tourne la grande aiguille ou utilise L1 et R1.</small>',
-    [["− 5 min",()=>turnAlarm(-1),false],["+ 5 min",()=>turnAlarm(1),false],
-     ["Sonner",ringAlarm,false],["Retour",leave]],leave,"talk");
-  $("panel").className="alarmCard";
-  $("overlay").className="alarm";
-  alarmScene??=makeAlarmScene();
-  alarmRound={value,clue,shake:0};
-  cycleRoom=turnAlarm;
-  drawAlarm(0);
 }
-function dragAlarm(press,e){
-  const a=alarmRound,dx=e.clientX-a.cx,dy=e.clientY-a.cy;
-  if(Math.hypot(dx,dy)<a.radius*.22){
-    press.angle=null;
+function drawPhoto(dt) {
+  const { index, print } = photoSession;
+  const { room, eye, twins, reporter } = photoSet;
+  const still = print || reducedMotion.matches;
+  if (
+    still &&
+    photoSession.frozen === index &&
+    photoSet.width === innerWidth &&
+    photoSet.height === innerHeight
+  )
     return;
+  photoSession.frozen = still ? index : null;
+  if (print) {
+    const h = $("panel").getBoundingClientRect().top;
+    photoSession.frame.style.height = Math.max(0, h - 12) + "px";
+    photoSession.frame.style.width =
+      Math.min(innerWidth * 0.98, h * 2.28) + "px";
   }
-  const angle=Math.atan2(dx,-dy);
-  if(press.angle!=null){
-    press.mark=turnDial(press.mark,dialStep(press.angle,angle));
-    turnAlarm(Math.round(press.mark)-a.value);
-  }
-  press.angle=angle;
+  frameSet(photoSet, print ? 3.78 : 3.12, print ? 8 : 7.4, 1.46);
+  const t = (photoSet.t += dt);
+  const beat = still ? 1 : Math.sin(t * 5);
+  reporter.rotation.z = index === 2 ? -0.11 : 0.026 * beat;
+  reporter.rotation.y = index === 1 ? 0.2 : -0.08;
+  twins.forEach((body, i) => {
+    const side = i ? 1 : -1;
+    const { eyes, arms } = body.userData;
+    eyes.scale.y = index === 2 && i === 1 ? 0.11 : 1;
+    body.rotation.z = side * (index === 1 ? -0.19 : index === 2 ? 0.28 : 0.048);
+    body.rotation.y = -side * (index === 2 ? 0.46 : 0.19);
+    body.position.y =
+      0.41 +
+      (index === 1 ? 0.34 + 0.12 * beat : index === 2 ? 0.08 * (1 + beat) : 0);
+    arms[0].rotation.z = -(index === 1
+      ? 1.45
+      : index === 2
+        ? 1.13 + 0.28 * beat
+        : 0.15);
+    arms[1].rotation.z =
+      index === 1 ? 1.45 : index === 2 ? 0.65 + 0.2 * beat : 0.15;
+  });
+  r.render(room, eye);
 }
 
+function alarmInterview(back, part = "micro") {
+  if (part === "promise" && !s.peg) {
+    s.peg = true;
+    showPeg(actors[6], true);
+    save();
+  }
+  const again = () => alarmInterview(back);
+  const reply = (title, line, buttons, answer) => {
+    panel(
+      title,
+      "<p>" + line + "</p>" + pendingNotice("Souvenir non enregistré"),
+      buttons,
+      back,
+      "talk",
+    );
+    frameInterview(answer);
+    showPeg(morning.reporter, part === "promise");
+    $("panel").className =
+      buttons.length === 3
+        ? "studio broadcast pegCard"
+        : "studio interview pegCard";
+  };
+  if (part === "micro")
+    return reply(
+      "Le Bac à linge · 06 h 30",
+      "Trois, deux… Micheline ! C’est un micro. Tu peux lâcher la pince à linge.",
+      [
+        ["Pourquoi cette pince ?", () => alarmInterview(back, "pin")],
+        ["Et José ?", () => alarmInterview(back, "jose")],
+        ["Retour aux indices", back],
+      ],
+      false,
+    );
+  if (part === "pin")
+    return reply(
+      "Micheline",
+      "Hier, Berte et moi, on tenait à deux sous cette pince. Ce matin, elle tient toute seule. Vous trouvez ça normal, vous ?",
+      [
+        ["La garder pour Berte", () => alarmInterview(back, "promise")],
+        ["Retour au micro", again],
+      ],
+      true,
+    );
+  if (part === "promise")
+    return reply(
+      "Le Bac à linge",
+      "Je la garde ici, sur mon chapeau. Dès que vous serez deux, on coupera le micro pour la photo.",
+      [
+        ...(s.step === 12 ? [["La photo", () => twinsPhoto(back)]] : []),
+        ["Retour au micro", again],
+        ["Retour aux indices", back],
+      ],
+      false,
+    );
+  reply(
+    "Micheline",
+    "José a proposé qu’on fasse la paire. J’ai dit que je voulais bien en parler en tête à tête. Il est venu avec ses six mouches !",
+    [
+      ["Retour au micro", again],
+      ["Retour aux indices", back],
+    ],
+    true,
+  );
+}
+function openAlarm(back) {
+  const leave = () => {
+    storeAlarm();
+    back();
+  };
+  function ringAlarm() {
+    const a = alarmRound;
+    if (a.value !== airTime) {
+      a.shake = reducedMotion.matches ? 0 : 0.34;
+      $("alarmHint").textContent =
+        a.value < airTime
+          ? "Trop tôt ! Avance les aiguilles."
+          : "Trop tard ! Recule les aiguilles.";
+      sound("bump", 0, 0.34);
+      return;
+    }
+    if (!s.onTime) {
+      s.alarm = airTime;
+      s.onTime = true;
+      save();
+    }
+    sound("ring", -0.35, 0.58, 0.35);
+    alarmInterview(back);
+  }
+  const value = s.alarm ?? startTime;
+  const clue = "Timéo se lève à 7 h. Le flash commence une demi-heure avant.";
+  panel(
+    "Le réveil du Bac",
+    '<output id="alarmTime" aria-live="polite">' +
+      dialTime(value) +
+      "</output>" +
+      '<p id="alarmHint" role="status">' +
+      clue +
+      "</p>" +
+      "<small>Tourne la grande aiguille ou utilise L1 et R1.</small>",
+    [
+      ["− 5 min", () => turnAlarm(-1), false],
+      ["+ 5 min", () => turnAlarm(1), false],
+      ["Sonner", ringAlarm, false],
+      ["Retour", leave],
+    ],
+    leave,
+    "talk",
+  );
+  $("panel").className = "alarmCard";
+  $("overlay").className = "alarm";
+  alarmScene ??= makeAlarmScene();
+  alarmRound = { value, clue, shake: 0 };
+  cycleRoom = turnAlarm;
+  drawAlarm(0);
+}
+function dragAlarm(press, e) {
+  const a = alarmRound,
+    dx = e.clientX - a.cx,
+    dy = e.clientY - a.cy;
+  if (Math.hypot(dx, dy) < a.radius * 0.22) {
+    press.angle = null;
+    return;
+  }
+  const angle = Math.atan2(dx, -dy);
+  if (press.angle != null) {
+    press.mark = turnDial(press.mark, dialStep(press.angle, angle));
+    turnAlarm(Math.round(press.mark) - a.value);
+  }
+  press.angle = angle;
+}
 function readNotes(index = s.step - 1, back = book) {
   const pages = availableNotes(s.step);
   if (!pages.length)
@@ -4437,6 +4667,8 @@ function readNotes(index = s.step - 1, back = book) {
       "Revoir les retrouvailles",
       () => reunite("micheline", () => readNotes(index, back)),
     ]);
+  if(index===11 && s.peg && back===book)
+    buttons.push(["Photo du Bac",()=>twinsPhoto(()=>readNotes(11,back),s.photo??0,s.photo!=null)]);
   if (index > 0)
     buttons.push(["‹ Précédent", () => readNotes(index - 1, back)]);
   if (index + 1 < pages.length)
@@ -6355,6 +6587,7 @@ function livePanel(speaker, title, line, buttons, back) {
   studio ??= buildStudio();
   if (studio.guest) studio.guest.visible = false;
   studio.guest = null;
+  showPeg(studio.reporter,!!s.peg);
   studio.reporter.visible = true;
   dressBerte(studio.twins[1]);
   studio.width = 0;
@@ -7367,7 +7600,7 @@ function showLesson(f) {
       for (const spec of motion.specs) shots.add(projectileShape(f.id).clone());
   }
   shots.visible = true;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = reducedMotion.matches;
   const result = [
     "Frappe +1",
     "Tuyau bouché",
@@ -10166,6 +10399,7 @@ function tagAngle(dt) {
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
+  if(photoSession)return drawPhoto(dt);
   if(alarmRound)return drawAlarm(dt);
   if (reviewingTag) {
     frameSet(tagStudio, 1.98, 3.65, 0.86);

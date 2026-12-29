@@ -568,3 +568,21 @@ for (const sign of [-1,1]) {
   const a = Math.PI*11/12*sign;
   assert.ok(Math.abs(dialStep(a,-a)-sign)<1e-8);
 }
+const memoryPhoto={step:12,alarm:78,onTime:true,peg:true,photo:0};
+for(const photo of [0,1,2])assert.equal(read({...memoryPhoto,photo}).photo,photo);
+for(const patch of [{alarm:77},{onTime:1},{peg:"yes"},{step:11},{photo:-1},{photo:3},{photo:1.5}]){
+  assert.equal(read({...memoryPhoto,...patch}).photo,undefined);
+}
+// La pince traverse les chapitres. Une pose abîmée ne doit jamais la faire perdre.
+for (let step = 1; step <= 12; step++) {
+  const state = read({ ...memoryPhoto, step });
+  assert.equal(state.peg, true);
+  assert.equal(state.photo, step === 12 ? 0 : undefined);
+  assert.deepEqual(read(state), state);
+}
+for (const photo of [null, false, true, "0", [], {}, -1, 3, 1.5]) {
+  const state = read({ ...memoryPhoto, photo });
+  assert.equal(state.peg, true);
+  assert.equal(state.photo, undefined);
+  assert.equal(state.step, 12);
+}
