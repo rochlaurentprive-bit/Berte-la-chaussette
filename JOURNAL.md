@@ -1631,3 +1631,5 @@ Quatorze cas de conseil, deux égalités successives, départ et retour en maiso
 Le bouton « Ralenti » reste sélectionné à la manette après un essai, une sortie par la pause ou un changement de fiche. Après veille, le premier appui sélectionne « Reprendre » et le deuxième « Quitter l’essai ».
 
 Une sauvegarde avec deux positions incompatibles pour le même passage conserve son score sans proposer d’exercice incohérent. Anomalie reproduite puis corrigée. Seuils 0,95 et 0,951 vérifiés. Tests de progression, stockage, récupération après corruption, caméra, neuf fichiers audio, combats et renvois validés. Deux assemblages hors ligne identiques avec douze ressources. Tests sous Chromium et sur le pont Android, sans téléphone physique.
+
+Les 4 094 combinaisons de réussites et d’erreurs des records de 1 à 11 ont été relues avec deux variantes de position, soit 8 188 sauvegardes synthétiques valides.

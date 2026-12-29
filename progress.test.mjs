@@ -1,4 +1,4 @@
-import { restoreProgress } from "./progress.mjs";
+import { restoreProgress, ringLanes } from "./progress.mjs";
 import { guardians, reactionTime } from "./guardians.mjs";
 import assert from "node:assert/strict";
 const read = (data) => restoreProgress(JSON.stringify(data));
@@ -730,4 +730,21 @@ for (const [i,startX,valid] of [[1,0,true],[1,.4,false],[3,.95,true],[3,.951,fal
   const state=read({...sprintRecord,bestMisses});
   assert.equal(state.bestRings,10);
   assert.deepEqual(state.bestMisses,valid ? bestMisses : undefined);
+}
+
+// Chaque combinaison de réussites et d’erreurs d’un record de 1 à 11,
+// avec deux positions latérales et des sauts pour éviter les éliminations.
+for (let mask=1; mask<(1<<ringLanes.length)-1; mask++) for (const side of [-1,1]) {
+  let startX=0;
+  const bestMisses=[];
+  for (const [i,lane] of ringLanes.entries()) {
+    const goal=-2*lane, miss=mask & (1<<i);
+    const x=miss ? (goal===0 ? 2*side : 0) : (goal===0 ? side*.95 : goal*.8);
+    if (miss) bestMisses.push({i,startX,x,jumped:true});
+    startX=x;
+  }
+  const bestRings=ringLanes.length-bestMisses.length;
+  const record=read({step:12,bestRings,bestMisses});
+  assert.deepEqual(record.bestMisses,bestMisses);
+  assert.equal(record.bestRings,bestRings);
 }
