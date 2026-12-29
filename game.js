@@ -171,6 +171,7 @@ function retryPendingSave() {
   const warning = $("panel").querySelector("[data-save-warning]");
   if (!warning) return;
   const message = saveWarning();
+  if (advising) adviceRoom.width = 0;
   if (message) warning.outerHTML = message;
   else warning.remove();
   if (!message || saveStatus.conflict) {
@@ -364,7 +365,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -445,6 +446,7 @@ function mix() {
 function invalidateStillScenes() {
   if(photoSession)photoSet.width=0;
   if (alarmRound) alarmRound.dirty = true;
+  if (advising) adviceRoom.width = 0;
   if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
@@ -2902,6 +2904,10 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
+  if (advising) {
+    adviceRoom.width = 0;
+    noteGesture = null;
+  }
   if (insideWasher || teddyPart || fitting) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
@@ -3054,6 +3060,7 @@ function resumeInfo() {
   return "";
 }
 function ui() {
+  advising = false;
   alarmRound=null;
   photoSession=null;
   if (lesson) {
@@ -3588,6 +3595,17 @@ function morningRoom() {
   }
   const set = group(room);
   box(set, "#4d9b9c", 0, -0.14, 0, 18, 0.28, 9);
+  // Le cadre vertical dévoile le meuble sous le tapis et le haut des rideaux.
+  box(set, 0x305365, 0, -4.25, 0, 17.9, 8, 8.34);
+  box(set, 0xe9ae73, 0, -0.34, 4.19, 17.96, 0.12, 0.18, 0.04);
+  for (let i = -2; i <= 2; i++) {
+    const x = i * 3.56;
+    box(set, 0x457f88, x, -1.21, 4.18, 3.45, 1.48, 0.11, 0.05);
+    box(set, 0x376675, x, -1.21, 4.24, 3.16, 1.2, 0.06, 0.03);
+    ball(set, 0xffbf6e, x, -1.12, 4.32, 0.18, 0.18, 0.13);
+  }
+  box(set, 0xffe6bc, 0, 5.42, -3.38, 18, 0.24, 0.34);
+  box(set, 0x96605b, 0, 4.94, -2.84, 18, 0.12, 0.16, 0.05);
   for (let i = -10; i <= 10; i++)
     box(
       set,
@@ -4728,7 +4746,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && !advising && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -6993,17 +7011,119 @@ function retryGuardian(f) {
   play();
   hud();
 }
+let adviceRoom,
+  advising = false;
+const advice = [
+  "Saute au signal, juste avant la vague. L’anneau bleu donne un cœur de dégâts en plus !",
+  "Il avale tout, sauf son propre bouton ! Au signal, renvoie-le avec ton bouclier.",
+  "Trois mites, fais un pas de côté. Quatre, recule au milieu pour attraper la bobine bleue.",
+  "Vise un rayon avec ton élan. Quand le bouton devient vert, traverse-le pour regagner un cœur !",
+  "Place-toi dans le cercle bleu. Au signal, ton bouclier renverra les deux peluches à la fois !",
+];
+function makeAdviceRoom() {
+  const { room, eye } = morningRoom();
+  const shirt = group(room, -1.89, 0.025, 0);
+  const cloth = group(shirt),
+    eyes = group(shirt);
+  makeTimi(cloth, eyes);
+  batch(cloth);
+  batch(eyes);
+  const badge = timiBadge(shirt);
+  const spool = group(room);
+  for (const h of [0.085, 0.79])
+    mesh(spool, new T.CylinderGeometry(0.7, 0.7, 0.15, 32), wood, 0, h, 0);
+  for (let i = 0; i < 8; i++)
+    ring(
+      spool,
+      i % 2 ? 0x259794 : 0x4bbab1,
+      0,
+      0.196 + i * 0.079,
+      0,
+      0.52,
+      0.059,
+    ).rotation.x = pi / 2;
+  batch(spool);
+  for (const x of [-1.89, 0, 1.68]) {
+    const shade = shadow.clone();
+    shade.visible = true;
+    shade.position.set(x, 0.018, 0.16);
+    shade.scale.set(x < 0 ? 2.18 : 1.62, 1, 1.43);
+    room.add(shade);
+  }
+  return { room, eye, shirt, eyes, badge, models: [] };
+}
+function setAdvice(f) {
+  const shot = (adviceRoom ??= makeAdviceRoom());
+  if (shot.model) shot.model.visible = false;
+  const model = (shot.models[f.id] ??= f.a.children[0].clone());
+  if (!model.parent) shot.room.add(model);
+  model.visible = true;
+  const { radius, height } = f.a.userData.outline;
+  model.scale.setScalar(Math.min(0.78 / radius, 1.37 / height));
+  shot.model = model;
+  if (shot.color !== hero.userData.color || !shot.player) {
+    if (shot.player) {
+      shot.room.remove(shot.player);
+      shot.player.traverse((o) => {
+        if (o.isMesh) o.geometry.dispose();
+      });
+    }
+    shot.color = hero.userData.color;
+    shot.player = sock(shot.room, shot.color, true);
+    shot.player.position.set(1.68, 0.025, 0);
+  }
+  dressSatchel(shot.player);
+  shot.badge.visible = !!s.teddy;
+  shot.width = shot.t = shot.yaw = shot.targetYaw = 0;
+  advising = true;
+  flipNote = (delta) => {
+    shot.targetYaw -= (delta * pi) / 4;
+    shot.width = 0;
+    sound("turnTag", delta * 0.32, 0.34);
+  };
+}
+function drawAdvice(dt) {
+  const shot = adviceRoom;
+  const { room, eye, model, shirt, eyes, player } = shot;
+  const still = reducedMotion.matches;
+  if (
+    still &&
+    shot.still &&
+    shot.width === innerWidth &&
+    shot.height === innerHeight
+  )
+    return;
+  shot.still = still;
+  frameSet(shot, 2.91, 7.4, 1.14);
+  const t = still ? 0 : (shot.t += dt);
+  model.position.y = 0.94 + 0.044 * Math.sin(3 * t);
+  shot.yaw = still
+    ? shot.targetYaw
+    : T.MathUtils.damp(shot.yaw, shot.targetYaw, 14, dt);
+  model.rotation.y = shot.yaw - 0.2 + 0.32 * Math.sin(t * 1.43);
+  model.morphTargetInfluences[0] = 0.26 + 0.24 * Math.sin(t * 3);
+  shirt.rotation.set(0, 0.45, 0.04 * Math.sin(4 * t));
+  const blink = Math.max(0, 1 - Math.abs((t % 3.6) - 1.8) / 0.12);
+  eyes.scale.y = 1 - 0.94 * blink;
+  eyes.position.y = 1.2 * (1 - eyes.scale.y);
+  player.rotation.set(0.052 * Math.sin(3 * t), -0.56, 0.09);
+  player.userData.arms[0].rotation.z = -0.74 - 0.11 * Math.cos(3 * t);
+  r.render(room, eye);
+}
 function lossPanel(f) {
   panel(
-    f.name,
-    "<p>" + guardians[f.id].tip + "</p>" + saveWarning(),
+    "Timi · " + f.name,
+    "<p>" + advice[f.id] + "</p>" + saveWarning(),
     [
       ["Retenter", () => retryGuardian(f)],
       ["Conseil de Timi", () => showLesson(f, true)],
       ["Rester au placard", play],
     ],
-    play, "talk",
+    play,
+    "talk",
   );
+  $("panel").className = "studio broadcast pegCard";
+  setAdvice(f);
 }
 function loseEncounter(f) {
   // Tant que la joueuse hésite ou regarde la démo, le point de reprise
@@ -10593,6 +10713,7 @@ function tagAngle(dt) {
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
+  if (advising) return drawAdvice(dt);
   if(photoSession)return drawPhoto(dt);
   if(alarmRound)return drawAlarm(dt);
   if (reviewingTag) {

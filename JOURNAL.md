@@ -1291,3 +1291,9 @@ Le repli est accessible en plein combat de campagne. La confirmation peut être 
 Les cinq combats de campagne peuvent redémarrer directement depuis le bilan ou la démonstration de Timi. Les deux camps ont tous leurs cœurs et aucun projectile ne subsiste. Le point de contrôle n’est déplacé du placard qu’au choix de retenter.
 
 Cinq gardiens testés, duels et parcours des gardiens validés. Dans la page Android hors ligne, perte réelle du dernier cœur au Kraken, consultation de la leçon, veille, retour, nouvelle tentative et rechargement à cinq cœurs. Tests de reprise de la riposte et des commandes de la démonstration réussis.
+
+## 29 décembre · Les maquettes de Timi
+
+Après une défaite, Timi présente à Micheline une tactique et le gardien en miniature. Balayage horizontal ou L1/R1 pour le tourner. Les cinq modèles partagent la géométrie du combat et gardent leur propre pose. En mode animations réduites, le plateau reste fixe entre deux actions. La commode et la tringle ferment le décor en portrait.
+
+Sous Chromium, les cinq gardiens passent sur cinq formats de 320 × 200 à 360 × 720, sans défilement du bilan normal. Rotation tactile et manette simulée, annulation, redimensionnement, repli hors ligne, combats, duels, commandes et caméra vérifiés. Aucun essai physique Android.

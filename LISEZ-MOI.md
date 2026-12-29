@@ -174,3 +174,4 @@ Hors duel, oriente ton élan vers un rayon violet. Quand le bouton « Élan » d
 En pleine enquête, ouvre Pause puis « Se replier au placard ». Confirme pour retrouver tes cinq cœurs. Le gardien récupère aussi les siens. Le chapitre, les indices et les boutons restent acquis. La touche Retour du téléphone annule la confirmation.
 
 Après une défaite, « Retenter » te place à cinq mètres du même gardien. Tu peux aussi consulter la démonstration de Timi et repartir depuis celle-ci. Tant que tu n’as pas choisi de retenter, ta partie reprend en sécurité au placard.
+Sur la bobine de Timi, fais pivoter la miniature du gardien en balayant horizontalement ou avec L1 et R1.
