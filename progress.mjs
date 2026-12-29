@@ -263,6 +263,9 @@ export function restoreProgress(raw) {
     state.fight = { id: fight.id, hp: fight.hp, hearts: fight.hearts };
   if (state.fight?.id >= 2 && fight.phase === 1) state.fight.phase = 1;
   if (state.fight) {
+    // Mémoriser le côté, jamais des coordonnées potentiellement dans un meuble.
+    if (step === 12 && (fight.flank === -1 || fight.flank === 1))
+      state.fight.flank = fight.flank;
     // La durée dépend du pouvoir au lancement du bouclier, pas à la reprise.
     if (fight.id === 0 && fight.foam === true) state.fight.foam = true;
     if (

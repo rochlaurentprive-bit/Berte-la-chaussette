@@ -786,3 +786,10 @@ for (const y of [1.25,1.3]) {
   const state=read({step:12,timi:true,pos:[-13.6,y,4.3],visit});
   assert.deepEqual(state.visit,y<1.3?visit:undefined);
 }
+
+for (const flank of [-1,1,0,2,"1",true,null,{},[1]]) {
+  const save = atGuardian({id:1,hp:3,hearts:2,flank});
+  assert.equal(read(save).fight.flank, undefined);
+  assert.equal(read({...save,step:12}).fight.flank,
+    [-1,1].includes(flank) ? flank : undefined);
+}

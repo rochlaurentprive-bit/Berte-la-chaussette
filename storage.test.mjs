@@ -1,3 +1,4 @@
+import { guardianSpots } from "./progress.mjs";
 import assert from "node:assert/strict";
 import { loadGame, storeGame, readOptions, assignable } from "./storage.mjs";
 import { rails } from "./cables.mjs";
@@ -1081,5 +1082,24 @@ for (const gift of ["lunettes", "chemise"]) {
     assert.equal(saved.pendingGift, undefined);
     assert.deepEqual(saved.coins, start.coins);
     assert.deepEqual(JSON.parse(entries.get("berteBackup")), {...start, pendingGift:gift});
+  }
+}
+
+// Une caméra tournée après le combat ne détermine pas le côté de Berte.
+for (const [id,[x,z]] of guardianSpots.entries()) {
+  if (!id) continue;
+  for (const flank of [-1,1]) {
+    entries.clear();
+    const session = {};
+    loadGame(storage, session);
+    const state = {step:12,pos:[x,.05,z+2],won:[0],
+      fight:{id,hp:3,hearts:2,flank},view:{yaw:Math.PI,pitch:.38}};
+    assert.ok(storeGame(storage,state,undefined,session).progress);
+    assert.ok(storeGame(storage,{...state,view:{yaw:0,pitch:.38}},undefined,session).progress);
+    entries.set("berteSave","{");
+    const restored=loadGame(storage,session);
+    assert.equal(session.source,"backup");
+    assert.deepEqual(restored.fight,state.fight);
+    assert.deepEqual(restored.view,state.view);
   }
 }

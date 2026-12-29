@@ -1901,3 +1901,8 @@ Appui fantôme sur A reproduit avant correction. Tests de A, B, croix, reprise a
 
 ## 29 décembre · Faire de la place à Micheline
 Un recul impossible contre le mur laissait les jumelles superposées. Berte cherche maintenant un passage latéral libre et garde ce côté jusqu’au dégagement. Cas reproduit à 20 Hz puis corrigé. Tests de bords, d’angles, de meubles et de départ au même point à 20, 30, 60 et 90 Hz, sans traversée de coin ni dépassement de vitesse. Caméra, 15 contournements, 12 trajets en tyrolienne et 52 placements près des témoins validés.
+
+## 29 décembre · Garder sa place pendant un combat
+Après un demi-tour de caméra, Berte changeait de côté à la reprise. Seul le côté relatif au gardien est conservé et le placement vérifie toujours les obstacles et les témoins. Les anciennes parties gardent le placement automatique.
+
+Reproduction avant correction puis validation sur les quatre gardiens après les retrouvailles et huit angles chacun. Sauvegarde principale endommagée et secours des deux côtés testés. Combat, Kraken, repli et riposte tactile simulés avec succès.

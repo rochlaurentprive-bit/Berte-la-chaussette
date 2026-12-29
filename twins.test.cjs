@@ -77,6 +77,8 @@ window.checkTwins=()=>{
      check(p.y===ground(p.x,p.z)&&!twinWalls.some(w=>crosses(P,p,w)),"Placement de Berte "+[f.id,i]);
      const at=p.clone();move(1/30);
      check(p.distanceTo(at)<.01,"Déplacement brusque à la reprise "+[f.id,i]);
+     // La caméra peut faire un demi-tour sans déplacer les deux sœurs.
+     angle += pi;
      saveCheckpoint();s=loadGame(storage,loadReport);
      check(s.fight?.id===f.id&&s.fight.hp===3&&s.fight.hearts===2,"Cœurs perdus");
      place();resumeEncounter(f);menuBack();

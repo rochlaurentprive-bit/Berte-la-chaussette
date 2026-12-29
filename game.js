@@ -209,6 +209,7 @@ function rememberPosition() {
     dist(stageBoss.x, stageBoss.z) <= encounterRange
   ) {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
+    if (s.step === 12 && buddy.visible) s.fight.flank = twinSide(buddy.position);
     // Les tirs en vol disparaissent à la reprise. Le deuxième renvoi a
     // déjà assuré les dégâts, même si les peluches sont encore en chemin.
     if (stageBoss.id === 4 && doubleReturnInFlight())
@@ -3488,7 +3489,7 @@ function resumeEncounter(f, fromLesson = false) {
     // dégager la ligne de tir avant même que le premier pas soit simulé.
     if (buddy.visible && stageBoss === f) {
       const p = buddy.position;
-      const side = combatFlank(P, p);
+      const side = combatFlank(P, s.fight.flank ?? twinSide(p));
       if (side !== P) {
         p.set(side.x, ground(side.x, side.z), side.z);
         buddy.rotation.y = Math.atan2(f.x - p.x, f.z - p.z);
@@ -13207,11 +13208,13 @@ function positionTwin() {
 }
 // Laisser libre le couloir des tirs. Privilégier le côté où Berte se trouve déjà.
 const flank = new V();
-function combatFlank(p, preferred = p) {
+function twinSide(p) {
+  return (p.x - P.x) * (stageBoss.z - P.z) - (p.z - P.z) * (stageBoss.x - P.x) < 0 ? -1 : 1;
+}
+function combatFlank(p, side = twinSide(p)) {
   const dx = stageBoss.x - P.x, dz = stageBoss.z - P.z;
   const length = Math.hypot(dx, dz);
   if (length < .35) return P;
-  const side = (preferred.x - P.x) * dz - (preferred.z - P.z) * dx < 0 ? -1 : 1;
   for (const sign of [side, -side]) {
     const x = P.x + sign * 1.7 * dz / length;
     const z = P.z - sign * 1.7 * dx / length;
