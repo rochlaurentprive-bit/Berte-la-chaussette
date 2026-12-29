@@ -12007,6 +12007,8 @@ function hud() {
 const sight = new T.Ray(),
   secondSight = new T.Ray(),
   speakerSight = new T.Ray(),
+  clueSight = new T.Ray(),
+  markerSight = new T.Ray(),
   hitPoint = new V();
 function cameraPartner() {
   return mode === "play"
@@ -12071,10 +12073,23 @@ function positionCamera(aim, yaw, distance, elevation) {
   viewBounds.makeEmpty().expandByPoint(cam.position).expandByPoint(sight.origin);
   if (partner) viewBounds.expandByPoint(secondSight.origin);
   if (speaker) viewBounds.expandByPoint(speakerSight.origin);
+  // En vue oblique, le linge peut cacher la pince même quand Micheline
+  // reste visible. Conserver le décor au-delà de la prochaine pile.
+  const pile = mode === "play" && !stageBoss && !riding && guidance?.pile;
+  const nearby = pile && pile.p.visible && marker.position.x === pile.x &&
+    marker.position.z === pile.z && dist(pile.x, pile.z) < 6;
+  let clueLength, markerLength;
+  if (nearby) {
+    clueLength = sightLength(clueSight, marker.position, pile.h + .65);
+    markerLength = sightLength(markerSight, marker.position, marker.position.y);
+    viewBounds.expandByPoint(clueSight.origin).expandByPoint(markerSight.origin);
+  }
   let changed = false;
   for (const item of hanging) {
     const box = item.visible ? item.hide : item.reveal;
-    const show = !viewBounds.intersectsBox(box) || visible(box);
+    const show = !viewBounds.intersectsBox(box) || (visible(box) &&
+      (!nearby || (!cutsView(box, clueSight, clueLength) &&
+                   !cutsView(box, markerSight, markerLength))));
     if (show !== item.visible) {
       item.visible = show;
       changed = true;
@@ -12082,9 +12097,8 @@ function positionCamera(aim, yaw, distance, elevation) {
   }
   if (changed) updateLaundry();
 }
-function sightLength(ray, position) {
-  ray.origin.copy(position);
-  ray.origin.y += 0.95;
+function sightLength(ray, position, height = position.y + .95) {
+  ray.origin.set(position.x, height, position.z);
   ray.direction.subVectors(cam.position, ray.origin).normalize();
   return cam.position.distanceToSquared(ray.origin);
 }

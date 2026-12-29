@@ -1689,3 +1689,7 @@ Berte tend le bras pendant « Et si on sortait tous les trois ? ». La pose rest
 ## 29 décembre · Fil rose en relief
 
 Les 55 points du fil épousent maintenant la montée vers les objets en hauteur. Pas de maillage supplémentaire et la distance reste mesurée au sol. Continuité vérifiée à 3 m et au bord des piles dans les deux décors, de 20 à 120 Hz. Animations, sauts tactiles après rechargement et touche V validés hors ligne. Une vue latérale révèle du linge suspendu devant la pince.
+
+## 29 décembre · Pince dégagée
+
+Deux rayons supplémentaires près des piles repèrent les serviettes suspendues devant l’indice et la flèche. Le test vérifie le dégagement, la stabilité à caméra fixe et le retour du linge après rotation. Contrôle visuel à 800 × 400 sur la page hors ligne et quatre parcours jusqu’aux retrouvailles réussis.

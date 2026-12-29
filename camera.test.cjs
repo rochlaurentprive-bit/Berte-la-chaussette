@@ -269,6 +269,22 @@ window.checkCamera=()=>{
  check(!suitcaseStand.visible&&!actors[9].visible,"valise sans serviettes");
  cam.position.set(-5,3,-21);clearView();
  check(suitcaseStand.visible&&actors[9].visible,"retour de la pile de Tahiti");
+ // La pince doit rester visible même lorsque le rayon vers le joueur
+ // passe sous la serviette suspendue.
+ play();s.step=2;s.pos=[-4,.05,7.9];place();hud();
+ const checkThread=()=>{
+   angle=.77;pitch=.55;draw(.02);
+   const ray=new T.Ray();
+   const length=sightLength(ray,new V(-4,2.24,4),2.24);
+   const covers=hanging.filter(item=>cutsView(item.hide,ray,length));
+   check(covers.length>0 && covers.every(item=>!item.visible),"pince masquée par le linge");
+   const version=laundryMeshes[0].instanceMatrix.version;
+   draw(.02);
+   check(laundryMeshes[0].instanceMatrix.version===version,"linge instable près de la pince");
+   angle=pi;draw(.02);
+   check(covers.every(item=>item.visible),"linge non rétabli");
+ };
+ checkThread();
  window.checkWitnesses=()=>{
    resize();
    for(const [step,x,z,y,tilt] of [[0,0,14,1.65,1.15],[3,-13.6,2.8,.8,.12],[3,-18,1,6.83,1.15]]){
