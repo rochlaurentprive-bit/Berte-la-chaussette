@@ -26,6 +26,7 @@ export const threadSpot = [-4,4];
 export const albertAtHome = [-3.8, 14];
 export const washerSpot = [-18, 1];
 export const witnessSpot = [-18, -17];
+export const callOrder = ["question", "describe", "reveal", "reaction", "albert"];
 export const broadcastSpot = [0, -17];
 export const tagSpot = [18, -16];
 export const phoneSpot = [18, 18];
@@ -334,7 +335,7 @@ export function restoreProgress(raw) {
   ) state.tag = data.tag;
   if (
     step === 8 && canResumeDialogue(state, phoneSpot) &&
-    ["question", "describe", "reveal", "reaction", "albert"].includes(data.call)
+    callOrder.includes(data.call)
   )
     state.call = data.call;
   if (step === 10 && data.boarding === true && canResumeDialogue(state, boardingSpot))

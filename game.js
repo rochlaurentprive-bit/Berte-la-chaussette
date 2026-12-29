@@ -1730,7 +1730,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { guardianSpots, encounterRange, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringLanes, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { callOrder, guardianSpots, encounterRange, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringLanes, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     ...albertSpot,
@@ -3144,9 +3144,12 @@ function resumeInfo() {
   if (s.pocket != null) return "Le hublot · " + (s.pocket+1) + "/3";
   if (s.enquiry) return s.step === 0 ? "Chez Albert" : s.step === 2 ? "Le fil rose" : "Chez Bernadette";
   if (s.witness) return "Le témoin";
-  if (s.broadcast) return "En direct · Téléplacard";
+  if (s.broadcast) {
+    const cue = { question:"Preuve", lavender:"Réessayer", kitten:"Chaton", suitcase:"Valise" };
+    return "Téléplacard · " + cue[s.broadcast];
+  }
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
-  if (s.call) return "Appel à Gérard";
+  if (s.call) return "Appel à Gérard · " + (callOrder.indexOf(s.call)+1) + "/" + callOrder.length;
   if (s.intro) return "Flash info · 6 h 30";
   if (s.washMode==="start" || (s.program && s.washMode!=="away"))
     return "Lavage · " + (s.program||0) + "/3";
@@ -3651,7 +3654,8 @@ function callGerard(resume, reviewDone = null) {
     saveCheckpoint();
   }
   // Le défilement ne valide jamais le départ, même à la dernière réplique.
-  const sequence = [question, describe, reveal, reaction, albert];
+  const lines = {question, describe, reveal, reaction, albert};
+  const sequence = callOrder.map(part => lines[part]);
   function navigate(current) {
     phoneScene = current === reveal ? "lagoon" : current === albert ? "closet" :
       current === reaction ? "reply" : "receiver";
@@ -3727,10 +3731,7 @@ function callGerard(resume, reviewDone = null) {
     frameInterview(false, true);
     navigate(question);
   }
-  if (resume === "reveal") return reveal();
-  if (resume === "reaction") return reaction();
-  if (resume === "albert") return albert();
-  if (resume === "describe") return describe();
+  if (callOrder.includes(resume)) return lines[resume]();
   if (!resume) sound("ring", -0.28, 0.42);
   question();
 }

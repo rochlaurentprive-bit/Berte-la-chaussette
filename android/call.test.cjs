@@ -52,7 +52,8 @@ const { chromium } = require("playwright"),
       }
       if (part === "reaction") assert.equal(saved.fight,undefined);
       await page.reload();
-      assert.equal(await page.innerText("#start small"),"Appel à Gérard");
+      const line={question:1,describe:2,reveal:3,reaction:4,albert:5};
+      assert.equal(await page.innerText("#start small"),"Appel à Gérard · "+line[part]+"/5");
       await page.tap("#start");
       assert.equal(await page.innerText("h2"), title);
       assert.equal((await read()).call, part);

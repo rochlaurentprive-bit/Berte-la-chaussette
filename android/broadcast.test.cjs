@@ -41,7 +41,8 @@ const { chromium } = require("playwright"),
       const saved=await read();
       assert.equal(saved.broadcast,part);
       await page.reload();
-      assert.match(await page.innerText("#start small"),/Téléplacard/);
+      const cue={question:"Preuve",lavender:"Réessayer",kitten:"Chaton",suitcase:"Valise"};
+      assert.equal(await page.innerText("#start small"),"Téléplacard · "+cue[part]);
       await page.tap("#start");
       assert.match(await page.innerText("#panel"),text);
       assert.deepEqual(await read(),saved);
@@ -121,6 +122,11 @@ const { chromium } = require("playwright"),
       }),"Cadrage "+width);
       if(process.argv.includes("--galerie"))
         await page.screenshot({path:"/tmp/berte-direct-"+width+".jpg",quality:96});
+    }
+    if(process.argv.includes("--galerie")){
+      await key(15);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await page.screenshot({path:"/tmp/berte-direct-pad.jpg",quality:96});
     }
     await key(1);
     assert.equal((await read()).broadcast,undefined);

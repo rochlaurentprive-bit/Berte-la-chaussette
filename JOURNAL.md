@@ -1923,3 +1923,6 @@ Le ressac filtré suit le téléphone à gauche puis s’ouvre au centre sur le 
 
 ## 29 décembre · Les preuves de Téléplacard
 Le joueur peut toucher le brin de lavande ou le chaton brodé en 3D. Un cercle suit la sélection à la manette sur les deux plateaux. Les motifs restent au repos entre deux choix. Tests Chromium du portrait et du direct, gestes annulés, croix, panne puis rétablissement de la sauvegarde, alternance des plateaux et relecture sans écriture réussis. Six suites de logique, pont Android, contrôles Java et DEX validés. Paquet hors ligne reproductible, APK 1.0 intact.
+
+## 29 décembre · Repères de reprise
+Le menu indique la réplique de Gérard sur cinq et distingue la question, le nouvel essai, le chaton et la valise sur Téléplacard. Les huit reprises des deux scènes passent dans Chromium. Migration et réécriture d’une partie issue de la page de l’APK 1.0, pause, tactile et manette simulés validés. Le parcours automatisé a atteint l’étape 12 à 20, 30, 60 et 90 Hz simulés avec les nouvelles broderies.
