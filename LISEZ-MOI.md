@@ -31,7 +31,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 
 ## Quelques pistes
 
-- Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Devant les serviettes de la pince et de la valise, avance et saute à « Saute ! », puis saute de nouveau à « Encore ! ».
+- Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Devant les piles de serviettes, avance et saute à « Saute ! ». Si « Encore ! » apparaît, un bref signal sonore indique le moment du deuxième saut. Le jeu affiche la touche choisie dans les commandes, y compris dans le tambour et le sprint.
 - Chez Albert, choisis « Je soupçonne Bernadette » puis « Le caddie ? ». Découvre comment Berte et Albert se sont rencontrés. Passe au sauvetage avec « Berte ? » ou R1. Pour revoir le souvenir, ouvre la première page de **Carnet → Mes indices** et touche « Le caddie ».
 - Chez Jean-Patrique-Michel, choisis « Prends pas la grosse tête ! » puis « Voir le fil » après la réponse de Micheline à Albert. Tu peux revoir la scène dans le carnet sans modifier ton enquête.
 - Sur la pile de serviettes, « Comparer le fil » permet à Micheline de reconnaître les trois mailles de l’élastique. « Voir Bernadette » poursuit directement l’enquête.

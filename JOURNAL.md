@@ -1673,3 +1673,7 @@ Sur les deux piles de serviettes, « Saute ! » puis « Encore ! » suivent la h
 ## 29 décembre · Repère sonore du saut
 
 Un signal discret accompagne « Encore ! » une seule fois par saut, y compris à la réouverture en vol. Les 20 cas du test d’interface contrôlent ce déclenchement. Avec 100 puis 200 ms de réaction à 60 et 90 Hz, un seul saut suffit parfois à Tahiti. Le parcours contrôle désormais la réception sur chaque pile et atteint les retrouvailles aux quatre fréquences. Neuf fichiers audio décodés, deux pages Android identiques, tests de manette Java et empreinte de la 1.0 vérifiés.
+
+## 29 décembre · Touches personnalisées
+
+La touche de saut choisie apparaît dans les commandes, le guidage, le tambour et le sprint. Contrôles de quatre libellés et du retour à la manette réussis. Sur deux assemblages hors ligne identiques, un exemplaire testé dans Chromium confirme le saut avec V enregistré et la reprise tactile sur chaque pile. Tests des entrées et des 864 configurations réussis. Aucun essai sur téléphone physique.

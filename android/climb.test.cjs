@@ -69,8 +69,24 @@ const fs = require("node:fs");
       });
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.berteSave).flight.jumps),2);
     }
+    const keyboard = await browser.newPage({viewport:{width:860,height:480}});
+    keyboard.on("pageerror",e=>errors.push(e.message));
+    await keyboard.route("**/*",r=>{
+      if(r.request().url()===url)return r.fulfill({contentType:"text/html",body});
+      errors.push("Requête externe au clavier");
+      return r.abort();
+    });
+    await keyboard.addInitScript(()=>{
+      localStorage.berteSave=JSON.stringify({step:2,pos:[-4,.05,7]});
+      localStorage.berteOptions=JSON.stringify({keys:{jump:"KeyV"}});
+    });
+    await keyboard.goto(url);
+    await keyboard.click("#start");
+    await keyboard.locator("#quest").filter({hasText:"V · Saute !"}).waitFor();
+    await keyboard.keyboard.press("v");
+    await keyboard.locator("#quest").filter({hasText:"V · Encore !"}).waitFor();
     assert.deepEqual(errors,[]);
-    console.log("Saut tactile, veille, rechargement et deuxième impulsion sur les deux piles");
+    console.log("Saut tactile, veille, rechargement et deuxième impulsion sur les deux piles, touche V personnalisée");
   } finally {
     await browser.close();
   }

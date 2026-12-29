@@ -7863,7 +7863,7 @@ function prepareSpin(){
     "<p>Choisis ta piste. Vise les anneaux d’or. "+
       (lastPad ? "Appuie sur A pour sauter les blocs roses." :
        touch ? "Glisse vers le haut pour sauter les blocs roses." :
-       "Appuie sur Espace pour sauter les blocs roses.")+"</p>"+
+       "Appuie sur " + keyLabel("jump") + " pour sauter les blocs roses.")+"</p>"+
     '<div class="launchStatus"></div>',
     [["Entrer dans le tambour",launch],
      ...laneNames.map((label,i)=>[label,()=>choose(i-1),false]),
@@ -9580,6 +9580,13 @@ const actions = {
   book: "Carnet",
   center: "Recentrer",
 };
+function keyLabel(action) {
+  const code = cfg.keys[action] || defaults[action];
+  if (code === "Space") return "Espace";
+  if (code === "ControlLeft") return "Ctrl gauche";
+  if (code === "ControlRight") return "Ctrl droit";
+  return code.replace(/^Key([A-Z])$/, "$1").replace(/^Digit([0-9])$/, "$1");
+}
 function help() {
   panel(
     "Commandes",
@@ -9587,7 +9594,7 @@ function help() {
     [
       ["Retour", back],
       ...Object.entries(actions).map(([k, v]) => [
-        v + " · " + (cfg.keys[k] || defaults[k]).replace("Key", ""),
+        v + " · " + keyLabel(k),
         () => {
           remap = k;
           $("panel").innerHTML =
@@ -11770,7 +11777,7 @@ function hud() {
     sound("beacon", 0, .32);
   }
   const title =
-    climb ? (lastPad ? "A / ✕ · " : touch ? "" : (cfg.keys.jump || "Espace").replace("Key","") + " · ") + climb
+    climb ? (lastPad ? "A / ✕ · " : touch ? "" : keyLabel("jump") + " · ") + climb
     : s.step === 9 && d < 4.5 && P.y < h - 0.12
       ? "Double saut sur les serviettes"
       : who === "bouton" && d < 3 && P.y < h - 0.12
@@ -11845,7 +11852,7 @@ function hud() {
       ? "X / □　"
       : touch
         ? ""
-        : (cfg.keys.use || "KeyE").replace("Key", "") + "　") +
+        : keyLabel("use") + "　") +
       (focus?.label ??
         (focus === "rail"
           ? "Vers " + zones[zoneIndex(station.u, station.v)]
@@ -11932,7 +11939,7 @@ function hud() {
             shellAction()
         : lastPad
           ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
-          : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra",
+          : "ZQSD / WASD • Marcher　 " + keyLabel("jump") + " × 2 • Double saut　 Glisser • Caméra",
   );
   marker.position.set(x, h + 3 + 0.13 * Math.cos(time * 3), z);
   marker.rotation.y = angle;
@@ -13343,7 +13350,7 @@ function raceRules() {
     '<p class="sprintText">« Après Tahiti, je surfe sur la mousse ! »</p><p>'+
       (lastPad ? "Croix ou L1/R1 pour changer de piste. A pour sauter." :
        touch ? "Touche la piste dorée. Glisse vers le haut pour sauter." :
-       "Flèches pour changer de piste. Espace pour sauter.")+
+       "Flèches pour changer de piste. " + keyLabel("jump") + " pour sauter.")+
       " 12 anneaux pour la couronne !</p>",
     [
       ["Lancer le sprint", startRace],
@@ -13716,7 +13723,7 @@ function spinFrame(dt) {
         ? "Direction choisie · " + laneNames[d.target + 1]
       : lastPad
         ? "Stick ou croix • Bouger　 A / ✕ • Saut"
-        : "← → • Bouger　 Espace • Saut",
+        : "← → • Bouger　 " + keyLabel("jump") + " • Saut",
   );
   // Garder le revers de Micheline et la zone de réception dans le cadre.
   // La caméra recule jusqu'au bord ouvert du tambour, sans dépasser sa paroi.

@@ -143,6 +143,21 @@ window.checkHud=()=>{
    if(P.y!==ground(x,z)||jumps)throw Error("Réception");
  }
  sound=originalSound;
+ touch=false;lastPad=false;
+ s={step:2,coins:[],won:[],pos:[-4,.05,7]};
+ place();play();
+ for(const [code,name] of [["Space","Espace"],["KeyV","V"],["Digit7","7"],["ControlLeft","Ctrl gauche"]]){
+   cfg.keys.jump=code;hud();
+   if(!quest.textContent.includes(name+" · Saute !") || !$("tip").textContent.includes(name+" × 2"))
+     throw Error("Saut clavier "+[code,quest.textContent,$("tip").textContent]);
+ }
+ lastPad=true;hud();
+ if(!quest.textContent.includes("A / ✕ · Saute !"))throw Error("Retour à la manette");
+ lastPad=false;cfg.keys.jump="KeyV";
+ prepareSpin();
+ if(!$("panel").textContent.includes("sur V pour sauter"))throw Error("Touche du tambour");
+ raceRules();
+ if(!$("panel").textContent.includes("V pour sauter"))throw Error("Touche du sprint");
  return {writes,draws:idleDraws,near,far}
 }`,
         resolveDir: process.cwd(),
