@@ -374,6 +374,7 @@ function mix() {
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    if (sewing) sewingRoom.still = false;
     retryDialogueSave();
     narrator.sleep();
   }
@@ -2211,6 +2212,7 @@ function init() {
     antialias: true,
     powerPreference: "high-performance",
   });
+  $("view").addEventListener("webglcontextrestored", resize);
   r.shadowMap.enabled = !touch;
   r.shadowMap.type = T.PCFSoftShadowMap;
   resize();
@@ -2425,6 +2427,7 @@ function resize() {
     ? quality.ratio(devicePixelRatio)
     : Math.min(devicePixelRatio, 1.6);
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
+  if (sewingRoom) sewingRoom.width = 0;
   dialogueSpace = 0;
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
@@ -3315,6 +3318,10 @@ function buildSewingRoom() {
 }
 function drawStitches(dt) {
   const shot = sewingRoom;
+  // Un modèle immobile reste affiché par le compositeur. Continuer à lire
+  // les commandes à chaque image, y compris pendant la mémorisation.
+  if (shot.still && shot.width === innerWidth && shot.height === innerHeight)
+    return;
   frameSet(shot, 2.92, 8.85, 1.32);
   shot.t += dt;
   for (const slot of shot.slots) {
@@ -3324,6 +3331,8 @@ function drawStitches(dt) {
     slot.cursor.position.y = -0.74 + 0.045 * Math.sin(6 * shot.t);
   }
   r.render(shot.room, shot.eye);
+  shot.still = !shot.slots.some(slot => slot.cursor.visible) &&
+    (!shot.latest || shot.t >= 0.32);
 }
 function stitchRound(level, back) {
   sewingRoom ??= buildSewingRoom();
@@ -3332,6 +3341,7 @@ function stitchRound(level, back) {
   let count = 0;
   function display(preview) {
     sewing = true;
+    shot.still = false;
     shot.t = 0;
     if (preview || !count || count === pattern.length) shot.width = 0;
     shot.latest = preview ? null : shot.slots[count - 1];
@@ -7736,6 +7746,7 @@ function frame(t) {
   const dt = Math.min(0.05, elapsed);
   last = t;
   if (sleeping || document.hidden) {
+    if (sewing) sewingRoom.still = false;
     quality.reset();
     requestAnimationFrame(frame);
     return;

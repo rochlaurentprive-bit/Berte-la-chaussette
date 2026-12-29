@@ -965,3 +965,7 @@ Le résultat distingue la sauvegarde indisponible, la copie en attente et une pa
 ## 29 décembre · Broder au toucher ou aux gâchettes supérieures
 
 Les boutons montrent la boucle et la fleur. L1 et R1 les posent directement pendant la saisie. Une erreur anime la maille à corriger et place le repère sous elle. Les tests de scène et de la page Android dans Chromium confirment les trois modèles, l’absence de double point lors d’un appui maintenu et la désactivation des raccourcis à la fin.
+
+## 29 décembre · Cadre au repos
+
+Pendant la mémorisation, la boucle continue à traiter les commandes sans redessiner le modèle fixe. Le test d’animation vérifie, pour chaque modèle, zéro rendu supplémentaire sur 120 images au repos, un rendu après redimensionnement puis la reprise du curseur animé. Aucun gain de batterie mesuré sur appareil.

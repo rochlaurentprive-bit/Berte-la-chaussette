@@ -257,12 +257,20 @@ window.checkAnimation=()=>{
  check(!reviewingTag && !flipNote && actors[7].position.equals(tagPos) && actors[7].rotation.y===tagYaw && JSON.stringify(s)===stored,"retour du dessin");
  // Un indice caché ne laisse ni couleur ni silhouette de la réponse.
  const renderLoom=r.render;
- r.render=()=>{sewingRoom.room.updateMatrixWorld();sewingRoom.eye.updateMatrixWorld()};
+ let loomFrames=0;
+ r.render=()=>{loomFrames++;sewingRoom.room.updateMatrixWorld();sewingRoom.eye.updateMatrixWorld()};
  const loomAction=n=>$("panel").querySelectorAll("button")[n].click();
  for(let level=0;level<3;level++){
    stitchRound(level,play);
    const model=stitchPatterns[level];
    draw(.02);
+   const initialFrames=loomFrames;
+   for(let i=0;i<120;i++) draw(1/60);
+   check(loomFrames===initialFrames,"modèle immobile redessiné");
+   resize();
+   draw(.02);
+   draw(.02);
+   check(loomFrames===initialFrames+1,"rafraîchissement après redimensionnement");
    const {slots,eye}=sewingRoom;
    const top=$("panel").getBoundingClientRect().top;
    for(const [i,slot] of slots.entries()){
@@ -279,6 +287,8 @@ window.checkAnimation=()=>{
    loomAction(2);
    check(!stitchButtons && slots.every(a=>!a.cursor.visible),"revoir avant la première maille");
    loomAction(0);
+   draw(.02);draw(.02);
+   check(loomFrames===initialFrames+3,"animation du curseur interrompue");
    check(slots.every(a=>!a.rose.visible&&!a.white.visible&&a.blank.visible),"réponses cachées");
    for(let n=0;n<model.length-1;n++){
      loomAction(model[n]==="R"?0:1);
