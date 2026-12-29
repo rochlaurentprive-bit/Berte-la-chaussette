@@ -1880,3 +1880,8 @@ Au verso, le niveau des vagues passe à 62 % du recto et les aigus baissent de 6
 Les deux objets 3D au-dessus de la valise répondent au toucher. Le centre projeté le plus proche départage les zones qui se recouvrent, y compris entre les verres. Les gestes annulés, déplacés ou interrompus par un changement de format ne doivent rien sélectionner. Le rendu réutilise la liste des modèles et le cache commun en mouvements réduits.
 
 Tests tactiles Chromium à 533 × 300 et 360 × 203, annulation, glissement aller-retour, toucher hors cadeau, choix et correction réussis. Paires et récupération Android après corruption également validées.
+
+## 29 décembre · La voix de Berte
+La narration locale conserve le registre de Berte sur les deux faces de la carte, même avec un titre différent du prénom. Le geste de comparaison est affiché séparément du dialogue pour ne pas être lu à voix haute.
+
+Synthèse française simulée dans Chromium, texte et hauteur vérifiés. Tests de choix, de lecture, de reprise du pyjama de Nounours et de correction réussis. Les 12 ressources sont embarquées et les deux paquets WebView sont identiques.

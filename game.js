@@ -3233,7 +3233,7 @@ function ui() {
   resetStick();
   narrator.clear();
 }
-function panel(title, body, buttons, back, type = "menu") {
+function panel(title, body, buttons, back, type = "menu", speaker = title) {
   mode = type;
   ui();
   menuBack = back;
@@ -3265,7 +3265,7 @@ function panel(title, body, buttons, back, type = "menu") {
   if (p.querySelector("[data-resume-lane]")) bindPausedLanes(p);
   if (lastPad) p.querySelector("input,button:not([data-resume-lane])")?.focus();
   if (type === "talk" && !document.hidden)
-    narrator.read(title, p.querySelector("p")?.textContent, cfg.voice);
+    narrator.read(speaker, p.querySelector("p")?.textContent, cfg.voice);
 }
 function say(title, line, cb = play, txt = "Suite  ›") {
   panel(title, "<p>" + line + "</p>", [[txt, cb]], cb, "talk");
@@ -5370,7 +5370,7 @@ function reviewCard(done, button = "Retour aux indices", reverse = false) {
       ? "Micheline, j’ai rapporté des lunettes à José. Deux verres pour lui, mais combien pour toutes ses mouches ?"
       : "Chère Micheline, j’ai trouvé une chemise à fleurs pour José. Ses mouches vont se croire en vacances !";
   panel(reverse ? "Pour ma jumelle" : "Carte de Berte", "<p>" + line + "</p>",
-    [[button,done],[reverse ? "Voir le recto" : "Retourner",turn,false]],done,"talk");
+    [[button,done],[reverse ? "Voir le recto" : "Retourner",turn,false]],done,"talk","Berte");
   showCard(gift,reverse);
   $("panel").classList.add("interview","postcard");
   flipNote = turn;
@@ -5415,9 +5415,8 @@ function previewGift() {
       (s.pendingGift === "lunettes"
         ? "Les lunettes de José"
         : "La chemise de José"),
-    "<p>" +
-      '<span class="giftLine">' + missions[9][4] + '</span><span class="giftHint">Balaye ou utilise L1/R1 pour comparer</span>' +
-      "</p>" +
+    '<p class="giftLine">' + missions[9][4] + '</p>' +
+      '<span class="giftHint">Balaye ou utilise L1/R1 pour comparer</span>' +
       pendingNotice("Choix non enregistré"),
     [
       ["Glisser la carte dans la valise", confirm],

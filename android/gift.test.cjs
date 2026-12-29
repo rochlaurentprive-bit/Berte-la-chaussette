@@ -26,6 +26,18 @@ const { chromium } = require("playwright"),
       errors.push("Requête externe inattendue");
       return route.abort();
     });
+    await page.addInitScript(() => {
+      localStorage.berteOptions = JSON.stringify({voice:50});
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; }
+      };
+      Object.defineProperty(window, "speechSynthesis", {value:{
+        getVoices: () => [{lang:"fr-FR",localService:true}],
+        speak: u => { window.spoken = { text:u.text, pitch:u.pitch }; u.onend(); },
+        cancel() {}
+      }});
+    });
+    const voice = () => page.evaluate(() => window.spoken);
     await page.goto(url);
     const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
     const key = (i) =>
@@ -85,6 +97,8 @@ const { chromium } = require("playwright"),
     await pick(1.78);
     assert.equal((await read()).pendingGift, "lunettes");
     assert.equal((await read()).step, 9);
+    assert.match((await voice()).text, /dépareillé/);
+    assert.doesNotMatch((await voice()).text, /Balaye|L1/);
     await tap("Changer de cadeau");
     await page.setViewportSize({width:360,height:203});
     await ready();
@@ -156,10 +170,14 @@ const { chromium } = require("playwright"),
     await tap("Relire la carte");
     await layout();
     assert.match(await page.innerText("#panel"), /lunettes/);
+    assert.equal((await voice()).pitch, 1.14);
+    assert.match((await voice()).text, /lunettes/);
     await page.emulateMedia({reducedMotion:"reduce"});
     await tap("Retourner");
     await layout();
     assert.match(await page.innerText("#panel"), /ma moitié/);
+    assert.equal((await voice()).pitch, 1.14);
+    assert.match((await voice()).text, /ma moitié/);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     if(process.argv.includes("--galerie"))
       await page.screenshot({path:"/tmp/berte-verso.jpg",quality:95});

@@ -516,10 +516,10 @@ article.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8p
 @media(max-height:225px){
  .launch h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
-.postcard .giftHint{display:block;color:#843258;font-size:14px}
+.postcard .giftHint{grid-column:1/-1;display:block;color:#843258;font-size:14px}
 .postcard [data-pending-progress]{grid-column:1/-1}
 @media(max-height:380px){
- .postcard:has([data-pending-progress]) p{display:none}
+ .postcard:has([data-pending-progress]) :is(p,.giftHint){display:none}
 }
 @media(max-height:289px),(max-width:459px){
  .postcard .giftLine{display:none}
