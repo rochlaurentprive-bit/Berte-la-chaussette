@@ -573,3 +573,25 @@ for (const replacement of [null, '{"step":9}']) {
   assert.deepEqual(loadGame(storage, report), { ...player, stitchDraft: "RB" });
   assert.equal(report.source, "backup");
 }
+
+// Une pause sans déplacement ne doit pas écraser le point précédent si
+// seule la lecture de la copie de secours a été interrompue.
+for (const backup of ['{"step":9}', "invalide", null]) {
+  entries.clear();
+  const current = { step: 10, gift: "lunettes" };
+  entries.set("berteSave", JSON.stringify(current));
+  if (backup !== null) entries.set("berteBackup", backup);
+  loadGame(storage, report);
+  const unavailable = {
+    ...storage,
+    getItem(key) {
+      if (key === "berteBackup") throw Error("Veille");
+      return storage.getItem(key);
+    },
+  };
+  assert.equal(storeGame(unavailable, current, undefined, report).progress, true);
+  assert.ok(report.pendingBackup);
+  assert.equal(storeGame(storage, current, undefined, report).progress, true);
+  assert.equal(report.pendingBackup, undefined);
+  assert.equal(JSON.parse(entries.get("berteBackup")).step, backup === '{"step":9}' ? 9 : 10);
+}

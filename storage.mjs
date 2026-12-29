@@ -142,11 +142,14 @@ export function storeGame(storage, state, options, report) {
     const rotating = previous !== updated && validSave(previous);
     if (report && rotating) report.pendingBackup = previous;
     const backup = storage.getItem("berteBackup");
+    // Une copie en attente identique à la principale signale une vérification
+    // interrompue. Ne la recréer que si la copie est absente ou illisible.
+    const pending = report?.pendingBackup;
     const target = rotating
       ? previous
       : !validSave(backup)
         ? updated
-        : report?.pendingBackup;
+        : pending === updated ? undefined : pending;
     // Une autre fenêtre peut remplacer la principale pendant la lecture
     // de la copie, même quand celle-ci contient déjà le bon point de reprise.
     const conflict = () => {

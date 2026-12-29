@@ -6872,6 +6872,9 @@ function choosePad(selected, candidate) {
 window.addEventListener("gamepaddisconnected", (event) => {
   // Les manettes natives Android ont un id et passent par berteReset.
   if (pad?.index == null || pad.index !== event.gamepad.index) return;
+  releaseWebPad();
+});
+function releaseWebPad() {
   const interrupted = lastPad && mode === "play";
   pad = heldMenu = menuDirection = null;
   held.trigger = lastPad = false;
@@ -6879,11 +6882,22 @@ window.addEventListener("gamepaddisconnected", (event) => {
   old = [];
   document.documentElement.classList.remove("padFocus");
   if (interrupted) pause();
-});
+}
 function gamepad() {
   if (sleeping || document.hidden) return;
   const previous = pad;
-  pad = Array.from(navigator.getGamepads?.() || []).reduce(choosePad, null);
+  // La WebView peut retirer la manette de la liste avant l’événement
+  // de déconnexion. Une seconde manette au repos ne doit pas masquer la perte.
+  let present = previous?.index == null;
+  pad = Array.from(navigator.getGamepads?.() || []).reduce((selected, device) => {
+    if (device && device.connected !== false && device.index === previous?.index)
+      present = true;
+    return choosePad(selected, device);
+  }, null);
+  if (!present && lastPad && (!pad || pad.index != null)) {
+    releaseWebPad();
+    return;
+  }
   if (pad && previous && pad.index !== previous.index) {
     old = [];
     heldMenu = menuDirection = null;

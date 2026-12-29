@@ -1089,3 +1089,7 @@ Le plan propose Suivant ou LT/RT dans les pièces où il reste plusieurs boutons
 Vérifié dans Chromium sur la page Android hors ligne avec une cible tactile d’au moins 48 × 48 à 533 × 300, changement de bouton, trajet en tyrolienne, reprise et annulation. Tests des neuf pièces avec 0 puis 12 boutons ramassés, collecte des 24, cinq duels, commandes, pont Android et DEX réussis. Aucun chevauchement dans les 225 configurations du HUD. Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Aucun essai sur téléphone physique.
 
 Contrôles complémentaires réussis sur la branche de développement. Plans maison et Tahiti, collection complète, combats, HUD, déplacements des jumelles (15 traversées, 12 trajets en tyrolienne, 52 départs), décodage des neuf fichiers audio, transitions et reprise sonore. Empreinte SHA-256 de l’APK 1.0 inchangée.
+
+## 29 décembre · Copie de secours et perte de manette
+
+Une erreur de lecture pendant une pause sans déplacement pouvait remplacer le point précédent par un doublon. Le nouvel essai conserve une copie valide et répare une copie absente ou corrompue. La perte de la manette Web active déclenche la pause même si la liste des appareils change avant l’événement. Une seconde manette avec A maintenu ne relance pas la partie. Tests de stockage, progression, récupération Android hors ligne, commandes et pont natif réussis.

@@ -381,6 +381,19 @@ window.checkInputs=()=>{
  if(mode!=="menu"||lastPad||pad)throw Error("Débranchement actif sans pause");
  menuBack();gamepad();hud();
  if(mode!=="play"||$("mobile").hidden)throw Error("Tactile indisponible après déconnexion");
+ // La liste peut changer une image avant l’événement. Une manette
+ // secondaire avec A maintenu ne doit pas refermer la pause.
+ for(const spare of [false,true]){
+   devices[0]=fallback;fallback.axes[0]=.7;gamepad();
+   if(!lastPad)throw Error("Manette non détectée");
+   devices[0]=null;
+   if(spare){devices[2]=second;second.buttons[0].pressed=true}
+   gamepad();unplug(fallback);gamepad();
+   if(mode!=="menu"||lastPad||pad)throw Error("Déconnexion tardive "+spare);
+   second.buttons[0].pressed=false;gamepad();
+   devices[2]=null;menuBack();gamepad();hud();
+   if(mode!=="play"||$("mobile").hidden)throw Error("Retour tactile après perte");
+ }
  delete navigator.getGamepads;
  window.berteReset();
  storage=null;
