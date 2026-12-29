@@ -5176,7 +5176,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
   const visitTouch = $("panel").classList.contains("tagCard") || witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
-  if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && !reunionPart && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -7253,7 +7253,7 @@ function reunite(part, reviewDone = null) {
     s.reunion = part;
     saveCheckpoint();
   }
-  const continued = reunionPart === "micheline" && part === "berte";
+  const continued = reunionPart === "micheline" || reunionPart === "berte";
   if (part === "micheline")
     say("Micheline", missions[11][4], () => reunite("berte", reviewDone));
   else say(
@@ -7270,6 +7270,12 @@ function reunite(part, reviewDone = null) {
   );
   $("panel").className = "studio interview";
   reunionPart = part;
+  if (!reviewDone) dialogueNotice(true);
+  // Le geste ne valide jamais la fin et ne rejoue pas le saut des jumelles.
+  flipNote = delta => {
+    if (delta < 0 && part === "berte") reunite("micheline",reviewDone);
+    if (delta > 0 && part === "micheline") reunite("berte",reviewDone);
+  };
   reunionScene ??= makeReunion();
   const shot = reunionScene;
   shot.width = 0;

@@ -478,6 +478,11 @@ window.checkAnimation=()=>{
      }
    }
    check(Math.abs(shot.twins[0].position.x+.79)<1e-6,"position des retrouvailles");
+   const settled=shot.t;
+   flipNote(-1);draw(0);
+   check(shot.t===settled&&reunionPart==="micheline","Recul sans saut");
+   flipNote(1);flipNote(1);
+   check(shot.t===settled&&reunionPart==="berte","Fin sur confirmation");
    menuBack();check(!reunionPart&&mode==="play"&&JSON.stringify(s)===saved,"fin de relecture");
  }
  // Relecture au calme. Changer de réplique ou restaurer le contexte doit

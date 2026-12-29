@@ -45,6 +45,48 @@ const { chromium } = require("playwright"),
       await page.tap("#start");
     };
     await start();
+    if(process.argv.includes("--panne")){
+      await page.setViewportSize({width:360,height:203});
+      const original=await read();
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.full=true;
+        Storage.prototype.setItem=function(k,v){
+          if(k==="berteSave" && window.full) throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      const session=await page.context().newCDPSession(page);
+      const swipe=async dx=>{
+        for(const [type,touchPoints] of [
+          ["touchStart",[{x:180,y:28}]],["touchMove",[{x:180+dx,y:28}]],["touchEnd",[]]
+        ]) await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+      };
+      const check=async name=>{
+        assert.equal(await page.innerText("h2"),name);
+        assert.match(await page.innerText("[role=alert]"),/non enregistré/);
+        const box=await page.locator("#panel").boundingBox();
+        const b=await page.locator("#panel button").boundingBox();
+        assert.ok(box.y>=50 && b.height>=48 && b.y+b.height<=203,JSON.stringify({box,b}));
+        assert.deepEqual(await read(),original);
+      };
+      await page.tap("#prompt");await key(4);await check("Micheline");
+      await swipe(-104);await check("Berte");
+      await key(4);await check("Micheline");
+      await key(5);await key(5);await check("Berte");
+      await swipe(104);await check("Micheline");
+      await swipe(-104);await swipe(-104);await check("Berte");
+      await page.evaluate(()=>{berteSleep();window.full=false;berteWake()});
+      assert.equal(await page.locator("[role=alert]").count(),0);
+      assert.equal((await read()).reunion,"berte");
+      await start(true);
+      assert.match(await page.innerText("#panel p"),/lunettes/);
+      await key(0);
+      assert.equal((await read()).step,12);
+      assert.deepEqual(errors,[]);
+      console.log("Retrouvailles, navigation sans fin accidentelle et reprise après quota validées");
+      return;
+    }
     await page.tap("#prompt");
     for (const [part, title] of [["micheline","Micheline"],["berte","Berte"]]) {
       assert.equal(await page.innerText("h2"), title);

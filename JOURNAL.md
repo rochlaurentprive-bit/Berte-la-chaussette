@@ -1932,3 +1932,6 @@ Balayage ou L1/R1 permettent de revoir les quatre premières répliques de Jean-
 
 ## 29 décembre · Retourner la valise sans quitter l’indice
 Droite sélectionne directement le verso après une commande tactile. A conserve cette sélection, le balayage fonctionne aussi sur le décor et le carnet arrête de redessiner la carte immobile. Le jeu signale les échecs d’écriture. Tests du fil et de la valise réussis dans Chromium sur quatre formats, dont une panne à 360 × 203, un geste annulé et la reprise du dessin. Rotation et arrêt du rendu validés à 20, 60 et 120 Hz.
+
+## 29 décembre · Retrouvailles à deux voix
+Balayage et L1/R1 alternent les deux répliques sans recommencer le saut ni terminer l’enquête. Alerte en cas de panne et récupération vérifiées à 360 × 203. Tests Chromium des deux reprises, du cadeau de Tahiti, de la fin puis du carnet réussis. Continuité de l’animation contrôlée à 20, 30, 60 et 120 Hz.
