@@ -58,6 +58,23 @@ window.drive=(target,success,hz,method="stick")=>{
  return JSON.parse(localStorage.berteSave);
 };
 window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.checkBoundary=()=>{
+ const d=drum, draw=r.render;
+ r.render=()=>{};
+ for(let i=0;i<11;i++){
+   const t=(12+10*i-.24)/7;
+   const expected=i+Number(7*t>=12+10*i-.24);
+   d.obstacles.forEach((o,j)=>{o.passed=j<i});
+   Object.assign(d,{ready:0,t,x:2*d.obstacles[i].safe,y:0,passed:i,miss:0,target:null});
+   s.spin={passed:i,miss:0,x:d.x};
+   spinFrame(0);
+   saveCheckpoint();
+   const loaded=loadGame(storage,{}).spin;
+   if(d.passed!==expected||loaded.motion?.t!==t||loaded.passed!==expected)
+     throw Error("Seuil de sauvegarde "+[i,d.passed,expected,loaded.motion?.t]);
+ }
+ r.render=draw;
+};
 window.checkContact=()=>{
  const d=drum, draw=r.render;
  r.render=()=>{};
@@ -247,6 +264,8 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     };
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
+    await seed();
+    await page.evaluate(() => checkBoundary());
     await seed();
     await page.evaluate(() => checkContact());
     await seed();

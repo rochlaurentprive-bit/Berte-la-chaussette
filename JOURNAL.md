@@ -1397,3 +1397,7 @@ Avec les animations réduites, le tambour ne tourne plus, les pistes restent cen
 ## 29 décembre · Anticiper le prochain anneau
 
 En pause et à la reprise, une barre rose marque la position du personnage et un cercle doré indique la prochaine piste. Le lecteur d’écran reçoit les deux directions. La reprise privilégie la position exacte enregistrée pendant le déplacement. Test hors ligne sur cinq tailles de 360 × 203 à 900 × 506, boutons de 48 px minimum, puis pause et contrôle de la piste inversée du sprint. Les 570 configurations de commandes et les 12 ressources embarquées restent validées. Parcours jusqu’à l’étape 12 vérifié à 20, 30, 60 et 90 Hz.
+
+## 29 décembre · Sauvegarde au franchissement
+
+À 1,68 s, la course pouvait compter zéro anneau et la relecture en attendre un, ce qui effaçait la position précise. Le franchissement et la validation utilisent désormais le même seuil. Le signal de l’essorage précède le passage de 900 ms comme dans le sprint. Échec reproduit puis onze seuils de reprise vérifiés dans le moteur. Progression, stockage, essorage et sprint validés.

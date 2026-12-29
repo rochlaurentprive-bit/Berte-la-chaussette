@@ -42,6 +42,8 @@ function restorePairs(round) {
   if (open.length === 2 && deck[open[0]] === deck[open[1]]) return;
   return { deck, found, open, turns, column };
 }
+// Même ordre des opérations dans le jeu et à la relecture du dernier passage.
+export const ringDistance = index => 12 + 10 * index - 0.24;
 function spinMotion(spin) {
   const m = spin.motion;
   if (!m || spin.miss === 5 || spin.passed === 12) return;
@@ -60,10 +62,9 @@ function spinMotion(spin) {
     return;
   // La reprise ne peut ni franchir un anneau à l’avance, ni en rejouer un.
   const distance = 7 * t;
-  const next = 12 + 10 * spin.passed;
   if (
-    distance < (spin.passed ? next - 10 - 0.24 : 0) ||
-    distance >= next - 0.24
+    distance < (spin.passed ? ringDistance(spin.passed - 1) : 0) ||
+    distance >= ringDistance(spin.passed)
   )
     return;
   return { t, x, y, vy, jumps, target };

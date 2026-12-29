@@ -1684,7 +1684,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -12353,7 +12353,7 @@ function spinFrame(dt) {
   d.footprint.scale.set(size, 1, size);
   const distance = d.t * 7 + (d.race ? 0.125 * d.t * d.t : 0);
   // Distance parcourue dans les 900 ms précédant le contact, accélération comprise.
-  const lead = d.race ? 0.24 + (7 + 0.25 * d.t) * 0.9 + 0.125 * 0.9 ** 2 : 6.4;
+  const lead = d.race ? (7 + 0.25 * d.t) * 0.9 + 0.125 * 0.9 ** 2 : 6.3;
   d.tread.position.z = distance % 1.5;
   for (let [i, o] of d.obstacles.entries()) {
     let z = distance - 12 - i * 10;
@@ -12361,16 +12361,16 @@ function spinFrame(dt) {
     // Les blocs passent sous le tapis après le contact, devant la caméra.
     o.a.position.y = -2 * T.MathUtils.smoothstep(z, -0.24, 0.84);
     o.a.visible = z > -32 && z < 0.84;
-    if (!o.passed && z >= -lead && (reminder || (!waiting && !o.announced))) {
+    const gateDistance = ringDistance(i);
+    if (!o.passed && gateDistance - distance <= lead && (reminder || (!waiting && !o.announced))) {
       o.announced = true;
       d.quietFor = 0.38;
       sound("beacon", o.safe * 0.85, 0.57);
     }
-    if (!o.passed && z >= -0.24) {
+    if (!o.passed && distance >= gateDistance) {
       o.passed = true;
       // Juger au franchissement, puis sauvegarder la position en fin d’image.
       // Le sprint accélère selon distance = 7t + t²/8.
-      const gateDistance = 12 + 10 * i - 0.24;
       const crossing = d.race
         ? (2 * gateDistance) / (7 + Math.sqrt(49 + gateDistance / 2))
         : gateDistance / 7;
@@ -12405,9 +12405,9 @@ function spinFrame(dt) {
   }
   // Compte à rebours visuel du signal, également disponible sans son.
   const gate = d.obstacles[d.passed];
-  const gap = 12 + d.passed * 10 - distance;
+  const gap = ringDistance(d.passed) - distance;
   const remaining = gate?.announced
-    ? Math.ceil(20 * clamp((gap - 0.24) / (lead - 0.24), 0, 1))
+    ? Math.ceil(20 * clamp(gap / lead, 0, 1))
     : 0;
   if (remaining !== d.remaining) {
     d.remaining = remaining;
