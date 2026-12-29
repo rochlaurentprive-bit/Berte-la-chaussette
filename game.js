@@ -940,6 +940,7 @@ function safeSpawn() {
   }
   P.set(0, 0.05, 20);
 }
+let washerModel;
 function washer() {
   let a = group(world, -18, 0, -3.3);
   box(a, 0x7ad4c4, 0, 4, 0, 7.6, 8, 4, 0.48);
@@ -959,6 +960,7 @@ function washer() {
       2.22,
       0.42,
     );
+  washerModel = a;
   face(a, 6.83, 2, 3.7);
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
@@ -6006,7 +6008,21 @@ function planPoint(plan, event, home) {
     span * ((event.clientY - bounds.top) / bounds.height - .5),
   ];
 }
-function tripMap(inspected = -1, pin = null) {
+function selectShell(pin) {
+  s.beachTrip.pin = pin;
+  refreshShells();
+  guidance = null;
+}
+function nextShell() {
+  const available = pickups.filter(p => shellModels[p.shell].visible);
+  if (available.length < 2) return centerCamera();
+  const current = Math.max(0, available.findIndex(p => p.shell === s.beachTrip.pin));
+  selectShell(available[(current + 1) % available.length].shell);
+  sound("pop");
+  chooseRoute(null);
+  hud();
+}
+function tripMap(inspected = -1, pin = null, back = book) {
   const home = world.visible;
   const canPin = home && s.step === 12 && !s.followTimi && !stageBoss && !riding &&
     s.coins.length < stars.length;
@@ -6021,9 +6037,7 @@ function tripMap(inspected = -1, pin = null) {
   // Une prévisualisation ne modifie ni le trajet en cours ni la sauvegarde.
   function confirmRoute(route) {
     if (s.beachTrip && pin != null) {
-      s.beachTrip.pin = pin;
-      refreshShells();
-      guidance = null;
+      selectShell(pin);
     } else if (pin != null) {
       s.pin = pin;
       optionalTarget = {pin, target};
@@ -6058,13 +6072,13 @@ function tripMap(inspected = -1, pin = null) {
         : s.beachTrip ? "● Coquillage" + (shells.length > 1 ? " · L1/R1" : "") : "Palmiers et valises") +
       "</small></div>",
     [
-      ["Retour", book],
+      ["Retour", back],
       ...(target
         ? [[option ? "À pied" : "Me guider", () => confirmRoute(null)]]
         : []),
       ...(option ? [["Tyrolienne", () => confirmRoute(option)]] : []),
     ],
-    book,
+    back,
   );
   const mapPanel = $("panel");
   mapPanel.className = "tripMap";
@@ -6072,7 +6086,7 @@ function tripMap(inspected = -1, pin = null) {
     const plan = $("trip");
     const current = Math.max(0, shells.findIndex(p => p.shell === (pin ?? s.beachTrip.pin)));
     cycleRoom = cyclePin = delta => {
-      tripMap(-1, shells[(current + delta + shells.length) % shells.length].shell);
+      tripMap(-1, shells[(current + delta + shells.length) % shells.length].shell, back);
     };
     plan.onclick = e => {
       const [x,z] = planPoint(plan,e,home);
@@ -6082,7 +6096,7 @@ function tripMap(inspected = -1, pin = null) {
         const d = Math.hypot(sx-x,sz-z);
         if (d < best) { best = d; selected = shell; }
       }
-      if (selected != null) tripMap(-1, selected);
+      if (selected != null) tripMap(-1, selected, back);
     };
   }
   if (home) {
@@ -6822,8 +6836,9 @@ function jumpFeedback() {
 }
 function touchFeedback() {
   jumpFeedback();
+  const beach = !!s.beachTrip;
   const protection = shieldTime();
-  const text =
+  const text = beach ? "Plan" :
     protection > 0
       ? "Actif " + Math.ceil(protection) + " s"
       : spell > 0
@@ -6846,12 +6861,16 @@ function touchFeedback() {
   );
   actionMeter("hit", attack, 0.46);
   const hit = touchActions.hit;
-  const reach = !stageBoss ? "free" :
+  const action = beach ? ((s.shells?.length || 0) < 2 ? "Suivant" : "Viser") : "Frappe";
+  if (hit.textContent !== action) hit.textContent = action;
+  const reach = beach ? (action === "Viser" ? "aim" : "shell") : !stageBoss ? "free" :
     dist(stageBoss.x, stageBoss.z) >= meleeRange ? "far" :
     foamStrike ? "bonus" : "near";
   if (hit.dataset.reach !== reach) {
     hit.dataset.reach = reach;
     const hint = {
+      aim: "Orienter la caméra vers le chemin",
+      shell: "Guider Berte vers le coquillage suivant",
       far: "Approche-toi du gardien",
       near: "Gardien à portée",
       bonus: "À portée, un cœur de dégâts supplémentaire",
@@ -6871,6 +6890,11 @@ function act(k) {
     // Tolérer un appui légèrement anticipé sans dépenser les deux sauts.
     if (drum.ready <= 0.15 && jumps < 2) drum.jumpQueued = true;
     return;
+  }
+  if (s.beachTrip && k === "hit") return nextShell();
+  if (s.beachTrip && k === "spell") {
+    saveCheckpoint();
+    return tripMap(-1, null, play);
   }
   if (k === "book") book();
   if (k === "jump" && jumps === 2 && vy < 0) {
@@ -7409,11 +7433,40 @@ $("view").onpointerup = (e) => {
   }
   // La WebView peut regrouper les déplacements et ne livrer que le point final.
   dragCamera(e);
-  if (!drag.ignoreTap && !drag.moved)
-    act(drag.button === 2 ? "spell" : "hit");
+  const tap = !drag.ignoreTap && !drag.moved;
+  const {kind, button} = drag;
   drag = null;
+  if (!tap || mode !== "play") return;
+  if (kind === "touch") {
+    if (tapNearbyActor(e)) return;
+    // Un contact sur le sable ne doit pas déplacer le repère.
+    if (s.beachTrip) return;
+  }
+  act(button === 2 ? "spell" : "hit");
 };
 window.oncontextmenu = (e) => e.preventDefault();
+// Uniquement au relâchement, sur le modèle désigné par l’invite.
+function tapNearbyActor(e) {
+  if (!focus || stageBoss || riding || duel || focus === "rail") return false;
+  const mission = focus.mission ?? s.step;
+  const actor = focus === "jose" ? companion : focus === timi ? timi.actor :
+    focus.shell != null ? (focus.shell < 0 ? actors[10] : shellModels[focus.shell]) :
+    mission === 3 || mission === 5 ? washerModel : actors[mission];
+  if (!actor?.visible) return false;
+  const bounds = $("view").getBoundingClientRect();
+  const ray = new T.Raycaster();
+  ray.setFromCamera({
+    x: 2 * (e.clientX - bounds.left) / bounds.width - 1,
+    y: 1 - 2 * (e.clientY - bounds.top) / bounds.height,
+  }, cam);
+  const [hit] = ray.intersectObject(actor);
+  if (!hit) return false;
+  ray.far = hit.distance;
+  if ((hero.visible && ray.intersectObject(hero).length) ||
+      (buddy.visible && ray.intersectObject(buddy).length)) return false;
+  act("use");
+  return true;
+}
 function takeTouch() {
   document.documentElement.classList.remove("padFocus");
   touch = true;
@@ -7498,7 +7551,7 @@ function centerStick() {
 }
 document.querySelectorAll("[data-a]").forEach((b) => {
   b.onpointerdown = (e) => {
-    if (b === touchActions.hit && mode === "play") {
+    if (b === touchActions.hit && mode === "play" && !s.beachTrip) {
       if (held.finger != null) return;
       held.finger = e.pointerId;
       if (e.isTrusted) b.setPointerCapture(e.pointerId);
@@ -8050,6 +8103,11 @@ function centerCamera() {
       point && dist(point.x, point.z) > 0.1
         ? Math.atan2(P.x - point.x, P.z - point.z)
         : hero.rotation.y + pi;
+    // À portée, voir le coquillage à côté de Berte, du côté le plus proche.
+    if (s.beachTrip && target && dist(target[0],target[1]) < 2.3) {
+      const side = Math.sin(angle - yaw) < 0 ? -1 : 1;
+      yaw += side * 1.26;
+    }
   }
   const delta = yaw - angle;
   cameraTurn = {
@@ -8525,6 +8583,9 @@ function hud() {
             : spell > 0
               ? " dans " + Math.ceil(spell) + " s"
               : "")
+        : s.beachTrip
+          ? (lastPad ? "LT • Plan　 RT • " : "Clic droit • Plan　 Clic • ") +
+            ((s.shells?.length || 0) < 2 ? "Suivant" : "Viser")
         : lastPad
           ? "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet"
           : "ZQSD / WASD • Marcher　 Espace × 2 • Double saut　 Glisser • Caméra",

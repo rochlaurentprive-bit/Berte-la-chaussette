@@ -1127,3 +1127,7 @@ Tests réussis sous Chromium hors ligne et en simulation à 20, 30, 60 et 90 Hz.
 ## 29 décembre · Reprendre l’écoute
 
 La première écoute de la mer reprend à la bonne réplique après fermeture. Une fois terminée, elle se rejoue sur demande. Contrôles réussis des quatre reprises, des données incohérentes, du retour libre et de la relecture sans écriture. Tests progress, storage, beach et android/beach sur page embarquée hors ligne.
+
+## 29 décembre · Interactions directes
+
+Le toucher utilise le modèle 3D à portée, distingue le glissement et ignore les objets masqués par les sœurs. Sur la plage, les gâchettes et les boutons de combat pilotent le plan et la cible. Le recentrage de proximité décale la caméra pour dégager le coquillage. Tests réussis sur les trois coquillages, Albert, le hublot fixe de Bernadette, les commandes, les collisions, les combats et le trajet hors ligne. Vérification visuelle sur capture.

@@ -70,7 +70,19 @@ window.walkBeach=()=>{
      }
      axis=[0,0];
      check(focus?.shell===id,JSON.stringify({hz,id,goal,P,focus}));
-     act("use");
+     centerCamera();
+     for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
+     const side = Math.abs(Math.sin(angle - Math.atan2(P.x-goal[0],P.z-goal[1])));
+     check(side>.85,"Cadrage latéral");
+     if (id>=0 && hz===30) {
+       draw(.016);
+       const aim=shellModels[id].position.clone();
+       aim.y+=.42;
+       aim.project(cam);
+       const rect=$("view").getBoundingClientRect();
+       const e={clientX:rect.x+rect.width*(1+aim.x)/2,clientY:rect.y+rect.height*(1-aim.y)/2};
+       check(tapNearbyActor(e),"Toucher le coquillage "+id);
+     } else act("use");
      if(id===-1)break;
      check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);
      const point=P.clone();
@@ -105,6 +117,30 @@ window.walkBeach=()=>{
    book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
    book();click("Rentrer à la maison");
    check(mode==="play"&&!reunionPart,"Ne pas imposer la relecture");
+ }
+ // Sur la même page, les vrais modèles de la maison reprennent la main.
+ const view=$("view");
+ view.setPointerCapture=()=>{};
+ const tap=(x,y,z,slide=0)=>{
+   const aim=new V(x,y,z).project(cam);
+   const rect=view.getBoundingClientRect();
+   const e={pointerId:2,pointerType:"touch",clientX:rect.x+rect.width*(1+aim.x)/2,
+     clientY:rect.y+rect.height*(1-aim.y)/2};
+   view.onpointerdown(e);
+   view.onpointerup({...e,clientX:e.clientX+slide});
+ };
+ for(const [step,pos,point,title] of [
+   [0,[1.6,.05,15],[.38,1.6,14],"Albert le pantalon"],
+   [3,[-16.5,.05,2],[-18,3,-1.1],"Bernadette"],
+ ]){
+   s=restoreProgress(JSON.stringify({step,pos}));
+   place();play();hud();draw(.016);
+   check(focus==="main"&&washerModel.rotation.y===0,"Interlocuteur proche et machine fixe");
+   tap(...point,21);
+   check(mode==="play","Glissement sans dialogue");
+   angle=0;pitch=.38;draw(.016);
+   tap(...point);
+   check(mode!=="play"&&$("panel").textContent.includes(title),"Contact "+title);
  }
  return shellModels.length;
 

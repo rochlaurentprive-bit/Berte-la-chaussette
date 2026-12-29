@@ -52,8 +52,17 @@ const { chromium } = require("playwright"),
     await tap("Tahiti");
     await tap("Partir avec Berte");
     assert.match(await page.innerText("#quest"),/Corail/);
-    await page.tap("#book");
-    await tap("Voir le plan");
+    await tap("Suivant");
+    assert.equal((await read()).beachTrip.pin,1);
+    await tap("Plan");
+    await tap("Coquillage suivant");
+    await tap("Retour");
+    assert.match(await page.innerText("#quest"),/Lavande/);
+    await key(7);
+    assert.equal((await read()).beachTrip.pin,2);
+    await key(7);
+    assert.equal((await read()).beachTrip.pin,0);
+    await key(6);
     assert.match(await page.innerText("#panel"),/Coquillage/);
     await tap("Coquillage suivant");
     assert.match(await page.innerText("#panel"),/Lavande/);
@@ -69,6 +78,8 @@ const { chromium } = require("playwright"),
     // recharge juste avant le dernier ramassage pour éprouver la WebView.
     await install({...first,shells:[0,1],beachTrip:{pos:[10.5,.05,-14.3],view:{yaw:0,pitch:.3}}});
     assert.match(await page.innerText("#quest"),/Soleil/);
+    await tap("Viser");
+    assert.equal((await read()).pin,7);
     await picture("lagon");
     await key(2);
     assert.match(await page.innerText("#panel"),/Pacifique/);

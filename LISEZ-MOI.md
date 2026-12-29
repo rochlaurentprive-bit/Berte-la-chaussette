@@ -123,3 +123,7 @@ node android/test.cjs --upgrade /tmp/berte-android.html
 ```
 
 Chromium ouvre la page extraite de `downloads/Berte-1.0.apk`, enregistre une partie puis charge la page de développement à la même adresse locale. Le test compare l’étape, les boutons, les victoires et la position au sol. Il contrôle aussi la création de la copie de secours. L’installation par-dessus la version signée reste à vérifier sur Android.
+
+### Interactions à portée
+
+Quand une invite apparaît, tu peux aussi toucher directement le personnage ou le coquillage visible. Un glissement reste réservé à la caméra. Pendant la promenade à Tahiti, « Plan » (LT/L2) ouvre la carte et « Suivant » (RT/R2) change de coquillage. Avec une seule destination, « Viser » recentre la caméra. La première écoute de la mer reprend après une interruption. Pour la revoir, choisis « Écouter la mer » dans le carnet de Tahiti.
