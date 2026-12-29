@@ -362,6 +362,23 @@ window.verifyRace=()=>{
       });
     await page.evaluate(()=>showDrill());
     await page.evaluate(()=>document.fonts.ready);
+    // Une WebView peut différer le clic de secours jusqu’au réveil.
+    for (const during of ["contact","image"]) {
+      await page.evaluate(async during=>{
+        const button=[...document.querySelectorAll("#panel button")].find(b=>b.textContent==="Suivant");
+        const box=button.getBoundingClientRect();
+        const fire=type=>button.dispatchEvent(new PointerEvent(type,{
+          pointerId:32,pointerType:"touch",isPrimary:true,bubbles:true,
+          clientX:box.x+box.width/2,clientY:box.y+box.height/2,
+        }));
+        fire("pointerdown");
+        if(during==="image")fire("pointerup");
+        berteSleep();berteWake();
+        if(during==="contact")fire("pointerup");
+        await new Promise(requestAnimationFrame);
+      },during);
+      assert.equal(await page.innerText("h2"),"Anneau 12 sur 12",during);
+    }
     const next=await page.getByText("Suivant",{exact:true}).boundingBox();
     await contact("touchStart",next.x+next.width/2,next.y+next.height/2);
     await contact("touchEnd");

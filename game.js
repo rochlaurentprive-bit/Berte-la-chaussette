@@ -487,7 +487,9 @@ function mix() {
     }
   }
 }
+let drillTap = null;
 function invalidateStillScenes() {
+  drillTap = null;
   if(photoSession)photoSet.width=0;
   if (alarmRound) alarmRound.dirty = true;
   if (advising) adviceRoom.width = 0;
@@ -3148,6 +3150,7 @@ function resumeInfo() {
   return "";
 }
 function ui() {
+  drillTap = null;
   advising = false;
   alarmRound=null;
   photoSession=null;
@@ -13296,21 +13299,26 @@ function reviewSprint(misses, index, back, result = null) {
   // Après un balayage rapide, Chromium peut livrer les deux événements
   // pointeur sans produire le clic. Chaque action remplace cette carte.
   for (const button of $("panel").querySelectorAll("button")) {
-    let press;
     button.onpointerdown = e => {
-      if (e.pointerType === "touch" && e.isPrimary)
-        press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (e.pointerType === "touch" && e.isPrimary && !sleeping && !document.hidden)
+        drillTap = { button, id: e.pointerId, x: e.clientX, y: e.clientY };
     };
-    button.onpointercancel = () => { press = null; };
+    button.onpointercancel = e => {
+      if (drillTap?.id === e.pointerId) drillTap = null;
+    };
     button.onpointerup = e => {
-      if (press?.id !== e.pointerId) return;
-      const tap = Math.hypot(e.clientX-press.x, e.clientY-press.y) < 14;
-      press = null;
-      if (tap && document.elementFromPoint(e.clientX,e.clientY) === button) {
-        requestAnimationFrame(() => {
-          if (button.isConnected && mode === "menu") button.click();
-        });
+      const press = drillTap;
+      if (press?.button !== button || press.id !== e.pointerId) return;
+      if (Math.hypot(e.clientX-press.x, e.clientY-press.y) >= 14 ||
+          document.elementFromPoint(e.clientX,e.clientY) !== button) {
+        drillTap = null;
+        return;
       }
+      // Un clic natif, un changement d’écran ou une veille annule ce rappel.
+      requestAnimationFrame(() => {
+        if (drillTap === press && !sleeping && !document.hidden && button.isConnected)
+          button.click();
+      });
     };
   }
 }

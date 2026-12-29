@@ -1601,3 +1601,7 @@ Tests du lancer, de la réception, du record inchangé et de la relecture par A,
 Le départ explique le geste adapté au tactile, à la manette ou au clavier. Le bilan se parcourt en deux colonnes à la croix. Le retour aux défis débordait à 320 × 200. Les cinq variantes du départ ou du bilan passent sur quatre formats, boutons de 48 pixels minimum.
 
 Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à 20, 30, 60 et 90 Hz, modules, pont manette et DEX API 35 validés. Deux assemblages hors ligne identiques avec douze ressources. Empreinte de l’APK 1.0 inchangée. Aucun téléphone physique testé.
+
+## 29 décembre · Geste interrompu en entraînement
+
+La veille entre l’appui et le relâchement déclenchait « Suivant » au réveil. Le jeu annule désormais le toucher et son rappel différé en quittant la fiche ou en passant en veille. Les deux interruptions, le toucher après balayage, le sprint et le pont manette passent sous Chromium et Node.
