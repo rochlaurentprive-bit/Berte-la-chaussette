@@ -197,3 +197,16 @@ for (const reunion of ["micheline", "berte"]) {
   assert.ok(Object.values(mix({...replay,hidden:true}).targets).every(v=>v===0));
   assert.equal(mix({...replay,talk:false}).targets.island,0);
 }
+
+const taxi = {step:10,talk:true};
+const seaplane = mix(taxi).targets;
+let surf = seaplane.wave;
+for (let i=1;i<=100;i++) {
+  const airborne = i/100;
+  const t = mix({...taxi,airborne}).targets;
+  assert.ok(t.wave < surf && t.wave > 0);
+  assert.equal(t.island,seaplane.island);
+  assert.equal(mix({...taxi,airborne,hidden:true}).targets.wave,0);
+  assert.equal(mix({...taxi,airborne:0,talk:false}).targets.wave,mix({...taxi,airborne,talk:false}).targets.wave);
+  surf=t.wave;
+}

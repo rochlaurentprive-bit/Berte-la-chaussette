@@ -907,3 +907,7 @@ Glisser sur le texte, presser une tranche de la manette ou toucher le bouton ret
 ## 29 décembre · Décollage à Tahiti
 
 L’hydravion accélère, monte et vire au-dessus du lagon. Le suivi de caméra tient compte de la hauteur du texte et le bouton permet de rentrer immédiatement. Le vol repart du début après fermeture, avec le cadeau choisi. Cadrage de l’avion vérifié à 18 instants. Correction du panneau trop haut à 360 × 203. Cinq formats, retour à la manette simulée, réouverture à Plouf-les-Bains et sept suites Node validés.
+
+## 29 décembre · Sillage et prise d’altitude
+
+Les deux flotteurs laissent des remous à leurs positions passées, regroupés dans un seul objet de rendu. Le ressac baisse avec la montée sans modifier le thème de Tahiti. Trajectoire et disparition du sillage, rendu, 100 niveaux du mixage, neuf sons décodés, reprise et arrivée contrôlés dans les tests Node et Chromium.

@@ -7,6 +7,7 @@ export function levels({
   spin,
   roll = 0,
   flight = 0,
+  airborne = 0,
   cue = false,
   incoming = false,
   studio = false,
@@ -85,6 +86,8 @@ export function levels({
       (spin ? (drumCue ? 152 : 95) : 70),
     wave: beach ? (volume * (0.55 + 0.45 * shore)) / 48 : 0,
   };
+  // Le ressac s’éloigne avec les flotteurs. Garder le thème au même niveau.
+  if (step === 10 && talk) targets.wave *= 1 - 0.92 * airborne;
   // Le répondeur restitue le ressac de Tahiti tout en gardant le thème du placard.
   if (voicemail && talk && !beach && !studio && !action)
     targets.wave = volume / 135;

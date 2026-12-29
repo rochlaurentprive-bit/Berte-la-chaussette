@@ -276,6 +276,7 @@ function mix() {
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
+    airborne: s.boarding && mode === "talk" ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
     studio: (onAir && !voicemail) || interviewing,
     speaking: narrator.speaking,
@@ -878,7 +879,9 @@ function washer() {
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
 }
-let floatplane, propeller, departureTime = 0;
+let floatplane, propeller, wake, departureTime = 0;
+const runDistance = t => t < 3 ? 1.2 * t * t : 7.2 * (t - 1.5);
+const climbRatio = t => T.MathUtils.smootherstep(t, 1.5, 8.5);
 function buildFloatplane() {
   floatplane = group(ocean, 0, 0, 31);
   const hull = group(floatplane),
@@ -920,6 +923,9 @@ function buildFloatplane() {
   }
   ball(propeller, gold, 0, 0, 0, 0.24);
   batch(propeller);
+  wake = effectBatch(96, new T.SphereGeometry(1, 7, 4), new T.MeshBasicMaterial({color:0xd3fff5}));
+  ocean.add(wake);
+  wake.visible = false;
 }
 let sailboat, foam;
 // Une géométrie légère pour les petits détails éloignés du lagon.
@@ -1173,6 +1179,29 @@ function lagoon() {
   batch(sailboat);
   buildFloatplane();
 }
+// Chaque flotteur laisse des remous à sa position passée. Les deux lignes
+// s’écartent après le passage de l’avion puis s’effacent sur l’eau.
+function drawWake(t) {
+  let count = 0;
+  for (let i = 1; i <= 48 && t < 4.2; i++) {
+    const emitted = i * 0.05, age = t - emitted;
+    if (age <= 0 || age >= 1.8) continue;
+    const heading = (runDistance(emitted) - 1.42) / 31;
+    const size = Math.sin(pi * age / 1.8) * Math.sin(pi * emitted / 2.5);
+    const fade = Math.min(1, age * 8);
+    for (let side = -1; side <= 1; side += 2) {
+      const radius = 31 + side * (1.21 + 0.59 * age + 0.09 * Math.sin(i * 12.7));
+      transform.position.set(radius * Math.sin(heading), -0.236, radius * Math.cos(heading));
+      transform.rotation.set(0, heading + side * 0.23, 0);
+      transform.scale.set(0.33 * size + 0.05 * fade * (1-age/1.8), 0.036 * size, 0.18 * size);
+      transform.updateMatrix();
+      wake.setMatrixAt(count++,transform.matrix);
+    }
+  }
+  wake.count = count;
+  wake.visible = count > 0;
+  if (count) wake.instanceMatrix.needsUpdate = true;
+}
 function animateLagoon(boarding = false) {
   flyTerns();
   const swell = Math.sin(time * 1.67);
@@ -1182,9 +1211,10 @@ function animateLagoon(boarding = false) {
   // La distance est l’intégrale de la vitesse. Le temps de veille ne
   // compte pas et le rayon de virage maintient le vol au-dessus du lagon.
   const t = boarding ? Math.max(0, time - departureTime) : 0;
-  const distance = t < 3 ? 1.2 * t * t : 7.2 * (t - 1.5);
+  const distance = runDistance(t);
+  if (boarding || wake.visible) drawWake(t);
   const heading = distance / 31;
-  const climb = T.MathUtils.smootherstep(t, 1.5, 8.5);
+  const climb = climbRatio(t);
   const lift = T.MathUtils.smootherstep(t, 1.5, 3);
   const bank = T.MathUtils.smootherstep(t, 2.5, 5);
   floatplane.position.set(

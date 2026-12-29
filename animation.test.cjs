@@ -179,6 +179,13 @@ window.checkAnimation=()=>{
    time=departureTime+seconds;
    draw(.02);
    const {x,y,z}=floatplane.position;
+   check(wake.visible===(seconds>0&&seconds<4.2),"sillage "+seconds);
+   check(wake.count%2===0&&wake.count<=96,"deux flotteurs");
+   for(let n=0;n<wake.count;n+=2){
+     const m=wake.instanceMatrix.array;
+     const radius=k=>Math.hypot(m[k*16+12],m[k*16+14]);
+     check(radius(n)<31&&radius(n+1)>31&&Math.abs(m[n*16+13]+.236)<.001,"remous sur le lagon");
+   }
    check(Math.abs(Math.hypot(x,z)-31)<1e-6,"route au-dessus du lagon");
    if(seconds<1.5)check(Math.abs(y)<.08,"flotteurs");
    if(seconds>9)check(Math.abs(y-9)<.01,"altitude de croisière");
