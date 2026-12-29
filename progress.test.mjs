@@ -457,3 +457,12 @@ for (const [key,state] of [
   assert.ok(loaded[key], key);
   assert.deepEqual(loaded, read(state));
 }
+
+// Le repère ne remplace jamais l’enquête ni un bouton déjà ramassé.
+for (let pin=0;pin<24;pin++) {
+  assert.equal(read({step:12,pin}).pin,pin);
+  assert.equal(read({step:11,pin}).pin,undefined);
+  assert.equal(read({step:12,pin,coins:[pin]}).pin,undefined);
+}
+for (const pin of ["1",null,-1,24,2.5,false])
+  assert.equal(read({step:12,pin}).pin,undefined);

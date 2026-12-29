@@ -33,6 +33,63 @@ const { chromium } = require("playwright"),
         berteKey(i, true, 4);
         berteKey(i, false, 4);
       }, i);
+    if (process.argv.includes("--repere")) {
+      await page.evaluate(() => {
+        localStorage.berteSave = JSON.stringify({
+          step:12, side:true, won:[0,1,2,3,4], pos:[0,.05,20],
+          gift:"lunettes", stitches:3, bowThread:"Lagon",
+        });
+      });
+      const enter = async () => {
+        await page.reload();
+        await page.tap("#start");
+        await page.tap("#book");
+        await tap("Voir le plan");
+      };
+      const saved = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+      const room = async (x,z) => {
+        const b = await page.locator("#trip").boundingBox();
+        await page.touchscreen.tap(b.x+b.width*(.5+x/64), b.y+b.height*(.5+z/64));
+      };
+      const preview = async () => Number((await page.innerText(".tripInfo > b")).split("· ")[1])-1;
+      await enter();
+      await room(-18,-18);
+      const id = await preview();
+      assert.ok(id>=0 && id<24);
+      assert.equal((await saved()).pin,undefined);
+      await tap("Retour");
+      await tap("Voir le plan");
+      assert.doesNotMatch(await page.innerText(".tripInfo > b"), /choisi/);
+      await key(5);
+      await key(5);
+      assert.match(await page.innerText("#roomName"), /Chambre/);
+      assert.ok(await preview()>=0);
+      await room(-18,-18);
+      assert.equal(await preview(),id);
+      const cable = await page.locator(".tripChoices").count();
+      if(process.argv.includes("--galerie")) {
+        await page.setViewportSize({width:800,height:420});
+        await page.screenshot({path:"/tmp/berte-repere.jpg",quality:95});
+      }
+      await tap(cable ? "Tyrolienne" : "Me guider");
+      assert.equal((await saved()).pin,id);
+      if(cable) assert.ok((await saved()).detour);
+      await enter();
+      assert.equal(await preview(),id);
+      if(cable) assert.equal(await page.locator("#panel").getAttribute("data-preview"),"cable");
+      await room(18,18);
+      assert.notEqual(await preview(),id);
+      await key(1);
+      assert.equal((await saved()).pin,id);
+      await tap("Retirer le repère");
+      const result = await saved();
+      assert.equal(result.pin,undefined);
+      assert.equal(result.detour,undefined);
+      assert.equal(result.bowThread,"Lagon");
+      assert.deepEqual(errors,[]);
+      console.log("Repère, rechargement, annulation et détour", {id,cable});
+      return;
+    }
     for (const step of [1, 9, 12]) {
       await page.evaluate((step) => {
         berteSleep();

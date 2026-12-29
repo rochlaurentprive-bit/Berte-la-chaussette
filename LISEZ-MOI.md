@@ -38,7 +38,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 ## Nouveautés de la branche Android 1.1
 
 - Ouvre le carnet puis « Voir le plan ». Le triangle indique la direction de la caméra. Le fil rose contourne les obstacles jusqu’à l’étoile. « Me guider » reprend la partie face au prochain détour.
-- Touche une pièce du plan de la maison ou parcours les pièces avec L1 et R1. Le nombre à côté du nom indique les boutons dorés qui restent à trouver dans cette pièce. Le trajet choisi reste actif.
+- Touche une pièce du plan de la maison ou parcours les pièces avec L1 et R1. Le nombre à côté du nom indique les boutons dorés qui restent à trouver dans cette pièce. Après les retrouvailles, touche un bouton doré ou utilise L1 et R1 pour viser le bouton le plus proche dans la pièce. Confirme avec « Me guider », « À pied » ou « Tyrolienne ». « Retour » annule la sélection. Le carnet permet de retirer le repère, qui disparaît aussi à la collecte.
 - Pour revoir le flash de 6 h 30, ouvre le premier indice. « Et hier soir ? » donne la parole à Micheline sur la lessive de la veille. Après la réponse de Micheline, « Décrire Berte » permet de préparer un avis de recherche avec le Bac à linge. Touche une broderie ou sélectionne-la avec gauche ou droite et confirme avec A. Tu peux aussi choisir « Mener l’enquête » immédiatement.
 - Chez Bernadette, chaque programme validé reste coché même si tu te trompes ou si tu fermes le jeu.
 - Après les retrouvailles, « En direct sur Téléplacard » propose trois questions du Bac à linge. À la fin du direct, choisis « Les témoins » pour répondre à Albert, Timi et Jean-Patrique-Michel. Le score est propre à chaque émission.

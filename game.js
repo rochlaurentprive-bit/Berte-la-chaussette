@@ -5434,9 +5434,18 @@ function zoneIndex(x, z) {
 }
 // Garder la cible choisie jusqu'à sa collecte, même entre deux piles équidistantes.
 let optionalTarget;
+function pinTarget(id) {
+  const {x, z} = stars[id].position;
+  return [x, z, "Bouton choisi · " + (id + 1), "bouton"];
+}
 function objective() {
   if (s.followTimi && world.visible) return timiRoute;
   if (s.step !== 12) return missions[s.step];
+  if (s.pin != null) {
+    if (optionalTarget?.pin !== s.pin)
+      optionalTarget = { pin: s.pin, target: pinTarget(s.pin) };
+    return optionalTarget.target;
+  }
   const coins = s.coins.length,
     won = s.won.length,
     side = s.side;
@@ -5657,14 +5666,24 @@ function cableOption(target, length) {
   }
   return option;
 }
-function tripMap() {
+function tripMap(inspected = -1, pin = null) {
   const home = world.visible;
-  const target = stageBoss
+  const canPin = home && s.step === 12 && !s.followTimi && !stageBoss && !riding &&
+    s.coins.length < stars.length;
+  const target = pin != null ? pinTarget(pin) : stageBoss
     ? [stageBoss.x, stageBoss.z, stageBoss.name]
     : objective();
   const path = target ? directions(target[0], target[1]) : [];
   const length = pathLength(path);
   const option = cableOption(target, length);
+  // Une prévisualisation ne modifie ni le trajet en cours ni la sauvegarde.
+  function confirmRoute(route) {
+    if (pin != null) {
+      s.pin = pin;
+      optionalTarget = {pin, target};
+    }
+    chooseRoute(route);
+  }
   const destination = target
     ? home
       ? zones[zoneIndex(...target)]
@@ -5695,18 +5714,17 @@ function tripMap() {
     [
       ["Retour", book],
       ...(target
-        ? [[option ? "À pied" : "Me guider", () => chooseRoute(null)]]
+        ? [[option ? "À pied" : "Me guider", () => confirmRoute(null)]]
         : []),
-      ...(option ? [["Tyrolienne", () => chooseRoute(option)]] : []),
+      ...(option ? [["Tyrolienne", () => confirmRoute(option)]] : []),
     ],
     book,
   );
   const mapPanel = $("panel");
   mapPanel.className = "tripMap";
-  let inspected = -1;
   if (home) {
     const plan = $("trip");
-    function inspectRoom(index) {
+    function describeRoom(index) {
       inspected = index;
       const remaining = stars.filter(
         a => a.visible && zoneIndex(a.position.x, a.position.z) === index,
@@ -5715,13 +5733,30 @@ function tripMap() {
       label.textContent = zones[index] + " · " + remaining + " ●";
       label.setAttribute("aria-label", zones[index] + ", " + remaining +
         (remaining === 1 ? " bouton restant" : " boutons restants"));
+    }
+    if (inspected >= 0) describeRoom(inspected);
+    else if (canPin) $("roomName").textContent = "Choisir une pièce · L1/R1";
+    function inspectRoom(index, x = P.x, z = P.z) {
+      if (canPin) {
+        let closest = null, best = Infinity;
+        stars.forEach(({position}, id) => {
+          if (s.coins.includes(id) || zoneIndex(position.x, position.z) !== index) return;
+          const d = Math.hypot(position.x - x, position.z - z);
+          if (d < best) {
+            best = d;
+            closest = id;
+          }
+        });
+        return tripMap(index, closest);
+      }
+      describeRoom(index);
       drawPlan(home, target, path, option, mapPanel.dataset.preview === "cable", index);
     }
     plan.onclick = e => {
       const bounds = plan.getBoundingClientRect();
       const x = 64 * ((e.clientX - bounds.left) / bounds.width - .5);
       const z = 64 * ((e.clientY - bounds.top) / bounds.height - .5);
-      if (Math.abs(x) <= 27 && Math.abs(z) <= 27) inspectRoom(zoneIndex(x, z));
+      if (Math.abs(x) <= 27 && Math.abs(z) <= 27) inspectRoom(zoneIndex(x, z), x, z);
     };
     cycleRoom = delta => {
       const from = inspected < 0 ? zoneIndex(P.x, P.z) : inspected;
@@ -5764,7 +5799,7 @@ function tripMap() {
     preview(via ? 2 : 1);
   } else {
     delete mapPanel.dataset.preview;
-    drawPlan(home, target, path, null, false);
+    drawPlan(home, target, path, null, false, inspected);
   }
 }
 function drawPlan(home, target, path, option, via, inspected = -1) {
@@ -6001,7 +6036,12 @@ function book() {
     [
       ["Retour", play],
       ["Mes indices · " + s.step, () => readNotes()],
-      ["Voir le plan", tripMap],
+      ["Voir le plan", () => tripMap()],
+      ...(s.pin != null ? [["Retirer le repère", () => {
+        delete s.pin;
+        optionalTarget = null;
+        chooseRoute(null);
+      }]] : []),
       ["Pouvoirs", skills],
       ...(s.step === 12 && !riding && !drum && !stageBoss
         ? [
@@ -7786,6 +7826,7 @@ function move(dt) {
         Math.abs(P.y + 0.54 - a.position.y) < 0.98
       ) {
         s.coins.push(i);
+        if (s.pin === i) delete s.pin;
         a.visible = false;
         burst(a.position);
         sound("magic", stereoPan(P, a.position, angle));

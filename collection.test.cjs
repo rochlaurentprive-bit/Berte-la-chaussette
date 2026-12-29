@@ -24,6 +24,23 @@ const assert = require("node:assert/strict");
 import {restoreProgress} from "./progress.mjs";
 window.checkCollection=()=>{
  init();
+ // Chaque bouton doit rester accessible depuis le placard, même après
+ // une autre collecte en chemin. Le trajet est suivi à pied, sans téléportation.
+ for(const [pin,star] of stars.entries()){
+   s=restoreProgress(JSON.stringify({step:12,won:[0,1,2,3,4],pin,side:true,pos:[0,.05,14]}));
+   place();play();hud();
+   const goal=objective();
+   if(goal[0]!==star.position.x||goal[1]!==star.position.z)throw Error("Mauvais bouton "+pin);
+   for(let frame=0;frame<800 && s.pin!=null;frame++){
+     if(objective()!==goal)throw Error("Repère perdu "+pin);
+     const node=directions(goal[0],goal[1])[0],l=dist(node.x,node.z);
+     axis=[(node.x-P.x)/Math.max(.1,l),(node.z-P.z)/Math.max(.1,l)];
+     if($("quest").textContent.includes("Saute")&&!jumps)act("jump");
+     time+=1/30;move(1/30);hud();
+   }
+   if(s.pin!=null||!s.coins.includes(pin))throw Error("Repère inaccessible "+JSON.stringify({pin,goal,P}));
+ }
+ axis=[0,0];
  s=restoreProgress(JSON.stringify({step:12,won:[0,1,2,3,4],pos:[0,.05,14]}));
  place();play();hud();
  if(focus==="main") throw Error("Interview fantôme");

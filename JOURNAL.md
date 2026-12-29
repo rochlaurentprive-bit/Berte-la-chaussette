@@ -1073,3 +1073,7 @@ Le parcours simulé de cette reprise rejoint le chapitre 12 à 20, 30, 60 et 90 
 ## 29 décembre · Réessayer au réveil
 
 La WebView réessaie les écritures en attente au réveil ou au retour à l’écran. Les alertes de l’atelier, du lavage et du cadeau de Tahiti disparaissent après confirmation. Le résultat de couture conserve la sélection sans rejouer la récompense. Tests Chromium des trois activités avec quota temporaire, essais du pont Android, des animations et des commandes réussis.
+
+## 29 décembre · Choisir un bouton sur le plan
+
+Après les retrouvailles, toucher une pièce ou la parcourir avec L1/R1 propose un bouton restant. Seule la confirmation du trajet enregistre le repère. Il disparaît à la collecte ou sur demande dans le carnet. Les 24 trajets à pied depuis le placard ont abouti en simulation. Tests du plan hors ligne, du détour en tyrolienne, du redémarrage, de l’annulation et des sauvegardes invalides réussis. La campagne et Tahiti conservent leurs objectifs.

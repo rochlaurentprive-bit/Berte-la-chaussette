@@ -74,6 +74,7 @@ run("android/wash.test.cjs", html);
 run("android/opening.test.cjs", html);
 run("android/opening.test.cjs", html, "--motifs");
 run("android/map.test.cjs", html);
+run("android/map.test.cjs", html, "--repere");
 run("android/gift.test.cjs", html);
 run("android/jose.test.cjs", html);
 run("android/pairs.test.cjs", html);

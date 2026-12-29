@@ -101,6 +101,8 @@ export function restoreProgress(raw) {
   if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   if (step === 5 && !state.spin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;
+  if (step === 12 && bounded(data.pin, 23) && !coins.includes(data.pin))
+    state.pin = data.pin;
   const medals = ids(data.medals, 4).filter((i) => won.includes(i));
   if (step === 12 && medals.length) {
     state.medals = medals;
