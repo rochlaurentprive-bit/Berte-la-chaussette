@@ -1487,3 +1487,7 @@ La première question ne laissait que 41 px de hauteur au plateau sur un écran 
 ## 29 décembre · Relire les dialogues
 
 L1/R1 et le balayage du texte permettent de revenir sur une phrase sans quitter l’entretien ou signer le tee-shirt. Le répondeur propose aussi « Réécouter ». Sur petit écran, le bouton de suite à côté du texte dégage les visages. La première réplique d’Albert ne laissait que 18 px à 320 × 200. Tests de la collecte, des conversations sur quatre formats avec le bonus du sprint, du répondeur après fermeture et de l’écusson réussis.
+
+## 29 décembre · Le son du répondeur
+
+Les aigus du ressac s’atténuent dans le message de Gérard et au dos des coquilles. Le filtre agit uniquement sur les vagues de la piste existante. Mesures Web Audio à 250 Hz et 8 kHz, retour à une réponse neutre, décodage des neuf fichiers et transitions réussis. Les quiz, José et le répondeur ont aussi été rejoués hors ligne après la modification des dialogues.

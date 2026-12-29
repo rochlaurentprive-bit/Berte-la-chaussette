@@ -293,6 +293,7 @@ let ac,
   washerPan,
   washerFilter,
   shorePan,
+  shoreFilter,
   buf = {},
   tracks = {},
   master,
@@ -345,7 +346,10 @@ function openAudio() {
               g.connect(washerFilter).connect(washerPan).connect(master);
             } else if (k === "wave") {
               shorePan = ac.createStereoPanner();
-              g.connect(shorePan).connect(master);
+              shoreFilter = ac.createBiquadFilter();
+              shoreFilter.type = "highshelf";
+              shoreFilter.frequency.value = 2200;
+              g.connect(shoreFilter).connect(shorePan).connect(master);
             } else g.connect(master);
             tracks[k] = g;
           }
@@ -376,6 +380,7 @@ function mix() {
     targets,
     washPan,
     washTreble,
+    waveTreble,
     wavePan,
     wet: room,
     alert: incomingCue,
@@ -411,6 +416,11 @@ function mix() {
   if (washerFilter && washerFilter.last !== washTreble) {
     washerFilter.gain.setTargetAtTime(washTreble, now, 0.105);
     washerFilter.last = washTreble;
+  }
+  if (shoreFilter && (Math.abs((shoreFilter.last ?? 0) - waveTreble) > .05 ||
+      (waveTreble === 0 && shoreFilter.last))) {
+    shoreFilter.gain.setTargetAtTime(waveTreble, now, .115);
+    shoreFilter.last = waveTreble;
   }
   if (Math.abs((wet.last ?? 2) - room) > 0.001) {
     wet.gain.setTargetAtTime(room, now, 0.16);

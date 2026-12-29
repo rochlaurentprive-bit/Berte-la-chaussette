@@ -112,8 +112,10 @@ export function levels({
   // Le ressac s’éloigne avec les flotteurs. Garder le thème au même niveau.
   if (step === 10 && talk) targets.wave *= 1 - 0.92 * airborne;
   // Le répondeur restitue le ressac de Tahiti tout en gardant le thème du placard.
-  if (voicemail && talk && !beach && !studio && !action)
-    targets.wave = volume / 135;
+  const recorded = voicemail && talk && !beach && !studio && !action;
+  if (recorded) targets.wave = volume / 135;
+  // Assourdir uniquement la mer derrière le combiné ou la coquille.
+  let waveTreble = recorded ? -12 : 0;
   // Le souvenir de Tahiti revient doucement avec la voix de Berte.
   if (twins && reunion === "berte") targets.wave = volume / 160;
   // Le ressac accompagne le coquillage quand Berte le tend à sa sœur.
@@ -123,7 +125,9 @@ export function levels({
   // l’atténue sans couper la boucle ni déplacer la musique du lagon.
   if (inspecting) {
     wavePan = .32 * Math.sin(shellYaw);
-    targets.wave *= .8 + .2 * Math.cos(shellYaw);
+    const facing = Math.cos(shellYaw);
+    targets.wave *= .8 + .2 * facing;
+    waveTreble = 4 * (facing - 1);
   }
   if (detail) targets.wash *= 0.32;
   if (proof) targets.wash = (volume / 145) * (1 - 0.65 * focus);
@@ -136,6 +140,7 @@ export function levels({
     targets,
     washPan: proof ? -0.16 * (1 - focus) : detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
     washTreble: proof ? -5 - 9 * focus : detail ? -14 : shade ? -shade : 0,
+    waveTreble,
     wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };

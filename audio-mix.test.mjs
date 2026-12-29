@@ -164,6 +164,9 @@ const message = { step: 12, talk: true, voicemail: true };
 assert.ok(mix(message).targets.wave > 0);
 assert.equal(mix(message).targets.theme, mix({ step: 12, talk: true }).targets.theme);
 assert.equal(mix(message).wavePan, 0);
+assert.equal(mix(message).waveTreble,-12);
+assert.equal(mix({...message,voicemail:false}).waveTreble,0);
+assert.equal(mix({...message,step:10}).waveTreble,0);
 for (const change of [{ hidden: true }, { talk: false }, { studio: true }, { combat: true }])
   assert.equal(mix({ ...message, ...change }).targets.wave, 0);
 assert.ok(mix({ ...message, speaking: true }).targets.wave < mix(message).targets.wave);
@@ -281,6 +284,7 @@ for (const yaw of [-Math.PI, -Math.PI/2, 0, Math.PI/2, Math.PI, 4*Math.PI]) {
   const turned = mix(scene);
   assert.equal(turned.targets.island,coast.targets.island);
   assert.equal(turned.targets.wash,0);
+  assert.equal(turned.waveTreble,4*(Math.cos(yaw)-1));
   assert.ok(Math.abs(turned.wavePan + mix({...scene,shellYaw:-yaw}).wavePan)<1e-10);
   assert.ok(Math.abs(turned.wavePan)<=.32);
   assert.ok(turned.targets.wave>=.60*coast.targets.wave && turned.targets.wave<=coast.targets.wave);

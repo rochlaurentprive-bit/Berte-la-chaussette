@@ -118,6 +118,11 @@ window.audioCheck=()=>{
    shellGallery=inspectingShell?{yaw}:null;
    mix();
  };
+ window.seaColour=()=>{
+   const gain=new Float32Array(2);
+   shoreFilter.getFrequencyResponse(new Float32Array([250,8000]),gain,new Float32Array(2));
+   return Array.from(gain);
+ };
  window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
@@ -254,7 +259,8 @@ window.audioCheck=()=>{
     });
     await p.waitForFunction(() => {
       const t=inspectAudio();
-      return t.wave.level>.2 && t.theme.level>.15 && !t.island.running;
+      const [low,high]=seaColour();
+      return t.wave.level>.2 && t.theme.level>.15 && !t.island.running && low>.94 && high<.32;
     });
     await p.evaluate(() => playMessage(false));
     await p.waitForFunction(() => !inspectAudio().wave.running);
@@ -309,6 +315,10 @@ window.audioCheck=()=>{
     await p.waitForFunction(()=>shorePosition()>.29 && inspectAudio().wave.level>.1);
     await p.evaluate(()=>turnShell(-Math.PI/2));
     await p.waitForFunction(()=>shorePosition()<-.29);
+    await p.evaluate(()=>turnShell(Math.PI));
+    await p.waitForFunction(()=>seaColour()[1]<.46 && Math.abs(shorePosition())<.04);
+    await p.evaluate(()=>turnShell(0));
+    await p.waitForFunction(()=>seaColour().every(gain=>Math.abs(gain-1)<.01));
     await p.evaluate(()=>turnShell(null));
     await p.waitForFunction(()=>!inspectAudio().wave.running && inspectAudio().theme.running);
     assert.deepEqual(errors, []);
