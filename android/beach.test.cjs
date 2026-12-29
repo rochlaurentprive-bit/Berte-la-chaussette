@@ -46,6 +46,29 @@ const { chromium } = require("playwright"),
     };
     const home = {step:12, pos:[0,.05,20], pin:7, signature:"fleur",coins:[2], side:true,
       gift:"lunettes",won:[0,1,2,3,4],view:{yaw:.6,pitch:.42}};
+    await install({...home,shells:[2,0],beachTrip:{pos:[0,.05,15],pin:1}});
+    await key(2);
+    assert.equal(await page.innerText("h2"),"La valise de Gérard");
+    assert.match(await page.innerText("#panel"),/Bac à linge/);
+    for(const [width,height] of [[320,200],[360,203],[360,640],[533,300]]){
+      await page.setViewportSize({width,height});
+      const fits=await page.locator("#panel").evaluate(p=>
+        p.scrollHeight<=p.clientHeight+1 && p.scrollWidth<=p.clientWidth+1 &&
+        p.querySelector("p").offsetHeight>0 &&
+        [...p.querySelectorAll("button")].every(b=>b.offsetHeight>=48));
+      assert.ok(fits,"valise "+width+"×"+height);
+      if(width===320 && process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-valise-mini.jpg",quality:95});
+    }
+    await key(15);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Rentrer");
+    await key(1);
+    assert.equal((await read()).beachTrip.pin,1);
+    await key(2);
+    await tap("Rester");
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    assert.deepEqual((await read()).shells,[2,0]);
+    assert.deepEqual((await read()).pos,home.pos);
     await install(home);
     await page.tap("#book");
     await tap("Épilogue");

@@ -49,6 +49,16 @@ window.walkBeach=()=>{
    const home=P.clone(), detour=JSON.stringify(s.detour);
    book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
    check(!buddy.visible&&ocean.visible&&!world.visible,"Berte seule sur la plage");
+   // La valise se trouve sur le trajet. Un appui ne doit pas effacer le repère.
+   const departure=P.clone();
+   P.set(0,.05,15);hud();
+   check(focus===beachReturn,"valise absente");
+   act("use");
+   check(s.beachTrip && mode==="menu" && $("panel").textContent.includes("Gérard"),"départ involontaire");
+   check(loadGame(storage).beachTrip.pos[2]===15,"position de la valise");
+   menuBack();
+   check(mode==="play" && P.z===15 && !s.shells,"annulation du retour");
+   P.copy(departure);hud();
    book();click("Voir le plan");
    cycleRoom(1);
    click("Retour");click("Continuer");
@@ -149,7 +159,9 @@ window.walkBeach=()=>{
      if(count===2) menuBack(); else click("Continuer");
      check(mode==="play"&&!inspectingShell&&loadGame(storage).beachTrip.found===undefined,"Dialogue terminé");
      if(count===1 && hz===30){
-       book();click("Rentrer à la maison");
+       P.set(0,.05,15);hud();act("use");
+       check($("panel").textContent.includes("1 / 3"),"compteur du retour");
+       click("Rentrer");
        check(mode==="play"&&!s.beachTrip&&home.distanceTo(P)<.001,"Retour anticipé");
        s=loadGame(storage,loadReport);
        check(s.shells.length===1&&!s.beachTrip&&s.pin===23,"Collecte partielle conservée");

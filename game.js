@@ -7727,9 +7727,25 @@ function beachBook() {
          ["Retour",back]], back);
   $("panel").className="lagoonBook";
 }
+function suitcaseStop() {
+  const count = s.shells?.length || 0;
+  if (count === shellSpots.length) return switchBeach(false);
+  saveCheckpoint();
+  const line = [
+    "Cette fois, Gérard, je monte dans ta valise exprès !",
+    "Un coquillage pour Micheline… et moi, j’écoute quoi ?",
+    "Deux, ça fait la paire. Et si j’en rapportais un au Bac à linge ?",
+  ][count];
+  panel("La valise de Gérard",
+    "<p>Berte · « " + line + " »</p><p>" + count + " / 3 coquillages" +
+    pendingNotice(" Sauvegarde en attente.") + "</p>",
+    [["Rester", () => { play(); centerCamera(); }],
+     ["Rentrer", () => switchBeach(false)]], play);
+  $("panel").className = "lagoonBook suitcaseStop";
+}
 function collectShell() {
   const i = focus.shell;
-  if (i === -1) return switchBeach(false);
+  if (i === -1) return suitcaseStop();
   if (s.shells?.includes(i)) return;
   (s.shells ??= []).push(i);
   refreshShells();

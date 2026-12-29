@@ -414,7 +414,7 @@ article.lagoonBook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));wi
 }
 @media(max-height:259px){
  article.lagoonBook{font-size:13px;line-height:1.12}
- .lagoonBook p:first-of-type{display:none}
+ .lagoonBook:not(.suitcaseStop) p:first-of-type{display:none}
 }
 @media (orientation:landscape) and (max-height:290px){
  article.studio.telecast{display:grid;width:min(97vw,640px);grid-template-columns:repeat(var(--actions),minmax(0,1fr));gap:2px 5px;padding:8px 12px}
