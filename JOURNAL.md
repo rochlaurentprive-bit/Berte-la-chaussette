@@ -1035,3 +1035,7 @@ Le toucher et L1/R1 permettent de consulter le nom d’une pièce et son nombre 
 ## 29 décembre · Caméra sous les cordes à linge
 
 Une serviette qui masque Micheline ou Berte disparaît individuellement. Les 34 serviettes partagent deux lots dont les matrices restent inchangées à visibilité constante. Vérifications sur les deux cordes, 1 944 orientations et 97 appels de rendu au départ. Capture de contrôle dans la maison. Validation Chromium de la page Android hors ligne, de 225 dispositions et de la reprise d’une sauvegarde issue de la page extraite de l’APK 1.0. Aucun appareil physique.
+
+## 29 décembre · Contrôles de régression
+
+Les 90 distributions de José passent les 3 240 tests de restauration après le premier choix puis après deux cartes distinctes. Après la correction de caméra, le parcours simulé rejoint à nouveau le chapitre 12 à 20, 30, 60 et 90 Hz. Commandes, combat et cinq duels validés. Tests ciblés de stockage, guidage, résolution, mixage et narration réussis. Empreinte de l’APK 1.0 inchangée.

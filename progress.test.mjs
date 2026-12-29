@@ -387,3 +387,29 @@ for (const bestPairs of [null,-1,0,2,3.2,"3",1e19])
   for(const changes of [{step:11},{side:false},{pos:[0,.05,2]},{pos:null},{pos:[0,2,0]}])
     assert.equal(read({...base,...changes,pairs:round}).pairs,undefined);
 }
+
+// Les 90 distributions de José, quel que soit l’ordre des deux premiers choix.
+{
+  const base = { step: 12, side: true, pos: [0, .05, 1.65] };
+  let deals = 0;
+  for (let code = 0; code < 3 ** 6; code++) {
+    const deck = Array.from({ length: 6 }, (_, i) => Math.floor(code / 3 ** i) % 3);
+    if (![0,1,2].every(id => deck.filter(v => v === id).length === 2)) continue;
+    deals++;
+    for (const first of deck.keys()) {
+      const start = { deck, found: [], open: [first], turns: 0, column: first };
+      assert.deepEqual(read({ ...base, pairs: start }).pairs, start);
+      for (const second of deck.keys()) {
+        if (second === first) continue;
+        const choices = [first, second];
+        const match = deck[first] === deck[second];
+        const pairs = {
+          deck, found: match ? choices : [], open: match ? [] : choices,
+          turns: 1, column: second,
+        };
+        assert.deepEqual(read({ ...base, pairs }).pairs, pairs);
+      }
+    }
+  }
+  assert.equal(deals, 90);
+}
