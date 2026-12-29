@@ -442,6 +442,24 @@ window.checkAnimation=()=>{
    check(twinFrames===start+3,"rotation du plateau");
  };
  const storedTwins=JSON.stringify(s);
+ for(const [answer,call,albert] of [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[false,false,true]]){
+   say("Micheline","Essai");
+   frameInterview(answer,call,albert);
+   quietLine();
+   check(morning.phone.visible===call&&morning.albert.visible===albert,"Invité du matin");
+ }
+ inspectTag("code",false,play);
+ quietLine();flipNote(1);quietLine();
+ check(tagStudio.tag.rotation.y===pi,"Verso immédiat");
+ menuBack();quietLine();
+ check(tagStudio.tag.rotation.y===0,"Recto immédiat");
+ menuBack();
+ for(const speaker of [0,1,2]){
+   livePanel(speaker,"Direct","Essai",[["Retour",play]],play);
+   quietLine();
+   check(studio.rim.position.x===(speaker?studio.twins[speaker-1].position.x:0),"Repère du micro");
+ }
+ play();
  reunite("micheline",play);
  quietLine();
  check(Math.abs(reunionScene.twins[0].position.x+.79)<.001,"retrouvailles sans bond");

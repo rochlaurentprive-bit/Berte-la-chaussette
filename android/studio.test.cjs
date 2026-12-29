@@ -28,6 +28,7 @@ const { chromium } = require("playwright"),
     });
     await page.goto(url);
     await page.evaluate(() => {
+      localStorage.berteOptions = JSON.stringify({reduceMotion:true});
       localStorage.berteSave = JSON.stringify({
         step: 12,
         gift: "lunettes",
@@ -45,7 +46,11 @@ const { chromium } = require("playwright"),
     await tap("En direct sur Téléplacard");
     const layout = async () => {
       const panel = await page.locator("#panel").boundingBox();
-      assert.ok(panel.y > 100, "Place pour le plateau");
+      const {width,height}=page.viewportSize();
+      const overflow=await page.locator("#panel").evaluate(el=>
+        Math.max(el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth));
+      assert.ok(panel.y>=Math.min(100,height*.27)&&overflow<=1,
+        JSON.stringify({width,height,panel,overflow,title:await page.innerText("h2")}));
       for (const b of await page.locator("#panel button").all()) {
         const rect = await b.boundingBox();
         assert.ok(
@@ -58,6 +63,8 @@ const { chromium } = require("playwright"),
       }
     };
     for (const [width, height] of [
+      [320, 200],
+      [360, 203],
       [533, 300],
       [640, 360],
       [800, 380],
@@ -70,16 +77,20 @@ const { chromium } = require("playwright"),
           quality: 95,
         });
     }
+    await page.setViewportSize({width:320,height:200});
     for (const answer of [
       "La lavande",
       "Le chaton brodé",
       "Dans la valise de Gérard",
     ]) {
+      await layout();
       await tap(answer);
       assert.match(await page.innerText("h2"), /Exact/);
+      await layout();
       await tap("Suite");
     }
     assert.match(await page.innerText("h2"), /3 \/ 3 · Fin/);
+    await layout();
     await tap("Les témoins");
     for (const [name, answer] of [
       ["Albert", "Dans un caddie"],
@@ -93,12 +104,13 @@ const { chromium } = require("playwright"),
           path: "/tmp/Plateau-" + name + ".jpg",
           quality: 94,
         });
+      await layout();
       await tap(answer);
       assert.match(await page.innerText("h2"), /Exact/);
+      await layout();
       await tap("Suite");
     }
     assert.match(await page.innerText("h2"), /3 \/ 3 · Les témoins/);
-    await page.setViewportSize({ width: 533, height: 300 });
     await layout();
     await tap("José au micro");
     await layout();
@@ -108,7 +120,9 @@ const { chromium } = require("playwright"),
     await tap("Suite");
     await tap("Suite");
     assert.match(await page.innerText("#panel"), /choisis le pied/);
+    await layout();
     await tap("Autre question");
+    await page.setViewportSize({width:533,height:300});
     await tap("Le cadeau");
     await tap("Suite");
     assert.match(await page.innerText("#panel"), /lunettes/);
@@ -125,7 +139,9 @@ const { chromium } = require("playwright"),
       "Le chaton brodé",
       "Dans la valise de Gérard",
     ]) {
+      await layout();
       await tap(answer);
+      await layout();
       await tap("Suite");
     }
     await tap("Rejouer");
@@ -158,7 +174,7 @@ const { chromium } = require("playwright"),
     assert.deepEqual(await saved(), before);
     assert.deepEqual(errors, []);
     console.log(
-      "Téléplacard hors ligne, 3 formats, tactile et manette, scores 0 et 3",
+      "Téléplacard hors ligne, 5 formats, tactile et manette, scores 0 et 3",
     );
   } finally {
     await browser.close();

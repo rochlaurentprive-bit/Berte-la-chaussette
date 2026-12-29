@@ -166,6 +166,7 @@ function retryPendingSave() {
   pairRound?.status();
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
+  if (notice && onAir) studio.width = 0;
   if (notice && inspectingShell) shellGallery.width = 0;
   if (notice && saveStatus.progress) {
     notice.remove();
@@ -478,6 +479,9 @@ function invalidateStillScenes() {
   if (advising) adviceRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (inspectingShell) shellGallery.width = 0;
+  if (onAir) studio.width = 0;
+  if (interviewing && !portraitPart) morning.width = 0;
+  if (reviewingTag) tagStudio.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -2943,6 +2947,9 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (inspectingShell) shellGallery.width = 0;
+  if (onAir) studio.width = 0;
+  if (interviewing && !portraitPart) morning.width = 0;
+  if (reviewingTag) tagStudio.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -3825,7 +3832,8 @@ function drawPortrait(dt) {
 function drawInterview(dt) {
   if (portraitPart) return drawPortrait(dt);
   const { eye, room, reporter, guest, answer, phone, waves, albert } = morning;
-  const t = (morning.t += dt);
+  if (holdStudioPose(morning)) return;
+  const t = morning.still ? 2.5 : (morning.t += dt);
   frameSet(morning, 2.82, 5.9, 1.16);
   const ease = T.MathUtils.smootherstep(t, 0, 2.5);
   eye.position.x = (answer ? 0.32 : -0.34) * ease;
@@ -6658,7 +6666,7 @@ function listenToShell(index = 0, reviewDone = null, id = s.shellGift ?? 0) {
 }
 // Chaque réplique invalide le cadrage. En mode réduit, montrer directement
 // la pose correspondante sans rejouer le trajet du coquillage au réveil.
-function holdTwinPose(shot) {
+function holdStudioPose(shot) {
   const still = reducedMotion.matches;
   const cached = still && shot.still && shot.width === innerWidth && shot.height === innerHeight;
   shot.still = still;
@@ -6666,7 +6674,7 @@ function holdTwinPose(shot) {
 }
 function drawShellScene(dt) {
   const shot = reunionScene;
-  if (holdTwinPose(shot)) return;
+  if (holdStudioPose(shot)) return;
   const t = shot.t = shot.still ? (shot.line ? 1.8 : 0) : shot.t + dt;
   frameSet(shot, 2.8, 6.5, 1.14);
   const pass = shot.line ? T.MathUtils.smootherstep(t, .12, 1.12) : 0;
@@ -6691,7 +6699,7 @@ function drawShellScene(dt) {
 function drawReunion(dt) {
   if (reunionPart === "shell") return drawShellScene(dt);
   const shot = reunionScene;
-  if (holdTwinPose(shot)) return;
+  if (holdStudioPose(shot)) return;
   const t = shot.t = shot.still ? 1.8 : shot.t + dt;
   frameSet(shot, 2.78, 7.9, 1.12);
   const meet = T.MathUtils.smootherstep(t, 0.05, 1.15);
@@ -6777,7 +6785,12 @@ function buildStudio() {
     shade.scale.set(actor === reporter ? 2.4 : 1.65, 1, 1.55);
     room.add(shade);
   }
-  return { room, eye, twins, reporter, curtains: set, t: 0 };
+  // Une seule rampe mobile souligne la personne au micro sans éclairer
+  // le reste du plateau ni ajouter de lumière dynamique.
+  const rim = ring(room,new T.MeshBasicMaterial({color:0xffdf87}),0,.438,.16,.85,.031);
+  rim.rotation.x = -pi/2;
+  rim.scale.y = .84;
+  return { room, eye, twins, reporter, rim, curtains: set, t: 0 };
 }
 function frameSet(set, minHeight, minWidth, center) {
   const { eye } = set;
@@ -6805,7 +6818,10 @@ function frameSet(set, minHeight, minWidth, center) {
 }
 function drawStudio(dt) {
   const { room, eye, twins, reporter, speaker } = studio;
-  const t = (studio.t += dt);
+  if (holdStudioPose(studio)) return;
+  const t = studio.still ? 0 : (studio.t += dt);
+  studio.rim.position.x = speaker ? twins[speaker-1].position.x : 0;
+  studio.rim.scale.x = speaker ? .94 : 1.18;
   frameSet(studio, 2.98, 7.3, 1.43);
   const host = studio.guest || reporter;
   if (host === studio.phone)
@@ -7026,7 +7042,8 @@ function teleplacard(back, round = 0, score = 0) {
 }
 function livePanel(speaker, title, line, buttons, back) {
   panel(title, "<p>" + line + "</p>", buttons, back, "talk");
-  $("panel").className = "studio";
+  $("panel").className = "studio telecast";
+  $("panel").style.setProperty("--actions",buttons.length);
   studio ??= buildStudio();
   if (studio.guest) studio.guest.visible = false;
   studio.guest = null;
@@ -11580,6 +11597,7 @@ function draw(dt) {
   if(photoSession)return drawPhoto(dt);
   if(alarmRound)return drawAlarm(dt);
   if (reviewingTag) {
+    if (holdStudioPose(tagStudio)) return;
     frameSet(tagStudio, 1.98, 3.65, 0.86);
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);

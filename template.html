@@ -389,6 +389,13 @@ article.lagoonBook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));wi
  article.lagoonBook{font-size:13px;line-height:1.12}
  .lagoonBook p:first-of-type{display:none}
 }
+@media (orientation:landscape) and (max-height:290px){
+ article.studio.telecast{display:grid;width:min(97vw,640px);grid-template-columns:repeat(var(--actions),minmax(0,1fr));gap:2px 5px;padding:8px 12px}
+ article.telecast h2,article.telecast p{grid-column:1/-1;margin:0}
+ article.telecast h2{font-size:16px;line-height:1.12}
+ article.telecast p{font-size:13px;line-height:1.15}
+ article.telecast button{grid-row:3;min-height:48px;font-size:13px;margin:0;padding:4px;line-height:1.12}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

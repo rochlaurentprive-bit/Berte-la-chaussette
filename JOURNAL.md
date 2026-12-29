@@ -1479,3 +1479,7 @@ Contrôles complémentaires sur la même version. Les cinq duels, les renvois, l
 ## 29 décembre · Reprendre les visites du placard
 
 Les cinq conversations de fin de jeu retrouvent leur réplique, y compris le répondeur de Gérard. L’aperçu de l’écusson reste distinct du motif cousu. La restauration vérifie le lieu, la hauteur, les défis en cours et le nombre de répliques débloquées. Tests de progression, des 19 répliques ordinaires et de la collecte des 24 boutons réussis. Fermeture, rechargement et annulation de l’écusson validés dans Chromium hors ligne.
+
+## 29 décembre · Téléplacard sur petit écran
+
+La première question ne laissait que 41 px de hauteur au plateau sur un écran de 320 × 200. La nouvelle disposition laisse les réponses côte à côte et un anneau indique qui parle. En mouvements réduits, les plans fixes du direct, du flash du matin, du téléphone et de l’étiquette du carnet ne se redessinent plus en boucle. Contrôle du réveil, des deux faces et du changement de locuteur dans le test d’animation. Quiz hors ligne validé sur cinq formats, au tactile et à la manette.
