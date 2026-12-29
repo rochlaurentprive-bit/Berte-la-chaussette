@@ -923,3 +923,9 @@ Au huitième indice, Micheline peut ressortir la valise et relire le dessin de T
 ## 29 décembre · Deux manettes Web
 
 Le test a reproduit le blocage de la seconde manette par la première au repos. La manette active garde la priorité, le relais nettoie les touches maintenues et seul le débranchement de la manette utilisée interrompt la partie. Reprise au toucher, commandes simultanées et DEX du pont Android validés avec des entrées simulées.
+
+## 29 décembre · Pannes entre deux chapitres
+
+Tests ajoutés pour une écriture refusée, puis une sauvegarde principale tronquée après le dessin ou le vol avec chaque cadeau. La copie permet de retrouver la scène, les victoires, Timi et les boutons, puis de terminer le chapitre.
+
+Sept suites Node, migration de la page 1.0, parcours à quatre fréquences, combats des cinq gardiens et reprise hors arène validés. Deux assemblages identiques avec douze ressources embarquées. Empreinte de l’APK 1.0 inchangée. Contrôles sur téléphone et manettes physiques encore à faire.

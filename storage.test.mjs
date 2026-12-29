@@ -407,3 +407,35 @@ for (const gift of ["chemise", "lunettes"]) {
   assert.equal(restored.gift, gift);
   assert.equal(restored.reunion, undefined);
 }
+
+// Une panne au changement de chapitre ne doit pas faire sauter le dernier
+// indice, ni faire oublier le cadeau après le vol de retour.
+for (const checkpoint of [
+  { step:7, pos:[18,.05,-15], tag:"drawing" },
+  { step:10, pos:[0,.05,13.55], gift:"lunettes", boarding:true },
+  { step:10, pos:[0,.05,13.55], gift:"chemise", boarding:true },
+]) {
+  entries.clear();
+  const progress = { coins:[2,9,14], won:[0], timi:true };
+  const start = { ...progress, ...checkpoint };
+  const next = { ...progress, step:start.step+1, pos:[0,.05,20] };
+  if (start.gift) next.gift = start.gift;
+  loadGame(storage,report);
+  assert.ok(storeGame(storage,start,undefined,report).progress);
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage,next,undefined,report).progress,false);
+  blocked.clear();
+  assert.equal(loadGame(storage).step,start.step);
+  assert.ok(storeGame(storage,next,undefined,report).progress);
+  entries.set("berteSave","{");
+  const recovered = loadGame(storage,report);
+  assert.equal(report.source,"backup");
+  for (const [key,value] of Object.entries(start))
+    assert.deepEqual(recovered[key],value,key);
+  assert.ok(storeGame(storage,next,undefined,report).progress);
+  const final = loadGame(storage,report);
+  assert.equal(final.tag,undefined);
+  assert.equal(final.boarding,undefined);
+  assert.equal(final.gift,start.gift);
+  assert.equal(final.step,next.step);
+}
