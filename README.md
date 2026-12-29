@@ -1,6 +1,8 @@
 # L’Affaire Berte la chaussette
 
-[**Télécharger le jeu Android 1.0 (APK, 14 Mo)**](https://raw.githubusercontent.com/rochlaurentprive-bit/Berte-la-chaussette/v1.0/downloads/Berte-1.0.apk)
+[**Télécharger la version Android 1.1 à tester (APK, 10,9 Mo)**](downloads/Berte-1.1.apk) · [Contrôles effectués](VALIDATION-1.1.md)
+
+[Version stable 1.0 (APK, 14 Mo)](https://raw.githubusercontent.com/rochlaurentprive-bit/Berte-la-chaussette/v1.0/downloads/Berte-1.0.apk)
 
 ![Micheline mène l’enquête](assets/menu.png)
 
@@ -8,7 +10,9 @@ Jeu d’enquête et de plateforme 3D en français. L’application Android affic
 
 ## Installation Android
 
-Ouvrir Berte-1.0.apk sur un appareil Android 8 ou plus récent avec prise en charge WebGL 2, OpenGL ES 3 et Android System WebView à jour. Le jeu utilise le mode paysage et les commandes tactiles. Les boutons d’une manette USB ou Bluetooth sont traduits en commandes du jeu. Les sauvegardes sont stockées dans l’application et disparaissent à sa désinstallation.
+Pour mettre à jour la version 1.0 officielle, ouvre `Berte-1.1.apk` sur le même téléphone et choisis **Mettre à jour**. Conserve la 1.0 installée jusqu’à cette opération. Si Android refuse la mise à jour, ne désinstalle pas le jeu et n’efface pas ses données. La 1.1 utilise le même certificat et le code de version 2. La migration a été testée dans Chromium et reste à confirmer sur téléphone.
+
+Ouvrir le fichier APK sur un appareil Android 8 ou plus récent avec prise en charge WebGL 2, OpenGL ES 3 et Android System WebView à jour. Le jeu utilise le mode paysage et les commandes tactiles. Les boutons d’une manette USB ou Bluetooth sont traduits en commandes du jeu. Les sauvegardes sont stockées dans l’application et disparaissent à sa désinstallation.
 
 ## Compilation
 
@@ -24,6 +28,8 @@ Cette commande produit `Berte-local.apk` avec une clé de développement distinc
 Sur Linux, définir `BERTE_SIGNING_DIR` vers le dossier protégé contenant la clé et son fichier de mot de passe d’origine. Les conserver hors du dépôt. Avec le SDK configuré, `bash android/tests/check-update.sh` vérifie en lecture seule le certificat de la 1.0 et les refus de signatures ou versions incompatibles.
 
 Une fois les tests terminés et le manifeste passé à 1.1 avec un `versionCode` supérieur à 1, lancer `bash android/build.sh --update`. Ce mode exige la clé d’origine, vérifie la signature, l’alignement et le contenu embarqué puis dépose `Berte-1.1.apk` à la racine. Pour répéter le contrôle de compatibilité, exécuter `bash android/update-check.sh Berte-1.1.apk`. Ces commandes ne publient aucune version.
+
+Pour contrôler le fichier signé du dépôt sans clé privée, exécuter `bash android/tests/check-apk.sh downloads/Berte-1.1.apk` avec les outils Android, Chromium et les dépendances installées. Le test vérifie le certificat, la version, les ressources et la migration en ouvrant la page extraite de l’APK.
 
 ## Tests de la branche de développement
 
