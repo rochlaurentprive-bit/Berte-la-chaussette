@@ -263,15 +263,42 @@ window.checkCollection=()=>{
        throw Error(JSON.stringify([innerWidth,innerHeight,top,panel.scrollHeight-panel.clientHeight,panel.innerText]));
    };
    s.bestRings=12;
+   const render=r.render;
+   r.render=()=>cam.updateMatrixWorld();
    for(const visitor of neighbours){
      const [x,z]=visitor.at??missions[visitor.mission];
      P.set(x,.05,z+1.6);focus=visitor;
+     hero.position.copy(P);positionTwin();
      const lines=visitor.lines();
      for(let i=0;i<lines.length;i++){
        interview(lines,i,visitor,true);check();
+       if(!onAir){
+         draw(dt);
+         const top=$("panel").getBoundingClientRect().top;
+         const face=visitor.mission===3 ? new V(-18,6.83,-1.3) : new V(x,1.35,z);
+         for(const v of [face,hero.position.clone().add(new V(0,1.2,0)),buddy.position.clone().add(new V(0,1.2,0))]){
+           v.project(cam);
+           const pixel=innerHeight*(1-v.y)/2;
+           if(Math.abs(v.x)>.95||pixel<2||pixel>top-2)
+             throw Error("Visage masqué "+JSON.stringify([innerWidth,visitor.label,i,v.x,pixel,top]));
+         }
+       }
      }
      menuBack();
+     if(!onAir){
+       draw(dt);
+       if(cam.zoom!==1||cam.view?.enabled)throw Error("Zoom de visite encore actif");
+     }
    }
+   r.render=render;
+ };
+ window.portraitAlbert=()=>{
+   resize();
+   const visitor=neighbours.find(n=>n.mission===0);
+   P.set(visitor.at[0],.05,visitor.at[1]+1.6);
+   hero.position.copy(P);positionTwin();focus=visitor;
+   interview(visitor.lines(),0,visitor,true);
+   draw(dt);
  };
  return {coins:s.coins.length,side:s.side};
 
@@ -287,10 +314,28 @@ window.checkCollection=()=>{
     );
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => window.checkCollection());
-    for(const [width,height] of [[320,200],[360,203],[533,300],[360,640]]){
+    for(const [width,height] of [[320,200],[360,203],[533,300],[360,640],[320,720]]){
       await p.setViewportSize({width,height});
       await p.evaluate(()=>window.visitLayouts());
     }
+    await p.setViewportSize({width:360,height:640});
+    await p.evaluate(()=>window.portraitAlbert());
+    if(process.argv.includes("--galerie")){
+      await p.screenshot({path:"/tmp/Berte-Albert-portrait.jpg",quality:95});
+    }
+    const session=await p.context().newCDPSession(p);
+    const swipe=async (from,to)=>{
+      const box=await p.locator("#panel p").boundingBox();
+      const y=Math.round(box.y+box.height/2);
+      for(const [type,touchPoints] of [["touchStart",[{x:from,y}]],["touchMove",[{x:to,y}]],["touchEnd",[]]])
+        await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+    };
+    await swipe(245,115);
+    assert.equal(await p.innerText("#panel h2"),"Berte");
+    await swipe(115,245);
+    assert.equal(await p.innerText("#panel h2"),"Albert");
+    await swipe(115,245);
+    assert.equal(await p.innerText("#panel h2"),"Albert");
     console.log(result);
     assert.deepEqual(result, { coins: 24, side: true });
   } finally {

@@ -1491,3 +1491,9 @@ L1/R1 et le balayage du texte permettent de revenir sur une phrase sans quitter 
 ## 29 décembre · Le son du répondeur
 
 Les aigus du ressac s’atténuent dans le message de Gérard et au dos des coquilles. Le filtre agit uniquement sur les vagues de la piste existante. Mesures Web Audio à 250 Hz et 8 kHz, retour à une réponse neutre, décodage des neuf fichiers et transitions réussis. Les quiz, José et le répondeur ont aussi été rejoués hors ligne après la modification des dialogues.
+
+## 29 décembre · Cadrage des trois personnages
+
+À 360 × 640, une tête sortait du cadre pendant la visite à Albert. La caméra mesure l’espace occupé par les trois personnages à l’ouverture du plan et recentre le groupe si nécessaire. Cinq formats vérifiés de 320 × 200 à 320 × 720 avec contrôle des visages, du retour au zoom normal et du balayage dans les deux sens. Collecte des 24 boutons, caméra et déplacements des jumelles validés.
+
+Contrôles de cette reprise. Trajet principal jusqu’à l’étape 12 à quatre fréquences, 570 dispositions tactiles et manette, modules et commandes Android compilées en DEX API 35. Douze ressources dans la page hors ligne. APK 1.0 inchangé et aucune publication stable. Tests locaux sans téléphone physique.

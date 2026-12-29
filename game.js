@@ -11522,6 +11522,31 @@ function updateCombatView(dt, aim) {
 // Choisir une vue de trois quarts où les trois silhouettes se détachent.
 // Le calcul se fait une fois par réplique, sans déplacer les personnages.
 let conversationYaw;
+// Le cadre vertical tient compte du texte. Vérifier aussi les côtés à
+// l’ouverture de chaque plan, particulièrement sur un téléphone en portrait.
+const faceInCamera = new V();
+function fitConversation(x,z) {
+  cam.updateMatrixWorld();
+  const halfWidth = cam.aspect * Math.tan(cam.fov * pi / 360);
+  let left = Infinity, right = -Infinity;
+  function include(x,y,z,radius) {
+    const v = faceInCamera.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);
+    if (v.z >= 0) return;
+    const scale = -1/(v.z*halfWidth);
+    left = Math.min(left, (v.x-radius)*scale);
+    right = Math.max(right, (v.x+radius)*scale);
+  }
+  include(P.x,P.y+1.2,P.z,.67);
+  const b = buddy.position;
+  include(b.x,b.y+1.2,b.z,.67);
+  if (x===washerSpot[0] && z===washerSpot[1]) include(x,6.83,-1.3,1.35);
+  else include(x,1.35,z,.82);
+  if (left < right && Math.max(-left,right)*cam.zoom > .96) {
+    cam.zoom = Math.min(cam.zoom, 1.92/(right-left));
+    const offset = innerWidth * (left+right) * cam.zoom / 4;
+    cam.setViewOffset(innerWidth,innerHeight,offset,cam.view.offsetY,innerWidth,innerHeight);
+  }
+}
 function trioYaw(x, z, heading) {
   let best = heading,
     score = -Infinity;
@@ -11705,6 +11730,7 @@ function draw(dt) {
   if (riding && !riding.manual)
     elevation = T.MathUtils.lerp(elevation, 0.17, railCameraBlend());
   if (talk && buddy.visible) elevation = 0.32;
+  const frameTrio = talk && buddy.visible && visiting && !dialogueSpace;
   const inspecting = talk && focus === "main" && (s.step === 2 || s.step === 7);
   if (inspecting) {
     const clue = actors[s.step];
@@ -11775,6 +11801,7 @@ function draw(dt) {
   }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
   cam.lookAt(aim);
+  if (frameTrio) fitConversation(speaker[0],speaker[1]);
   clearView();
   for (let i in actors) {
     let ob = actors[i];
