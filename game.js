@@ -2519,6 +2519,7 @@ let voicemail = false,
   reviewingTag = false,
   witnessPart = null,
   sewing = false,
+  stitchButtons = null,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2560,6 +2561,7 @@ function ui() {
   reviewingTag = false;
   witnessPart = null;
   sewing = false;
+  stitchButtons = null;
   interviewing = false;
   viewingCard = false;
   onAir = false;
@@ -3376,6 +3378,16 @@ function stitchRound(level, back) {
       ["Blanc", () => placeStitch("B"), false],
       ["Revoir", preview],
     ]);
+    stitchButtons = $("panel").querySelectorAll("button");
+    const shapes = [
+      '<ellipse cx="12" cy="12" rx="6" ry="9" stroke="#ff8fb1" stroke-width="4" fill="none"/>',
+      '<path fill="#fff6de" d="M12 7C6 -2 0 7 7 11C-3 15 6 24 10 17C12 27 22 20 17 14C27 13 22 2 16 8C18 0 7 -1 12 7Z"/><circle cx="12" cy="12" r="3" fill="#ffc14e"/>',
+    ];
+    for (const [i, shape] of shapes.entries()) {
+      stitchButtons[i].insertAdjacentHTML("afterbegin",
+        '<svg aria-hidden="true" viewBox="0 0 24 24">' + shape + '</svg>');
+      stitchButtons[i].dataset.shoulder = i ? "R1" : "L1";
+    }
   }
   function placeStitch(choice) {
     sound(...stitchCue(pattern, count, choice));
@@ -3388,6 +3400,8 @@ function stitchRound(level, back) {
         ],
         true,
       );
+      shot.slots[count].cursor.visible = true;
+      shot.latest = shot.slots[count];
       return;
     }
     count++;
@@ -6066,6 +6080,13 @@ function gamepad() {
             "center",
           ][i],
         );
+      } else if (stitchButtons && (i === 4 || i === 5)) {
+        if (now[4] !== now[5]) {
+          const button = stitchButtons[i - 4];
+          button.focus();
+          button.click();
+        }
+        break;
       } else if (flipNote && (i === 4 || i === 5)) {
         if (now[4] !== now[5]) flipNote(i === 4 ? -1 : 1);
         break;

@@ -93,7 +93,21 @@ const { chromium } = require("playwright"),
         };
         window.restoreWrites = () => { Storage.prototype.setItem = write; };
       }, i);
-      if (i === 0) {
+      assert.equal(await page.locator("#panel button svg").count(), 2);
+      if (i === 2) {
+        await page.evaluate(() => {
+          berteKey(4, true, 6);
+          berteKey(4, true, 6);
+          berteKey(4, false, 6);
+        });
+        assert.match(await page.innerText("#panel"), /Maille 2 sur 7/);
+        await check();
+        for (const letter of pattern.slice(1))
+          await key(letter === "R" ? 4 : 5);
+        await key(4);
+        await key(5);
+        assert.match(await page.innerText("#panel"), /Bravo/);
+      } else if (i === 0) {
         await key(0);
         await key(0);
         await key(13);

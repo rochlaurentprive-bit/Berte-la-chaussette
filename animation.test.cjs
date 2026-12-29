@@ -276,6 +276,9 @@ window.checkAnimation=()=>{
      }
    }
    loomAction(0);
+   loomAction(2);
+   check(!stitchButtons && slots.every(a=>!a.cursor.visible),"revoir avant la première maille");
+   loomAction(0);
    check(slots.every(a=>!a.rose.visible&&!a.white.visible&&a.blank.visible),"réponses cachées");
    for(let n=0;n<model.length-1;n++){
      loomAction(model[n]==="R"?0:1);
@@ -283,7 +286,12 @@ window.checkAnimation=()=>{
      check(slots[n].pivot.scale.x>1&&slots[n+1].cursor.visible,"pose et repère");
      check(slots.filter(a=>a.cursor.visible).length===1,"repère unique");
    }
-   loomAction(2);
+   loomAction(model.at(-1)==="R"?1:0);
+   draw(.04);
+   const errorSlot=slots[model.length-1];
+   check(!stitchButtons&&errorSlot.cursor.visible&&errorSlot.pivot.scale.x>1,"maille à corriger");
+   check(slots.filter(a=>a.cursor.visible).length===1,"erreur unique");
+   loomAction(0);
    check(sewingRoom.slots===slots&&slots.every(a=>!a.cursor.visible),"réutilisation du cadre");
    menuBack();
    check(!sewing&&mode==="play"&&JSON.stringify(s)===stored,"sortie sans gain indu");

@@ -961,3 +961,7 @@ La partie principale est vérifiée aussi après écriture de la copie. Si une a
 ## 29 décembre · Réessayer depuis l’atelier
 
 Le résultat distingue la sauvegarde indisponible, la copie en attente et une partie modifiée ailleurs. Réessayer depuis le cadre réutilise le point de contrôle sans rejouer le modèle. Test Chromium hors ligne à 360 × 203 réussi avec deux pannes simulées persistantes puis levées, validation au toucher et à la manette simulée, rechargement et trois modèles terminés.
+
+## 29 décembre · Broder au toucher ou aux gâchettes supérieures
+
+Les boutons montrent la boucle et la fleur. L1 et R1 les posent directement pendant la saisie. Une erreur anime la maille à corriger et place le repère sous elle. Les tests de scène et de la page Android dans Chromium confirment les trois modèles, l’absence de double point lors d’un appui maintenu et la désactivation des raccourcis à la fin.
