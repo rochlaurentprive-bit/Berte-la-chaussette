@@ -53,6 +53,8 @@ const { readFileSync } = require("node:fs");
         "bonus",
         "wave",
         "padWave",
+        "heal",
+        "padHeal",
         "parry",
         "padParry",
         "spin",
@@ -80,7 +82,11 @@ const { readFileSync } = require("node:fs");
           const climb = mode === "climb" || mode === "padClimb";
           jump.dataset.jumps = climb ? "1" : "2";
           jump.toggleAttribute("data-climb", climb);
-          jump.textContent = climb ? "Encore !" : "Saut";
+          jump.textContent = climb ? "Encore !" : wave ? "Saute !" : "Saut";
+          const heal = mode === "heal" || mode === "padHeal";
+          const rush = document.querySelector("[data-a=dash]");
+          rush.toggleAttribute("data-heal",heal);
+          rush.textContent = heal ? "Soin +1" : "Élan";
           jump.toggleAttribute("data-wave", wave);
           if (mode === "wave" && (getComputedStyle(jump).backgroundColor !== "rgb(255, 221, 126)" ||
               getComputedStyle(jump,"::before").backgroundColor !== "rgb(52, 35, 68)"))
@@ -91,7 +97,7 @@ const { readFileSync } = require("node:fs");
           if (mode === "parry" && getComputedStyle(spell).backgroundColor !== "rgb(255, 221, 126)")
             return ["Contraste du signal de parade"];
           const silk = mode === "silk" || mode === "padSilk";
-          const boss = silk || parry || wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
+          const boss = silk || parry || wave || heal || mode === "boss" || mode === "bonus" || mode === "padBoss";
           spell.textContent = parry ? "Renvoie !" :
             mode === "boss"
               ? "Actif 2 s"
@@ -112,6 +118,8 @@ const { readFileSync } = require("node:fs");
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
               : "";
           if (silk) el("boss").innerHTML = "Bobine au centre !<br><span>♥♥♥♥♥♥♥</span> · <i>Suis le fil !</i>";
+          if (heal) el("boss").innerHTML = "<strong>Passe entre les rayons !</strong><br><span>♥♥♥♥♥♥♥♥</span> · " +
+            (pad ? "B / ○ · Soin" : "Élan · Soin");
           if (wave) el("boss").innerHTML = "<strong>Vague en approche !</strong><br><span>♥♥♥♥♥</span> · " +
             (pad ? "A / ✕ · Saute !" : "Saute !");
           if (parry) el("boss").innerHTML = "<strong>Aspiration !</strong><br><span>♥♥♥♥♥♥</span> · " +

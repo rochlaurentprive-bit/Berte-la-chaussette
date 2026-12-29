@@ -1791,3 +1791,9 @@ Défaut reproduit puis corrigé sur les quatre départs. Tests de progression, s
 ## 29 décembre · Arrivée sans déplacement involontaire
 
 Quand les commandes tactiles disparaissent au départ, le jeu annule les appuis du joystick et de la frappe. Les contacts tardifs ne les réactivent plus pendant le trajet. Défaut reproduit avec trois doigts simulés. Tests des entrées et des traversées réussis.
+
+## 29 décembre · Indications de combat
+
+Les commandes tactiles affichent « Saute ! » face à la vague et « Soin +1 » quand l’élan peut rendre un cœur. Les libellés habituels reviennent dès que l’action cesse d’être possible.
+
+Cinq gardiens, contre, soin, reprise et affichage validés. Les 1 008 configurations du test tactile et manette passent sans chevauchement dans Chromium.

@@ -9828,7 +9828,8 @@ function jumpFeedback(climb = "") {
   const button = touchActions.jump;
   if (button.hasAttribute("data-climb") !== !!climb)
     button.toggleAttribute("data-climb", !!climb);
-  if (button.textContent !== (climb || "Saut")) button.textContent = climb || "Saut";
+  const caption = climb || (button.hasAttribute("data-wave") ? "Saute !" : "Saut");
+  if (button.textContent !== caption) button.textContent = caption;
   const remaining = String(2 - jumps);
   if (button.dataset.jumps === remaining) return;
   button.dataset.jumps = remaining;
@@ -12040,8 +12041,10 @@ function hud() {
   if (touchActions.spell.hasAttribute("data-parry") !== parryNow)
     touchActions.spell.toggleAttribute("data-parry",parryNow);
   const healNow = royalDashCue();
-  if (touchActions.dash.hasAttribute("data-heal") !== healNow)
+  if (touchActions.dash.hasAttribute("data-heal") !== healNow) {
     touchActions.dash.toggleAttribute("data-heal", healNow);
+    touchActions.dash.textContent = healNow ? "Soin +1" : "Élan";
+  }
   const leapNow = waveCueActive = waveJumpCue();
   if (touchActions.jump.hasAttribute("data-wave") !== leapNow)
     touchActions.jump.toggleAttribute("data-wave", leapNow);
