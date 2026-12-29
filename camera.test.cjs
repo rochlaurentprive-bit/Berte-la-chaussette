@@ -52,6 +52,31 @@ window.checkCamera=()=>{
    P.set(x,.05,z);safeSpawn()
    check(!blocked(P.x,P.z),"invalid corrected spawn")
  }
+ // Deux étagères se croisent à une ancienne position de sauvegarde.
+ const checkSpawns=walls=>{
+   for(const {left,right,top,bottom} of walls)
+     for(const x of [left+.01,(left+right)/2,right-.01])
+       for(const z of [top+.01,(top+bottom)/2,bottom-.01]){
+         const limit=world.visible?houseLimit:23;
+         if(Math.max(Math.abs(x),Math.abs(z))>limit)continue;
+         P.set(x,4,z);safeSpawn();
+         const corrected=P.clone();
+         check(!blocked(P.x,P.z)&&P.y===ground(P.x,P.z)&&
+           Math.max(Math.abs(P.x),Math.abs(P.z))<=limit,"reprise bloquée "+[x,z]);
+         safeSpawn();
+         check(P.equals(corrected),"reprise instable");
+       }
+ };
+ checkSpawns(twinWalls);
+ const walls=twinWalls.length;
+ twinWalls.push({left:-7,right:7,top:18.8,bottom:19.2},
+   {left:-.2,right:.2,top:12,bottom:26});
+ P.set(0,3,19);safeSpawn();
+ check(!blocked(P.x,P.z)&&dist(0,19)<.4&&P.y===ground(P.x,P.z),"sortie en diagonale");
+ const restored=P.clone();
+ safeSpawn();
+ check(P.equals(restored),"reprise stable");
+ twinWalls.length=walls;
  for(const x of [13,15.5,18,20.5,23]){
    for(const z of [-24,-25]){
      check(blocked(x,z),"tronc ou bac traversable");
@@ -205,6 +230,7 @@ window.checkCamera=()=>{
    }
  }
  ocean.visible=true;world.visible=false
+ checkSpawns(beachWalls);
  check(!blocked(7,24),"island")
  check(!blocked(0,20)&&beachWalls.length===20,"arrivée sur la plage");
  for(const [x,z] of [...beachPalms,[0,15],[-3,-12]]){

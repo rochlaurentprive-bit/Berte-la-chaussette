@@ -1423,3 +1423,7 @@ Un saut tardif à 20 Hz pouvait éviter un impact entre deux images. La vague ti
 Le test de migration crée une partie dans la page extraite de l’APK 1.0 et vérifie la copie de secours après passage à la page de développement. Dans le profil de test, une troncature de la principale déclenche la confirmation de restauration. L’étape, la position horizontale, les boutons et les victoires sont conservés au rechargement. Parcours à quatre cadences, caméra, entrées, douze ressources hors ligne et compilation DEX API 35 validés. Aucun appareil physique testé.
 
 Contrôles complémentaires sur la page embarquée de cette reprise. Récupération après corruption avec les souvenirs conservés, 570 dispositions tactiles et manette sans chevauchement. Essorage à 30 et 60 Hz, veille, victoire, échec et mode histoire validés. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Sortir du mobilier à la reprise
+
+Une sauvegarde prise au croisement de deux obstacles pouvait retrouver Micheline encore bloquée après correction. La reprise compare les bords des obstacles, y compris en diagonale, et replace Micheline au sol. Blocage reproduit avant correction. Tests sur les bords et les centres des obstacles de la maison et de Tahiti, stabilité au second chargement, caméra, jumelles, collecte et retour de plage validés.

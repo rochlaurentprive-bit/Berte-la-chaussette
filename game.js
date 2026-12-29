@@ -979,22 +979,27 @@ function blocked(x, z) {
 function safeSpawn() {
   if (!blocked(P.x, P.z)) return;
   const limit = world.visible ? houseLimit : 23;
-  for (let i = 1; i <= 24; i++) {
-    for (const [dx, dz] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      const x = P.x + dx * i * 0.25,
-        z = P.z + dz * i * 0.25;
-      if (Math.abs(x) <= limit && Math.abs(z) <= limit && !blocked(x, z)) {
-        P.set(x, ground(x, z), z);
-        return;
-      }
+  // Les murs incluent déjà la largeur du personnage. La projection la plus
+  // proche sur l’espace libre peut être au croisement de deux bords.
+  const xs = [P.x], zs = [P.z];
+  const margin = 0.025;
+  for (const wall of world.visible ? twinWalls : beachWalls) {
+    xs.push(wall.left - margin, wall.right + margin);
+    zs.push(wall.top - margin, wall.bottom + margin);
+  }
+  let best = Infinity, targetX = 0, targetZ = 20;
+  for (const x of xs) {
+    const dx2 = (x - P.x) ** 2;
+    if (Math.abs(x) > limit || dx2 >= best) continue;
+    for (const z of zs) {
+      const d2 = dx2 + (z - P.z) ** 2;
+      if (Math.abs(z) > limit || d2 >= best || blocked(x,z)) continue;
+      best = d2;
+      targetX = x;
+      targetZ = z;
     }
   }
-  P.set(0, 0.05, 20);
+  P.set(targetX, ground(targetX,targetZ), targetZ);
 }
 let washerModel;
 function washer() {
