@@ -949,3 +949,7 @@ Le troisième indice ouvre un défi de mémoire facultatif. Reproduire les motif
 ## 29 décembre · Broderie en stéréo
 
 Les deux formes et l’erreur emploient trois bruitages existants distincts. Leur position stéréo suit la maille. Le clic générique est désactivé pour ces deux boutons. Neuf fichiers décodés, niveaux et panoramique contrôlés dans Chromium. Vérification 3D des motifs, des réponses cachées, du curseur et de l’abandon. Trois modèles réussis au toucher et à la manette simulée. Migration 1.0, 225 dispositions et compilation DEX du pont validées.
+
+## 29 décembre · Conservation des modèles
+
+Quatre parties sans atelier, des chapitres 3, 6, 11 et 12, ont reçu les trois modèles sans perdre les boutons, le cadeau ni le record de sprint. La copie de secours retrouve le modèle précédent après corruption. Un test de veille vérifie aussi que déplacer la position en mémoire après une panne n’altère pas le point de contrôle à réessayer. Deux pages Android identiques, douze ressources locales embarquées.

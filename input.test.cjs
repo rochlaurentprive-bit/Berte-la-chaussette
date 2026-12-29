@@ -400,8 +400,13 @@ window.checkInputs=()=>{
  storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
  interact();
  if(mode!=="talk"||saveStatus.progress)throw Error("Panne de dialogue non reproduite");
+ // Modifier une donnée imbriquée après l’échec ne doit pas modifier la copie en attente.
+ const checkpointZ=s.pos[2];
+ s.pos[2]=10;
  storage.setItem=write;
  window.berteSleep();
+ if(loadGame(storage).pos[2]!==checkpointZ||s.pos[2]!==10)throw Error("Instantané partagé");
+ s.pos[2]=checkpointZ;
  if(!saveStatus.progress||loadGame(storage).broadcast!=="question")throw Error("Direct perdu en veille");
  window.berteWake();
  storage.setItem=(k,v)=>{if(k==="berteBackup")throw Error("Quota");write(k,v)};

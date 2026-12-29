@@ -439,3 +439,27 @@ for (const checkpoint of [
   assert.equal(final.gift,start.gift);
   assert.equal(final.step,next.step);
 }
+
+// Le carnet d’une ancienne partie peut ne pas encore contenir l’atelier.
+for (const step of [3, 6, 11, 12]) {
+  entries.clear();
+  const legacy = {step, coins:[1,3,6], won:step>=6?[0]:[], pos:[0,.05,15]};
+  if (step>=11) legacy.gift="lunettes";
+  if (step===12) legacy.bestRings=12;
+  entries.set("berteSave",JSON.stringify(legacy));
+  const player = loadGame(storage,report);
+  assert.equal(player.stitches,undefined);
+  for(let level=1;level<=3;level++) {
+    player.stitches=level;
+    assert.ok(storeGame(storage,player,undefined,report).progress);
+    const restored=loadGame(storage,report);
+    assert.equal(restored.stitches,level);
+    assert.equal(restored.step,step);
+    assert.equal(restored.gift,legacy.gift);
+    assert.equal(restored.bestRings,legacy.bestRings);
+    assert.deepEqual(restored.coins,legacy.coins);
+  }
+  entries.set("berteSave","!");
+  assert.equal(loadGame(storage,report).stitches,2);
+  assert.equal(report.source,"backup");
+}
