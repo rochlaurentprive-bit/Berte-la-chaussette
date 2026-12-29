@@ -329,3 +329,11 @@ for (const tag of ["code","drawing"]) {
   for (const change of [{pos:null},{pos:[18,4,-16]},{pos:[0,0,0]},{tag:"?"},{step:8}])
     assert.equal(read({...state,...change}).tag,undefined);
 }
+
+const boarded = {step:10,pos:[0,.05,13.55],gift:"chemise",boarding:true};
+assert.equal(read(boarded).boarding,true);
+for(const change of [{step:11},{boarding:1},{pos:[0,.05,20]},{pos:[0,3,15]}]){
+  const result=read({...boarded,...change});
+  assert.equal(result.boarding,undefined);
+  assert.equal(result.gift,"chemise");
+}

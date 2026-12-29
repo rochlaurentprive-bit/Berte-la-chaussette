@@ -39,6 +39,8 @@ const { chromium } = require("playwright"),
     await page.tap("#prompt");
     assert.match(await page.innerText("#panel"), /Gérard/);
     for (const [width, height] of [
+      [360, 203],
+      [432, 243],
       [533, 300],
       [640, 360],
       [800, 380],
@@ -68,7 +70,16 @@ const { chromium } = require("playwright"),
           quality: 95,
         });
     }
-    await page.tap("#panel button");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.berteSave).boarding), true);
+    await page.reload();
+    assert.equal(await page.innerText("#start small"),"Vol de retour");
+    await page.tap("#start");
+    assert.match(await page.innerText("#panel"), /Gérard/);
+    await page.evaluate(() => {
+      berteKey(0,true,6);
+      berteKey(0,false,6);
+    });
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.berteSave).boarding), undefined);
     assert.equal(
       await page.evaluate(() => JSON.parse(localStorage.berteSave).step),
       11,

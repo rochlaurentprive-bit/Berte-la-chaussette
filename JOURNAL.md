@@ -903,3 +903,7 @@ L’inspection de la valise reprend sur le code PPT ou le dessin de Timéo. Un m
 ## 29 décembre · Manipuler l’étiquette
 
 Glisser sur le texte, presser une tranche de la manette ou toucher le bouton retourne la pièce à conviction. Le pivot 3D de 360 ms peut être inversé à tout instant. Gestes dans les deux sens, annulation, manette simulée, reprise et inversion de 20 à 120 Hz validés dans Chromium.
+
+## 29 décembre · Décollage à Tahiti
+
+L’hydravion accélère, monte et vire au-dessus du lagon. Le suivi de caméra tient compte de la hauteur du texte et le bouton permet de rentrer immédiatement. Le vol repart du début après fermeture, avec le cadeau choisi. Cadrage de l’avion vérifié à 18 instants. Correction du panneau trop haut à 360 × 203. Cinq formats, retour à la manette simulée, réouverture à Plouf-les-Bains et sept suites Node validés.

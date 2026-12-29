@@ -878,7 +878,7 @@ function washer() {
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
 }
-let floatplane, propeller;
+let floatplane, propeller, departureTime = 0;
 function buildFloatplane() {
   floatplane = group(ocean, 0, 0, 31);
   const hull = group(floatplane),
@@ -1173,16 +1173,32 @@ function lagoon() {
   batch(sailboat);
   buildFloatplane();
 }
-function animateLagoon() {
+function animateLagoon(boarding = false) {
   flyTerns();
   const swell = Math.sin(time * 1.67);
   foam.position.y = -0.065 + 0.054 * swell;
   foam.scale.setScalar(1 + 0.008 * swell);
   sailboat.position.x = -9 + 6 * Math.sin(time * 0.14);
-  floatplane.position.y = 0.07 * swell;
-  floatplane.rotation.x = 0.033 * Math.sin(time * 1.32);
-  floatplane.rotation.z = 0.028 * Math.cos(time * 1.67);
-  propeller.rotation.x = time * 9;
+  // La distance est l’intégrale de la vitesse. Le temps de veille ne
+  // compte pas et le rayon de virage maintient le vol au-dessus du lagon.
+  const t = boarding ? Math.max(0, time - departureTime) : 0;
+  const distance = t < 3 ? 1.2 * t * t : 7.2 * (t - 1.5);
+  const heading = distance / 31;
+  const climb = T.MathUtils.smootherstep(t, 1.5, 8.5);
+  const lift = T.MathUtils.smootherstep(t, 1.5, 3);
+  const bank = T.MathUtils.smootherstep(t, 2.5, 5);
+  floatplane.position.set(
+    31 * Math.sin(heading),
+    0.07 * swell * (1 - lift) + 9 * climb,
+    31 * Math.cos(heading),
+  );
+  floatplane.rotation.set(
+    0.033 * Math.sin(time * 1.32) - 0.16 * bank,
+    heading,
+    0.028 * Math.cos(time * 1.67) + 0.28 * lift * (1 - climb),
+    "YXZ",
+  );
+  propeller.rotation.x = time * 9 + distance * 1.9;
   sailboat.position.y = 0.12 * swell;
   sailboat.rotation.z = 0.048 * Math.cos(time * 1.67);
 }
@@ -1394,7 +1410,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { tagSpot, phoneSpot, reunionSpot } from "./progress.mjs";
+import { tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1465,8 +1481,7 @@ const missions = [
     "Le soleil, les palmiers… et pas une machine en vue ! Mais sans Micheline, même le paradis, c’est un peu dépareillé.",
   ],
   [
-    0,
-    15,
+    ...boardingSpot,
     "Rejoins le vol de retour",
     "Berte",
     "Vol Papeete – Plouf-les-Bains. Embarquement immédiat dans la poche de Gérard !",
@@ -2462,6 +2477,7 @@ window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
 function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
+  if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
   if (s.call) return "Appel à Gérard";
@@ -2658,6 +2674,13 @@ function start() {
     delete s.call;
   }
   if (s.step === 9 && s.pendingGift) return previewGift();
+  if (s.boarding) {
+    if (dist(...boardingSpot) < 2.55 && Math.abs(P.y - ground(...boardingSpot)) < 1.15) {
+      focus = "main";
+      return returnFlight();
+    }
+    delete s.boarding;
+  }
   if (s.reunion) {
     const [x, z] = missions[11];
     if (dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15) {
@@ -3062,6 +3085,7 @@ function next() {
   delete s.program;
   delete s.call;
   delete s.tag;
+  delete s.boarding;
   s.step++;
   rememberPosition();
   if (s.step === 12) {
@@ -3702,7 +3726,7 @@ function visitJose() {
 function interact() {
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
-  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && s.step === 7)) saveCheckpoint();
+  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && (s.step === 7 || s.step === 10))) saveCheckpoint();
   if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
@@ -3837,9 +3861,18 @@ function interact() {
   if (s.step === 7) return inspectTag("code");
   if (s.step === 9) return postcard();
   if (s.step === 8) return callGerard();
-  if (s.step === 10) return say(who, line, next, "Retour à la maison");
+  if (s.step === 10) return returnFlight();
   if (s.step === 11) return reunite("micheline");
   reply();
+}
+function returnFlight() {
+  if (!s.boarding) {
+    s.boarding = true;
+    saveCheckpoint();
+  }
+  departureTime = time;
+  say(missions[10][3], missions[10][4], next, "Retour à la maison");
+  $("panel").className = "clue boarding";
 }
 function inspectTag(face, turning = false) {
   const back = face === "drawing";
@@ -7115,7 +7148,8 @@ function draw(dt) {
     const size = 1.6 + Math.min(4, y - h) * 0.15;
     twinShadow.scale.set(size, 1, size);
   }
-  if (ocean.visible) animateLagoon();
+  const boarding = talk && s.step === 10 && focus === "main";
+  if (ocean.visible) animateLagoon(boarding);
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)
     elevation = T.MathUtils.lerp(elevation, 0.17, railBlend());
@@ -7129,8 +7163,13 @@ function draw(dt) {
     elevation = 0.26;
   }
   // Garder le regard des témoins au-dessus des choix sans toucher au réglage du joueur.
-  const boarding = talk && s.step === 10 && focus === "main";
-  if (inspecting) {
+  if (boarding) {
+    if (!dialogueSpace) {
+      dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
+      cam.zoom = 1;
+      cam.setViewOffset(innerWidth, innerHeight, 0, (innerHeight - dialogueSpace) / 2, innerWidth, innerHeight);
+    }
+  } else if (inspecting) {
     if (!dialogueSpace) {
       dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
       // Garder la caméra dans la clairière, même avec peu de place au-dessus du texte.
@@ -7191,16 +7230,16 @@ function draw(dt) {
   }
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
   if (boarding) {
-    // Éloigner le plan quand le texte de l’embarquement occupe deux lignes.
-    const compact = innerHeight < 345;
-    const medium = innerWidth < 690 || innerHeight < 375;
-    const distance = compact ? 1.38 : medium ? 1.1 : 1;
+    // Suivre l’avion dans l’espace disponible au-dessus du texte.
+    const azimuth = floatplane.rotation.y - 0.55 + 0.065 * Math.sin(time * 0.37);
+    const range = Math.max(10, 5.15 * innerHeight / dialogueSpace);
+    aim.copy(floatplane.position);
+    aim.y += 1.53;
     cam.position.set(
-      (5.8 + 0.38 * Math.sin(time * 0.37)) * distance,
-      2.95,
-      31 - 8.5 * distance,
+      aim.x - range * Math.sin(azimuth),
+      aim.y + range * 0.13,
+      aim.z - range * Math.cos(azimuth),
     );
-    aim.set(0, compact ? -3.22 : medium ? -1.68 : -0.75, 31);
   }
   cam.lookAt(aim);
   clearView();

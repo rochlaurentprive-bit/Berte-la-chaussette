@@ -4,6 +4,7 @@ import { validRide, rails, boardingEnd } from "./cables.mjs";
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
 export const tagSpot = [18, -16];
 export const phoneSpot = [18, 18];
+export const boardingSpot = [0, 15];
 export const reunionSpot = [0, 14];
 function canResumeDialogue(state, [x,z]) {
   const p = state.pos;
@@ -203,6 +204,8 @@ export function restoreProgress(raw) {
     ["question", "describe", "reveal", "reaction", "albert"].includes(data.call)
   )
     state.call = data.call;
+  if (step === 10 && data.boarding === true && canResumeDialogue(state, boardingSpot))
+    state.boarding = true;
   if (
     step === 11 && canResumeDialogue(state, reunionSpot) &&
     ["micheline", "berte"].includes(data.reunion)

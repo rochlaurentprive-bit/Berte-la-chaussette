@@ -172,11 +172,25 @@ window.checkAnimation=()=>{
  act("use");time+=.5;draw(.02);
  check(mode==="talk"&&propeller.rotation.x!==rotation,"hélice en mouvement");
  check($("panel").textContent.includes("Gérard"),"poche de Gérard");
- for(const point of [new V(3.6,1.4,0),new V(-3,3,0),new V(.25,.05,-1.21)]){
-   point.applyMatrix4(floatplane.matrixWorld).project(cam);
-   check(Math.abs(point.x)<.96&&point.y>-.13&&point.y<.98,"hydravion dans le cadre "+point.toArray());
+ const originalRender=r.render;
+ r.render=()=>{floatplane.updateMatrixWorld();cam.updateMatrixWorld()};
+ const top=$("panel").getBoundingClientRect().top;
+ for(const seconds of [0,.5,1.5,2,3,4,5,6,7,8,9,12,17,21,26,31,42,100]){
+   time=departureTime+seconds;
+   draw(.02);
+   const {x,y,z}=floatplane.position;
+   check(Math.abs(Math.hypot(x,z)-31)<1e-6,"route au-dessus du lagon");
+   if(seconds<1.5)check(Math.abs(y)<.08,"flotteurs");
+   if(seconds>9)check(Math.abs(y-9)<.01,"altitude de croisière");
+   for(const point of [new V(3.6,1.4,0),new V(-3,3,0),new V(.25,-.2,-1.21),new V(.6,2.49,4.82),new V(.6,2.49,-4.82)]){
+     point.applyMatrix4(floatplane.matrixWorld).project(cam);
+     const screenY=innerHeight*(1-point.y)/2;
+     check(Math.abs(point.x)<.96&&screenY<top-1&&screenY>1,"hydravion dans le cadre "+[seconds,screenY,top]);
+   }
  }
- play();
+ r.render=originalRender;
+ play();draw(.02);
+ check(!cam.view?.enabled && floatplane.position.x===0,"sortie de la vue de vol");
  s.gift="lunettes";s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")
