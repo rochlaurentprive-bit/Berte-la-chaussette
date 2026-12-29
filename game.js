@@ -10419,6 +10419,8 @@ function gamepad() {
             "center",
           ][i],
         );
+        // Ne pas transmettre une pression au panneau qui vient de s’ouvrir.
+        if (mode !== "play") break;
       } else if (i === 8 && mode === "menu" && $("panel").classList.contains("tripMap")) {
         menuBack();
         break;
@@ -10460,8 +10462,8 @@ function gamepad() {
         }
         break;
       }
-      // Une seule navigation par lecture, même si plusieurs touches sont pressées.
-      if (mode !== "play") break;
+      // Seule une action traitée interrompt la navigation. Un bouton
+      // sans fonction ici laisse passer la direction du même échantillon.
     }
   }
   // Ouvrir le carnet en marchant ne doit pas déplacer le premier choix.

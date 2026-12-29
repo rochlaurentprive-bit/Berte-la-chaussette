@@ -420,6 +420,24 @@ window.checkInputs=()=>{
    if(mode!=="play")throw Error("Nouvel appui perdu au réveil "+index);
    fallback.buttons[index].pressed=false;gamepad();
  }
+ // Un clic du stick ou une gâchette sans fonction dans les réglages
+ // ne doit pas absorber la direction reçue simultanément.
+ pause();help();
+ const menuItems=$("panel").querySelectorAll("button");
+ for(const extra of [3,4,5,6,7,8,10,11]){
+   menuItems[0].focus();
+   fallback.buttons[extra].pressed=fallback.buttons[13].pressed=true;
+   gamepad();gamepad();
+   if(document.activeElement!==menuItems[1])throw Error("Direction perdue avec bouton "+extra);
+   fallback.buttons[extra].pressed=fallback.buttons[13].pressed=false;
+   gamepad();
+ }
+ menuItems[0].focus();
+ fallback.buttons[13].pressed=fallback.buttons[15].pressed=true;
+ gamepad();
+ if(document.activeElement!==menuItems[1])throw Error("Deux déplacements pour une diagonale");
+ fallback.buttons[13].pressed=fallback.buttons[15].pressed=false;
+ gamepad();play();hud();
  fallback.index=0;
  const second={index:2,axes:[.8,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
  const devices=[fallback,null,second];

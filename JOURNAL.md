@@ -1745,3 +1745,9 @@ Une suppression pendant la dernière lecture du secours recréait une copie apr�
 Maintenir Entrée ne remplace plus une commande pendant son attribution. La touche d’interaction personnalisée valide aussi les menus, sauf Tab qui garde la navigation. La sélection revient à la commande modifiée après validation, Échap ou Retour Android.
 
 Répétition reproduite avant correction. Tests des entrées, de treize écrans de réglages, du défilement manette et de 936 configurations réussis dans Chromium.
+
+## 29 décembre · Directions et boutons simultanés
+
+Une commande sans fonction dans un menu absorbait la direction reçue au même instant. Les huit combinaisons testées avancent maintenant d’un seul choix, comme la diagonale. La reprise de l’essorage hors ligne et les quatre parcours à 20, 30, 60 et 90 Hz ont réussi sous Chromium.
+
+Six suites de modules et pont Android validés. Deux pages Android identiques avec douze ressources embarquées. Empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
