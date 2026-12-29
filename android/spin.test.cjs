@@ -58,6 +58,31 @@ window.drive=(target,success,hz,method="stick")=>{
  return JSON.parse(localStorage.berteSave);
 };
 window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.checkContact=()=>{
+ const d=drum, draw=r.render;
+ r.render=()=>{};
+ for(const race of [false,true])for(const hz of [20,30,60,90,120]){
+   const contact=race?2*11.76/(7+Math.sqrt(49+.5*11.76)):11.76/7;
+   const side=d.obstacles[0].safe;
+   for(const [x,dir,y,speed,miss] of [
+     [1.02,1,0,0,1], [1.08,-1,0,0,0],
+     [0,0,1.085,-3,0], [0,0,1.052,4,1],
+   ]){
+     Object.assign(d,{ready:0,t:contact-.002,x:x*side,y,passed:0,miss:0,target:null,race:race?{score:0}:null});
+     d.obstacles[0].passed=false;
+     vy=speed;jumps=y?1:0;axis=[dir*side,0];
+     spinFrame(1/hz);
+     if(d.passed!==1||d.miss!==miss)throw Error("Contact "+[race,hz,x,y,d.x,d.y,d.miss]);
+     if(race && d.race.score!==Number(!miss && !!dir))throw Error("Score décalé");
+     if(!race){
+       const state=loadGame(storage,{});
+       if(state.spin.motion?.x!==d.x||state.spin.motion?.y!==d.y||state.spin.miss!==miss)
+         throw Error("Sauvegarde de la fin d’image");
+     }
+   }
+ }
+ axis=[0,0]; d.race=null; r.render=draw;
+};
 window.checkLanding=()=>{
  const d=drum, draw=r.render;
  r.render=()=>{};
@@ -214,6 +239,8 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     };
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
+    await seed();
+    await page.evaluate(() => checkContact());
     await seed();
     await page.evaluate(() => checkLanding());
     await seed();

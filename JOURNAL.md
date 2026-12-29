@@ -1385,3 +1385,7 @@ Réglages → Confort permet de changer de côté en jouant. Sur Android, l’ob
 ## 29 décembre · Changement de manette
 
 Le stick, la croix ou la gâchette encore engagés sur la première manette attendaient une mise en veille pour être neutralisés. Ils attendent désormais le retour au centre dès le changement d’appareil. Un autre axe reste utilisable. Échec reproduit avant correction, puis dix axes testés. Passerelle, entrées du jeu, commandes tactiles à deux doigts et compilation DEX avec l’API 35 validées. Aucun APK signé.
+
+## 29 décembre · Passage des anneaux
+
+À 20 Hz, un changement de piste commencé trop tard pouvait encore rapporter un anneau. Le jeu calcule maintenant la position horizontale et la hauteur au franchissement, avec l’accélération propre au sprint. Les effets partent du point de contact et la sauvegarde conserve la position de fin d’image. Quarante cas testés sur cinq cadences de 20 à 120 Hz, dont les sauts en montée et en descente. Reprise de l’essorage et sprint à 12 anneaux vérifiés.

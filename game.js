@@ -12277,6 +12277,7 @@ function spinFrame(dt) {
     }
     dt = 0;
   }
+  const startTime = d.t, startX = d.x, startY = d.y, startVy = vy;
   d.t += dt;
   d.roller.rotation.z = d.t * 1.35;
   // Certaines manettes envoient la croix à la fois sur HAT et sur X.
@@ -12329,20 +12330,29 @@ function spinFrame(dt) {
     }
     if (!o.passed && z >= -0.24) {
       o.passed = true;
-      const inLane = Math.abs(o.safe * 2 - d.x) <= 0.95;
-      if (inLane || d.y < 1.07) {
-        d.burstAt = d.t;
-        d.burstX = inLane ? 2 * o.safe : d.x;
+      // Juger au franchissement, puis sauvegarder la position en fin d’image.
+      // Le sprint accélère selon distance = 7t + t²/8.
+      const gateDistance = 12 + 10 * i - 0.24;
+      const crossing = d.race
+        ? (2 * gateDistance) / (7 + Math.sqrt(49 + gateDistance / 2))
+        : gateDistance / 7;
+      const elapsed = clamp(crossing - startTime, 0, dt);
+      const contactX = clamp(startX + steer * elapsed * 6.7, -2.36, 2.36);
+      const contactY = startY + elapsed * (startVy - 10.5 * elapsed);
+      const inLane = Math.abs(o.safe * 2 - contactX) <= 0.95;
+      if (inLane || contactY < 1.07) {
+        d.burstAt = crossing;
+        d.burstX = inLane ? 2 * o.safe : contactX;
         d.spray.material.color.setHex(inLane ? 0xffec78 : 0xff6387);
       }
-      if (!inLane && d.y < 1.07) {
+      if (!inLane && contactY < 1.07) {
         d.miss++;
-        d.hitUntil = d.t + 0.32;
+        d.hitUntil = crossing + 0.32;
         vibrate();
-        sound("bump", d.x * 0.29, 0.82);
+        sound("bump", contactX * 0.29, 0.82);
       } else if (inLane) {
         sound(i === 11 ? "magic" : "ring", o.safe * 0.58, 0.75);
-      } else sound("swish", d.x * 0.29, 0.47);
+      } else sound("swish", contactX * 0.29, 0.47);
       d.passed = i + 1;
       if (d.race) {
         if (inLane) d.race.score++;
