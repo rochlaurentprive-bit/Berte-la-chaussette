@@ -533,6 +533,23 @@ window.checkInputs=()=>{
      menuBack();menuBack();menuBack();
    }
  }
+ // Les visées sont regroupées en veille. Un quota ne doit pas perdre le coup.
+ play();s.step=12;s.side=true;P.set(0,.05,1.65);hud();saveCheckpoint();
+ playPairs();$("panel").querySelector("button").click();
+ const firstFlip=entries.get("berteSave");
+ menuKey(15);menuKey(15);menuKey(12);
+ if(entries.get("berteSave")!==firstFlip||pairRound.column!==2||pairRound.highlight)
+   throw Error("Sélection de carte enregistrée prématurément");
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ window.berteSleep();
+ if(saveStatus.progress||!$("panel").innerText.includes("Non enregistré"))
+   throw Error("Curseur des paires perdu sans avertissement");
+ storage.setItem=write;window.berteWake();
+ const expectedFlip=JSON.parse(firstFlip);expectedFlip.pairs.column=2;
+ if(JSON.stringify(expectedFlip)!==entries.get("berteSave"))
+   throw Error("La sélection a modifié la partie de paires");
+ menuKey(13);menuBack();
+ if(s.pairs)throw Error("Partie non abandonnée");
  // Le choix validé en panne reste distinct de la couleur seulement essayée.
  play();s.step=12;s.side=true;s.costume=0;P.set(0,.05,1.65);hud();
  saveCheckpoint();tryOutfit();flipNote(1);

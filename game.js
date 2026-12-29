@@ -141,7 +141,12 @@ function writeCheckpoint(state) {
 }
 function retryPendingSave() {
   if (mode === "play") return;
-  if (!saveStatus.conflict && pendingCheckpoint?.report === loadReport) {
+  // La croix ne doit pas écrire à chaque déplacement. À la suspension,
+  // conserver la carte visée sans retourner de carte ni ajouter de coup.
+  if (!saveStatus.conflict && pairRound && s.pairs && pairRound.column !== s.pairs.column) {
+    s.pairs.column = pairRound.column;
+    writeCheckpoint(s);
+  } else if (!saveStatus.conflict && pendingCheckpoint?.report === loadReport) {
     writeCheckpoint(pendingCheckpoint.state);
   } else if (!saveStatus.settings) {
     persistSettings();
@@ -4815,6 +4820,15 @@ function makePairStudio() {
   box(rack, wood, 0, 1.4, -0.35, 9.6, 2.56, 0.34, 0.15);
   box(rack, 0x382554, 0, 1.4, -0.18, 9.42, 2.35, 0.1);
   batch(rack);
+  // Quatre coins en fil doré encadrent la carte que la manette va retourner.
+  const cursor = group(shot.room, 0, 1.4, .09);
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      box(cursor, gold, x*.717, y*.86, 0, .072, .39, .08, .025);
+      box(cursor, gold, x*.565, y*1.026, 0, .37, .074, .08, .025);
+    }
+  }
+  shot.cursor = batch(cursor);
   shot.tiles = [];
   for (let i = 0; i < 6; i++) {
     const pivot = group(shot.room, (i - 2.5) * 1.53, 1.4, 0.12);
@@ -4865,6 +4879,8 @@ function drawPairs(dt) {
     return;
   pairRound.still = true;
   frameSet(shot, 2.88, 10.25, 1.4);
+  shot.cursor.visible = pairRound.highlight;
+  shot.cursor.position.x = shot.tiles[pairRound.column].pivot.position.x;
   const { deck, found, open } = pairRound;
   shot.tiles.forEach(({ pivot, lid, faces, badge }, i) => {
     const shown = found.has(i) || open.includes(i);
@@ -5046,18 +5062,25 @@ function playPairs() {
       : turns + (turns === 1 ? " coup" : " coups");
     attempts.classList.toggle("warning", !saveStatus.progress);
   }
-  pairRound = { deck, found, open, column: 0, still: false, status };
+  pairRound = { deck, found, open, column: previous?.column ?? 0, still: false, status,
+    highlight: lastPad || !!previous };
+  buttons.forEach((button, index) => button.onfocus = () => {
+    if (!pairRound) return;
+    if (index < 6) pairRound.column = index;
+    pairRound.highlight = index < 6;
+    pairRound.still = false;
+  });
   pairStudio ??= makePairStudio();
   pairStudio.width = 0;
   for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
   if (previous) {
-    pairRound.column = previous.column;
     refresh();
     status();
-    if (lastPad) buttons[previous.column].focus();
+    buttons[previous.column].focus({preventScroll: true});
   }
   function flip(i) {
     if (found.has(i)) return;
+    buttons[i].focus({preventScroll: true});
     if (open.length === 2) open.length = 0;
     if (open.includes(i)) return;
     open.push(i);
@@ -7544,7 +7567,7 @@ function menuKey(i) {
   if (i === 0 || i === 2) {
     // Après un passage du tactile à la manette, une action peut conserver
     // le même panneau. Garder alors un point de départ pour la croix.
-    const selected = list[j] || list[0];
+    const selected = list[j] || list[pairRound?.column ?? 0];
     if (j < 0 && selected?.tagName === "BUTTON") selected.focus();
     selected?.click();
     return;

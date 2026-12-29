@@ -148,6 +148,12 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).pairs, undefined);
     await tile(120);
     await resume({ deck, found: [], open: [0], turns: 0, column: 0 });
+    await key(15);
+    await key(15);
+    assert.equal((await read()).pairs.column, 0);
+    await page.evaluate(() => berteSleep());
+    await resume({ deck, found: [], open: [0], turns: 0, column: 2 });
+    assert.equal(await page.evaluate(() => document.activeElement.innerText), "3");
     await pick(1);
     assert.match(await page.innerText("h2"), /Fleur/);
     await page.evaluate(() => {

@@ -205,6 +205,18 @@ window.sample=()=>{
  teddyVisit("question",play);
  draw(.02);
  if(teddyStudio.timiEyes.scale.y<.99||teddyStudio.badge.visible)throw Error("Nouvelle visite");
+ // Le cadre se déplace sans réanimer les cartes ni faire tourner le GPU au repos.
+ play();s.step=12;s.side=true;playPairs();
+ const picks=$("panel").querySelectorAll("button");
+ for(const index of [0,2,5,6,3]){
+   picks[index].focus();
+   if(stableFrame(drawPairs)!==1)throw Error("Nombre de rendus du curseur "+index);
+   const cursor=pairStudio.cursor;
+   if(cursor.visible!==(index<6)||index<6&&cursor.position.x!==pairStudio.tiles[index].pivot.position.x)
+     throw Error("Position du curseur "+index);
+   if(stableFrame(drawPairs)!==0)throw Error("Curseur redessiné au repos");
+ }
+ menuBack();
  // Le défilé ne change ni la tenue ni la progression avant validation.
  play();s.step=12;s.side=true;s.costume=0;s.stitches=3;focus="jose";
  const outfitBefore=JSON.stringify(s);

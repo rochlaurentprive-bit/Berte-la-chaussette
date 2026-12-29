@@ -1185,3 +1185,7 @@ Après les retrouvailles, José propose un podium 3D avec bobines et surpiqûres
 Essais hors ligne de 320 × 200 à 900 × 506. Le panneau prenait trop de place à 200 px de haut, les quatre boutons occupent désormais une ligne sur les écrans très bas. Rotation tactile, annulation, veille, stick, sélection et reprise testés. Les cinq tenues sont réutilisées et la dernière nécessite cinq médailles. En cas de quota, la réparation conserve la couleur validée même après un autre essai. Tests de rendu, des cinq duels, des animations et des commandes réussis. APK 1.0 inchangé.
 
 Contrôles finaux sous Chromium pour cette reprise. Les cinq commandes de José tiennent sur quatre formats, l’accueil et les réglages passent sur treize écrans et les 285 dispositions testées restent sans chevauchement.
+
+## 29 décembre · Le curseur des paires
+
+Un cadre doré désigne la carte sélectionnée. La veille conserve les déplacements de la croix depuis le dernier retournement sans compter de coup ni écrire à chaque mouvement. Tests input, rendering et parcours des paires sous Chromium réussis. Quota simulé, récupération du curseur et rendu unique par changement de sélection vérifiés.
