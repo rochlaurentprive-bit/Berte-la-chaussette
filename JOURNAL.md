@@ -1541,3 +1541,7 @@ Les tests de modules et du pont Android passent. Compilation DEX API 35 réussie
 ## 29 décembre · Position exacte en veille
 
 Le test de reprise comparait la position au sixième anneau à celle enregistrée 40 ms plus tard, après animation de la gerbe. Il vérifie désormais l’égalité stricte entre position avant veille, sauvegarde et reprise. Essorage à 30 et 60 Hz, victoire, échec, mode histoire, caméra et commandes validés.
+
+## 29 décembre · Reporter le départ
+
+Retour lançait la course. « Plus tard », Retour Android et la croix suivie de A permettent désormais de revenir dans la maison avec les trois programmes et la piste choisis. A après sélection tactile démarre sur la piste affichée. Validation des sauvegardes, pause, rechargement et retour chez Bernadette sur la page hors ligne.

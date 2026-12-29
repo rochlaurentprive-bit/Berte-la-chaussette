@@ -7574,6 +7574,12 @@ function ending() {
   $("panel").className = "ending";
 }
 // Préparer le premier passage sans lancer la course pendant le choix.
+function leaveWash(){
+  if(s.program)s.washMode="away";
+  else delete s.washMode;
+  saveCheckpoint();
+  play();
+}
 function prepareSpin(){
   const launch=()=>beginSpin({passed:0,x:(s.startLane??0)*2,miss:0});
   const choose=lane=>{
@@ -7599,12 +7605,13 @@ function prepareSpin(){
        "Appuie sur Espace pour sauter les blocs roses.")+"</p>"+
     '<div class="launchStatus"></div>',
     [["Entrer dans le tambour",launch],
-     ...laneNames.map((label,i)=>[label,()=>choose(i-1),false])],
-    launch,"talk");
+     ...laneNames.map((label,i)=>[label,()=>choose(i-1),false]),
+     ["Plus tard",leaveWash]],
+    leaveWash,"talk");
   const card=$("panel");
   card.className="launch";
   const [start,...choices]=card.querySelectorAll("button");
-  choices.forEach((button,i)=>{
+  choices.slice(0,3).forEach((button,i)=>{
     button.dataset.startLane=i-1;
     if(i-1===ringLanes[0]){
       button.classList.add("goldLane");
@@ -7621,12 +7628,6 @@ function puzzle() {
   const count = s.program || 0;
   if(count===3)return prepareSpin();
   const names = ["Lavage", "Rinçage", "Essorage"];
-  function leaveWash(){
-    if(count)s.washMode="away";
-    else delete s.washMode;
-    saveCheckpoint();
-    play();
-  }
   function choose(i) {
     if (i !== count) {
       sound("tock",0,.35);
@@ -9727,7 +9728,9 @@ function menuKey(i) {
   if (i === 0 || i === 2) {
     // Après un passage du tactile à la manette, une action peut conserver
     // le même panneau. Garder alors un point de départ pour la croix.
-    const selected = list[j] || list[pairRound?.column ?? 0];
+    // Un toucher sur une piste la sélectionne déjà. A démarre la course.
+    const selected = list[j]?.hasAttribute("data-start-lane") ? list[0] :
+      list[j] || list[pairRound?.column ?? 0];
     if (j < 0 && selected?.tagName === "BUTTON") selected.focus();
     selected?.click();
     return;
@@ -9741,7 +9744,7 @@ function menuKey(i) {
   }
   if(mode==="talk" && $("panel").classList.contains("launch") && i>=12 && i<=15){
     if(i>=14)flipNote(i===14?-1:1);
-    else list[0].focus();
+    else list[j===0 ? 4 : 0].focus();
     return;
   }
   if(washPanel && i>=12 && i<=15){

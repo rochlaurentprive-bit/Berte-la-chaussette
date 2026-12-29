@@ -448,7 +448,8 @@ article.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8p
 .launch h2,.launch p,.launchStatus,.launch button:first-of-type{grid-column:1/-1;margin:0}
 .launchStatus:empty{display:none}
 .launch button{margin:0;padding:6px 2px;font-size:clamp(14px,2vw,19px);min-height:48px;line-height:1.1}
-.launch button:first-of-type{order:1;background:#12665c}
+.launch button:first-of-type{order:1;grid-column:span 2;background:#12665c}
+.launch button:last-of-type{order:2}
 .launch button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #273254,inset 0 0 0 6px #54edd6}
 .launch button[aria-pressed=true]:after{content:" ✓"}
 @media(max-height:350px){

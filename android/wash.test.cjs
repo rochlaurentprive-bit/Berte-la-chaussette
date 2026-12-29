@@ -147,7 +147,25 @@ const { chromium } = require("playwright"),
     assert.equal(await lane(),"1");
     if(process.argv.includes("--galerie"))
       await page.screenshot({path:"/tmp/Berte-depart.jpg",quality:96});
-    await tap("Entrer dans le tambour");
+    for(const method of ["back","tap","pad"]){
+      if(method==="back")await page.evaluate(()=>berteBack());
+      if(method==="tap")await tap("Plus tard");
+      if(method==="pad"){
+        await page.locator(".launch button").first().focus();
+        await key(13);
+        assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Plus tard");
+        await key(0);
+      }
+      assert.equal((await read()).washMode,"away");
+      assert.equal((await read()).spin,undefined);
+      if(method==="back")await start();
+      await page.tap("#prompt");
+      assert.equal(await lane(),"1");
+      assert.equal((await read()).washMode,undefined);
+    }
+    await tap("Centre");
+    await page.tap('[data-start-lane="1"]');
+    await key(0);
     const saved = await read();
     assert.equal(saved.program, undefined);
     assert.equal(saved.startLane,undefined);

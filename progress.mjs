@@ -301,8 +301,8 @@ export function restoreProgress(raw) {
   }
   // Un programme en pause reste acquis pendant un détour dans la maison.
   if(step===5 && !state.spin){
-    if(state.program && state.program<3 && (data.washMode==="away" ||
-        (state.pos && !canResumeDialogue(state,washerSpot)))) state.washMode="away";
+    if(state.program && (data.washMode==="away" ||
+        (state.program<3 && state.pos && !canResumeDialogue(state,washerSpot)))) state.washMode="away";
     if(!state.program && data.washMode==="start" && canResumeDialogue(state,washerSpot))
       state.washMode="start";
   }

@@ -672,6 +672,10 @@ for(const program of [1,2]){
 for(const startLane of [-1,0,1]){
   const ready={step:5,program:3,startLane};
   assert.equal(read(ready).startLane,startLane);
+  const postponed=read({...ready,washMode:"away",pos:[-18,.05,2]});
+  assert.equal(postponed.washMode,"away");
+  assert.equal(postponed.startLane,startLane);
+  assert.deepEqual(read(postponed),postponed);
   for(const patch of [{step:6},{program:2},{spin},{startLane:"1"},{startLane:1.5},{startLane:-2}])
     assert.equal(read({...ready,...patch}).startLane,undefined);
 }
