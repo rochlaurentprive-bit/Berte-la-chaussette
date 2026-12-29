@@ -142,8 +142,23 @@ window.checkTwins=()=>{
        check(!riding,"Départ en tournant la caméra");
        view.onpointerdown(point);view.onpointercancel(point);
        check(!riding,"Départ après annulation");
+       // Deux autres doigts restent appuyés quand les commandes disparaissent.
+       const captureStick=stick.setPointerCapture, captured=stick.hasPointerCapture;
+       stick.setPointerCapture=()=>{};
+       stick.hasPointerCapture=()=>true;
+       const rect=stick.getBoundingClientRect();
+       const thumb={pointerId:15,clientX:rect.right,clientY:rect.y+rect.height/2};
+       stick.onpointerdown(thumb);
+       touchActions.hit.onpointerdown({pointerId:16});
+       check(sprinting && held.finger===16,"Appuis avant embarquement");
        view.onpointerdown(point);view.onpointerup(point);
        view.setPointerCapture=capture;
+       stick.onpointermove(thumb);
+       stick.onpointerdown({...thumb,pointerId:18});
+       touchActions.hit.onpointerdown({pointerId:19});
+       check(!sprinting && !axis[0] && !axis[1] && stickPointer===null &&
+         held.finger==null,"Commandes masquées encore actives");
+       stick.setPointerCapture=captureStick;stick.hasPointerCapture=captured;
        check(riding?.id===rails.indexOf(rail),"Départ tactile "+rails.indexOf(rail));
        hud();draw(dt);
        check(!railBadge.visible,"Médaillon en vol");

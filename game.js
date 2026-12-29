@@ -10659,7 +10659,7 @@ window.addEventListener("resize", () => {
   drag = null;
 });
 stick.onpointerdown = (e) => {
-  if (stickPointer !== null) return;
+  if (riding || stickPointer !== null) return;
   stickPointer = e.pointerId;
   stick.setPointerCapture(e.pointerId);
   stick.onpointermove(e);
@@ -10712,6 +10712,7 @@ function directActivation(button, activate) {
 document.querySelectorAll("[data-a]").forEach((b) => {
   directActivation(b, () => act(b.dataset.a));
   b.onpointerdown = (e) => {
+    if (riding) return;
     if (b === touchActions.hit && mode === "play" && !s.beachTrip) {
       if (held.finger != null) return;
       held.finger = e.pointerId;
@@ -13093,6 +13094,10 @@ function boardRail(rail, savedTime) {
   cameraTurn = null;
   shortcut = null;
   delete s.detour;
+  // Le joystick et la frappe disparaissent pendant le trajet. Les anciens
+  // doigts capturés ne doivent pas déplacer Micheline à la réception.
+  resetStick();
+  held.finger = held.nextHit = null;
   // Une reprise au départ est déjà attachée, même à la première image.
   const starting = savedTime === undefined;
   const t = savedTime ?? 0;

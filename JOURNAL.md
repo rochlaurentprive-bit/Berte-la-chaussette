@@ -1787,3 +1787,7 @@ Vérifications sous Chromium à 48 kHz dans les deux sens, sans saturation des e
 Une fermeture juste après l’embarquement ramenait les jumelles au quai. Le premier enregistrement contient maintenant le départ et les deux positions. Seule une attache confirmée autorise une progression nulle. Au retour, aucun nouveau déclic.
 
 Défaut reproduit puis corrigé sur les quatre départs. Tests de progression, stockage, traversées et reprise immédiate après veille à la manette réussis dans Node et Chromium sur la page Android hors ligne.
+
+## 29 décembre · Arrivée sans déplacement involontaire
+
+Quand les commandes tactiles disparaissent au départ, le jeu annule les appuis du joystick et de la frappe. Les contacts tardifs ne les réactivent plus pendant le trajet. Défaut reproduit avec trois doigts simulés. Tests des entrées et des traversées réussis.
