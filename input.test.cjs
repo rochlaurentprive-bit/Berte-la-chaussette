@@ -81,7 +81,7 @@ window.checkInputs=()=>{
  }
  window.berteReset();P.copy(origin);jumps=vy=landing=0;hud();
  const originalRect=stick.getBoundingClientRect;
- for(const width of [84,102,115]){
+ for(const width of [74,84,102,115]){
    let reads=0;
    stick.getBoundingClientRect=()=>{reads++;return {x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-width)/2,width,height:width}};
    stick.onpointerdown(finger(22,width*.5));

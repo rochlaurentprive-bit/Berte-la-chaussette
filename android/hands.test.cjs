@@ -48,45 +48,59 @@ const fs = require("node:fs");
     await page.tap("#start");
     await page.locator("#stick").waitFor();
     for (const right of [true, false]) {
-      const stick = await rect("#stick"),
-        jump = await rect("[data-a=jump]");
-      assert.equal(stick.x > jump.x, right);
-      const thumb = {
-        id: 1,
-        x: stick.x + stick.width / 2,
-        y: stick.y + stick.height / 2,
-      };
-      const action = {
-        id: 2,
-        x: jump.x + jump.width / 2,
-        y: jump.y + jump.height / 2,
-      };
-      const run = { ...thumb, x: thumb.x + stick.width * 0.51 };
-      const before = await read();
-      if (process.argv.includes("--galerie"))
-        await page.screenshot({
-          path: right
-            ? "/tmp/berte-stick-right.jpg"
-            : "/tmp/berte-stick-left.jpg",
-          quality: 95,
-        });
-      await send("touchStart", thumb);
-      await send("touchMove", run);
-      await page.locator("#stick.running").waitFor();
-      assert.ok((await rect("#nub")).x > thumb.x);
-      await send("touchStart", run, action);
-      await page.waitForFunction(
-        () => document.querySelector("[data-a=jump]").dataset.jumps === "1",
-      );
-      await send("touchEnd", action);
-      await send("touchEnd");
-      await page.tap("#pause");
-      const after = await read();
-      assert.ok(
-        after.pos[0] > before.pos[0],
-        JSON.stringify({ right, before, after }),
-      );
-      assert.equal(after.step, 1);
+      for (const width of [320,640]) {
+        await page.setViewportSize({width,height:width===320?200:360});
+        const stick = await rect("#stick"),
+          jump = await rect("[data-a=jump]");
+        assert.equal(stick.x > jump.x, right);
+        if (width===320) assert.equal(stick.width,74);
+        const thumb = {
+          id: 1,
+          x: stick.x + stick.width / 2,
+          y: stick.y + stick.height / 2,
+        };
+        const action = {
+          id: 2,
+          x: jump.x + jump.width / 2,
+          y: jump.y + jump.height / 2,
+        };
+        // Revenir vers le centre pour ne pas buter sur l’étagère en
+        // enchaînant les quatre courses sans réinitialiser la partie.
+        const before = await read();
+        const direction = before.pos[0] > 0 ? -1 : 1;
+        const run = { ...thumb, x: thumb.x + direction * stick.width * 0.51 };
+        if (process.argv.includes("--galerie"))
+          await page.screenshot({
+            path: width===320 ? "/tmp/berte-compact-"+(right?"droite":"gauche")+".jpg" : right
+              ? "/tmp/berte-stick-right.jpg"
+              : "/tmp/berte-stick-left.jpg",
+            quality: 95,
+          });
+        await send("touchStart", thumb);
+        await send("touchMove", run);
+        await page.locator("#stick.running").waitFor();
+        const nub = await rect("#nub");
+        assert.ok((nub.x + nub.width/2 - thumb.x) * direction > 0);
+        await send("touchStart", run, action);
+        await page.waitForFunction(
+          () => document.querySelector("[data-a=jump]").dataset.jumps === "1",
+        );
+        await send("touchEnd", action);
+        await send("touchEnd");
+        await page.tap("#pause");
+        const after = await read();
+        assert.ok(
+          (after.pos[0] - before.pos[0]) * direction > 0,
+          JSON.stringify({ right, before, after }),
+        );
+        assert.equal(after.step, 1);
+        if(width===320){
+          await tap("Reprendre");
+          await page.waitForFunction(
+            () => document.querySelector("[data-a=jump]").dataset.jumps === "2",
+          );
+        }
+      }
       if (right) {
         await tap("Réglages");
         await tap("Confort");

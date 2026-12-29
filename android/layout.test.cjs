@@ -18,6 +18,9 @@ const { readFileSync } = require("node:fs");
     });
     let count = 0;
     for (const [width, height] of [
+      [320, 200],
+      [344, 200],
+      [359, 202],
       [360, 203],
       [375, 211],
       [384, 216],

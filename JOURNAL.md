@@ -1641,3 +1641,7 @@ Retour prématuré reproduit en passant près de la valise. Berte peut désormai
 ## 29 décembre · Collection sur la plage
 
 À Tahiti, un coquillage remplace les cœurs de combat pendant la collecte. Il ouvre le carnet à vide puis la dernière trouvaille en 3D. Retour direct sur la plage, ordre des modèles, navigation L1 et position de retour vérifiés hors ligne. Les 660 configurations de 360 à 1 024 pixels passent. À 320 × 200, le test supplémentaire révèle des chevauchements du guidage et des commandes.
+
+## 29 décembre · Commandes dès 320 × 200
+
+Réduction du joystick à 74 pixels et repositionnement des commandes Android sous 360 pixels de large en paysage. Séparation des pistes, du guide, des invites et du carnet. Les 792 configurations passent. Course et saut à deux doigts vérifiés à 320 et 640 pixels des deux côtés dans Chromium. Les quatre trajets alternent désormais leur direction pour éviter une étagère. Tests de sensibilité, pistes, pont Android et compilation DEX validés. Empreinte de l’APK 1.0 inchangée.

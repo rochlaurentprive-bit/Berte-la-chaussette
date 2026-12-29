@@ -43,4 +43,20 @@ fs.writeFileSync(process.argv[2],head.replace('</style>',`@media(orientation:lan
    .stickRight #prompt{--prompt-x:60%}
    #prompt{font-size:13px;left:var(--prompt-x,40%);max-width:calc(100vw - 278px)}
  }
+ @media(max-width:359px){
+   #quest{max-width:27vw;font-size:12px;line-height:1.14;overflow-wrap:anywhere}
+   #stats{gap:2px}
+   #stats #life{max-width:54px;padding-inline:2px}
+   #stats #book{padding-inline:4px;font-size:13px}
+   #hud #guide,#hud #guide.rail{left:38%;padding-inline:2px;min-width:48px;font-size:12px}
+   .stickRight #hud #guide,.stickRight #hud #guide.rail{left:62%}
+   #hud #guide.rail,.stickRight #hud #guide.rail{left:50%}
+   #stick{--stick-edge:2%;width:74px;height:74px}
+   #mobile{--inner:calc(2% + 72px)}
+   #mobile button[data-a]{width:68px;min-width:68px;font-size:13px;padding-inline:2px}
+   #lanes{gap:4px}
+   #mobile #lanes button{min-width:48px;width:48px}
+   #prompt{max-width:calc(100vw - 236px);left:40%;padding-inline:5px;line-height:1.08}
+   .stickRight #prompt{left:60%}
+ }
 }</style>`)+bundle+tail)
