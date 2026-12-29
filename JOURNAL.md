@@ -1808,3 +1808,8 @@ Six suites de modules, pont manette, tyrolienne hors ligne et parcours jusqu’a
 Après les retrouvailles, le répondeur propose aussi un dialogue inédit inspiré du manuscrit. Le choix du message et la réplique sont mémorisés. Trois pas accompagnent Timéo à cloche-pied, sans répétition au rechargement. Le ressac reste réservé à Gérard.
 
 Tests réussis de stockage, progression et collection (trois pas à 20, 60 et 90 Hz), puis parcours José et répondeur sur le paquet hors ligne dans Chromium, au tactile et à la manette simulés.
+
+## 29 décembre · Relecture tactile
+Les deux messages indiquent la progression sur « Suite ». Le bouton « Précédent » permet de revenir depuis les répliques 2 et 3. Vérifié par appui à 360 × 203 après rechargement des deux messages. Un test de corruption de la sauvegarde principale vérifie aussi le correspondant et la réplique récupérés depuis la copie de secours.
+
+Les six suites MJS, le pont manette, la collection et le parcours José passent. Deux paquets HTML identiques, 12 ressources intégrées une fois chacune et empreinte de l’APK 1.0 inchangée.

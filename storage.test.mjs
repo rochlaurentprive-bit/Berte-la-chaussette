@@ -969,3 +969,21 @@ for (const [id, {x,z}] of rails.entries()) {
   assert.deepEqual(restored.ride,ride);
   assert.equal(restored.gift,"lunettes");
 }
+
+// Après un changement de correspondant, une écriture interrompue doit
+// restaurer ensemble l’identité du message et le dernier passage lisible.
+for (const caller of [{timeo:true}, {}]) {
+  entries.clear();
+  const tracking = {};
+  loadGame(storage, tracking);
+  const base = {step:12, pos:[18,.05,18], gift:"lunettes"};
+  const previous = {mission:8, line:1, ...caller};
+  const other = {mission:8, line:0, ...(!caller.timeo ? {timeo:true} : {})};
+  for (const visit of [other, {...previous,line:0}, previous, {...previous,line:2}])
+    assert.ok(storeGame(storage,{...base,visit},undefined,tracking).progress);
+  entries.set("berteSave",'{"step":12,"visit":');
+  const restored = loadGame(storage,tracking);
+  assert.equal(tracking.source,"backup");
+  assert.deepEqual(restored.visit,previous);
+  assert.equal(restored.gift,base.gift);
+}

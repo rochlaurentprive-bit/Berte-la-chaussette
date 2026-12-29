@@ -161,6 +161,10 @@ const { chromium } = require("playwright"),
     await page.tap("#start");
     assert.deepEqual(await read(),savedTim);
     await page.setViewportSize({width:360,height:203});
+    await tap("Précédent");
+    assert.deepEqual((await read()).visit,{mission:8,line:0,timeo:true});
+    await tap("Suite · 1/4 ›");
+    assert.deepEqual(await read(),savedTim);
     for(const line of [/cloche-pied/, /Bernadette/, /une place/]){
       await layout();
       assert.match(await page.innerText("#panel"),line);
@@ -179,6 +183,10 @@ const { chromium } = require("playwright"),
     await page.reload();
     assert.match(await page.innerText("body"),/Répondeur · 2\/4/);
     await page.tap("#start");
+    assert.deepEqual(await read(),resumed);
+    await tap("Précédent");
+    assert.deepEqual((await read()).visit,visit);
+    await tap("Suite · 1/4 ›");
     assert.deepEqual(await read(),resumed);
     for (const line of [/vagues/, /flaque/, /maillot/]) {
       await layout();

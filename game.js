@@ -5730,7 +5730,8 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
     return navigate();
   }
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
-  const buttons = [[last ? "Raccrocher" : "Suite  ›", advance]];
+  const buttons = [[last ? "Raccrocher" : `Suite · ${index+1}/${lines.length} ›`, advance]];
+  if (index > 0 && !last) buttons.push(["Précédent", () => show(index-1), false]);
   if (index === 0) {
     const fromTim = lines === timeoMessage;
     buttons.push([fromTim ? "Écouter Gérard" : "Écouter Timéo",
