@@ -1393,3 +1393,7 @@ Le stick, la croix ou la gâchette encore engagés sur la première manette atte
 ## 29 décembre · Confort dans le tambour
 
 Avec les animations réduites, le tambour ne tourne plus, les pistes restent centrées sans zoom et un cercle fixe remplace la gerbe. Les 63 cadrages de saut passent dans chaque mode. À 25 Hz, 20 ms de course étaient perdus à la fin du décompte. La dernière image conserve désormais ce temps et le saut anticipé. Départs testés à sept cadences de 20 à 120 Hz, sprint, essorage et reprise vérifiés.
+
+## 29 décembre · Anticiper le prochain anneau
+
+En pause et à la reprise, une barre rose marque la position du personnage et un cercle doré indique la prochaine piste. Le lecteur d’écran reçoit les deux directions. La reprise privilégie la position exacte enregistrée pendant le déplacement. Test hors ligne sur cinq tailles de 360 × 203 à 900 × 506, boutons de 48 px minimum, puis pause et contrôle de la piste inversée du sprint. Les 570 configurations de commandes et les 12 ressources embarquées restent validées. Parcours jusqu’à l’étape 12 vérifié à 20, 30, 60 et 90 Hz.

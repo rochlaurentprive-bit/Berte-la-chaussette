@@ -354,6 +354,25 @@ article.proofCard button:is(:focus-visible,:hover),.padFocus article.proofCard b
 .mapIcon{display:inline-block;width:1.14em;height:1em;vertical-align:-.1em;background:currentColor;clip-path:polygon(0 17%,30% 0,30% 82%,0 100%,0 17%,35% 0,65% 18%,65% 100%,35% 82%,35% 0,70% 17%,100% 0,100% 82%,70% 100%,70% 17%,35% 0)}
 #quest:not([role=button]) .mapIcon{display:none}
 #quest[role=button]:active{background:#ffe69f}
+article.spinPause{width:min(95vw,540px);padding:16px}
+.spinPause h2,.spinPause p{margin:0 0 6px}
+.ringPreview{max-width:400px;margin:0 auto 12px}
+.ringPreview small{font-weight:900}
+.ringPreview i{display:inline-block;width:18px;height:5px;border-radius:6px;vertical-align:2px;background:#d12b62}
+.ringPreview div{display:flex;gap:3px;margin-top:4px}
+.ringPreview span{flex:1;position:relative;background:#e5d9e6;border-radius:8px;padding:6px 0;font-weight:900}
+.ringPreview .goldLane{color:#fff0a8;background:#3c2854}
+.goldLane:before{content:"";display:inline-block;width:.58em;height:.58em;border:3px solid #ffcf51;border-radius:50%;margin-right:5px;vertical-align:-.1em}
+.ringPreview .here:after{content:"";position:absolute;width:32%;height:5px;background:#d12b62;border:1px solid white;border-radius:8px;bottom:-3px;left:34%}
+.spinPause button{min-height:48px}
+@media(max-height:350px){
+ article.spinPause{padding:7px 9px;max-height:98vh;font-size:14px}
+ .spinPause h2{font-size:18px}
+ .spinPause h2,.spinPause p{margin:0}
+ .ringPreview{margin:0 auto 6px}
+ .ringPreview span{padding:3px 0}
+ .spinPause button{font-size:13px;padding:3px 6px;margin:2px;max-width:47%}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

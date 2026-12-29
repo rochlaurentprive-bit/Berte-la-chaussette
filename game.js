@@ -3168,6 +3168,7 @@ function panel(title, body, buttons, back, type = "menu") {
     comparingThread = s.step === 2 && buttons.length === 1;
   }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
+  if (p.querySelector(".ringPreview")) p.classList.add("spinPause");
   for (let [label, cb, clickSound = true] of buttons) {
     let b = document.createElement("button");
     b.innerText = label;
@@ -8535,7 +8536,7 @@ function pause() {
     };
     return panel(
       "Pause",
-      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>" + saveWarning(),
+      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>" + ringPreview(drum) + saveWarning(),
       [
         ["Reprendre", resume],
         [
@@ -8561,7 +8562,7 @@ function pause() {
     };
     return panel(
       "Pause",
-      "<p>Essorage · " + s.spin.passed + " / 12</p>" + warning,
+      "<p>Essorage · " + s.spin.passed + " / 12</p>" + ringPreview(drum) + warning,
       [
         ["Reprendre", resume],
         ...(warning ? [["Réessayer la sauvegarde", pause]] : []),
@@ -11919,7 +11920,7 @@ function showLanes(current, next) {
     const lane = Number(b.dataset.lane);
     const selected = String(lane === current);
     b.classList.toggle("aim", lane === aim && lane !== current);
-    const label = ["Gauche", "Centre", "Droite"][lane + 1] +
+    const label = laneNames[lane + 1] +
       (lane === next ? " · prochain anneau" : "") +
       (lane === aim && lane !== current ? " · en route" : "");
     if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
@@ -11956,6 +11957,26 @@ function spinLoss() {
     leave,
   );
 }
+const ringLanes = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1];
+const laneNames = ["Gauche", "Centre", "Droite"];
+function ringPreview(state) {
+  const lane = ringLanes[state.passed];
+  if (lane == null) return "";
+  const next = state.race ? -lane : lane;
+  const x = state.motion?.x ?? state.x;
+  const current = Math.round(x / 2);
+  const who = state.race ? "Berte" : "Micheline";
+  const description = who + " · " + laneNames[current+1] +
+    ". Prochain anneau · " + laneNames[next+1];
+  const cells = laneNames.map((name, i) => {
+    const aim = i === next + 1;
+    const here = i === current + 1;
+    return '<span class="' + (aim ? "goldLane " : "") + (here ? "here" : "") +
+      '">' + name + '</span>';
+  });
+  return '<div class="ringPreview" role="img" aria-label="' + description +
+    '"><small><i></i> ' + who + '　·　Prochain anneau en or</small><div>' + cells.join("") + '</div></div>';
+}
 function resumeSpin() {
   const state = s.spin;
   if (state.miss === 5) return state.story ? spinResult() : spinLoss();
@@ -11967,7 +11988,7 @@ function resumeSpin() {
       state.passed +
       " / 12 passages franchis · " +
       (5 - state.miss) +
-      " cœurs</p>",
+      (state.miss === 4 ? " cœur</p>" : " cœurs</p>") + ringPreview(state),
     [
       ["Continuer l’essorage", resume],
       ["Repartir du début", beginSpin],
@@ -12059,7 +12080,7 @@ function createSpinSet() {
   body.rotation.y = pi;
   for (let i = 0; i < 12; i++) {
     let a = group(room, 0, 0, -12 - i * 10);
-    let safe = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1][i];
+    const safe = ringLanes[i];
     for (let x = -1; x <= 1; x++) {
       if (x === safe) {
         ring(a, gold, x * 2, 1, 0, 0.59, 0.105);
@@ -12402,7 +12423,7 @@ function spinFrame(dt) {
       : "<b>Le tambour infernal</b><br>") +
       (nextLane == null
         ? "Arrivée !"
-        : "Anneau · " + ["Gauche", "Centre", "Droite"][nextLane + 1]),
+        : "Anneau · " + laneNames[nextLane + 1]),
     "innerHTML",
   );
   label(

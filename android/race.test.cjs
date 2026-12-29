@@ -83,6 +83,7 @@ window.verifyRace=()=>{
  check(!$("panel").querySelector("[role=alert]")&&drum.race,"réparation du sprint");
  const snapshot=saved();
  check(snapshot.flight.vy===jump && snapshot.pos.join()===start.toArray().join()&&!snapshot.spin,"saut de départ perdu");
+ check($("panel").querySelector(".goldLane")?.textContent==="Gauche","piste inversée du sprint");
  const countdown=drum.ready;
  choose("Reprendre");
  check(drum.ready===countdown,"compte à rebours modifié");
