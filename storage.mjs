@@ -127,13 +127,24 @@ export function storeGame(storage, state, options, report) {
     const previous = storage.getItem("berteSave") ?? null;
     if (!currentSave(storage, report, previous))
       return { progress: false, settings: options === undefined, conflict: true };
+    const conflict = () => {
+      if (report) {
+        report.conflict = true;
+        delete report.unverified;
+        delete report.pendingBackup;
+      }
+      return { progress: false, settings: options === undefined, conflict: true };
+    };
     const updated = JSON.stringify(state);
     restoreProgress(updated);
     if (previous !== updated) {
       storage.setItem("berteSave", updated);
       if (report) report.unverified = updated;
-      if (storage.getItem("berteSave") !== updated)
-        throw new Error("Écriture non confirmée");
+      const confirmed = storage.getItem("berteSave") ?? null;
+      // Une écriture ignorée laisse la valeur précédente en place. Une
+      // troisième valeur indique une modification concurrente dès ce point.
+      if (confirmed !== updated && confirmed !== previous) return conflict();
+      if (confirmed !== updated) throw new Error("Écriture non confirmée");
     }
     progress = true;
     if (report) {
@@ -155,13 +166,6 @@ export function storeGame(storage, state, options, report) {
         : pending === updated ? undefined : pending;
     // Une autre fenêtre peut remplacer la principale pendant la lecture
     // de la copie, même quand celle-ci contient déjà le bon point de reprise.
-    const conflict = () => {
-      if (report) {
-        report.conflict = true;
-        delete report.pendingBackup;
-      }
-      return { progress: false, settings: options === undefined, conflict: true };
-    };
     if (storage.getItem("berteSave") !== updated) return conflict();
     if (target && backup !== target) {
       storage.setItem("berteBackup", target);

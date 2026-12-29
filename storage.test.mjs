@@ -650,3 +650,39 @@ for (const op of ["save", "erase"]) {
     assert.equal(loadGame(storage).step, 12);
   }
 }
+
+// Une autre WebView reprend ou efface la partie entre setItem et la
+// première relecture. Signaler le conflit avant de toucher aux options.
+for (const replacement of [null, '{"step":12}']) {
+  for (const recovered of [false,true]) {
+    entries.clear();
+    entries.set("berteSave", recovered ? "{" : '{"step":5}');
+    entries.set("berteBackup", '{"step":4}');
+    const tracking = {};
+    loadGame(storage, tracking);
+    tracking.pendingBackup = '{"step":3}';
+    const concurrent = {
+      ...storage,
+      setItem(key,value) {
+        storage.setItem(key,value);
+        if (key === "berteSave") {
+          entries.clear();
+          if (replacement) entries.set(key, replacement);
+        }
+      }
+    };
+    const result = storeGame(concurrent, {step:6}, cfg, tracking);
+    assert.equal(result.conflict,true,"Conflit non détecté dès la première relecture");
+    assert.equal(result.progress,false);
+    assert.equal(tracking.unverified,undefined);
+    assert.equal(tracking.pendingBackup,undefined);
+    assert.equal(storage.getItem("berteSave"),replacement);
+    assert.equal(entries.has("berteBackup"),false);
+    assert.equal(entries.has("berteOptions"),false);
+  }
+}
+entries.clear();
+entries.set("berteSave",'{"step":5}');
+loadGame(storage,report);
+assert.equal(storeGame(silent,{step:6},undefined,report).conflict,undefined);
+assert.equal(storeGame(storage,{step:6},undefined,report).progress,true);

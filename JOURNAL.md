@@ -1227,3 +1227,7 @@ Glisser sur la maquette ou utiliser L1 et R1 pour revoir un passage. Une jauge s
 Selon l’angle de caméra, Berte pouvait se retrouver dans la ligne de tir au chargement. La reprise cherche désormais un emplacement latéral accessible, au sol et hors des témoins. Si les deux côtés sont bloqués, le placement d’exploration reste en vigueur.
 
 Tests de double chargement réussis sur chacun des quatre gardiens facultatifs sous huit angles. Position des deux sœurs, cœurs, absence de traversée de meuble et première image en mouvement vérifiés. Tests caméra, combats, double renvoi et leçon Android hors ligne réussis. APK 1.0 intact.
+
+## 29 décembre · Première relecture de la sauvegarde
+
+Une modification concurrente juste après l’écriture apparaissait comme une panne de stockage. La première relecture signale maintenant le conflit et abandonne la rotation en attente. Une écriture silencieusement refusée reste réessayable. Reproduction avant correction, puis tests de remplacement et d’effacement depuis une partie principale et une copie récupérée. Tests storage, progress et restauration de la page Android hors ligne réussis.
