@@ -188,6 +188,10 @@ function rememberPosition() {
     dist(stageBoss.x, stageBoss.z) <= 5.8
   ) {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
+    // Les tirs en vol disparaissent à la reprise. Le deuxième renvoi a
+    // déjà assuré les dégâts, même si les peluches sont encore en chemin.
+    if (stageBoss.id === 4 && doubleReturnInFlight())
+      s.fight.hp = afterDoubleReturn(stageBoss.hp);
     if (spell > 0) Object.assign(s.fight, { spell, recharge });
     if (inv > 0) s.fight.inv = inv;
     if (attack > 0) s.fight.attack = attack;
@@ -8179,6 +8183,7 @@ function prepareWarning(f) {
   const direction = Math.atan2(P.x - f.x, P.z - f.z);
   const specs = volley(f.id, f.turn);
   pendingVolley = { direction, specs, parried: false };
+  if (f.id === 4) markCrossing(f, pendingVolley);
   sound(
     ["swish", "slide", "beacon", "ring", "leap"][f.id],
     stereoPan(P, f, angle),
@@ -8331,7 +8336,69 @@ function updateSilk(f) {
   sound("ring", stereoPan(P, silk.position, angle), 0.62);
   if (!duel) saveCheckpoint();
 }
+// Les deux peluches parcourent des arcs symétriques. Elles se recroisent
+// quand leur cap relatif est l’opposé du cap initial.
+let crossing;
+function markCrossing(f, volley) {
+  const spec = volley.specs[0];
+  const arrival = -2 * spec.angle / spec.curve;
+  const heading = volley.direction + spec.angle;
+  // Un meuble peut arrêter une seule branche de la boucle.
+  for (const branch of volley.specs) {
+    for (let i = 1; i <= 20; i++) {
+      trajectory(cuePoint, f, volley.direction + branch.angle, branch, arrival * i / 20);
+      if (blocked(cuePoint.x, cuePoint.z) ||
+          Math.max(Math.abs(cuePoint.x), Math.abs(cuePoint.z)) > 28) return;
+    }
+  }
+  trajectory(cuePoint, f, heading, spec, arrival);
+  if (ground(cuePoint.x, cuePoint.z) > .1) return;
+  if (!crossing) {
+    const circle = group(scene);
+    ring(circle, ink, 0, 0, 0, .57, .073).rotation.x = pi / 2;
+    ring(circle, 0x64fffa, 0, .046, 0, .57, .051).rotation.x = pi / 2;
+    for (let i = 0; i < 4; i++) {
+      const chevron = group(circle);
+      chevron.rotation.y = i * pi / 2;
+      for (const side of [-1,1]) {
+        box(chevron, cream, side * .078, .046, .82, .075, .055, .26, .022)
+          .rotation.y = side * .76;
+      }
+    }
+    crossing = batch(circle);
+  }
+  crossing.position.set(cuePoint.x, .125, cuePoint.z);
+  crossing.visible = true;
+  volley.crossingAt = arrival;
+}
+function updateCrossing(f) {
+  if (!crossing) return;
+  const first = shots[0];
+  const volley = pendingVolley || (shots.length === 2 && first.volley);
+  if (!volley?.crossingAt || volley.parried) {
+    crossing.visible = false;
+    return;
+  }
+  const eta = volley.crossingAt + (pendingVolley ? f.timer : -first.elapsed);
+  crossing.visible = eta > 0 && (spell <= eta || shieldTime() > 0);
+  crossing.rotation.y = eta * 1.6;
+}
+function crossingCue() {
+  if (stageBoss?.id !== 4 || !crossing?.visible || spell > 0 || jumps || P.y >= 1.22)
+    return false;
+  const first = shots[0];
+  if (!first || dist(crossing.position.x, crossing.position.z) > .55) return false;
+  const volley = first.volley;
+  const eta = volley.crossingAt - first.elapsed;
+  if (eta < .08 || eta > .78) return false;
+  if (!volley.parryHeard) {
+    volley.parryHeard = true;
+    sound("beacon", stereoPan(P, stageBoss, angle), .47);
+  }
+  return true;
+}
 function clearAttacks() {
+  if (crossing) crossing.visible = false;
   waveCueActive = parryCueActive = false;
   if (silk) silk.visible = false;
   foamStrike = false;
@@ -8441,6 +8508,13 @@ function guardianPose(f, charge = 0, sinceShot = Infinity) {
   const strength = Math.max(charge * charge, release * release);
   f.a.children[0].morphTargetInfluences[0] = idle + (1 - idle) * strength;
 }
+function doubleReturnInFlight() {
+  return shots.some(shot => shot.returning && shot.volley.reflected === 2);
+}
+function afterDoubleReturn(hp) {
+  // Le dernier cœur se gagne toujours en frappant soi-même.
+  return Math.max(1, hp - 2);
+}
 function combat(dt, dashMoved = false) {
   counterTime = Math.max(0, counterTime - dt);
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
@@ -8500,8 +8574,7 @@ function combat(dt, dashMoved = false) {
         shots.splice(i, 1);
         if (f.id === 1) sound("clog", stereoPan(P, f, angle), 0.52);
         if (f.id === 4 && ++a.volley.returned === 2) {
-          // Le dernier cœur se gagne toujours en frappant soi-même.
-          const damage = Math.min(f.hp - 1, 2);
+          const damage = f.hp - afterDoubleReturn(f.hp);
           f.hp -= damage;
           counterNotice = damage ? "Renvoi −" + damage : "Frappe !";
           counterTime = 0.85;
@@ -8567,6 +8640,8 @@ function combat(dt, dashMoved = false) {
       // Laisser les deux boucles se former avant de pouvoir les renvoyer.
       a.returning = true;
       a.volley.returned ??= 0;
+      a.volley.reflected = (a.volley.reflected ?? 0) + 1;
+      if (a.volley.reflected === 2 && !duel) saveCheckpoint();
     } else if (hit && f.id === 1 && shieldTime() > 0) {
       // Le délai de déblocage s’ajoute au cycle normal de l’aspirateur.
       a.returning = true;
@@ -8628,6 +8703,7 @@ function combat(dt, dashMoved = false) {
     }
   }
   if (f.id === 2) updateSilk(f);
+  if (f.id === 4) updateCrossing(f);
   if (flyby && !flyby.shot.volley.resolved) {
     const { shot, clearance } = flyby;
     shot.volley.resolved = true;
@@ -9130,7 +9206,7 @@ function hud() {
                       ? missions[s.step][3]
                       : who)),
   );
-  const parryNow = parryCueActive = suctionParryCue();
+  const parryNow = parryCueActive = suctionParryCue() || crossingCue();
   if (touchActions.spell.hasAttribute("data-parry") !== parryNow)
     touchActions.spell.toggleAttribute("data-parry",parryNow);
   const leapNow = waveCueActive = waveJumpCue();
@@ -9168,6 +9244,8 @@ function hud() {
     const instruction = leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
       parryNow ? (lastPad ? "LT · Renvoie !" : "Bouclier !") :
       id === 1 && warning && spell > 0 && !shieldTime() ? "Décale-toi !" :
+      id === 4 && doubleReturnInFlight() ? "Double renvoi !" :
+      id === 4 && crossing?.visible && spell <= 0 ? "Cercle bleu" :
       counterTime > 0 ? counterNotice : action;
     const hint = $("bossAction");
     if (hint.textContent !== instruction) hint.textContent = instruction;
@@ -9948,6 +10026,23 @@ function positionTwin() {
   }
   buddy.position.copy(fallback ?? P);
 }
+// Laisser libre le couloir des tirs. Privilégier le côté où Berte se trouve déjà.
+const flank = new V();
+function combatFlank(p) {
+  const dx = stageBoss.x - P.x, dz = stageBoss.z - P.z;
+  const length = Math.hypot(dx, dz);
+  if (length < .35) return P;
+  const side = (p.x-P.x)*dz - (p.z-P.z)*dx < 0 ? -1 : 1;
+  for (const sign of [side, -side]) {
+    const x = P.x + sign * 1.7 * dz / length;
+    const z = P.z - sign * 1.7 * dx / length;
+    if (Math.max(Math.abs(x),Math.abs(z)) > 28 || blocked(x,z) ||
+        witnessAt(x,z) || ground(x,z) > P.y + .2) continue;
+    flank.set(x,0,z);
+    if (!twinWalls.some(w => crosses(p, flank, w))) return flank;
+  }
+  return P;
+}
 // Le trajet est recalculé seulement si un meuble coupe la ligne entre les sœurs.
 function followTwin(dt) {
   const p = buddy.position;
@@ -9969,11 +10064,16 @@ function followTwin(dt) {
     )
       nodes.shift();
     target = nodes[0];
-  } else twinPath = null;
+  } else {
+    twinPath = null;
+    if (stageBoss && gap < 4) target = combatFlank(p);
+  }
   const dx = target.x - p.x,
     dz = target.z - p.z;
   const distance = Math.hypot(dx, dz);
-  const step = detour
+  const step = target === flank
+    ? Math.min(distance * (1 - Math.exp(-9 * dt)), 7 * dt)
+    : detour
     ? Math.min(distance, 10 * dt)
     : clamp((gap - 1.7) * (1 - Math.exp(-6 * dt)), -8 * dt, 12 * dt);
   const direction = distance > 0.001 ? Math.atan2(dx, dz) : buddy.rotation.y;
@@ -9986,7 +10086,7 @@ function followTwin(dt) {
   const level = ground(p.x, p.z);
   const next = ground(x, z);
   if (!twinVy && step && dt > 0) {
-    const remaining = detour ? distance : Math.abs(gap - 1.7);
+    const remaining = detour || target === flank ? distance : Math.abs(gap - 1.7);
     const ahead = Math.sign(step) * Math.min(remaining, Math.abs(step) * 0.27 / dt);
     const rise = Math.max(next, ground(p.x + ahead * Math.sin(direction),
       p.z + ahead * Math.cos(direction))) - level;
@@ -10024,7 +10124,9 @@ function followTwin(dt) {
     dt,
   );
   if (!twinVy) p.y += 0.13 * twinGait * Math.abs(Math.sin(twinStride));
-  const turn = direction - buddy.rotation.y;
+  const facing = target === flank && distance < .35
+    ? Math.atan2(stageBoss.x - p.x, stageBoss.z - p.z) : direction;
+  const turn = facing - buddy.rotation.y;
   buddy.rotation.y +=
     Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt));
 }

@@ -33,7 +33,7 @@ export const guardians = [
   },
   {
     warning: "Attention aux tourbillons !",
-    tip: "Place ton bouclier au croisement des deux boucles. Renvoie les deux peluches pour enlever deux cœurs, puis porte le dernier coup !",
+    tip: "Rejoins le cercle bleu et active le bouclier au signal. Renvoie les deux peluches pour enlever deux cœurs, puis porte le dernier coup !",
     period: 2.1,
     color: 0xffd484,
     victory:

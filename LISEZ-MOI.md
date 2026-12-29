@@ -24,6 +24,8 @@ La sauvegarde automatique utilise le stockage local du navigateur. Un point d’
 | Pause | Échap | Menu / Options |
 | Choisir dans un menu | Flèches et Entrée | Croix directionnelle et A / Croix |
 
+Face au Mouton de poussière, rejoins le cercle bleu où les deux boucles se croisent. Au signal « Renvoie ! », touche le bouclier ou appuie sur LT / L2 ou R. Un double renvoi retire deux cœurs au Mouton. La dernière frappe est à toi !
+
 Appuyer sur un bouton après connexion de la manette. Dans les longues listes, maintenir haut ou bas pour faire défiler la sélection jusqu’au bord. Relâcher puis appuyer à nouveau pour revenir à l’autre extrémité. Si le navigateur bloque le son au premier appui, toucher l’écran ou cliquer dans le jeu. Sur écran tactile, déplacer le pouce sur le cercle gauche et glisser sur le décor pour orienter la caméra. Touche la flèche de distance ou le nom du gardien pour recentrer la vue. Un glissement interrompt aussitôt la rotation. En tyrolienne, touche le pourcentage ou appuie sur R3 ou C pour regarder vers l’arrivée.
 
 ## Quelques pistes

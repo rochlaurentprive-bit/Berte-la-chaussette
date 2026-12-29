@@ -1189,3 +1189,9 @@ Contrôles finaux sous Chromium pour cette reprise. Les cinq commandes de José 
 ## 29 décembre · Le curseur des paires
 
 Un cadre doré désigne la carte sélectionnée. La veille conserve les déplacements de la croix depuis le dernier retournement sans compter de coup ni écrire à chaque mouvement. Tests input, rendering et parcours des paires sous Chromium réussis. Quota simulé, récupération du curseur et rendu unique par changement de sélection vérifiés.
+
+## 29 décembre · Double renvoi du Mouton
+
+Le cercle bleu marque le croisement accessible des boucles. Un signal sonore et le bouton jaune annoncent la parade, avec une indication LT à la manette. Berte se décale pour dégager la vue. La sauvegarde crédite les deux dégâts dès la deuxième parade, même si Android interrompt le trajet retour. Le dernier cœur reste à gagner à la main.
+
+Tests Chromium réussis sur les deux salves à 20, 30, 60, 90 et 120 Hz, dont la parade simple, le dernier cœur et la reprise sans tir fantôme. Contraste instantané et déplacement de Berte vérifiés à 900 × 506. Duels, quatre gardiens, jumelles, caméra, parcours et Tahiti validés en simulation.

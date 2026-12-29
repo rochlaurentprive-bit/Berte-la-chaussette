@@ -315,6 +315,12 @@ window.checkCombat=(gallery)=>{
          hud();feedback=$("boss").textContent.includes("Renvoi −"+(kind==="dernier"?1:2));
        }
        reflected=Math.max(reflected,shots.filter(a=>a.returning).length);
+       if(reflected===2 && sheep.hp===initial && kind!=="duel" && kind!=="sortie"){
+         const after=loadGame(storage).fight;
+         check(after?.id===4&&after.hp===Math.max(1,initial-2),"Renvoi acquis perdu en vol");
+         saveCheckpoint();
+         check(loadGame(storage).fight.hp===after.hp,"Double décompte des peluches");
+       }
        if(kind==="sortie"&&reflected){P.set(0,.05,19);combat(dt);break}
      }
      const success=["double","dernier","duel"].includes(kind);
@@ -329,6 +335,40 @@ window.checkCombat=(gallery)=>{
      P.set(0,.05,19);combat(dt);
    }
  }
+ // Viser le point réellement commun aux courbes et réagir 220 ms après le signal.
+ for(const hz of [20,30,60,90,120])for(const phase of [0,1]){
+   const dt=1/hz;
+   P.set(sheep.x+3.5,.05,sheep.z);spell=inv=vy=jumps=dash=0;
+   combat(dt);sheep.turn=phase;sheep.timer=.73;sheep.hp=sheep.max;
+   cues.length=0;combat(dt);
+   check(crossing?.visible,"Cercle absent "+[phase,ground(sheep.x+3.18,sheep.z)]);
+   for(const spec of pendingVolley.specs){
+     const point=new V();
+     trajectory(point,sheep,pendingVolley.direction+spec.angle,spec,pendingVolley.crossingAt);
+     check(Math.hypot(point.x-crossing.position.x,point.z-crossing.position.z)<1e-6,"Cercle hors trajectoire");
+   }
+   P.x=crossing.position.x;P.z=crossing.position.z;
+   let signal=-1, announced=false;
+   const hearts=health;
+   for(let n=0;n<3*hz&&sheep.hp===sheep.max;n++){
+     move(dt);hud();
+     if(parryCueActive&&signal<0){
+       signal=n;
+       P.x+=.9;hud();check(!parryCueActive,"Signal hors du cercle");
+       P.x-=.9;hud();check(parryCueActive,"Retour au cercle");
+     }
+     if(signal>=0&&n===signal+Math.round(.22*hz))act("spell");
+     if($("boss").textContent.includes("Double renvoi !"))announced=true;
+   }
+   check(signal>=0&&announced&&health===hearts&&sheep.hp===sheep.max-2,"Cercle manqué "+[hz,phase,signal]);
+   check(cues.filter(c=>c.name==="beacon").length===1,"Annonce répétée");
+   sheep.hp=sheep.max;spell=0;P.set(0,.05,19);combat(dt);
+   check(!crossing.visible,"Cercle après sortie");
+ }
+ P.set(sheep.x,.05,sheep.z+3.5);combat(.01);
+ sheep.turn=0;sheep.timer=.7;combat(.01);
+ check(!crossing.visible && !pendingVolley.crossingAt,"Pas de cercle sur les serviettes");
+ P.set(0,.05,19);combat(.01);
  // À la fin de l’esquive, seule la fraction restante subit l’aspiration.
  for(const hz of [20,24,30,60,90,120]){
    const f=foes[1];P.set(f.x,.05,f.z+4);combat(.01);f.timer=.75;prepareWarning(f);
