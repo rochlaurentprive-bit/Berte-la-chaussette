@@ -1849,3 +1849,8 @@ Le test de duel envoyait encore un score seul au bilan du sprint. Il fournit dé
 Une touche sur le plateau ou Y à la manette fige la démonstration sur le geste indiqué par le repère jaune. Le glissement et L1/R1 restent disponibles. En mouvement réduit, la leçon s’ouvre directement sur le repère.
 
 Leçons et test Android hors ligne réussis, y compris retour au repère avec les deux commandes, veille et redimensionnement sans écriture dans la partie.
+
+## 29 décembre · Signal et mixage de l’esquive
+La première lecture de la démonstration joue un signal au repère. Les boucles suivantes et la recherche manuelle restent silencieuses. En combat, le mixage laisse de la place au signal de soin tant que la trajectoire de l’élan est favorable.
+
+Tests leçons, combat et Web Audio réussis. Neuf fichiers décodés, baisse puis retour des niveaux sans redémarrer la piste.

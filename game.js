@@ -402,7 +402,7 @@ function mix() {
     yaw: railYaw(),
     combat: !!stageBoss,
     lesson: !!lesson,
-    incoming: !!pendingVolley || waveCueActive || parryCueActive,
+    incoming: !!pendingVolley || waveCueActive || parryCueActive || healCueActive,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
@@ -3168,7 +3168,7 @@ function ui() {
   photoSession=null;
   if (lesson) {
     delete $("overlay").dataset.cue;
-    for (const key of ["--demo-time","--board-x","--board-h"]) $("overlay").style.removeProperty(key);
+    for (const key of ["--demo-time","--demo-key","--board-x","--board-h"]) $("overlay").style.removeProperty(key);
     lesson = null;
     r.render(scene,cam);
   }
@@ -9406,7 +9406,16 @@ function drawLesson(dt) {
     eye.bottom = eye.top - innerHeight * scale;
     eye.updateProjectionMatrix();
   }
-  if (!l.still) l.t = (l.t + dt * 0.53) % l.duration;
+  if (!l.still) {
+    const previous = l.t;
+    l.t = (l.t + dt * 0.53) % l.duration;
+    // Une seule invitation sonore, même si la scène tourne en boucle.
+    // La recherche manuelle et les arrêts sur image restent silencieux.
+    if (!l.heard && previous < l.keyTime && l.t >= l.keyTime) {
+      l.heard = true;
+      sound("beacon", 0, .32);
+    }
+  }
   $("overlay").style.setProperty("--demo-time", String(l.t / l.duration));
   const t = l.t - 0.88;
   const cue =
@@ -11194,7 +11203,7 @@ function clearAttacks() {
   held.nextHit = null;
   if (stitchesInFlight) stitchesInFlight.visible = false;
   if (crossing) crossing.visible = false;
-  waveCueActive = parryCueActive = false;
+  waveCueActive = parryCueActive = healCueActive = false;
   clearSilk();
   foamStrike = false;
   counterTime = 0;
@@ -11876,7 +11885,7 @@ function pathLength(path, previous = P) {
   return length;
 }
 const waveStart = 0.7, waveMargin = 0.46;
-let waveCueActive = false, parryCueActive = false;
+let waveCueActive = false, parryCueActive = false, healCueActive = false;
 function royalDashCue() {
   if (stageBoss?.id !== 3 || duel || health >= 5 || dash > 0 ||
       shieldTime() > 0 || jumps || P.y >= 1.22 || !shots.length) return false;
@@ -12127,7 +12136,7 @@ function hud() {
   const parryNow = parryCueActive = suctionParryCue() || crossingCue();
   if (touchActions.spell.hasAttribute("data-parry") !== parryNow)
     touchActions.spell.toggleAttribute("data-parry",parryNow);
-  const healNow = royalDashCue();
+  const healNow = healCueActive = royalDashCue();
   if (touchActions.dash.hasAttribute("data-heal") !== healNow) {
     touchActions.dash.toggleAttribute("data-heal", healNow);
     touchActions.dash.textContent = healNow ? "Soin +1" : "Élan";

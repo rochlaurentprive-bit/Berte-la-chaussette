@@ -150,6 +150,7 @@ window.audioCheck=()=>{
    mix();
  };
  window.sameBattleSource=()=>!!musicSource && tracks.battle.source===musicSource;
+ window.healing=active=>{healCueActive=active;mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
 }
@@ -295,6 +296,11 @@ window.audioCheck=()=>{
       () =>
         inspectAudio().battle.level > 0.33 && inspectAudio().wash.level > 0.68,
     );
+    await p.evaluate(() => healing(true));
+    await p.waitForFunction(()=>inspectAudio().battle.level<.27 && inspectAudio().wash.level<.42);
+    await p.evaluate(() => healing(false));
+    await p.waitForFunction(()=>inspectAudio().battle.level>.33 && inspectAudio().wash.level>.68);
+    assert.ok(await p.evaluate(()=>sameBattleSource()));
     await p.evaluate(() => announceLane(true));
     await p.waitForFunction(
       () =>

@@ -336,14 +336,14 @@ window.checkCombat=(gallery)=>{
    jumps=0;axis=[0,-strength];cues.length=0;
    hud();hud();
    check(touchActions.dash.hasAttribute("data-heal"),"Élan sans signal "+hz);
-   check(touchActions.dash.textContent==="Soin +1","Libellé de soin");
+   check(healCueActive&&touchActions.dash.textContent==="Soin +1","Libellé de soin");
    check($("bossAction").textContent.includes("Soin"),"Consigne de soin");
    const wasPad=lastPad;
    lastPad=true;hud();
    check($("bossAction").textContent==="B / ○ · Soin","Consigne manette");
    lastPad=wasPad;
    axis=[1,0];hud();
-   check(touchActions.dash.textContent==="Élan","Retour à l’élan");
+   check(!healCueActive&&touchActions.dash.textContent==="Élan","Retour à l’élan");
    check(!touchActions.dash.hasAttribute("data-heal"),"Signal en quittant la trajectoire");
    axis=[0,-strength];hud();
    check(cues.filter(c=>c.name==="beacon").length===1,"Signal de soin répété");

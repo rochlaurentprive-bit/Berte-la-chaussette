@@ -91,7 +91,19 @@ window.reviewSavedBattle=()=>{
    if(document.activeElement.textContent!=="Reprendre le combat")throw Error("Sélection initiale");
    menuKey(15);menuKey(0);
    if(!lesson)throw Error("Ouverture à la croix");
+   const playSound=sound;
+   let signals=0;
+   sound=name=>{if(name==="beacon")signals++};
    seekLesson(lesson.keyTime);drawLesson(0);
+   if(signals)throw Error("Son pendant la recherche");
+   for(let pass=0;pass<2;pass++){
+     lesson.still=false;
+     lesson.t=lesson.keyTime-.01;
+     drawLesson(.04);
+     drawLesson(.04);
+     if(signals!==1)throw Error("Signal de démo "+[id,phase,signals]);
+   }
+   sound=playSound;
    if(lesson.cue==="Observe…" || lesson.cue===lesson.result)throw Error("Repère mal placé "+id);
    if(id>=2){
      if(JSON.stringify(lesson.specs)!==JSON.stringify(volley(id,phase)))throw Error("Phase de la démo "+id);
