@@ -294,3 +294,23 @@ for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 3]) {
   assert.ok(side > 0.6 && same === side && stop > brush && brush > 0);
   assert.ok(Math.abs(arenaImpact(-dz, dx, yaw, 0)[1]) < 1e-8);
 }
+
+// Le même souvenir conserve son décor sonore depuis chaque chapitre.
+const proof = { talk: true, proofZoom: 0 };
+const wideProof = mix(proof);
+assert.ok(wideProof.targets.wash > 0);
+for (const step of [5, 6, 9, 10, 11, 12]) {
+  const replay = { ...proof, step, position: { x: 27, z: -19 }, yaw: 1.6, combat: true };
+  assert.deepEqual(mix(replay), wideProof);
+  let last = wideProof;
+  for (const proofZoom of [0.25, 0.5, 0.75, 1]) {
+    const shot = mix({ ...replay, proofZoom });
+    assert.ok(shot.targets.wash > 0 && shot.targets.wash < last.targets.wash);
+    assert.ok(shot.washTreble < last.washTreble);
+    assert.equal(shot.targets.theme, last.targets.theme);
+    assert.equal(shot.targets.wave + shot.targets.battle + shot.targets.island, 0);
+    last = shot;
+  }
+  assert.ok(mix({ ...replay, speaking: true }).targets.wash < wideProof.targets.wash);
+  assert.equal(mix({ ...replay, hidden: true }).targets.wash, 0);
+}

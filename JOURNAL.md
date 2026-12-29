@@ -1363,3 +1363,7 @@ Le nom du lieu ouvre le plan au toucher et Sélection l’ouvre ou le ferme en e
 ## 29 décembre · Copie de secours concurrente
 
 Reproduit puis corrigé le remplacement d’une copie modifiée dans une autre fenêtre après un refus de quota, même si la partie principale est identique. Dix scénarios supplémentaires couvrent les écritures ignorées, la relecture interrompue et les conflits. Les tests de stockage, de progression, du retour à l’accueil et de migration depuis la page de l’APK 1.0 passent sous Chromium.
+
+## 29 décembre · La voix de Bernadette
+
+La relecture de la preuve restitue la buanderie même depuis Tahiti. Le bruit de la machine se recentre et ses aigus baissent progressivement de 5 à 14 dB avec le rapprochement de la caméra. La musique garde son niveau pendant le zoom. Tests du mix sur six chapitres, des neuf fichiers décodés et du retour au ressac sous Chromium. Écoute sur téléphone à faire.

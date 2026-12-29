@@ -85,6 +85,11 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ window.proofShot=(active,index)=>{
+   watchingProof=active;
+   proofScene=active?{manual:true,index}:null;
+   mix();
+ };
  window.twinShot=part=>{reunionPart=part;mix()};
  window.playMessage=active=>{voicemail=active;mix()};
  window.detailMix=active=>{comparingThread=active;mix()};
@@ -228,6 +233,19 @@ window.audioCheck=()=>{
     });
     await p.evaluate(() => playMessage(false));
     await p.waitForFunction(() => !inspectAudio().wave.running);
+    await p.evaluate(() => {
+      setScene(9,false,false,true);
+      proofShot(true,0);
+    });
+    await p.waitForFunction(() => {
+      const t=inspectAudio();
+      return t.wash.level>.18 && !t.wave.running && !t.island.running && treble() < -4;
+    });
+    await p.evaluate(() => proofShot(true,2));
+    await p.waitForFunction(() => treble() < -13 && inspectAudio().wash.level < .09);
+    await p.evaluate(() => proofShot(false));
+    await p.waitForFunction(() => !inspectAudio().wash.running && inspectAudio().wave.level>.3);
+    await p.evaluate(() => setScene(12,false,false,true));
     await p.evaluate(() => twinShot("micheline"));
     await p.waitForFunction(() => {
       const t=inspectAudio();

@@ -374,6 +374,7 @@ function mix() {
   } = levels({
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
+    proofZoom: watchingProof ? proofFocus(proofScene) : null,
     sunsetPhoto: photoSession?.index === 3,
     shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
     step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
@@ -3942,6 +3943,9 @@ function showProof(done, review = false) {
   watchingProof = true;
   flipNote = inspect;
 }
+function proofFocus(p) {
+  return p.manual ? Number(p.index !== 0) : T.MathUtils.smootherstep(p.t, 0.7, 3.1);
+}
 function drawProof(dt) {
   const p = proofScene;
   const eye = p.camera;
@@ -3964,7 +3968,7 @@ function drawProof(dt) {
   if (!p.manual) p.t = Math.min(3.1, p.t + dt);
   // Le travelling et les vues fixes partagent le même cadre au-dessus du texte.
   const flower = p.manual && p.index === 2;
-  const zoom = p.manual ? Number(p.index === 1) : T.MathUtils.smootherstep(p.t, 0.7, 3.1);
+  const zoom = proofFocus(p);
   const x = flower ? 0.32 : 0;
   const y = flower ? 1.64 : 1 - 0.66 * zoom;
   const z = flower ? 0.45 : 0.34 + 0.62 * zoom;

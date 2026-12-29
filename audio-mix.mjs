@@ -15,6 +15,7 @@ export function levels({
   bedtime = false,
   speaking = false,
   closeUp = false,
+  proofZoom = null,
   voicemail = false,
   reunion = null,
   shellPan = null,
@@ -36,6 +37,15 @@ export function levels({
   if (sunset) {
     step = 9;
     position = null;
+  }
+  // Le souvenir de Bernadette se joue dans la buanderie, y compris
+  // lorsqu’on le consulte depuis Tahiti ou pendant une pause de combat.
+  const proof = talk && !studio && Number.isFinite(proofZoom);
+  const focus = proof ? Math.max(0, Math.min(1, proofZoom)) : 0;
+  if (proof) {
+    step = 6;
+    position = null;
+    combat = spin = false;
   }
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
@@ -108,6 +118,7 @@ export function levels({
   const listening = twins && reunion === "shell" && Number.isFinite(shellPan);
   if (listening) targets.wave = volume / 84;
   if (detail) targets.wash *= 0.32;
+  if (proof) targets.wash = (volume / 145) * (1 - 0.65 * focus);
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   // Le dernier murmure de Nounours laisse la piste en cours se poursuivre.
   if (studio && talk && bedtime) targets[music] *= 0.68;
@@ -115,8 +126,8 @@ export function levels({
   return {
     alert,
     targets,
-    washPan: detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
-    washTreble: detail ? -14 : shade ? -shade : 0,
+    washPan: proof ? -0.16 * (1 - focus) : detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
+    washTreble: proof ? -5 - 9 * focus : detail ? -14 : shade ? -shade : 0,
     wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };
