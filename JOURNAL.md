@@ -1893,3 +1893,8 @@ Tests supplémentaires sur les deux cadeaux après quatre changements sous quota
 Timéo dispose d’un registre vocal distinct de celui de Timi. Test de synthèse locale simulée avant et après relance sous quota, puis passage à Micheline et Berte. Les douze profils sont distincts. L’interprétation réelle dépend de la voix française installée.
 
 Six suites MJS, répondeur, parcours complet à 20, 30, 60 et 90 Hz, pont manette, DEX des commandes et 12 ressources validés. Deux paquets WebView identiques. Empreinte APK 1.0 inchangée. Aucun APK intermédiaire.
+
+## 29 décembre · Relais WebView et manette Android
+Un refus de lecture des manettes Web laisse le tactile et le pont natif disponibles. Nouvelle tentative au plus une fois par seconde pendant le refus. Les erreurs de vibration ne coupent plus la boucle du jeu. Après débranchement Android, les boutons déjà maintenus sur une manette Web attendent leur relâchement.
+
+Appui fantôme sur A reproduit avant correction. Tests de A, B, croix, reprise après refus, quatre comportements de vibration, pont natif simulé et menus sur treize formats validés. Sauvegarde et progression réussies.

@@ -493,6 +493,71 @@ window.checkInputs=()=>{
    devices[2]=null;menuBack();gamepad();hud();
    if(mode!=="play"||$("mobile").hidden)throw Error("Retour tactile après perte");
  }
+ // Perte de permission en jeu, puis récupération avec A toujours enfoncé.
+ devices[0]=fallback;
+ fallback.axes[0]=.8;
+ gamepad();
+ if(!lastPad)throw Error("Manette Web inactive avant refus");
+ let reads=0;
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>{
+   reads++;
+   throw new DOMException("Refus","SecurityError");
+ }});
+ gamepad();
+ if(mode!=="menu"||lastPad||pad)throw Error("Refus sans pause de sécurité");
+ menuBack();
+ for(let frame=0;frame<30;frame++)gamepad();
+ hud();
+ if(reads!==1||mode!=="play"||$("mobile").hidden)throw Error("Refus en boucle ou tactile masqué");
+ window.berteAxes([.8,0,0,0,0,0,0,0,0,0],71);
+ gamepad();
+ if(!lastPad||padAxis(0)<=0)throw Error("Pont Android bloqué par permission Web");
+ window.berteReset();
+ if(mode==="menu")menuBack();
+ fallback.axes[0]=0;
+ fallback.buttons[0].pressed=true;
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>devices});
+ webPadRetry=performance.now()-1;
+ gamepad();gamepad();
+ if(lastPad||pad)throw Error("Appui fantôme à la reprise de permission");
+ fallback.buttons[0].pressed=false;
+ gamepad();
+ fallback.axes[0]=.9;
+ gamepad();
+ if(pad!==fallback||!lastPad)throw Error("Manette Web indisponible après autorisation");
+ let pulses=0;
+ for(const result of ["void","throw","reject","ok"]){
+   pad.vibrationActuator={playEffect(type,options){
+     if(type==="dual-rumble"&&options.duration===100)pulses++;
+     if(result==="throw")throw Error("Pilote retiré");
+     if(result==="reject")return Promise.reject(Error("Indisponible"));
+     if(result==="ok")return Promise.resolve("complete");
+   }};
+   vibrate();
+ }
+ if(pulses!==4)throw Error("Impulsions manquantes");
+ delete fallback.vibrationActuator;
+ fallback.axes[0]=0;
+ // La WebView peut exposer encore la manette retirée ou sa remplaçante.
+ // Un appui déjà en cours ne doit ni fermer la pause ni déplacer le curseur.
+ for (const heldButton of [0,1,13]) {
+   window.berteAxes([.8,0,0,0,0,0,0,0,0,0],72);
+   fallback.buttons[heldButton].pressed=true;
+   window.berteReset(72);
+   const previousFocus=document.activeElement;
+   gamepad();gamepad();
+   if(mode!=="menu"||lastPad||pad||document.activeElement!==previousFocus)
+     throw Error("Appui Web transmis après retrait Android "+heldButton);
+   fallback.buttons[heldButton].pressed=false;
+   gamepad();
+   fallback.buttons[1].pressed=true;
+   gamepad();
+   fallback.buttons[1].pressed=false;
+   gamepad();
+   if(mode!=="play")throw Error("Relais Web bloqué après relâchement");
+ }
+ unplug(fallback);
+ if(mode==="menu")menuBack();
  delete navigator.getGamepads;
  window.berteReset();
  const originalState=s,originalStorage=storage;

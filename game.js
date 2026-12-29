@@ -10516,6 +10516,21 @@ function releaseWebPad() {
   document.documentElement.classList.remove("padFocus");
   if (interrupted) pause();
 }
+// Une WebView peut interdire la lecture de Gamepad même quand l’API
+// existe. Le pont Android reste indépendant de cette permission.
+let webPadRetry = 0;
+function readWebPads() {
+  if (webPadRetry && performance.now() < webPadRetry) return null;
+  try {
+    const devices = navigator.getGamepads?.();
+    if (webPadRetry) waitForRelease = true;
+    webPadRetry = 0;
+    return devices;
+  } catch {
+    webPadRetry = performance.now() + 1000;
+    return null;
+  }
+}
 function gamepad() {
   if (sleeping || document.hidden) return;
   const previous = pad;
@@ -10524,7 +10539,7 @@ function gamepad() {
   let present = previous?.index == null;
   let selected = nativePad;
   if (!selected) {
-    const devices = navigator.getGamepads?.();
+    const devices = readWebPads();
     for (let i = 0; i < (devices?.length ?? 0); i++) {
       const device = devices[i];
       if (device && device.connected !== false && device.index === previous?.index)
@@ -10672,13 +10687,16 @@ function gamepad() {
   old = now;
 }
 function vibrate() {
-  pad?.vibrationActuator
-    ?.playEffect?.("dual-rumble", {
+  // Certains pilotes renvoient void ou refusent l’effet après déconnexion.
+  try {
+    pad?.vibrationActuator?.playEffect?.("dual-rumble", {
       duration: 100,
       weakMagnitude: 0.6,
       strongMagnitude: 0.35,
-    })
-    .catch(() => {});
+    })?.catch?.(() => {});
+  } catch {
+    // Le retour haptique est facultatif.
+  }
 }
 function selectLane(lane) {
   // La commande discrète prime sur un pouce resté sur le joystick.

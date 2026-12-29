@@ -131,7 +131,9 @@ window.berteReset = (id) => {
   if (id !== undefined && nativePad?.id !== id) return;
   const pauseOnDisconnect = id !== undefined && lastPad && mode === "play";
   menuDirection = null;
-  waitForRelease = false;
+  // Le prochain échantillon Web peut encore contenir l’appui précédent.
+  // Une nouvelle manette native prend la main directement via controller().
+  waitForRelease = id !== undefined;
   nativePad = null;
   pad = null;
   old = [];
