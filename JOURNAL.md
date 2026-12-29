@@ -1507,3 +1507,9 @@ Douze points de reprise couvrent Albert, la comparaison du fil et Bernadette. La
 ## 29 décembre · Le caddie de Timéo
 
 Deux plans 3D montrent comment Berte a retenu Albert par la ceinture. Le souvenir se rejoue depuis les indices. En paysage, les cinq actions de la première page tiennent sur deux rangées. Reprise des deux plans, tactile, L1/R1, poses fixes, réveil et relecture sans modifier la partie validés. Quatre formats pour le souvenir et cinq pour le carnet, dès 320 × 200. Prise de la ceinture et parcours principal vérifiés à quatre fréquences. Modules et douze ressources hors ligne contrôlés, APK 1.0 inchangé.
+
+## 29 décembre · Alléger le magasin et protéger le sauvetage
+
+À 640 × 360 sous Chromium, les dalles et rayons simplifiés ramènent le plan de 80 232 à 52 104 triangles pour 14 appels de rendu. Le geste repart de l’angle affiché, accompagné d’un souffle stéréo existant. Le dernier plan reste fixe jusqu’au réveil ou au recadrage. Tests réussis pour le mouvement, le rendu, les gestes courts et annulés et une panne de stockage au changement de plan. La sauvegarde précédente reste lisible puis la réplique en attente est enregistrée au réveil.
+
+570 configurations tactiles et manette contrôlées, DEX API 35 compilé, deux assemblages hors ligne identiques. Tests locaux sans appareil physique ni publication stable.

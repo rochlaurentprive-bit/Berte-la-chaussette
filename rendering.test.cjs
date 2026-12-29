@@ -253,7 +253,9 @@ window.sample=()=>{
  tryOutfit();flipNote(-1);draw(.05);
  if(rack.models.length!==5||rack.model!==rack.models[4]||!rack.model.userData.bow.visible)
    throw Error("Tenue étoilée ou nœud absent");
- return {calm,action,trailCalls,lagoon,battle}
+ menuBack();cartMemory("cart",play);draw(.05);
+ const cart=frame();
+ return {calm,action,trailCalls,lagoon,battle,cart}
 }`,
         resolveDir: process.cwd(),
       },
@@ -272,10 +274,11 @@ window.sample=()=>{
       ["calm", 89, 350000],
       ["lagoon", 52, 155000],
       ["battle", 45, 265000],
+      ["cart", 16, 55000],
     ]) {
       assert.ok(result[scene].calls <= draws, scene + " trop de lots");
       assert.ok(result[scene].triangles <= faces, scene + " trop de triangles");
-      assert.ok(result[scene].triangles > 80000, scene + " décor absent");
+      assert.ok(result[scene].triangles > (scene==="cart" ? 35000 : 80000), scene + " décor absent");
     }
     assert.equal(result.trailCalls, 1);
     assert.ok(

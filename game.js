@@ -6361,24 +6361,30 @@ function makeCartScene() {
     room.add(sun);
   }
   const set = group(room);
-  box(set,0x395875,0,2,-4.4,36,18,.25);
-  box(set,0xa66853,0,-.25,0,36,.5,16);
+  // Une caisse unitaire suffit aux dalles, rayons et étiquettes.
+  // Les piles de linge gardent leurs bords arrondis.
+  const cube=new T.BoxGeometry();
+  function board(color,x,y,z,w,h,d){
+    mesh(set,cube,color,x,y,z).scale.set(w,h,d);
+  }
+  board(0x395875,0,2,-4.4,36,18,.25);
+  board(0xa66853,0,-.25,0,36,.5,16);
   for(let i=-9;i<=9;i++) {
     for(let j=-2;j<=3;j++)
-      box(set,(i+j)%2 ? 0xffc992 : 0xf2b37c,i*1.7,-.02,j*1.7,1.69,.08,1.69,.025);
+      board((i+j)%2 ? 0xffc992 : 0xf2b37c,i*1.7,-.02,j*1.7,1.69,.08,1.69);
     for(let level=0;level<3;level++){
       const y=.12+level*1.52;
-      box(set,0x805752,i*1.75,y,-3.52,1.75,.16,1.35,.04);
+      board(0x805752,i*1.75,y,-3.52,1.75,.16,1.35);
       for(let n=0;n<3;n++){
         const tint=[0x986582,0x417987,0x517399,0xd78367,0xc69961][(i+10+level*2+n)%5];
         box(set,tint,i*1.75,y+.3+n*.39,-3.54,1.57,.39,1.09,.15);
       }
-      box(set,cream,i*1.75-.33,y+.67,-2.98,.19,1.14,.05,.02);
-      box(set,0xb24d57,i*1.75,y+.66,-2.93,.58,.12,.06,.03);
+      board(cream,i*1.75-.33,y+.67,-2.98,.19,1.14,.05);
+      board(0xb24d57,i*1.75,y+.66,-2.93,.58,.12,.06);
     }
   }
-  for(let j=-2;j<=2;j++) box(set,0x643f4a,j*3.5+.875,2.29,-3.48,.13,4.64,1.47,.025);
-  box(set,0xffbf5d,0,4.67,-3.3,35,.26,1.72);
+  for(let j=-2;j<=2;j++) board(0x643f4a,j*3.5+.875,2.29,-3.48,.13,4.64,1.47);
+  board(0xffbf5d,0,4.67,-3.3,35,.26,1.72);
   batch(set);
   const cart=group(room), steel=0x9fbac7, red=0xdf3648;
   for(const z of [-.59,.59]){
@@ -6420,6 +6426,7 @@ function makeCartScene() {
 }
 function cartMemory(part, back = null, restored = false) {
   const rescue=part==="belt";
+  const lifting=rescue && cartPart==="cart" && !restored;
   const forward=()=>back ? cartMemory("belt",back) : enquiry("belt");
   const finish=back || (()=>enquiry("witness"));
   const again=()=>back ? cartMemory("cart",back) : enquiry("cart");
@@ -6433,7 +6440,9 @@ function cartMemory(part, back = null, restored = false) {
   cartPart=part;
   const shot=cartScene??=makeCartScene();
   shot.width=0;
+  shot.angle=lifting && shot.t>0 ? shot.grip.rotation.z : 1.14;
   shot.t=restored ? 1.5 : 0;
+  if(lifting && !reducedMotion.matches) sound("swish",.48,.28,.08);
   flipNote=dir=>{
     if(!rescue && dir>0) forward();
     else if(rescue && dir<0) again();
@@ -6441,13 +6450,16 @@ function cartMemory(part, back = null, restored = false) {
 }
 function drawCart(dt) {
   const shot=cartScene;
+  const rescue=cartPart==="belt";
+  // Le dernier plan ne bouge plus. Un changement de taille ou un réveil
+  // invalide le cadre et déclenche un nouveau rendu.
+  if(rescue && shot.t>=1.14 && shot.width===innerWidth && shot.height===innerHeight)return;
   if(holdStudioPose(shot))return;
   const {berte,grip,room,eye}=shot;
   frameSet(shot,3.85,5.86,1.76);
   const t=shot.still ? 1.5 : (shot.t+=dt);
-  const rescue=cartPart==="belt";
   const lift=rescue ? T.MathUtils.smootherstep(t,0,1.14) : 0;
-  const swing=shot.still ? 0 : Math.sin(t*5)*.055*(1-lift);
+  const swing=shot.still || rescue ? 0 : Math.sin(t*5)*.055;
   const strain=Math.sin(pi*lift);
   berte.rotation.z=-.16+.18*lift+.24*strain;
   berte.rotation.y=.14;
@@ -6456,7 +6468,7 @@ function drawCart(dt) {
   const hand=berte.userData.arms[1];
   hand.rotation.z=1.13+.27*lift+.38*strain;
   hand.localToWorld(grip.position.set(.246,-.525,.01));
-  grip.rotation.z=1.14*(1-lift)+swing;
+  grip.rotation.z=(rescue ? shot.angle : 1.14)*(1-lift)+swing;
   r.render(room,eye);
 }
 

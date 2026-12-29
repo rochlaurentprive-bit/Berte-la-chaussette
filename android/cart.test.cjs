@@ -74,7 +74,20 @@ const { chromium } = require("playwright"),
     await resume();
     assert.match(await page.innerText("#panel"),/ceinture/);
     assert.deepEqual(await read(),memory);
+    await page.evaluate(()=>{
+      const write=Storage.prototype.setItem;
+      window.allowSave=()=>{Storage.prototype.setItem=write};
+      Storage.prototype.setItem=function(k,v){
+        if(k==="berteSave")throw Error("Quota");
+        write.call(this,k,v);
+      };
+    });
     await key(5);
+    assert.match(await page.innerText("[role=alert]"),/non enregistré/);
+    assert.deepEqual(await read(),memory);
+    await layout();
+    await page.evaluate(()=>{berteSleep();allowSave();berteWake()});
+    assert.equal(await page.locator("[role=alert]").count(),0);
     assert.equal((await read()).enquiry,"belt");
     await capture("sauvetage");
     await layout();
@@ -91,6 +104,22 @@ const { chromium } = require("playwright"),
     await tap("Mes indices · 1");
     const before=await read();
     await tap("Le caddie");
+    const session=await page.context().newCDPSession(page);
+    async function swipe(dx,cancel=false){
+      const send=(type,x)=>session.send("Input.dispatchTouchEvent",{
+        type,touchPoints:x==null?[]:[{x,y:42}]
+      });
+      await send("touchStart",250);
+      await send("touchMove",250+dx);
+      await send(cancel?"touchCancel":"touchEnd");
+    }
+    await swipe(-95,true);
+    await swipe(-29);
+    assert.match(await page.innerText("#panel"),/ceinture/);
+    await swipe(-95);
+    assert.match(await page.innerText("#panel"),/repêché/);
+    await swipe(95);
+    assert.match(await page.innerText("#panel"),/ceinture/);
     await key(5);
     await key(4);
     await key(5);

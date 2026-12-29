@@ -482,7 +482,12 @@ window.checkAnimation=()=>{
  check(mode==="play"&&!reunionPart&&JSON.stringify(s)===storedTwins,"souvenirs modifiés");
  cfg.reduceMotion=false;
  for(const hz of [20,30,60,90]){
-   cartMemory("belt",play);
+   cartMemory("cart",play);
+   drawCart(.05);
+   const startAngle=cartScene.grip.rotation.z;
+   flipNote(1);
+   drawCart(0);
+   check(cartScene.grip.rotation.z===startAngle,"saut au début du sauvetage");
    const {grip,albert,berte}=cartScene;
    for(let i=0;i<hz*1.5;i++){
      drawCart(1/hz);
@@ -491,6 +496,11 @@ window.checkAnimation=()=>{
      check(palm.distanceTo(loop)<1e-5,"ceinture lâchée à "+hz+" Hz");
    }
    check(Math.abs(grip.rotation.z)<1e-5,"fin du sauvetage à "+hz+" Hz");
+   const endFrames=twinFrames;
+   drawCart(.05);drawCart(.05);
+   check(twinFrames===endFrames,"rendu continu après le sauvetage");
+   invalidateStillScenes();drawCart(.05);
+   check(twinFrames===endFrames+1,"réveil après le sauvetage");
    menuBack();
  }
  // Les motifs du jeu de José doivent rester secrets avant le premier choix.
