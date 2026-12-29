@@ -100,6 +100,8 @@ La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde l
 
 Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.
 
+Après une défaite en duel, « Conseil de Timi » montre la parade au ralenti. Choisis « Réessayer » dans la démonstration pour relancer le même défi à un cœur.
+
 Le test `node duel.test.cjs` vérifie le retour après abandon, la défaite, les cinq victoires et la sauvegarde de la tenue.
 
 Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie » puis ouvre la pause pour enregistrer cette progression. Si les deux copies sont illisibles, « Réessayer » relit le stockage. « Commencer quand même » peut remplacer les données illisibles.

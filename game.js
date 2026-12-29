@@ -7113,14 +7113,19 @@ function drawAdvice(dt) {
   player.userData.arms[0].rotation.z = -0.74 - 0.11 * Math.cos(3 * t);
   r.render(room, eye);
 }
-function lossPanel(f) {
+const duelDodge = "Les huit rayons tournent à chaque salve. Traverse un rayon avec ton élan pour l’éviter !";
+function lossPanel(f, rematch = false) {
+  const retry = rematch ? () => startDuel(f) : () => retryGuardian(f);
+  const hint = rematch && f.id === 3 ? duelDodge : advice[f.id];
+  const warning = saveWarning();
   panel(
-    "Timi · " + f.name,
-    "<p>" + advice[f.id] + "</p>" + saveWarning(),
+    rematch ? "Défi à retenter · " + f.name : "Timi · " + f.name,
+    "<p>" + hint + "</p>" + warning,
     [
-      ["Retenter", () => retryGuardian(f)],
-      ["Conseil de Timi", () => showLesson(f, true)],
-      ["Rester au placard", play],
+      [rematch ? "Réessayer" : "Retenter", retry],
+      ["Conseil de Timi", () => showLesson(f, rematch ? "duel" : "campaign")],
+      [rematch ? "Retour à la maison" : "Rester au placard", play],
+      ...(warning && !saveStatus.conflict ? [["Réessayer la sauvegarde", retryPendingSave]] : []),
     ],
     play,
     "talk",
@@ -7200,37 +7205,25 @@ function endDuel(outcome) {
   positionTwin();
   hideControl("book", false);
   if (outcome === "quit") return play();
-  const success = outcome === "win";
-  if (success) {
-    s.medals ??= [];
-    if (!s.medals.includes(f.id)) {
-      s.medals.push(f.id);
-      if (s.medals.length === 5) {
-        s.costume = 4;
-        costume();
-      }
-      save();
+  if (outcome !== "win") return lossPanel(f, true);
+  s.medals ??= [];
+  if (!s.medals.includes(f.id)) {
+    s.medals.push(f.id);
+    if (s.medals.length === 5) {
+      s.costume = 4;
+      costume();
     }
-    sound("magic");
+    save();
   }
+  sound("magic");
   challengeResult(
-    success ? "★ Défi réussi !" : "Défi à retenter",
-    "<p>" +
-      f.name +
-      "</p><p>" +
-      (success
-        ? s.medals.length === 5
-          ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
-          : "Étoiles gagnées · " + s.medals.length + "/5"
-        : guardians[f.id].warning) +
+    "★ Défi réussi !",
+    "<p>" + f.name + "</p><p>" +
+      (s.medals.length === 5
+        ? "Les cinq étoiles sont réunies. Retrouve la tenue Nuit étoilée dans le carnet."
+        : "Étoiles gagnées · " + s.medals.length + "/5") +
       "</p>",
-    [
-      [
-        success ? "Autres défis" : "Réessayer",
-        success ? rematches : () => startDuel(f),
-      ],
-      ["Retour à la maison", play],
-    ],
+    [["Autres défis", rematches], ["Retour à la maison", play]],
   );
 }
 // Le plan est dessiné à l’ouverture du carnet, sans travail par image en jeu.
@@ -7821,18 +7814,21 @@ let lesson, lessonSet;
 function guardianHelp(f) {
   return ["Conseil de Timi", () => showLesson(f)];
 }
-function showLesson(f, afterLoss = false) {
-  const back = afterLoss ? () => lossPanel(f) : pause;
+function showLesson(f, afterLoss = null) {
+  const rematch = afterLoss === "duel";
+  const singleHeart = rematch || !!duel;
+  const back = afterLoss ? () => lossPanel(f, rematch) : pause;
   panel(
     f.name,
     "<p>" +
-      guardians[f.id].tip +
+      (singleHeart && f.id === 3 ? duelDodge : guardians[f.id].tip) +
       "</p>" +
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
       "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
     [
       [afterLoss ? "Retour" : "Retour à la pause", back],
-      afterLoss ? ["Retenter", () => retryGuardian(f)] : ["Reprendre", play],
+      rematch ? ["Réessayer", () => startDuel(f)]
+        : afterLoss ? ["Retenter", () => retryGuardian(f)] : ["Reprendre", play],
     ],
     back,
   );
@@ -7868,7 +7864,7 @@ function showLesson(f, afterLoss = false) {
     "Frappe +1",
     "Tuyau bouché",
     "Bouclier prêt",
-    duel ? "Esquivé !" : "Soin +1",
+    singleHeart ? "Esquivé !" : "Soin +1",
     "Double renvoi",
   ][f.id];
   cycleRoom = (delta) => {

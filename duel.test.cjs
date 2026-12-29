@@ -69,6 +69,25 @@ window.checkDuel=()=>{
  for(let i=0;i<120 && duel;i++)tick();
  check(!s.medals && $("panel").textContent.includes("retenter"),"Défaite");
  backHome();click("Réessayer");check(duel.id===0,"Revanche");act("pause");click("Quitter le défi");
+ for(const f of foes){
+   startDuel(f);
+   act("pause");click("Conseil de Timi");
+   if(f.id===3)check(lesson.result==="Esquivé !"&&!$("panel").textContent.includes("regagner"),"soin proposé en duel");
+   menuBack();menuBack();
+   endDuel("loss");
+   backHome();
+   const before=entries.get("berteSave");
+   check(advising&&adviceRoom.model===adviceRoom.models[f.id],"mauvaise miniature");
+   click("Conseil de Timi");
+   check(lesson.id===f.id&&!duel,"leçon après duel");
+   if(f.id===3)check(lesson.result==="Esquivé !","soin après le duel");
+   menuBack();
+   check(advising&&!lesson&&entries.get("berteSave")===before,"retour après démo");
+   click("Conseil de Timi");click("Réessayer");
+   check(duel.id===f.id&&health===1&&!lesson&&!advising,"revanche à un cœur");
+   check(entries.get("berteSave")===before&&!loadGame(storage).fight,"revanche persistante");
+   endDuel("quit");backHome();
+ }
  for(const f of [...foes,foes[0]]){
    const full=!s.medals, disk=storage;
    if(full)storage=null;

@@ -1311,3 +1311,7 @@ Le repli volontaire et la défaite replacent Micheline face au parcours avec la 
 ## 29 décembre · Sauvegarder le départ des défis
 
 En duel et en sprint, la pause signale les erreurs de sauvegarde et permet de réessayer sans quitter le défi. Si la page se ferme en pleine épreuve, le jeu réessaie aussi d’enregistrer le point de départ. Les tests de duel et de sprint confirment la conservation de la caméra et du saut initial après indisponibilité du stockage, sans enregistrer un combat temporaire. Tests de stockage et de la passerelle manette réussis.
+
+## 29 décembre · Timi entraîne les duellistes
+
+Après une défaite en duel, Timi montre la miniature du gardien et sa parade au ralenti. Réessayer depuis la démonstration relance le duel à un cœur. Le conseil sur les rayons tient compte de l’absence de soin en duel. Tests réussis sur les cinq gardiens, les démonstrations et 50 bilans en campagne et en duel, y compris en mode animations réduites.

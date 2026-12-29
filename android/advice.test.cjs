@@ -52,10 +52,10 @@ const assert = require("node:assert/strict");
         pad.buttons[i]={pressed:false,value:0};
         gamepad();
       };
-      window.showCoach=(i)=>{
+      window.showCoach=(i,rematch)=>{
         const f=foes[i],body=f.a.children[0];
         const before=body.morphTargetInfluences[0];
-        lossPanel(f);draw(.016);
+        lossPanel(f,rematch);draw(.016);
         const shot=adviceRoom;
         const count=r.info.render.frame;
         draw(.016);
@@ -85,36 +85,47 @@ const assert = require("node:assert/strict");
     ]) {
       await p.setViewportSize({ width, height });
       await p.evaluate(() => resizeCoach());
-      for (let id = 0; id < 5; id++) {
-        const result = await p.evaluate((i) => showCoach(i), id);
-        if (
-          process.argv.includes("--galerie") &&
-          (id === 0 || id === 3 || width === 900)
-        )
-          await p.screenshot({
-            path: "/tmp/timi-" + width + "-" + height + "-" + id + ".jpg",
-            quality: 94,
-          });
-        const {
-          count,
-          room,
-          small,
-          overflow,
-          static: fixed,
-          unchanged,
-          shared,
-        } = result;
-        assert.ok(
-          count === 1 &&
-            room >= 54 &&
-            !small &&
-            !overflow &&
-            fixed &&
-            unchanged &&
+      for (const rematch of [false, true])
+        for (let id = 0; id < 5; id++) {
+          const result = await p.evaluate(
+            ([i, duel]) => showCoach(i, duel),
+            [id, rematch],
+          );
+          if (
+            process.argv.includes("--galerie") &&
+            (id === 0 || id === 3 || width === 900)
+          )
+            await p.screenshot({
+              path:
+                (rematch ? "/tmp/duel-" : "/tmp/timi-") +
+                width +
+                "-" +
+                height +
+                "-" +
+                id +
+                ".jpg",
+              quality: 94,
+            });
+          const {
+            count,
+            room,
+            small,
+            overflow,
+            static: fixed,
+            unchanged,
             shared,
-          JSON.stringify({ width, height, id, ...result }),
-        );
-      }
+          } = result;
+          assert.ok(
+            count === 1 &&
+              room >= 54 &&
+              !small &&
+              !overflow &&
+              fixed &&
+              unchanged &&
+              shared,
+            JSON.stringify({ width, height, id, ...result }),
+          );
+        }
     }
     assert.ok(await p.evaluate(() => shouldRepaint()));
     const touch = await p.context().newCDPSession(p);
@@ -142,7 +153,7 @@ const assert = require("node:assert/strict");
     assert.equal(await angle(), start - Math.PI / 4);
     assert.deepEqual(errors, []);
     console.log(
-      "25 maquettes, boutons, géométrie partagée et réduction des animations validés",
+      "50 bilans, boutons, géométrie partagée et réduction des animations validés",
     );
   } finally {
     await browser.close();
