@@ -143,7 +143,7 @@ Pour stabiliser les pistes et arrêter la rotation du décor, active **Animation
 
 Un saut au-dessus d’un bloc évite le choc mais ne donne aucun point. Après cinq chocs, la tentative se termine. Seul le meilleur score d’une course terminée est conservé. Avec 12 anneaux sur 12, Berte porte sa couronne de fleurs dans la maison. Retrouve le Bac à linge pour une interview spéciale.
 
-Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Au moment où Micheline découvre la destination, « Écouter Albert » donne la parole au pantalon. Tu peux revenir aux indices sans changer ta progression.
+Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrouve la neuvième page et choisis **Revoir l’appel**. Balaye la scène vers la gauche pour avancer ou vers la droite pour revenir en arrière. À la manette, utilise R1 et L1. Seul le bouton « Jouer avec Berte » lance le départ pendant l’enquête. Au moment où Micheline découvre la destination, « Écouter Albert » donne la parole au pantalon. Tu peux revenir aux indices sans changer ta progression.
 
 ## Course et combat
 

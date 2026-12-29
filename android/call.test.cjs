@@ -60,6 +60,61 @@ const { chromium } = require("playwright"),
     await page.reload();
     await page.tap("#start");
     await page.tap("#prompt");
+    const key = i=>page.evaluate(i=>{berteKey(i,true,6);berteKey(i,false,6)},i);
+    const session=await page.context().newCDPSession(page);
+    const swipe=async(dx,cancel=false)=>{
+      for(const [type,touchPoints] of [
+        ["touchStart",[{x:180,y:28}]],["touchMove",[{x:180+dx,y:28}]],
+        [cancel?"touchCancel":"touchEnd",[]]
+      ]) await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+    };
+    if(process.argv.includes("--panne")){
+      await page.setViewportSize({width:360,height:203});
+      await page.emulateMedia({reducedMotion:"reduce"});
+      const initial=await read();
+      await swipe(-100,true);
+      await key(4);
+      assert.deepEqual(await read(),initial);
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.outage=true;
+        Storage.prototype.setItem=function(k,v){
+          if(k==="berteSave"&&window.outage)throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      for(const [part,go] of [
+        ["describe",()=>swipe(-100)],["question",()=>key(4)],
+        ["describe",()=>key(5)],["reveal",()=>swipe(-100)],
+        ["reaction",()=>key(5)],["albert",()=>swipe(-100)]
+      ]){
+        const before=await read();
+        await page.evaluate(()=>{window.outage=true});
+        await go();
+        assert.deepEqual(await read(),before);
+        const warning=page.locator("[data-pending-progress]");
+        assert.match(await warning.innerText(),/non enregistré/);
+        const panel=await page.locator("#panel").boundingBox();
+        assert.ok(panel.y>=45,part+" "+JSON.stringify(panel));
+        for(const b of await page.locator("#panel button").all()){
+          const box=await b.boundingBox();
+          assert.ok(box.height>=48&&box.y+box.height<=203&&box.x>=0&&box.x+box.width<=360,part+" "+JSON.stringify(box));
+        }
+        await page.evaluate(()=>{berteSleep();window.outage=false;berteWake()});
+        assert.equal(await warning.count(),0);
+        assert.equal((await read()).call,part);
+      }
+      const end=await read();
+      await swipe(-100);await key(5);
+      assert.equal(end.step,8);
+      assert.deepEqual(await read(),end);
+      await swipe(100);
+      assert.equal((await read()).call,"reaction");
+      assert.deepEqual(errors,[]);
+      console.log("Appel, six interruptions, gestes annulés et limites de navigation validés");
+      return;
+    }
     await page.setViewportSize({ width: 432, height: 243 });
     await tap("Préciser le motif");
     await resume("describe", "Marie-Jeanne-Marguerite");
@@ -106,6 +161,10 @@ const { chromium } = require("playwright"),
     await tap("Mes indices · 9");
     const before = await read();
     await tap("Revoir l’appel");
+    await key(5);await key(5);
+    assert.equal(await page.innerText("h2"),"Gérard");
+    await key(4);await key(4);
+    assert.deepEqual(await read(),before);
     await tap("Préciser le motif");
     await tap("Écouter Gérard");
     await tap("Retour au placard");

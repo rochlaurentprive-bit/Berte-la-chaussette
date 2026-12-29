@@ -67,6 +67,7 @@ run("android/hands.test.cjs", html);
 run("android/lanes.test.cjs", html);
 run("android/climb.test.cjs", html);
 run("android/call.test.cjs", html);
+run("android/call.test.cjs", html, "--panne");
 run("android/notes.test.cjs", html);
 run("android/alarm.test.cjs", html);
 run("android/photo.test.cjs", html);

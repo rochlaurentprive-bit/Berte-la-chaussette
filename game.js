@@ -3651,10 +3651,21 @@ function callGerard(resume, reviewDone = null) {
     else delete s.call;
     saveCheckpoint();
   }
+  // Le défilement ne valide jamais le départ, même à la dernière réplique.
+  const sequence = [question, describe, reveal, reaction, albert];
+  function navigate(current) {
+    $("panel").classList.add("interview","phoneCall");
+    if (!reviewDone) dialogueNotice(true);
+    flipNote = delta => {
+      const nextLine = sequence[sequence.indexOf(current) + Math.sign(delta)];
+      if (nextLine) nextLine();
+    };
+  }
   function reveal() {
     mark("reveal");
     say("Gérard", missions[8][4], reaction, "Retour au placard");
     showCard("appel");
+    navigate(reveal);
   }
   const finish = reviewDone || next;
   const finishLabel = reviewDone ? "Retour aux indices" : "Jouer avec Berte";
@@ -3667,6 +3678,7 @@ function callGerard(resume, reviewDone = null) {
       finishLabel,
     );
     frameInterview(false, false, true);
+    navigate(albert);
   }
   function reaction() {
     mark("reaction");
@@ -3678,6 +3690,7 @@ function callGerard(resume, reviewDone = null) {
       "talk",
     );
     frameInterview(true, true);
+    navigate(reaction);
   }
   function describe() {
     mark("describe");
@@ -3692,6 +3705,7 @@ function callGerard(resume, reviewDone = null) {
       "talk",
     );
     frameInterview(false, true);
+    navigate(describe);
   }
   function question() {
     mark("question");
@@ -3710,6 +3724,7 @@ function callGerard(resume, reviewDone = null) {
       "talk",
     );
     frameInterview(false, true);
+    navigate(question);
   }
   if (resume === "reveal") return reveal();
   if (resume === "reaction") return reaction();
@@ -5099,7 +5114,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;

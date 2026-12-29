@@ -1914,3 +1914,6 @@ Contrôle visuel à 360 × 203 et 800 × 420. La règle a été déplacée pour 
 
 ### Contrôles de la reprise de 14 h 30 UTC
 Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Flash, motifs, animation, entrées et six suites MJS réussis. Pont et DEX de test des commandes Android vérifiés. Le paquet WebView reconstruit contient 12 ressources et correspond octet pour octet au paquet testé. Captures du souvenir de Timi contrôlées sur 360 × 203 et 800 × 420. Empreinte de la 1.0 intacte. Aucune installation sur téléphone ni signature de version.
+
+## 29 décembre · Parcourir l’appel de Gérard
+Balayage et L1/R1 parcourent les cinq répliques dans les deux sens sans lancer le départ. L’appel indique les échecs de sauvegarde et recadre la scène au rétablissement. Contrôles hors ligne dans Chromium à 360 × 203, six pannes, annulation du geste, limites de navigation, quatre relances, passage à Tahiti et relecture sans écriture validés.
