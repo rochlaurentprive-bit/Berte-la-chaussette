@@ -91,6 +91,13 @@ window.verifyRace=()=>{
  check(snapshot.flight.vy===jump && snapshot.pos.join()===start.toArray().join()&&!snapshot.spin,"saut de départ perdu");
  check($("panel").querySelector(".goldLane")?.textContent==="Gauche","piste inversée du sprint");
  const countdown=drum.ready;
+ check($("panel").querySelector(".ringPreview strong").textContent==="2 sauts","saut de la maison importé");
+ const jumpState=()=>ringPreview(drum);
+ jumps=2;vy=-2;
+ check(jumpState().includes("Descente. Attends le sol"),"double saut en descente");
+ jumps=1;vy=3;
+ check(jumpState().includes("Montée. Encore 1 saut"),"premier saut en montée");
+ jumps=vy=0;
  $("panel").querySelector(".goldLane").click();
  check(drum.target===-1 && drum.t===0,"viser le premier anneau en pause");
  berteKey(5,true,9);

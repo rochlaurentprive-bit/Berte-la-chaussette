@@ -1573,3 +1573,7 @@ Tests sous Chromium sur cinq formats dès 360 × 203, stockage plein puis rétab
 ## 29 décembre · Une pression, une piste
 
 Le test reproduisait un déplacement supplémentaire avec R1 maintenu pendant la validation par A. La sélection et la course partagent désormais le même état de direction. Sprint et pont Android validés, y compris L1 combiné à la croix puis reprise tactile.
+
+## 29 décembre · Reprendre en plein saut
+
+La pause indique la montée ou la descente, les sauts disponibles et le moment où il faut attendre le sol. Le sprint de Berte ignore les sauts de la maison. Tests du sprint et de la reprise hors ligne réussis sur la page actualisée, dont six formats de 320 × 200 à 900 × 506. Un essai sur l’ancien assemblage ne trouvait pas le nouvel indicateur.

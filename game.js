@@ -12858,9 +12858,14 @@ function ringPreview(state) {
   const target = state.motion?.target ?? state.target;
   const moving = target != null && target !== current;
   const direction = moving ? laneNames[target + 1] : "";
+  // Hors du tambour, les sauts actifs appartiennent à la maison.
+  const used = state === drum ? jumps : state.motion?.jumps ?? 0;
+  const speed = state === drum ? vy : state.motion?.vy ?? 0;
+  const jumpHint = used === 2 ? "Attends le sol" : used === 1 ? "Encore 1 saut" : "2 sauts";
+  const phase = used ? (speed > 0 ? "Montée" : "Descente") : "Au sol";
   const description = who + " · " + laneNames[current+1] +
     (moving ? ". Direction choisie · " + direction : "") +
-    ". Prochain anneau · " + laneNames[next+1];
+    ". Prochain anneau · " + laneNames[next+1] + ". " + phase + ". " + jumpHint;
   const cells = laneNames.map((name, i) => {
     const aim = i === next + 1;
     const here = i === current + 1;
@@ -12871,7 +12876,8 @@ function ringPreview(state) {
   });
   return '<div class="ringPreview" role="group" aria-label="' + description +
     '"><small><i></i> ' + who + (moving ? " → " + direction : "") +
-    ' · Piste au choix</small><div>' + cells.join("") + '</div></div>';
+    ' · <strong>' + (used ? (speed > 0 ? "↑ " : "↓ ") : "") + jumpHint +
+    '</strong></small><div>' + cells.join("") + '</div></div>';
 }
 // Le choix en pause ne fait avancer ni le saut ni le décompte.
 function spinTime(state) {

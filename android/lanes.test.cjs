@@ -36,13 +36,14 @@ const fs = require("node:fs");
             passed: 4,
             x: 2,
             miss: 1,
-            motion: { t: 6.5, x: -2, y: 0, vy: 0, jumps: 0, target: 1 },
+            motion: { t: 6.5, x: -2, y: 1.4, vy: 4, jumps: 1, target: 1 },
           },
         })),
     );
     await p.reload();
     await p.tap("#start");
     for (const [width, height] of [
+      [320, 200],
       [360, 203],
       [420, 230],
       [533, 300],
@@ -54,6 +55,7 @@ const fs = require("node:fs");
       assert.equal(await p.innerText(".here"), "Gauche");
       assert.equal(await p.innerText(".chosen"), "Droite");
       assert.match(await p.getAttribute(".ringPreview", "aria-label"), /Gauche.*Direction choisie · Droite.*Centre/);
+      assert.equal(await p.innerText(".ringPreview strong"),"↑ Encore 1 saut");
       const fits = await p
         .locator("#panel")
         .evaluate(
@@ -136,6 +138,7 @@ const fs = require("node:fs");
     }));
     await p.reload();
     await p.tap("#start");
+    assert.equal(await p.innerText(".ringPreview strong"),"2 sauts");
     await p.tap(".ringPreview .here");
     assert.deepEqual(await motion(),{t:72/7,x:2,y:0,vy:0,jumps:0,target:1});
     const other = JSON.stringify({step:9});
