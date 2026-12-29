@@ -129,6 +129,12 @@ Chromium ouvre la page extraite de `downloads/Berte-1.0.apk`, enregistre une par
 
 Quand une invite apparaît, tu peux aussi toucher directement le personnage ou le coquillage visible. Un glissement reste réservé à la caméra. Pendant la promenade à Tahiti, « Plan » (LT/L2) ouvre la carte et « Suivant » (RT/R2) change de coquillage. Avec une seule destination, « Viser » recentre la caméra. La première écoute de la mer reprend après une interruption. Pour la revoir, choisis « Écouter la mer » dans le carnet de Tahiti.
 
+### L’essayage chez José
+
+Après les retrouvailles, rapporte six boutons à José et retourne le voir au centre de la maison. Choisis « Essayage ». « Autre tenue » et L1/R1 changent la couleur. Fais glisser le doigt sur la scène ou utilise le stick droit pour examiner les détails. « Tourner » fait un demi-tour pour voir le nœud de l’atelier. Les cinq médailles des gardiens débloquent aussi Nuit étoilée.
+
+« Porter » enregistre la tenue. « Retour » ou B quitte l’essayage sans appliquer les autres couleurs essayées. Le changement rapide depuis le carnet reste disponible.
+
 ### L’étiquette de Timi
 
 Avant de montrer le fil rose à Bernadette, tu peux choisir « Inspecter le hublot ». Tourne le tambour au doigt ou touche un objet pour le placer dans le cercle doré, puis touche-le à nouveau pour l’examiner. Tu peux aussi utiliser « Tourner », glisser sur le texte ou utiliser L1/R1 puis A. « Retour » ramène à l’interrogatoire. La découverte se retrouve dans la conversation avec Bernadette après les retrouvailles.

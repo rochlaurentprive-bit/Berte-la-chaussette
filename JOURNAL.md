@@ -1177,3 +1177,11 @@ Le maintien vertical suit la colonne choisie en paysage et s’arrête au bord. 
 ## 29 décembre · Champ de vision des témoins
 
 Masquage de Timi reproduit devant Bernadette avec le recul de caméra du mode portrait. Les meubles, le linge, les piles et les gardiens tiennent maintenant compte du témoin proche, en plus des jumelles. Les meubles restent solides. Rotation par pas de cinq degrés autour de Timi, collisions, rendu et commandes vérifiés. Le parcours atteint l’étape 12 à 20, 30, 60 et 90 Hz et la collecte des 24 boutons débloque la collection de José. Reprise Android après corruption vérifiée sur la page embarquée.
+
+## 29 décembre · Essayage chez José
+
+Après les retrouvailles, José propose un podium 3D avec bobines et surpiqûres. Micheline peut tourner au doigt, au stick droit ou par demi-tour. L1/R1 font défiler les modèles et le nœud de l’atelier garde son fil. Seul « Porter » enregistre le choix. Le changement rapide du carnet reste disponible.
+
+Essais hors ligne de 320 × 200 à 900 × 506. Le panneau prenait trop de place à 200 px de haut, les quatre boutons occupent désormais une ligne sur les écrans très bas. Rotation tactile, annulation, veille, stick, sélection et reprise testés. Les cinq tenues sont réutilisées et la dernière nécessite cinq médailles. En cas de quota, la réparation conserve la couleur validée même après un autre essai. Tests de rendu, des cinq duels, des animations et des commandes réussis. APK 1.0 inchangé.
+
+Contrôles finaux sous Chromium pour cette reprise. Les cinq commandes de José tiennent sur quatre formats, l’accueil et les réglages passent sur treize écrans et les 285 dispositions testées restent sans chevauchement.

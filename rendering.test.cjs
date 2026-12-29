@@ -205,6 +205,42 @@ window.sample=()=>{
  teddyVisit("question",play);
  draw(.02);
  if(teddyStudio.timiEyes.scale.y<.99||teddyStudio.badge.visible)throw Error("Nouvelle visite");
+ // Le défilé ne change ni la tenue ni la progression avant validation.
+ play();s.step=12;s.side=true;s.costume=0;s.stitches=3;focus="jose";
+ const outfitBefore=JSON.stringify(s);
+ tryOutfit();draw(.05);
+ const rack=fittingRoom;
+ const turn=(type,x,id=10)=>$("overlay").dispatchEvent(new PointerEvent(type,{
+   isPrimary:true,pointerId:id,button:0,clientX:x,clientY:55,pointerType:"touch"
+ }));
+ turn("pointerdown",100);turn("pointermove",356);
+ if(Math.abs(rack.yaw-pi)>.01)throw Error("Demi-tour au doigt");
+ turn("pointercancel",356);
+ if(studioPress||rack.target!==0)throw Error("Rotation annulée");
+ turn("pointerdown",100);turn("pointerup",356);
+ if(Math.abs(rack.target-pi)>.01)throw Error("Déplacement groupé");
+ turn("pointerdown",100);turn("pointermove",175);
+ invalidateStillScenes();turn("pointerup",175);
+ if(studioPress||Math.abs(rack.target-pi)>.01)throw Error("Veille pendant l’essayage");
+ const oldPad=pad;
+ pad={axes:[0,0,.19,0]};
+ drawFitting(.05);
+ if(Math.abs(rack.target-pi)>.01)throw Error("Dérive du défilé");
+ pad.axes[2]=1;
+ const previousYaw=rack.yaw;
+ drawFitting(.05);
+ if(Math.abs(rack.target-previousYaw-.15)>.0001)throw Error("Stick droit du défilé");
+ pad=oldPad;
+ for(let i=0;i<12;i++)flipNote(1);
+ if(rack.models.length!==4||rack.model!==rack.models[0]||rack.models.filter(o=>o.visible).length!==1)
+   throw Error("Réutilisation des tenues");
+ if(JSON.stringify(s)!==outfitBefore)throw Error("Essai enregistré sans validation");
+ menuBack();
+ if(fitting)throw Error("Sortie du défilé");
+ s.medals=[0,1,2,3,4];
+ tryOutfit();flipNote(-1);draw(.05);
+ if(rack.models.length!==5||rack.model!==rack.models[4]||!rack.model.userData.bow.visible)
+   throw Error("Tenue étoilée ou nœud absent");
  return {calm,action,trailCalls,lagoon,battle}
 }`,
         resolveDir: process.cwd(),

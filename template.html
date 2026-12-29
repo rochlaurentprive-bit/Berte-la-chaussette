@@ -164,7 +164,9 @@ article.note{
  .visit h2{font-size:1.45em}
  .visit p{margin:0;line-height:1.25}
  .visit button{margin:0;padding:5px 9px;min-height:48px}
- article.visit.four{grid-template-columns:repeat(4,1fr);gap:4px}
+ article.visit.five{width:min(97vw,760px);grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .visit.five p{grid-column:2/-1}
+ .visit.five button{padding:4px 2px;font-size:clamp(12px,2.5vw,16px)}
  .visit p:nth-last-child(5){grid-column:2/-1}
  .visit p:nth-last-child(4){grid-column:2/-1}
  .visit button:first-of-type{grid-row:2}
@@ -250,10 +252,17 @@ article.ending p:last-of-type{font-style:italic}
  .ending h2{font-size:17px}
  .ending button{padding:2px;line-height:1.1}
 }
-article.studio.teddy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;width:min(97vw,660px)}
-article.teddy h2,article.teddy p{grid-column:1/-1;margin:0;line-height:1.16}
-article.teddy button{padding:5px 2px;margin:0;min-height:48px;font-size:clamp(13px,2.2vw,16px)}
-@media(max-width:479px){article.studio.teddy{grid-template-columns:repeat(2,minmax(0,1fr))}}
+article.studio.fourChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;width:min(97vw,660px)}
+article.fourChoices h2,article.fourChoices p{grid-column:1/-1;margin:0;line-height:1.16}
+article.fourChoices button{padding:5px 2px;margin:0;min-height:48px;font-size:clamp(13px,2.2vw,16px)}
+@media(max-width:479px) and (min-height:280px){article.studio.fourChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:279px){
+ article.studio.fourChoices{padding:6px 8px;gap:3px}
+ article.fourChoices button{font-size:12px;line-height:1.1;overflow-wrap:anywhere}
+ article.fourChoices h2{font-size:15px}
+ article.fourChoices p{font-size:12px}
+ .visit.five button{overflow-wrap:anywhere}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

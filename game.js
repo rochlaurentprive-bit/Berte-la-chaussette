@@ -351,7 +351,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound || !!teddyPart,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -1927,7 +1927,7 @@ function teddyVisit(part="question",reviewDone=null) {
     : [["Réessayer",next("question")],["Plus tard",leave]];
   panel(who,"<p>"+text+"</p>"+(reviewDone?"":pendingNotice("Dialogue non enregistré")),
     actions,choice?leave:actions[0][1],"talk");
-  $("panel").className=choice?"studio interview teddy":"studio interview";
+  $("panel").className=choice?"studio interview fourChoices":"studio interview";
   teddyPart=part;
   const shot=teddyStudio??=buildTeddy();
   shot.width=shot.t=0;
@@ -2716,10 +2716,12 @@ function init() {
 let stride = 0,
   gait = 0,
   landing = 0;
+const outfitColors = ["#ff5287", "#48bcbc", "#af76e9", "#ffad35", "#313268"];
+const outfitNames = ["Rose", "Turquoise", "Lavande", "Abricot", "Nuit étoilée"];
 function costume() {
   const color = s.beachTrip || [9, 10].includes(s.step)
     ? "#ff88bb"
-    : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35", "#313268"][s.costume];
+    : outfitColors[s.costume];
   if (hero.userData.color === color) {
     dressSatchel(hero.children[0]);
     return;
@@ -2884,7 +2886,7 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
-  if (insideWasher || teddyPart) studioPress = null;
+  if (insideWasher || teddyPart || fitting) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   dialogueSpace = 0;
@@ -3049,6 +3051,7 @@ function ui() {
   pairRound = null;
   studioPress = null;
   showingBow = false;
+  fitting = false;
   sewing = false;
   stitchStatus = null;
   stitchButtons = null;
@@ -4919,6 +4922,11 @@ function motifAt(e) {
 }
 $("overlay").addEventListener("pointerdown", e => {
   if (e.button !== 0 || !e.isPrimary) return;
+  if (fitting && e.target === $("overlay") && !sleeping && !document.hidden) {
+    studioPress = { id:e.pointerId, x:e.clientX, yaw:fittingRoom.yaw, turn:true };
+    if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
+    return;
+  }
   const index = motifAt(e);
   if (insideWasher && e.target === $("overlay") && !sleeping && !document.hidden &&
       portholeScene.width === innerWidth && portholeScene.height === innerHeight) {
@@ -4957,17 +4965,31 @@ function dragWasher(press,e) {
 $("overlay").addEventListener("pointermove", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
+  if (press.turn) {
+    if(Math.abs(e.clientX-press.x)>5) fittingRoom.yaw = dragOutfit(press,e);
+    return;
+  }
   if (press.radius) return dragWasher(press,e);
   if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) studioPress = null;
 });
 for (const type of ["pointercancel","lostpointercapture"])
   $("overlay").addEventListener(type, e => {
-    if (studioPress?.id === e.pointerId) studioPress = null;
+    if (studioPress?.id === e.pointerId) {
+      if (studioPress.turn) fittingRoom.yaw = studioPress.yaw;
+      studioPress = null;
+    }
   });
 $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
+  if (press.turn) {
+    if (Math.abs(e.clientX-press.x)>5) {
+      fittingRoom.target=dragOutfit(press,e)%tau;
+      fittingRoom.yaw=fittingRoom.target;
+    }
+    return;
+  }
   if (press.radius) {
     dragWasher(press,e);
     if (press.cancelled) return;
@@ -5098,6 +5120,106 @@ function playPairs() {
     );
   }
 }
+// L’essayage est une prévisualisation. Seul « Porter » change la partie.
+let fittingRoom, fitting = false;
+function makeFittingRoom() {
+  const shot = morningRoom();
+  const stage = group(shot.room);
+  mesh(stage, new T.CylinderGeometry(1.22,1.26,.16,48), 0x733551, 0,.08,0);
+  mesh(stage, new T.CylinderGeometry(1.2,1.21,.055,48), "#b74266", 0,.18,0);
+  ring(stage,gold,0,.19,0,1.2,.031).rotation.x=pi/2;
+  for(let i=0;i<32;i++){
+    const a=i*tau/32;
+    box(stage,cream,1.085*Math.sin(a),.208,1.085*Math.cos(a),.105,.018,.027,.008).rotation.y=a;
+  }
+  for (const side of [-1,1]) {
+    const stand=group(stage,side*1.64,0,-.32);
+    mesh(stand,new T.CylinderGeometry(.26,.32,.09,20),wood,0,.05,0);
+    mesh(stand,new T.CylinderGeometry(.045,.045,1.95,12),gold,0,.99,0);
+    ball(stand,gold,0,2,0,.1);
+    for (let i=0;i<3;i++){
+      const bobbin=group(stand,0,.4+.54*i,0);
+      const col=outfitColors[side<0?i:4-i];
+      mesh(bobbin,new T.CylinderGeometry(.205,.205,.36,24),col,0,0,0);
+      for(let j=-3;j<=3;j++)ring(bobbin,col,0,j*.049,0,.194,.025).rotation.x=pi/2;
+      for(const d of [-1,1])
+        mesh(bobbin,new T.CylinderGeometry(.26,.26,.06,24),cream,0,d*.21,0);
+    }
+  }
+  batch(stage);
+  const shade=shadow.clone();
+  shade.visible=true;
+  shade.scale.set(1.45,1,1.62);
+  shade.position.set(0,.217,.11);
+  shot.room.add(shade);
+  shot.models=[];
+  return shot;
+}
+function tryOutfit() {
+  const shot=fittingRoom ??= makeFittingRoom();
+  const count=s.medals?.length===5 ? 5 : 4;
+  let index=s.costume || 0;
+  function describe(){
+    const status = saveStatus.conflict ? "Partie modifiée ailleurs" : !saveStatus.progress ? "Non enregistré" :
+      index === s.costume ? "Tenue portée" : "Essai";
+    $("panel").querySelector("h2").textContent=status+" · "+outfitNames[index];
+    shot.width=0;
+  }
+  function change(delta){
+    if (shot.model) shot.model.visible=false;
+    index=(index+count+delta)%count;
+    const body=shot.models[index] ??= sock(shot.room,outfitColors[index],true);
+    dressSatchel(body);
+    body.visible=true;
+    shot.model=body;
+    shot.t=0;
+    if(delta) sound("turnTag",delta*.3,.4);
+    describe();
+  }
+  function wear(){
+    s.costume=index;
+    costume();
+    saveCheckpoint();
+    describe();
+    if(saveStatus.progress) sound("magic",0,.38);
+  }
+  panel("Essayage", "", [
+    ["Autre tenue",()=>change(1),false],
+    ["Tourner",()=>{shot.target+=pi; sound("swish",0,.32);},false],
+    ["Porter",wear,false],["Retour",visitJose],
+  ],visitJose,"talk");
+  $("panel").className="studio interview fourChoices";
+  $("panel").querySelector("h2").setAttribute("aria-live","polite");
+  shot.yaw=shot.target=0;
+  fitting=true;
+  flipNote=change;
+  stitchStatus=describe;
+  change(0);
+}
+function dragOutfit(press,e) {
+  return press.yaw + (e.clientX-press.x)*pi/Math.min(260,innerWidth*.4);
+}
+function drawFitting(dt){
+  const shot=fittingRoom;
+  frameSet(shot,2.56,4.12,1.1);
+  const t=shot.t+=dt;
+  const body=shot.model;
+  if (!studioPress?.turn) {
+    const stick = padAxis(2);
+    if (stick) {
+      shot.target = shot.yaw = (shot.yaw + stick * dt * 3) % tau;
+    } else {
+      shot.yaw = T.MathUtils.damp(shot.yaw, shot.target, 8, dt);
+    }
+  }
+  body.rotation.y=shot.yaw+.09*Math.sin(2.1*t);
+  body.position.y=.22+.14*Math.max(0,1-t/.55)*Math.abs(Math.sin(t*11));
+  body.userData.eyes.scale.y=1-.94*Math.max(0,1-Math.abs((t%3.1)-1.85)/.11);
+  body.userData.arms.forEach((arm,i)=>{
+    arm.rotation.z=(i?1:-1)*(.54+.16*Math.sin(3*t+i));
+  });
+  r.render(shot.room,shot.eye);
+}
 function visitJose() {
   const glasses = s.gift === "lunettes";
   panel(
@@ -5128,12 +5250,13 @@ function visitJose() {
       ],
       ["La carte de Tahiti", () => reviewCard(visitJose, "Retour chez José")],
       ["Les paires", playPairs],
+      ["Essayage", tryOutfit],
       ["À bientôt", play],
     ],
     play,
     "talk",
   );
-  $("panel").classList.add("four");
+  $("panel").classList.add("five");
 }
 // Le tambour est construit à la première inspection. Les trois objets
 // tournent avec lui et restent lisibles quand ils arrivent en haut.
@@ -6892,9 +7015,7 @@ function book() {
                 );
                 note.textContent =
                   (world.visible ? "Tenue de Micheline · " : "Au retour · ") +
-                  ["Rose", "Turquoise", "Lavande", "Abricot", "Nuit étoilée"][
-                    s.costume
-                  ];
+                  outfitNames[s.costume];
               },
             ],
           ]
@@ -7439,7 +7560,7 @@ function menuKey(i) {
     list[i - 14].focus();
     return;
   }
-  if (teddyPart==="question" && i>=12 && i<=15 && innerWidth<480) {
+  if ((fitting || teddyPart==="question") && i>=12 && i<=15 && innerWidth<480 && innerHeight>=280) {
     list[j<0 ? 0 : (j ^ (i>=14 ? 1 : 2))].focus();
     return;
   }
@@ -9363,6 +9484,7 @@ function draw(dt) {
   if (teddyPart) return drawTeddy(dt);
   if (insideWasher) return drawPorthole(dt);
   if (pairRound) return drawPairs(dt);
+  if (fitting) return drawFitting(dt);
   if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
   if (witnessPart) return drawWitness(dt);

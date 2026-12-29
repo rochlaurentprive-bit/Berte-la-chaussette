@@ -81,6 +81,7 @@ run("android/map.test.cjs", html, "--repere");
 run("android/gift.test.cjs", html);
 run("android/jose.test.cjs", html);
 run("android/pairs.test.cjs", html);
+run("android/fitting.test.cjs", html);
 run("android/timi.test.cjs", html);
 run("android/porthole.test.cjs", html);
 run("android/teddy.test.cjs", html);

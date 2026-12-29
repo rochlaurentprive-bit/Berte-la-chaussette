@@ -533,6 +533,17 @@ window.checkInputs=()=>{
      menuBack();menuBack();menuBack();
    }
  }
+ // Le choix validé en panne reste distinct de la couleur seulement essayée.
+ play();s.step=12;s.side=true;s.costume=0;P.set(0,.05,1.65);hud();
+ saveCheckpoint();tryOutfit();flipNote(1);
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ $("panel").querySelectorAll("button")[2].click();
+ if(saveStatus.progress||!$("panel").innerText.includes("Non enregistré"))throw Error("Panne d’essayage invisible");
+ flipNote(1);
+ storage.setItem=write;
+ window.berteSleep();window.berteWake();
+ if(loadGame(storage).costume!==1||!$("panel").innerText.includes("Essai · Lavande"))
+   throw Error("La prévisualisation a remplacé la tenue validée");
  // Les deux commissions de Timi restent indépendantes, même en cas de panne.
  play();s.step=4;s.timi=s.coldWash=s.followTimi=true;s.apology="message";
  P.set(-13.6,.05,4.3);hud();
