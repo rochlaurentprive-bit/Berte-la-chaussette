@@ -1483,3 +1483,7 @@ Les cinq conversations de fin de jeu retrouvent leur réplique, y compris le ré
 ## 29 décembre · Téléplacard sur petit écran
 
 La première question ne laissait que 41 px de hauteur au plateau sur un écran de 320 × 200. La nouvelle disposition laisse les réponses côte à côte et un anneau indique qui parle. En mouvements réduits, les plans fixes du direct, du flash du matin, du téléphone et de l’étiquette du carnet ne se redessinent plus en boucle. Contrôle du réveil, des deux faces et du changement de locuteur dans le test d’animation. Quiz hors ligne validé sur cinq formats, au tactile et à la manette.
+
+## 29 décembre · Relire les dialogues
+
+L1/R1 et le balayage du texte permettent de revenir sur une phrase sans quitter l’entretien ou signer le tee-shirt. Le répondeur propose aussi « Réécouter ». Sur petit écran, le bouton de suite à côté du texte dégage les visages. La première réplique d’Albert ne laissait que 18 px à 320 × 200. Tests de la collecte, des conversations sur quatre formats avec le bonus du sprint, du répondeur après fermeture et de l’écusson réussis.

@@ -108,7 +108,8 @@ const { chromium } = require("playwright"),
     await page.reload();
     await page.tap("#start");
     await page.tap("#prompt");
-    const message = await read();
+    const {visit,...message} = await read();
+    assert.deepEqual(visit,{mission:8,line:0});
     for (const [width, height] of [[360,203], [533,300], [800,360]]) {
       await page.setViewportSize({ width, height });
       await layout();
@@ -117,11 +118,24 @@ const { chromium } = require("playwright"),
         await page.screenshot({ path: "/tmp/message-" + width + ".jpg", quality: 95 });
     }
     await page.tap("#panel button");
+    await key(4);
+    assert.match(await page.innerText("#panel"),/Message de Tahiti/);
+    await key(5);
+    const resumed=await read();
+    assert.deepEqual(resumed.visit,{mission:8,line:1});
+    await page.reload();
+    assert.match(await page.innerText("body"),/Répondeur · 2\/4/);
+    await page.tap("#start");
+    assert.deepEqual(await read(),resumed);
     for (const line of [/vagues/, /flaque/, /maillot/]) {
       await layout();
       assert.match(await page.innerText("#panel"), line);
-      await key(0);
+      await key(5);
     }
+    assert.equal((await read()).visit.line,3);
+    await tap("Réécouter");
+    assert.match(await page.innerText("#panel"),/Message de Tahiti/);
+    await key(0);await key(0);await key(0);await key(0);
     await page.locator("#hud").waitFor({ state: "visible" });
     assert.deepEqual(await read(), message);
     assert.equal(message.step, 12);

@@ -166,6 +166,7 @@ function retryPendingSave() {
   pairRound?.status();
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
+  if (notice && focus?.lines) dialogueSpace = 0;
   if (notice && onAir) studio.width = 0;
   if (notice && inspectingShell) shellGallery.width = 0;
   if (notice && saveStatus.progress) {
@@ -3382,7 +3383,7 @@ function start() {
     if (visitor && world.visible && nearbyVisitor(visitor)) {
       focus = visitor;
       if (s.visit.draft) return signShirt(s.visit.draft === "choice" ? undefined : s.visit.draft, true);
-      return interview(visitor.lines(), s.visit.line, true);
+      return interview(visitor.lines(), s.visit.line, visitor, true);
     }
     delete s.visit;
   }
@@ -5606,30 +5607,41 @@ function signShirt(motif, restoring = false) {
   showSignature(studio.guest, motif);
   visitNotice();
 }
-function interview(lines, index = 0, restoring = false) {
+function interview(lines, index = 0, visitor = null, restoring = false) {
   const [speaker, line] = lines[index];
-  const visiting = !!focus?.lines;
-  if (visiting && !restoring) {
-    s.visit = {mission:focus.mission, line:index};
-    if (index) save();
-    else saveCheckpoint();
+  const mission = visitor?.mission;
+  if (visitor && !restoring) {
+    const entering = !s.visit;
+    s.visit = {mission, line:index};
+    if (entering) saveCheckpoint();
+    else save();
   }
-  const advance = index + 1 === lines.length
-    ? (visiting ? finishVisit : play)
-    : () => interview(lines, index + 1);
-  if (focus?.mission === 1) {
+  const last = index + 1 === lines.length;
+  const show = n => interview(lines, n, visitor);
+  const advance = last ? (visitor ? finishVisit : play) : () => show(index + 1);
+  const navigate = () => {
+    // Un balayage ne doit ni quitter la conversation ni valider un écusson.
+    flipNote = delta => {
+      const n = index + delta;
+      if (n >= 0 && n < lines.length) show(n);
+    };
+    if (visitor) visitNotice();
+  };
+  if (mission === 1) {
     shirtPanel(index, speaker, line, index === 0
       ? [["Suite  ›", advance]]
       : [[s.signature ? "Changer l’écusson" : "Signer", () => signShirt()], ["Retour", finishVisit]], advance);
-    return visitNotice();
+    return navigate();
   }
-  if (focus?.mission !== 8) {
+  if (mission !== 8) {
     say(speaker, line, advance);
-    return visitNotice();
+    $("panel").className="conversation";
+    return navigate();
   }
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
-  livePanel(index < 2 ? 0 : index - 1, speaker, line,
-    [[index === 3 ? "Raccrocher" : "Suite  ›", advance]], advance);
+  const buttons = [[last ? "Raccrocher" : "Suite  ›", advance]];
+  if (last) buttons.push(["Réécouter", () => show(0), false]);
+  livePanel(index < 2 ? 0 : index - 1, speaker, line, buttons, advance);
   $("panel").className = "studio interview";
   if (!studio.phone) {
     studio.phone = actors[8].clone();
@@ -5642,7 +5654,7 @@ function interview(lines, index = 0, restoring = false) {
   studio.phone.visible = true;
   voicemail = index < 2;
   if (!restoring && index === 0) sound("beacon", 0, 0.4);
-  visitNotice();
+  navigate();
 }
 // Six écussons de tissu sur le présentoir de José.
 let pairStudio, pairRound;
@@ -6316,7 +6328,7 @@ function inspectPorthole(index=0, turning=false, examined=false) {
 function interact() {
   if (s.beachTrip) return focus?.shell != null ? collectShell() : undefined;
   if (stageBoss) return act("hit");
-  if (focus?.lines) return interview(focus.lines());
+  if (focus?.lines) return interview(focus.lines(), 0, focus);
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
   if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && [1, 6, 7, 10].includes(s.step))) saveCheckpoint();
   if (focus === timi) return askTimi();

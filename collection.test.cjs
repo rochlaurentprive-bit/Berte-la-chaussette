@@ -254,6 +254,25 @@ window.checkCollection=()=>{
  s.won.push(3);act("use");
  if($("panel").textContent.includes("Un conseil ?"))throw Error("Conseil après victoire");
  menuBack();
+ window.visitLayouts=()=>{
+   resize();
+   const check=()=>{
+     const panel=$("panel"),top=panel.getBoundingClientRect().top;
+     if(top<Math.min(60,innerHeight*.28)||panel.scrollHeight>panel.clientHeight+1||
+       panel.scrollWidth>panel.clientWidth+1||[...panel.querySelectorAll("button")].some(b=>b.offsetHeight<48))
+       throw Error(JSON.stringify([innerWidth,innerHeight,top,panel.scrollHeight-panel.clientHeight,panel.innerText]));
+   };
+   s.bestRings=12;
+   for(const visitor of neighbours){
+     const [x,z]=visitor.at??missions[visitor.mission];
+     P.set(x,.05,z+1.6);focus=visitor;
+     const lines=visitor.lines();
+     for(let i=0;i<lines.length;i++){
+       interview(lines,i,visitor,true);check();
+     }
+     menuBack();
+   }
+ };
  return {coins:s.coins.length,side:s.side};
 
 }`,
@@ -268,6 +287,10 @@ window.checkCollection=()=>{
     );
     await p.addScriptTag({ content: js });
     const result = await p.evaluate(() => window.checkCollection());
+    for(const [width,height] of [[320,200],[360,203],[533,300],[360,640]]){
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>window.visitLayouts());
+    }
     console.log(result);
     assert.deepEqual(result, { coins: 24, side: true });
   } finally {
