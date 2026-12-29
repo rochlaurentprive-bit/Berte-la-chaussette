@@ -1281,3 +1281,7 @@ Tests de migration depuis la page extraite de l’APK 1.0, récupération Androi
 ## 29 décembre · Garder Micheline visible pendant l’élan
 
 La capture du soin montrait la poussière et le cœur gagné mais Micheline disparaissait comme après une blessure. Pendant la protection d’un élan elle reste maintenant visible. La réduction des animations désactive aussi le clignotement des blessures. Nouvelle capture et tests du contre, de la reprise du soin et des cinq gardiens réussis. Vérifications complémentaires du hublot, de l’essayage et des commandes de la page Android réussies.
+
+## 29 décembre · Se replier depuis la pause
+
+Le repli est accessible en plein combat de campagne. La confirmation peut être annulée sans modifier le point de contrôle. En cas de manque de place, le jeu avertit et réessaie à la reprise. Test hors ligne sur la page Android avec touches de manette, retour Android, annulation tactile, quota, veille et rechargement. Le chapitre, Timi et les boutons ont été conservés.

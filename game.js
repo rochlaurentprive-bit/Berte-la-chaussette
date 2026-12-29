@@ -3354,15 +3354,6 @@ function resumeEncounter(f) {
     play();
     hud();
   }
-  function retreat() {
-    delete s.fight;
-    delete s.flight;
-    delete s.view;
-    s.pos = [0, 0.05, 19];
-    place();
-    saveCheckpoint();
-    play();
-  }
   panel(
     f.name,
     "<p>Tes cœurs · " +
@@ -3379,7 +3370,7 @@ function resumeEncounter(f) {
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
     [
       ["Reprendre le combat", resume],
-      ["Se replier au placard", retreat],
+      ["Se replier au placard", retreatToCloset],
     ],
     resume,
   );
@@ -7950,6 +7941,33 @@ function saveWarning() {
         ? "<p role='alert' data-save-warning>Partie enregistrée. Réglages non enregistrés.</p>"
         : "";
 }
+// Même sortie depuis une reprise et depuis le combat en cours.
+function retreatToCloset() {
+  delete s.fight;
+  delete s.flight;
+  delete s.view;
+  s.pos = [0, 0.05, 19];
+  resetActions();
+  cameraTurn = null;
+  focus = null;
+  place();
+  saveCheckpoint();
+  if (saveStatus.conflict) return saveConflict();
+  if (saveWarning())
+    return challengeResult("Retour au placard",
+      "<p>Micheline reprend son souffle. Tes cinq cœurs sont de retour.</p>",
+      [["Continuer", play]]);
+  play();
+  hud();
+}
+function confirmRetreat() {
+  panel(
+    "Retour au placard ?",
+    "<p>Toi et le gardien récupérerez tous vos cœurs. Tu gardes les indices et les boutons trouvés.</p>",
+    [["Annuler", pause], ["Confirmer le repli", retreatToCloset]],
+    pause,
+  );
+}
 function pause() {
   if (drum) drum.jumpQueued = false;
   if (duel)
@@ -8012,7 +8030,7 @@ function pause() {
     "<p>" + (objective()?.[2] ?? completeTitle) + "</p>" + saveWarning(),
     [
       ["Reprendre", play],
-      ...(stageBoss ? [guardianHelp(stageBoss)] : []),
+      ...(stageBoss ? [guardianHelp(stageBoss), ["Se replier au placard", confirmRetreat]] : []),
       ...(!saveStatus.progress ||
       !saveStatus.settings ||
       loadReport.pendingBackup

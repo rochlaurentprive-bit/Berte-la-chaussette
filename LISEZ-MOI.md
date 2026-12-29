@@ -168,3 +168,7 @@ Si le Bac porte la pince, rapporte les trois coquillages du lagon et écoute la 
 ## Retrouver un cœur contre le Seigneur des orphelines
 
 Hors duel, oriente ton élan vers un rayon violet. Quand le bouton « Élan » devient vert et que « Soin » s’affiche, garde cette direction et appuie sur Élan, B ou Rond. Sans direction, Micheline part droit devant la caméra. Traverse le rayon pendant la poussée pour regagner un cœur. Chaque salve peut te soigner une fois. Le bouclier intercepte les rayons et empêche ce soin.
+
+## Revenir au placard pendant un combat
+
+En pleine enquête, ouvre Pause puis « Se replier au placard ». Confirme pour retrouver tes cinq cœurs. Le gardien récupère aussi les siens. Le chapitre, les indices et les boutons restent acquis. La touche Retour du téléphone annule la confirmation.

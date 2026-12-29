@@ -90,6 +90,7 @@ run("android/timi.test.cjs", html);
 run("android/porthole.test.cjs", html);
 run("android/teddy.test.cjs", html);
 run("android/encounter.test.cjs", html);
+run("android/retreat.test.cjs", html);
 run("android/lesson.test.cjs", html);
 run("android/rail.test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);
