@@ -989,3 +989,7 @@ Le dégradé portrait est superposé à l’unique image du menu. La page passe 
 ## 29 décembre · Contrôles de fin de reprise à 00 h 59 UTC
 
 Deux compilations de la page allégée identiques octet par octet. Les 225 dispositions, le tactile, la manette simulée, la pause, la reprise et l’enregistrement local passent sur cette page. Le test de récupération après corruption sur la page précédente a également abouti. Empreinte de l’APK 1.0 inchangée. Pas d’essai sur matériel physique ni de signature.
+
+## 29 décembre · Course du stick de déplacement
+
+Le stick gauche et celui de caméra compensent les zones mortes Android supérieures à 20 %. La vitesse démarre progressivement au bord du seuil et atteint toujours son maximum en butée. Contrôle Java réussi sur quatre seuils, deux directions et cent positions par plage. Les boutons, les diagonales, les événements groupés et la compilation DEX passent aussi.

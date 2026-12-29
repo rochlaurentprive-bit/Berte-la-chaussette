@@ -116,9 +116,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     float raw = sample == count ? e.getAxisValue(axis) : e.getHistoricalAxisValue(axis, sample);
     if (i < 4 && device != null) {
      InputDevice.MotionRange range = device.getMotionRange(axis, InputDevice.SOURCE_JOYSTICK);
-     if (range != null) raw = i < 2
-       ? PadMapping.stick(raw, range.getFlat())
-       : PadMapping.camera(raw, range.getFlat());
+     if (range != null) raw = PadMapping.stick(raw, range.getFlat());
     }
     return raw;
    }
@@ -203,15 +201,12 @@ final class PadMapping {
   return v < 0 ? -level : level;
  }
  static float stick(float raw, float flat) {
-  // Ignorer les seuils incohérents de certains pilotes. Le jeu conserve
-  // sa zone morte minimale si le matériel ne fournit pas de calibration.
-  return flat > 0f && flat < 1f && Math.abs(raw) <= flat ? 0f : value(raw);
- }
- // Le jeu ramène [0,2 ; 1] à [0 ; 1] sur les axes de caméra.
- // Adapter les pilotes dont la zone morte dépasse 20 % sans saut de vitesse.
- static float camera(float raw, float flat) {
-  float axis = stick(raw, flat);
-  if (axis == 0f || !(flat > .2f && flat < 1f)) return axis;
+  // Le jeu soustrait 20 % sur les deux sticks. Ramener la course utile
+  // du pilote à cet intervalle pour démarrer à zéro, même avec un grand seuil.
+  float axis = value(raw);
+  if (!(flat > 0f && flat < 1f)) return axis;
+  if (Math.abs(axis) <= flat) return 0f;
+  if (flat <= .2f) return axis;
   float travel = (Math.abs(axis) - flat) / (1f - flat);
   return Math.copySign(.2f + .8f * travel, axis);
  }
