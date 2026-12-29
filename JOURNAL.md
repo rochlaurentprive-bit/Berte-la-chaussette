@@ -895,3 +895,7 @@ L’animation et le niveau des pas suivent la vitesse réellement parcourue, y c
 La relecture après contrôle de la copie détecte désormais un effacement ou une progression dans une autre fenêtre même si la copie est déjà à jour. Huit scénarios concurrents validés. Avec chacun des souvenirs, une fin tronquée restitue la réplique de Berte, les boutons et les victoires avant de terminer à nouveau.
 
 Sept suites Node, récupération dans la page Android et parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz réussis. Les 225 dispositions ont passé le contrôle de chevauchement. Deux assemblages identiques de la page hors ligne. Empreinte de l’APK 1.0 inchangée. Téléphone et manette physiques à tester.
+
+## 29 décembre · Le dessin de Timéo
+
+L’inspection de la valise reprend sur le code PPT ou le dessin de Timéo. Un marqueur périmé ou trop éloigné est ignoré. Quitter ou poursuivre vers le téléphone l’efface. Sept suites Node et test hors ligne du fil et de l’étiquette réussis avec les deux rechargements, quatre tailles et le passage à l’étape 8.

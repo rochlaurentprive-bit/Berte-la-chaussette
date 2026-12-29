@@ -322,3 +322,10 @@ for (const reunion of ["micheline", "berte"]) {
   assert.equal(read({...saved,pos:[2.54,1.19,14]}).reunion,reunion);
   assert.equal(read({...saved,reunion:"autre"}).reunion, undefined);
 }
+
+for (const tag of ["code","drawing"]) {
+  const state = {step:7,pos:[18,.05,-15.2],tag};
+  assert.equal(read(state).tag,tag);
+  for (const change of [{pos:null},{pos:[18,4,-16]},{pos:[0,0,0]},{tag:"?"},{step:8}])
+    assert.equal(read({...state,...change}).tag,undefined);
+}

@@ -1394,7 +1394,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { phoneSpot, reunionSpot } from "./progress.mjs";
+import { tagSpot, phoneSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1446,8 +1446,7 @@ const missions = [
     "Flash info ! Une chaussette aurait été emportée par une valise jaune. Notre envoyé spécial a retrouvé une étiquette au jardin.",
   ],
   [
-    18,
-    -16,
+    ...tagSpot,
     "Inspecte l’étiquette",
     "Micheline",
     "PPT… Papeete ? Vite, le téléphone de la chambre ! Il faut appeler Gérard, le papa de Timéo.",
@@ -2463,6 +2462,7 @@ function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.reunion) return "Retrouvailles";
+  if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
   if (s.call) return "Appel à Gérard";
   if (s.intro) return "Flash info · 6 h 30";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
@@ -2641,6 +2641,13 @@ function start() {
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 7 && s.tag) {
+    if (dist(...tagSpot) < 2.55 && Math.abs(P.y - ground(...tagSpot)) < 1.15) {
+      focus = "main";
+      return inspectTag(s.tag);
+    }
+    delete s.tag;
+  }
   if (s.step === 8 && s.call) {
     if (
       dist(...missions[8]) < 2.55 &&
@@ -3053,6 +3060,7 @@ function next() {
   delete s.spin;
   delete s.program;
   delete s.call;
+  delete s.tag;
   s.step++;
   rememberPosition();
   if (s.step === 12) {
@@ -3693,7 +3701,7 @@ function visitJose() {
 function interact() {
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
-  if (mode === "play" && focus && focus !== "rail") saveCheckpoint();
+  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && s.step === 7)) saveCheckpoint();
   if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
@@ -3825,33 +3833,41 @@ function interact() {
     );
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
-  if (s.step === 7) {
-    const flip = () => {
-      sound("turnTag", tagBack ? -0.32 : 0.32, 0.36);
-      inspect(!tagBack);
-    };
-    const inspect = (back) => {
-      panel(
-        who,
-        back
-          ? "<p>Deux chatons et des fleurs ! Timéo nous a dessinées sur la valise de son papa.</p>"
-          : "<p>" + line + "</p>",
-        [
-          ["Au téléphone !", next],
-          [back ? "Relire le code" : "Retourner l’étiquette", flip],
-        ],
-        back ? flip : play,
-        "talk",
-      );
-      tagBack = back;
-    };
-    return inspect(false);
-  }
+  if (s.step === 7) return inspectTag("code");
   if (s.step === 9) return postcard();
   if (s.step === 8) return callGerard();
   if (s.step === 10) return say(who, line, next, "Retour à la maison");
   if (s.step === 11) return reunite("micheline");
   reply();
+}
+function inspectTag(face) {
+  const back = face === "drawing";
+  if (s.tag !== face) {
+    s.tag = face;
+    saveCheckpoint();
+  }
+  const flip = () => {
+    sound("turnTag", back ? -0.32 : 0.32, 0.36);
+    inspectTag(back ? "code" : "drawing");
+  };
+  const leave = () => {
+    delete s.tag;
+    saveCheckpoint();
+    play();
+  };
+  panel(
+    missions[7][3],
+    back
+      ? "<p>Deux chatons et des fleurs ! Timéo nous a dessinées sur la valise de son papa.</p>"
+      : "<p>" + missions[7][4] + "</p>",
+    [
+      ["Au téléphone !", next],
+      [back ? "Relire le code" : "Retourner l’étiquette", flip],
+    ],
+    back ? flip : leave,
+    "talk",
+  );
+  tagBack = back;
 }
 function reunite(part, reviewDone = null) {
   if (!reviewDone && s.reunion !== part) {

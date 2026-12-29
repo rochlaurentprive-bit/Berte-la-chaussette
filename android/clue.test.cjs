@@ -103,6 +103,20 @@ const { chromium } = require("playwright"),
     await page.tap("#prompt", { timeout: 7000 });
     const tag = await read();
     assert.equal(tag.step, 7);
+    assert.equal(tag.tag, "code");
+    const resumeTag = async (title, content) => {
+      const checkpoint = await read();
+      await page.reload();
+      assert.equal(await page.innerText("#start small"), title);
+      await page.tap("#start");
+      assert.match(await page.innerText("#panel"), content);
+      assert.deepEqual(await read(), checkpoint);
+    };
+    await resumeTag("Étiquette PPT", /PPT/);
+    await key(1);
+    assert.equal((await read()).tag, undefined);
+    await page.tap("#prompt");
+
     for (const [width, height] of [[360,203],[432,243],[533,300],[800,360]]) {
       await page.setViewportSize({ width, height });
       await layout();
@@ -118,7 +132,9 @@ const { chromium } = require("playwright"),
       assert.deepEqual(await read(), tag);
     }
     await tap("Retourner l’étiquette");
+    await resumeTag("Dessin de Timéo", /Deux chatons/);
     await tap("Au téléphone !");
+    assert.equal((await read()).tag, undefined);
     assert.equal((await read()).step, 8);
     assert.deepEqual(errors, []);
     console.log(
