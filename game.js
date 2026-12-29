@@ -5175,7 +5175,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
@@ -5636,6 +5636,14 @@ function witness(part = "intro", reviewDone = null) {
   );
   $("panel").className = (part === "clue" || part === "match") ? "studio interview witness detail" : "studio interview witness";
   witnessPart = part;
+  if (!reviewDone) dialogueNotice(true);
+  // Laisser au joueur le choix de regarder le fil ou de poursuivre.
+  const exchange = ["intro","tease","albert","reply"];
+  const current = exchange.indexOf(part);
+  if (current >= 0) flipNote = delta => {
+    const target = exchange[current + Math.sign(delta)];
+    if (target) witness(target,reviewDone);
+  };
   if (!witnessScene) {
     const {room, eye} = morningRoom();
     const trio = [actors[1].clone(), sock(room,"#ff5287",true), actors[0].clone()];

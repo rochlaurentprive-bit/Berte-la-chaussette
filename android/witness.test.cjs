@@ -10,17 +10,18 @@ const { chromium } = require("playwright"),
     ],
   });
   try {
-    const page = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width: 533, height: 300 },
       isMobile: true,
       hasTouch: true,
     });
+    const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const url = "https://appassets.androidplatform.net/index.html",
       body = require("fs").readFileSync(process.argv[2]);
     // Seule la page locale de la WebView est disponible pendant le direct.
-    await page.route("**/*", (route) => {
+    await context.route("**/*", (route) => {
       if (route.request().url() === url)
         return route.fulfill({ contentType: "text/html", body });
       errors.push("Requête externe inattendue");
@@ -46,6 +47,65 @@ const { chromium } = require("playwright"),
     const read = () => page.evaluate(()=>JSON.parse(localStorage.berteSave));
     await page.reload();
     await page.tap("#start");
+    if(process.argv.includes("--panne")){
+      await page.setViewportSize({width:360,height:203});
+      const initial=await read();
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.full=true;
+        Storage.prototype.setItem=function(k,v){
+          if(k==="berteSave" && window.full) throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      const session=await page.context().newCDPSession(page);
+      const swipe=async(dx,cancel=false)=>{
+        for(const [type,touchPoints] of [
+          ["touchStart",[{x:180,y:28}]],["touchMove",[{x:180+dx,y:28}]],
+          [cancel?"touchCancel":"touchEnd",[]]
+        ]) await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+        await page.evaluate(()=>new Promise(requestAnimationFrame));
+      };
+
+      const inspect=async(text)=>{
+        assert.match(await page.innerText("#panel p"),text);
+        assert.match(await page.innerText("[role=alert]"),/non enregistré/);
+        assert.deepEqual(await read(),initial);
+        const box=await page.locator("#panel").boundingBox();
+        assert.ok(box.y>=45,"Espace 3D "+text+" "+box.y);
+        for(const button of await page.locator("#panel button").all()){
+          const b=await button.boundingBox();
+          assert.ok(b.height>=48&&b.y+b.height<=203,JSON.stringify(b));
+        }
+      };
+      await page.tap("#prompt");
+      await swipe(-110,true);await key(4);await inspect(/irremplaçable/);
+      await swipe(-110);await inspect(/face de chaussure/);
+      await key(5);await inspect(/MICHELINE/);
+      await swipe(110);await inspect(/face de chaussure/);
+      await key(5);await swipe(-110);await swipe(-110);await key(5);
+      await inspect(/QUOI, ALBERT/);
+      await tap("Voir le fil");await key(5);await inspect(/mailles roses/);
+      await tap("Une");await inspect(/blanche/);
+      await tap("Deux");await inspect(/couture/);
+      await key(0);await inspect(/./);
+      await page.evaluate(()=>{berteSleep();window.full=false;berteWake()});
+      assert.equal((await read()).witness,"clue");
+      assert.equal(await page.locator("[role=alert]").count(),0);
+      assert.deepEqual(errors,[]);
+      // Une nouvelle page ne conserve aucun état JS du plateau.
+      const finalState=await read();
+      await page.close();
+      const reopened=await context.newPage();
+      reopened.on("pageerror",e=>errors.push(e.message));
+      await reopened.goto(url);
+      await reopened.tap("#start");
+      assert.match(await reopened.innerText("#panel"),/Chercher le fil/);
+      assert.deepEqual(await reopened.evaluate(()=>JSON.parse(localStorage.berteSave)),finalState);
+      assert.deepEqual(errors,[]);
+      console.log("Huit étapes sous quota, geste annulé, L1/R1 et réouverture du témoin validés");
+      return;
+    }
     await page.tap("#prompt");
     for (const [part, text] of [
       ["intro", /irremplaçable/], ["tease", /face de chaussure/],

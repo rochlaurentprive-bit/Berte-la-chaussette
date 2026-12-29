@@ -1926,3 +1926,6 @@ Le joueur peut toucher le brin de lavande ou le chaton brodé en 3D. Un cercle s
 
 ## 29 décembre · Repères de reprise
 Le menu indique la réplique de Gérard sur cinq et distingue la question, le nouvel essai, le chaton et la valise sur Téléplacard. Les huit reprises des deux scènes passent dans Chromium. Migration et réécriture d’une partie issue de la page de l’APK 1.0, pause, tactile et manette simulés validés. Le parcours automatisé a atteint l’étape 12 à 20, 30, 60 et 90 Hz simulés avec les nouvelles broderies.
+
+## 29 décembre · La dispute et le fil rose
+Balayage ou L1/R1 permettent de revoir les quatre premières répliques de Jean-Patrique-Michel, Micheline et Albert. Le joueur choisit ensuite s’il veut examiner le fil. En cas de panne, un avertissement laisse les boutons accessibles. Huit rechargements, relecture du carnet, huit étapes sous quota à 360 × 203, restauration de l’écriture et ouverture dans une nouvelle page Chromium validés. Paquet reconstruit identique, six suites de logique réussies. Aucun essai sur téléphone physique.
