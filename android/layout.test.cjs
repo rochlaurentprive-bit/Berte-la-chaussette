@@ -104,8 +104,10 @@ const { readFileSync } = require("node:fs");
           el("prompt").hidden = mode !== "prompt" && !station;
           el("prompt").textContent = station ? mode : "Jean-Patrique-Michel";
           el("quest").hidden = boss;
+          if (!boss && !spin && mode !== "rail") el("quest").setAttribute("role","button");
+          else el("quest").removeAttribute("role");
           el("quest").innerHTML =
-            "<b>✦ Royaume de la mousse</b><br>Défie Seigneur des orphelines";
+            '<b><span class="mapIcon"></span> Royaume de la mousse</b><br>Défie Seigneur des orphelines';
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
           if (mode === "rail") {
             el("quest").innerHTML = "<b>Tyrolienne</b><br>Valise mystérieuse";
@@ -155,7 +157,7 @@ const { readFileSync } = require("node:fs");
               a.scrollWidth > a.clientWidth + 1
             )
               issues.push(id + " overflow");
-            if (a.tagName === "BUTTON" && Math.min(r.width, r.height) < 48)
+            if (a.matches("button,[role=button]") && Math.min(r.width, r.height) < 48)
               issues.push(id + " too small");
             for (const b of boxes.slice(i + 1)) {
               const s = b.getBoundingClientRect();

@@ -52,6 +52,35 @@ const { chromium } = require("playwright"),
         await page.touchscreen.tap(b.x+b.width*(.5+x/64), b.y+b.height*(.5+z/64));
       };
       const preview = async () => Number((await page.innerText(".tripInfo > b")).split("· ")[1])-1;
+      await page.reload();
+      await page.tap("#start");
+      const quest = page.locator("#quest[role=button]");
+      await quest.waitFor();
+      const bounds = await quest.boundingBox();
+      assert.ok(bounds.height >= 48);
+      const touch = await page.context().newCDPSession(page);
+      const x = Math.round(bounds.x + 18), y = Math.round(bounds.y + bounds.height / 2);
+      for (const [type, touchPoints] of [
+        ["touchStart", [{x,y}]],
+        ["touchMove", [{x:x+51,y}]],
+        ["touchEnd", []],
+      ]) await touch.send("Input.dispatchTouchEvent", {type,touchPoints});
+      assert.ok(await page.isVisible("#hud"), "Un glissement ne doit pas ouvrir le plan");
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-objectif.jpg",quality:95});
+      await quest.tap();
+      assert.equal(await page.innerText("h2"),"Plan de la maison");
+      await room(-18,-18);
+      await page.tap("#nextPin");
+      await tap("Retour");
+      assert.ok(await page.isVisible("#hud"));
+      assert.equal((await saved()).pin,undefined);
+      await key(8);
+      assert.equal(await page.innerText("h2"),"Plan de la maison");
+      await key(5);
+      await key(1);
+      assert.ok(await page.isVisible("#hud"));
+      assert.equal((await saved()).pin,undefined);
       await enter();
       await room(-18,-18);
       const id = await preview();

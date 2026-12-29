@@ -7683,7 +7683,7 @@ function tripMap(inspected = -1, pin = null, back = book) {
         label.textContent += " · LT/RT";
         cyclePin = delta => {
           const next = (choices.indexOf(pin) + delta + remaining) % remaining;
-          tripMap(index, choices[next]);
+          tripMap(index, choices[next], back);
         };
       }
       label.setAttribute("aria-label", zones[index] + ", " + remaining +
@@ -7707,7 +7707,7 @@ function tripMap(inspected = -1, pin = null, back = book) {
             closest = id;
           }
         });
-        return tripMap(index, closest);
+        return tripMap(index, closest, back);
       }
       describeRoom(index);
       drawPlan(home, target, path, option, mapPanel.dataset.preview === "cable", index);
@@ -8823,7 +8823,8 @@ function act(k, hitOffset = 0) {
     return;
   }
   if (s.beachTrip && k === "hit") return nextShell();
-  if (s.beachTrip && k === "spell") {
+  if (k === "map" || (s.beachTrip && k === "spell")) {
+    if (duel || stageBoss) return book();
     saveCheckpoint();
     return tripMap(-1, null, play);
   }
@@ -9075,6 +9076,11 @@ window.onkeydown = (e) => {
     }
     return;
   }
+  if (e.target === $("quest") && (c === "Enter" || c === "Space")) {
+    e.preventDefault();
+    if (!e.repeat) $("quest").click();
+    return;
+  }
   keys[c] = true;
   e.preventDefault();
   if (e.repeat) return;
@@ -9252,12 +9258,15 @@ function gamepad() {
             null,
             "spell",
             "hit",
-            "book",
+            "map",
             "pause",
             null,
             "center",
           ][i],
         );
+      } else if (i === 8 && mode === "menu" && $("panel").classList.contains("tripMap")) {
+        menuBack();
+        break;
       } else if (stitchButtons && (i === 4 || i === 5)) {
         if (now[4] !== now[5]) {
           const button = stitchButtons[i - 4];
@@ -9337,8 +9346,10 @@ function swipeDrum(e) {
   drag.consumed = true;
 }
 let drag = null;
-$("view").onpointerdown = (e) => {
+$("quest").onpointerdown = $("view").onpointerdown = (e) => {
   if (drag) return;
+  const map = e.currentTarget === $("quest");
+  if (map && e.button !== 0) return;
   drag = {
     x: e.clientX,
     y: e.clientY,
@@ -9348,12 +9359,13 @@ $("view").onpointerdown = (e) => {
     startX: e.clientX,
     startY: e.clientY,
     // Le premier contact qui réaffiche les commandes ne déclenche pas de frappe.
-    ignoreTap: e.pointerType === "touch" && lastPad,
+    map,
+    ignoreTap: !map && e.pointerType === "touch" && lastPad,
     moved: false,
   };
-  $("view").setPointerCapture(e.pointerId);
+  $(map ? "quest" : "view").setPointerCapture(e.pointerId);
 };
-$("view").onpointermove = (e) => {
+$("quest").onpointermove = $("view").onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
   if (drum) return swipeDrum(e);
   dragCamera(e);
@@ -9379,10 +9391,11 @@ function dragCamera(e) {
   drag.x = e.clientX;
   drag.y = e.clientY;
 }
+$("quest").onlostpointercapture = $("quest").onpointercancel =
 $("view").onlostpointercapture = $("view").onpointercancel = (e) => {
   if (drag?.id === e.pointerId) drag = null;
 };
-$("view").onpointerup = (e) => {
+$("quest").onpointerup = $("view").onpointerup = (e) => {
   if (drag?.id !== e.pointerId) return;
   if (drum) {
     swipeDrum(e);
@@ -9392,9 +9405,10 @@ $("view").onpointerup = (e) => {
   // La WebView peut regrouper les déplacements et ne livrer que le point final.
   dragCamera(e);
   const tap = !drag.ignoreTap && !drag.moved;
-  const {kind, button} = drag;
+  const {kind, button, map} = drag;
   drag = null;
   if (!tap || mode !== "play") return;
+  if (map) return openQuickMap();
   if (kind === "touch") {
     if (tapNearbyActor(e)) return;
     // Un contact sur le sable ne doit pas déplacer le repère.
@@ -10585,7 +10599,32 @@ function waveJumpCue() {
   }
   return true;
 }
+// Le panneau de mission donne accès au plan sans passer par le carnet.
+function mapAccess(enabled) {
+  const quest = $("quest");
+  if (quest.hasAttribute("role") === enabled) return;
+  if (enabled) {
+    quest.setAttribute("role", "button");
+    quest.tabIndex = 0;
+    quest.title = "Ouvrir le plan";
+  } else {
+    quest.removeAttribute("role");
+    quest.removeAttribute("tabindex");
+    quest.removeAttribute("title");
+  }
+}
+$("quest").onclick = e => {
+  // Les contacts physiques sont déjà traités au relâchement.
+  if (!e.detail) openQuickMap();
+};
+function openQuickMap() {
+  if (mode !== "play" || sleeping || document.hidden || !$("quest").hasAttribute("role")) return;
+  audioStart();
+  sound("pop");
+  act("map");
+}
 function hud() {
+  mapAccess(!riding && !drum && !duel && !stageBoss);
   $("guide").classList.toggle("rail", !!riding);
   if (riding) {
     focus = null;
@@ -10621,7 +10660,7 @@ function hud() {
   const heading = target ? Math.atan2(path[0].x - P.x, path[0].z - P.z) : 0;
   let rel = pi - heading + angle;
   const length = pathLength(path);
-  label("quest", "<b>✦ " + region + "</b><br>" + title, "innerHTML");
+  label("quest", '<b><span aria-hidden="true" class="mapIcon"></span> ' + region + "</b><br>" + title, "innerHTML");
   label(
     "life",
     '<span style="color:#ff83ac">' +
@@ -12099,6 +12138,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     s.spin = { ...state };
     saveCheckpoint();
   }
+  mapAccess(false);
   drum = {
     ...spinSet,
     body,

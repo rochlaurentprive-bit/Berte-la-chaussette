@@ -52,6 +52,16 @@ const { chromium } = require("playwright"),
     await tap("Tahiti");
     await tap("Partir avec Berte");
     assert.match(await page.innerText("#quest"),/Corail/);
+    await page.tap("#quest");
+    assert.equal(await page.innerText("h2"), "Plan de Tahiti");
+    await key(5);
+    await key(8);
+    assert.ok(await page.isVisible("#hud"));
+    assert.match(await page.innerText("#quest"),/Corail/);
+    assert.equal((await read()).pin,7);
+    // Le premier contact après la manette réaffiche les commandes.
+    await page.touchscreen.tap(265,135);
+    assert.match(await page.innerText("#quest"),/Corail/);
     await tap("Suivant");
     assert.equal((await read()).beachTrip.pin,1);
     await tap("Plan");

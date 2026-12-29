@@ -1355,3 +1355,7 @@ Vérifications sous Chromium hors ligne avec manette simulée. Essorage à 30 et
 ## 29 décembre · Caméra sur les câbles
 
 La mini-carte suit l’angle affiché sur les tyroliennes. Les animations réduites gardent l’angle, la distance et la pente choisis, avec recentrage et rotations de 45° directs. Le fondu sonore continue. Tests des jumelles sur les quatre trajets, commandes, 1 944 cadrages et aller-retour hors ligne avec veille et reprise réussis.
+
+## 29 décembre · Plan direct
+
+Le nom du lieu ouvre le plan au toucher et Sélection l’ouvre ou le ferme en exploration. Un glissement oriente toujours la caméra. Les aperçus de pièces et de boutons conservent le bon écran de retour. Tests hors ligne sur la maison et Tahiti, passage manette puis tactile, sélection et annulation d’un détour, collecte des 24 boutons et 285 configurations d’affichage.
