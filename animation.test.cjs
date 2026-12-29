@@ -79,6 +79,26 @@ window.checkAnimation=()=>{
    answer(choice);
  }
  check(!portraitPart&&mode==="play"&&JSON.stringify(s)===initialState,"portrait dans le carnet");
+ const [fly,kitten]=portraitStudio.hoops;
+ broadcast("question",play);draw(.03);
+ const sprig=portraitStudio.hoops[0],halo=portraitStudio.highlight;
+ check(!fly.visible&&sprig.visible&&kitten===portraitStudio.hoops[1],"Changement de broderie");
+ const options=$("panel").querySelectorAll("button");
+ for(const [index,side] of [[0,-1],[1,1],[2,0]]){
+   options[index].focus();draw(.03);
+   check(side?halo.visible&&halo.position.x*side>0:!halo.visible,"Sélection du direct "+index);
+   const idle=portraitFrames;draw(.04);check(idle===portraitFrames,"Direct au repos");
+ }
+ answer(0);for(let i=0;i<12;i++)draw(.05);
+ check(!halo.visible&&sprig.position.z>0,"Réponse lavande");
+ answer(0);answer(1);for(let i=0;i<12;i++)draw(.05);
+ check(kitten.position.z>0,"Réponse chaton");
+ answer(0);answer(0);
+ check(mode==="play"&&JSON.stringify(s)===initialState,"Direct dans le carnet");
+ opening(play);answer(0);answer(1);draw(.02);
+ check(fly.visible&&!sprig.visible&&portraitStudio.hoops[0]===fly,"Retour au portrait");
+ answer(1);answer(0);
+ check(mode==="play"&&JSON.stringify(s)===initialState,"Retour du portrait");
  r.render=renderPortrait;
  P.set(timi.at[0],.05,timi.at[1]+1.6);hud();
  check(focus===timi && !blocked(...timi.at),"Timi accessible");

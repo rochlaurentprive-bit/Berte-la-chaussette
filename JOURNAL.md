@@ -1920,3 +1920,6 @@ Balayage et L1/R1 parcourent les cinq répliques dans les deux sens sans lancer 
 
 ## 29 décembre · Du combiné au lagon
 Le ressac filtré suit le téléphone à gauche puis s’ouvre au centre sur le plan de Gérard. Le retour à Micheline conserve la boucle puis Albert ramène le calme. Le carnet retrouve ce mixage même depuis Tahiti. Tests du mixage, des changements de plan et du filtre Web Audio réussis. Neuf fichiers décodés et continuité de la source vérifiée dans Chromium.
+
+## 29 décembre · Les preuves de Téléplacard
+Le joueur peut toucher le brin de lavande ou le chaton brodé en 3D. Un cercle suit la sélection à la manette sur les deux plateaux. Les motifs restent au repos entre deux choix. Tests Chromium du portrait et du direct, gestes annulés, croix, panne puis rétablissement de la sauvegarde, alternance des plateaux et relecture sans écriture réussis. Six suites de logique, pont Android, contrôles Java et DEX validés. Paquet hors ligne reproductible, APK 1.0 intact.

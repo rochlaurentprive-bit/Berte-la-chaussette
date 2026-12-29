@@ -3631,11 +3631,7 @@ function opening(reviewDone = null) {
         "talk",
       );
     }
-    portraitStudio ??= buildPortrait();
-    portraitStudio.width = portraitStudio.t = 0;
-    portraitPart = part;
-    interviewing = true;
-    $("panel").className = "studio interview";
+    frameMotifs(part);
     if (!reviewDone) dialogueNotice(true);
     if (part !== "portrait") sound(part === "fly" ? "wings" : "petal", part === "fly" ? -.46 : .46, .36);
   }
@@ -3931,18 +3927,39 @@ function buildMorning() {
 }
 // Deux tambours à broder sur le plateau du flash de 6 h 30.
 let portraitStudio, portraitPart;
-function buildPortrait() {
-  const shot = morningRoom();
-  shot.hoops = [-1, 1].map(side => {
-    const hoop = group(shot.room, side * 1.38, 1.21, 0);
-    const kitten = side === 1;
-    const cloth = kitten ? "#ef5588" : "#509b98";
-    ball(hoop, cloth, 0, 0, 0, 1.01, 1.01, .09);
-    ring(hoop, wood, 0, 0, 0, 1.04, .085);
-    ring(hoop, gold, 0, 0, .055, 1.015, .038);
-    for (const k of [-1,1])
-      box(hoop, gold, k*.12, 1.09, 0, .1, .22, .18, .023);
-    box(hoop, cream, 0, 1.16, 0, .54, .065, .09);
+// Même tambour que l’avis de recherche, avec une branche de lavande
+// pour la seconde émission. Seul le motif de gauche change.
+function lavenderSprig(hoop) {
+  for (const side of [-1,0,1]) {
+    const stem = group(hoop,0,-.64,.12);
+    stem.rotation.z = side*.43;
+    const h = side ? 1.24 : 1.42;
+    box(stem,0x356751,0,h/2,0,.037,h,.04,.015);
+    for (let i=0;i<6;i++) {
+      const sign = i%2 ? 1 : -1;
+      const bud = ball(stem,i<3 ? 0x663296 : 0x9960dc,sign*.052,h-.42+i*.084,.05,.073,.108,.058);
+      bud.rotation.z = -sign*.49;
+    }
+    for (const sign of [-1,1]) {
+      const leaf = ball(stem,0x368668,.09*sign,.47,.01,.065,.23,.045);
+      leaf.rotation.z = -.56*sign;
+    }
+  }
+  cord(hoop,pink,[[-.17,-.44,.25],[0,-.48,.28],[.17,-.44,.25]],.036);
+  ball(hoop,0xe52c65,0,-.46,.3,.07);
+}
+function makeHoop(room, design) {
+  const kitten = design === "kitten";
+  const hoop = group(room, kitten ? 1.38 : -1.38, 1.21, 0);
+  const cloth = kitten ? "#ef5588" : design === "lavender" ? "#fff0cc" : "#509b98";
+  ball(hoop, cloth, 0, 0, 0, 1.01, 1.01, .09);
+  ring(hoop, wood, 0, 0, 0, 1.04, .085);
+  ring(hoop, gold, 0, 0, .055, 1.015, .038);
+  for (const k of [-1,1])
+    box(hoop, gold, k*.12, 1.09, 0, .1, .22, .18, .023);
+  box(hoop, cream, 0, 1.16, 0, .54, .065, .09);
+  if (design === "lavender") lavenderSprig(hoop);
+  else {
     const motif = group(hoop);
     const scale = kitten ? 2.86 : 3.15;
     motif.position.set(0, -.34 * scale, .12 - .9 * scale);
@@ -3951,22 +3968,58 @@ function buildPortrait() {
       embroiderKitten(motif);
       for (const k of [-1,1]) flower(hoop, k*.54, k*.54, .11, .114);
     } else embroiderFly(motif);
+  }
+  return batch(hoop);
+}
+function buildPortrait() {
+  const shot = morningRoom();
+  shot.highlight = ring(shot.room,0xffed80,0,1.21,0,1.166,.048);
+  shot.hoops = [null,makeHoop(shot.room,"kitten")];
+  for (const x of [-1.38,1.38]) {
     const shade = shadow.clone();
     shade.visible = true;
-    shade.position.set(hoop.position.x, .018, 0);
+    shade.position.set(x, .018, 0);
     shade.scale.set(1.95,1,1.1);
     shot.room.add(shade);
-    return batch(hoop);
-  });
+  }
   return shot;
+}
+function frameMotifs(part, report = false) {
+  const shot = portraitStudio ??= buildPortrait();
+  const design = report ? "lavender" : "fly";
+  if (shot.hoops[0]) shot.hoops[0].visible = false;
+  shot.hoops[0] = shot[design] ??= makeHoop(shot.room,design);
+  shot.hoops[0].visible = true;
+  shot.width = 0;
+  shot.t = reducedMotion.matches ? .48 : 0;
+  portraitPart = part;
+  shot.highlight.visible = false;
+  if (choosingMotif()) {
+    const select = i => {
+      const hoop = shot.hoops[i];
+      shot.highlight.visible = !!hoop;
+      if (hoop) shot.highlight.position.x = hoop.position.x;
+      shot.width = 0;
+    };
+    $("panel").querySelectorAll("button").forEach((button,i) => {
+      button.onfocus = () => select(i);
+      button.onblur = () => select(-1);
+      if (button === document.activeElement) select(i);
+    });
+  }
+  interviewing = true;
+  $("panel").className = "studio interview";
+}
+function choosingMotif() {
+  return portraitPart === "portrait" || portraitPart === "question";
 }
 function drawPortrait(dt) {
   const shot = portraitStudio;
   if (shot.width === innerWidth && shot.height === innerHeight &&
-      (portraitPart === "portrait" || shot.t >= .48)) return;
+      (choosingMotif() || shot.t >= .48)) return;
   frameSet(shot, 3.14, 5.83, 1.36);
   const t = shot.t += dt;
-  const focus = portraitPart === "kitten" ? 1 : portraitPart === "fly" ? 0 : -1;
+  const focus = portraitPart === "kitten" ? 1 : choosingMotif() ? -1 : 0;
   const ease = T.MathUtils.smootherstep(t,0,.48);
   shot.hoops.forEach((hoop, index) => {
     const side = index ? 1 : -1;
@@ -3977,6 +4030,8 @@ function drawPortrait(dt) {
     hoop.rotation.z = index === focus
       ? (index ? .12 : .24) * Math.sin(t * 16) * (1 - ease) : 0;
   });
+  if (shot.highlight.visible)
+    shot.highlight.rotation.y = shot.highlight.position.x < 0 ? .14 : -.14;
   r.render(shot.room, shot.eye);
 }
 function drawInterview(dt) {
@@ -5173,8 +5228,10 @@ function broadcast(part = "question", reviewDone = null) {
       "talk",
     );
   }
-  frameInterview(part === "kitten");
+  if (part === "suitcase") frameInterview(false);
+  else frameMotifs(part,true);
   if (part === "question") $("panel").classList.add("broadcast");
+  if (!reviewDone) dialogueNotice(true);
 }
 let postcardSet = null,
   viewingCard = false;
@@ -6040,7 +6097,7 @@ function drawPairs(dt) {
 let studioPress;
 function motifAt(e) {
   const choosingGift = viewingCard && !postcardSet?.gift;
-  const shot = choosingGift ? postcardSet : washPanel ? washScene : teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  const shot = choosingGift ? postcardSet : washPanel ? washScene : teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : choosingMotif() ? portraitStudio : null;
   if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   if (choosingGift) {
@@ -10373,7 +10430,7 @@ function menuKey(i) {
     list[next].focus();
     return;
   }
-  if (portraitPart === "portrait" && (i === 14 || i === 15)) {
+  if (choosingMotif() && (i === 14 || i === 15)) {
     list[i - 14].focus();
     return;
   }

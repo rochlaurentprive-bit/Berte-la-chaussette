@@ -72,6 +72,7 @@ run("android/notes.test.cjs", html);
 run("android/alarm.test.cjs", html);
 run("android/photo.test.cjs", html);
 run("android/broadcast.test.cjs", html);
+run("android/broadcast.test.cjs", html, "--preuves");
 run("android/cart.test.cjs", html);
 run("android/clue.test.cjs", html);
 run("android/reunion.test.cjs", html);

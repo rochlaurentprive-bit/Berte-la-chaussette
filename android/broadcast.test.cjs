@@ -47,6 +47,66 @@ const { chromium } = require("playwright"),
       assert.deepEqual(await read(),saved);
     };
     await start();
+    if (process.argv.includes("--preuves")) {
+      await page.setViewportSize({width:360,height:203});
+      await page.emulateMedia({reducedMotion:"reduce"});
+      const before=await read();
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.full=true;
+        Storage.prototype.setItem=function(k,v){
+          if(k==="berteSave" && window.full) throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      await page.tap("#prompt");
+      const ready=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const warning=async()=>{
+        await ready();
+        const top=(await page.locator("#panel").boundingBox()).y;
+        assert.ok(top>=45,"Hauteur disponible "+top);
+        assert.match(await page.innerText("[role=alert]"),/non enregistré/);
+        for(const button of await page.locator("#panel button").all()){
+          const b=await button.boundingBox();
+          assert.ok(b.height>=48&&b.y+b.height<=203,JSON.stringify(b));
+        }
+        return top;
+      };
+      const top=await warning();
+      const x=180-top*.4,y=top*.52;
+      const session=await page.context().newCDPSession(page);
+      const touch=(type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
+      await touch("touchStart",{x,y});await touch("touchCancel");
+      await touch("touchStart",{x,y});
+      await touch("touchMove",{x:360-x,y});await touch("touchEnd");
+      assert.match(await page.innerText("#panel"),/innocente/);
+      await key(15);
+      assert.match(await page.evaluate(()=>document.activeElement.innerText),/chaton/);
+      await key(13);
+      assert.match(await page.evaluate(()=>document.activeElement.innerText),/indices/);
+      await key(14);
+      assert.match(await page.evaluate(()=>document.activeElement.innerText),/lavande/);
+      await page.touchscreen.tap(x,y);
+      assert.match(await page.innerText("#panel"),/preuve/);
+      await warning();
+      await key(0);
+      const again=await warning();
+      await page.touchscreen.tap(180+again*.4,again*.52);
+      assert.match(await page.innerText("#panel"),/brodé/);
+      await warning();
+      assert.deepEqual(await read(),before);
+      await page.evaluate(()=>{berteSleep();window.full=false;berteWake()});
+      assert.equal((await read()).broadcast,"kitten");
+      assert.equal(await page.locator("[role=alert]").count(),0);
+      await page.evaluate(()=>{window.full=true});
+      await key(0);
+      await warning();
+      await page.evaluate(()=>{berteSleep();window.full=false;berteWake()});
+      assert.equal((await read()).broadcast,"suitcase");
+      assert.deepEqual(errors,[]);
+      console.log("Deux broderies, geste annulé, manette et sauvegarde du direct validés");
+      return;
+    }
     await page.tap("#prompt");
     await resume("question",/innocente/);
     for(const [width,height] of [[360,203],[432,243],[533,300],[800,380]]){
