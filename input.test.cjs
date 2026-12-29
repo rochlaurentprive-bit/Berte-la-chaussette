@@ -61,6 +61,25 @@ window.checkInputs=()=>{
  if(angle===0||axis[0]!==1)throw Error("Déplacement et caméra");
  view.onpointercancel(finger(3));stick.onpointercancel(finger(1));
  if(drag||axis[0]||axis[1]||stickPointer!==null)throw Error("Annulation tactile");
+ // Deux sauts dépensés. La demande anticipée dépend du contact, pas du nombre d’images.
+ for(const hz of [20,30,60,90,120]){
+   for(const [lead,source] of [[.11,"touch"],[.12,"pad"],[.121,"late"],[.09,"cancel"]]){
+     const floorY=.05;
+     P.set(0,floorY+4*lead+10.5*lead*lead,20);
+     jumps=2;vy=-4;
+     if(source==="touch")touchActions.jump.onpointerdown(finger(61));
+     else {window.berteKey(0,true,17);window.berteKey(0,false,17)}
+     if(jumps!==2||vy!==-4||!jumpBuffer)throw Error("Troisième saut en vol");
+     if(source==="cancel"){pause();play()}
+     for(let n=0;n<hz/5;n++)move(1/hz);
+     const rebound=source==="touch"||source==="pad";
+     const t=.2-lead;
+     const expected=floorY+(rebound?8.6*t-10.5*t*t:0);
+     if(jumpBuffer||jumps!==Number(rebound)||Math.abs(P.y-expected)>1e-6)
+       throw Error("Saut anticipé "+[hz,lead,source,jumps,P.y,expected]);
+   }
+ }
+ window.berteReset();P.copy(origin);jumps=vy=landing=0;hud();
  const originalRect=stick.getBoundingClientRect;
  for(const width of [84,102,115]){
    let reads=0;

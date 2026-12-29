@@ -32,6 +32,7 @@ let scene,
   time = 0,
   vy = 0,
   jumps = 0,
+  jumpBuffer = 0,
   health = 5,
   inv = 0,
   attack = 0,
@@ -2594,6 +2595,7 @@ function resumeInfo() {
   return "";
 }
 function ui() {
+  jumpBuffer = 0;
   clearTimeout(voiceSample);
   voiceNotice = null;
   flipNote = null;
@@ -5845,7 +5847,13 @@ function act(k) {
     return;
   }
   if (k === "book") book();
+  if (k === "jump" && jumps === 2 && vy < 0) {
+    // Un appui juste avant le contact ne donne jamais de troisième saut en vol.
+    jumpBuffer = 0.12;
+    return;
+  }
   if (k === "jump" && jumps < 2) {
+    jumpBuffer = 0;
     vy = s.power === 2 ? 10 : 8.6;
     jumps++;
     sound("leap", 0, 0.62);
@@ -6049,6 +6057,7 @@ window.onkeydown = (e) => {
 };
 window.onkeyup = (e) => (keys[e.code] = false);
 window.onblur = () => {
+  jumpBuffer = 0;
   heldMenu = null;
   keys = {};
   held = {};
@@ -7004,6 +7013,30 @@ function jumpHeight(y, dt) {
   vy -= 21 * dt;
   return y + (initial + vy) * 0.5 * dt;
 }
+function advanceJump(y, floorY, dt) {
+  const initial = vy;
+  const next = jumpHeight(y, dt);
+  if (next > floorY) {
+    jumpBuffer = Math.max(0, jumpBuffer - dt);
+    return next;
+  }
+  if (!drum && vy < -3) {
+    landing = 1;
+    sound("land", 0, Math.min(0.62, -vy * 0.055));
+  }
+  const queued = jumpBuffer;
+  jumps = vy = jumpBuffer = 0;
+  if (queued > 0 && initial < 0) {
+    // Heure du contact dans l’image pour garder la même tolérance à 20 et 120 Hz.
+    const gap = Math.max(0, y - floorY);
+    const contact = 2 * gap / (Math.sqrt(initial * initial + 42 * gap) - initial);
+    if (contact <= queued + 1e-9) {
+      act("jump");
+      return jumpHeight(floorY, Math.max(0, dt - contact));
+    }
+  }
+  return floorY;
+}
 function move(dt) {
   turnCamera(dt);
   const sensitivity = (1 + cfg.speed * 0.04) / 3;
@@ -7062,17 +7095,8 @@ function move(dt) {
   }
   P.x = slide(nx, true);
   P.z = slide(nz, false);
-  P.y = jumpHeight(P.y, dt);
-  let h = ground(P.x, P.z);
-  if (P.y <= h) {
-    if (vy < -3) {
-      landing = 1;
-      sound("land", 0, Math.min(0.62, -vy * 0.055));
-    }
-    P.y = h;
-    jumps = 0;
-    vy = 0;
-  }
+  const h = ground(P.x, P.z);
+  P.y = advanceJump(P.y, h, dt);
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
   // Une distance fixe par image faisait glisser les petits pas à 120 Hz.
   // La vitesse réelle tient aussi compte des glissades contre les meubles.
@@ -8208,6 +8232,7 @@ function boardRail(rail, t = 0) {
     start: P.clone(),
     twin: buddy.position.clone(),
   };
+  jumpBuffer = 0;
   vy = jumps = attack = dash = spell = inv = gait = twinVy = twinGait = 0;
   hero.visible = true;
   hero.rotation.z = hero.children[0].rotation.y = 0;
@@ -8700,8 +8725,7 @@ function spinFrame(dt) {
   if (d.target != null && dt > 0) steer = (2 * d.target - d.x) / (dt * 6.7);
   steer = clamp(steer, -1, 1);
   d.x = clamp(d.x + steer * dt * 6.7, -2.36, 2.36);
-  d.y = Math.max(0, jumpHeight(d.y, dt));
-  if (!waiting && d.y === 0) jumps = vy = 0;
+  if (!waiting) d.y = advanceJump(d.y, 0, dt);
   if (touch && !lastPad) jumpFeedback();
   d.body.position.set(d.x, d.y + 0.065 * Math.abs(Math.sin(d.t * 12)), 0);
   const stride = d.t * 12;

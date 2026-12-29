@@ -999,3 +999,7 @@ Le stick gauche et celui de caméra compensent les zones mortes Android supérie
 Une sauvegarde en attente ou des réglages refusés sont réessayés en veille et à la fermeture, même dans un menu. Après succès, la pause rend la sélection à « Reprendre ». Un effacement explicite annule la tentative en attente. Tests de commandes et de récupération Chromium réussis, dont une panne de copie avant effacement et un rechargement sans résurrection de la partie.
 
 Les serviettes et les valises restent masquées pendant les petites oscillations de caméra. La marge du gardien cesse de s’appliquer à la fin du duel. Le premier essai masquait encore une pile après le combat. Correction vérifiée par les tests de caméra, dont 1 944 angles et les passages en bord de valise à Tahiti.
+
+## 29 décembre · Saut anticipé
+
+Après un double saut, un appui pendant les 120 dernières millisecondes de chute déclenche le saut suivant au contact du sol. La pause annule la demande. Tests réussis à 20, 30, 60, 90 et 120 Hz, y compris un appui trop tôt à 121 ms. Essorage, reprise en plein saut et campagne jusqu’au chapitre 12 à quatre fréquences validés.

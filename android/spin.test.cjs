@@ -58,6 +58,21 @@ window.drive=(target,success,hz,method="stick")=>{
  return JSON.parse(localStorage.berteSave);
 };
 window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.checkLanding=()=>{
+ const d=drum, draw=r.render;
+ r.render=()=>{};
+ d.ready=0;
+ for(const hz of [20,30,60,90,120]){
+   d.t=0;
+   d.y=.505;vy=-4;jumps=2;
+   berteKey(0,true,2);berteKey(0,false,2);
+   if(jumps!==2 || vy!==-4)throw Error("Saut en vol");
+   for(let frame=0;frame<hz/5;frame++)spinFrame(1/hz);
+   if(Math.abs(d.y-.755)>1e-6 || jumps!==1 || jumpBuffer)
+     throw Error("Rebond en essorage "+[hz,d.y,jumps]);
+ }
+ r.render=draw;
+};
 window.checkFraming=()=>{
  const d=drum;
  const draw=r.render;
@@ -175,6 +190,8 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     };
     const button = (label) =>
       page.getByRole("button", { name: label, exact: true }).tap();
+    await seed();
+    await page.evaluate(() => checkLanding());
     await seed();
     const ring = await page.evaluate(() => jumpAtRing());
     assert.ok(ring.y>0 && ring.vy>0 && ring.target===1);
