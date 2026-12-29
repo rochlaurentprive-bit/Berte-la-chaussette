@@ -34,12 +34,16 @@ window.checkDuel=()=>{
    check(b,"Bouton "+txt);b.click()
  };
  const tick=()=>{time+=dt;move(dt);hud()};
+ const checkButtons=()=>check(stars.every((star,i)=>star.visible===!s.coins.includes(i)),"Collecte restaurée avant le premier déplacement");
+ checkButtons();
  const backHome=()=>{
+   checkButtons();
    check(!duel&&!stageBoss&&!arena.visible&&!shots.length,"Nettoyage");
    check(P.distanceTo(origin)<.001 && health===3 && buddy.visible,"Retour maison");
    check(s.coins.length===6 && s.won.length===5 && s.step===12,"Progression intacte");
  };
  book();click("Défis de Téléplacard");click("Aspirator");
+ check(stars.every(star=>!star.visible),"Boutons masqués en duel");
  check(duel && health===1 && stageBoss===foes[1],"Départ");
  axis=[0,1];for(let i=0;i<12;i++)tick();
  check(dist(stageBoss.x,stageBoss.z)<=arenaRadius,"Limite arène");

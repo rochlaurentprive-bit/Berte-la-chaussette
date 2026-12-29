@@ -24,6 +24,34 @@ const assert = require("node:assert/strict");
 import {restoreProgress} from "./progress.mjs";
 window.checkCollection=()=>{
  init();
+ // Vérifier chaque pièce et les deux rangées de commandes sans dépendre
+ // du nombre de boutons trouvés ni de la présence d’une tyrolienne.
+ for (const partial of [false,true]) {
+   const coins=partial ? stars.flatMap((_,i)=>i%2 ? [i] : []) : [];
+   s=restoreProgress(JSON.stringify({step:12,won:[0,1,2,3,4],coins,side:true,pos:[0,.05,14]}));
+   place();play();tripMap();
+   const seen=new Set();
+   for(let step=1;step<=zones.length;step++){
+     const room=(zoneIndex(P.x,P.z)+step)%zones.length;
+     cycleRoom(1);
+     const ids=stars.flatMap(({position},i)=>!coins.includes(i)&&zoneIndex(position.x,position.z)===room ? [i] : []);
+     if(!!cyclePin !== (ids.length>1))throw Error("Sélection pièce "+room);
+     if(!ids.length) continue;
+     for(let n=0;n<ids.length;n++){
+       const id=Number($("panel").querySelector(".tripInfo > b").textContent.split("· ")[1])-1;
+       if(!ids.includes(id)||seen.has(id))throw Error("Repère incorrect "+id);
+       seen.add(id);
+       if(cyclePin){
+         $("nextPin").focus();menuKey(13);
+         const guide=$("panel").querySelector(".tripChoices button:last-child")||$("panel").querySelector(":scope > button");
+         if(guide!==document.activeElement)throw Error("Trajet inaccessible "+id);
+         cyclePin(1);
+       }
+     }
+   }
+   if(seen.size!==24-coins.length||s.pin!=null)throw Error("Aperçus "+seen.size);
+   play();
+ }
  // Chaque bouton doit rester accessible depuis le placard, même après
  // une autre collecte en chemin. Le trajet est suivi à pied, sans téléportation.
  for(const [pin,star] of stars.entries()){

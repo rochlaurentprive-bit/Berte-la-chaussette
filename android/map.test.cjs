@@ -63,7 +63,23 @@ const { chromium } = require("playwright"),
       await key(5);
       await key(5);
       assert.match(await page.innerText("#roomName"), /Chambre/);
-      assert.ok(await preview()>=0);
+      const first = await preview();
+      assert.ok(first >= 0);
+      assert.match(await page.innerText("#roomName"), /LT\/RT/);
+      const next = page.locator("#nextPin");
+      const box = await next.boundingBox();
+      assert.ok(box.height >= 48 && box.width >= 48 && box.y + box.height <= 300);
+      await next.tap();
+      const second = await preview();
+      assert.notEqual(second,first);
+      await key(6);
+      assert.equal(await preview(),first);
+      await key(7);
+      assert.equal(await preview(),second);
+      assert.match(await page.innerText("#roomName"), /Chambre/);
+      await key(6);
+      assert.equal(await preview(),first);
+      assert.equal((await saved()).pin,undefined);
       await room(-18,-18);
       assert.equal(await preview(),id);
       const cable = await page.locator(".tripChoices").count();
@@ -71,12 +87,27 @@ const { chromium } = require("playwright"),
         await page.setViewportSize({width:800,height:420});
         await page.screenshot({path:"/tmp/berte-repere.jpg",quality:95});
       }
-      await tap(cable ? "Tyrolienne" : "Me guider");
+      const active = () => page.evaluate(() => document.activeElement.textContent);
+      await page.locator(".tripBrowse button").first().focus();
+      await key(15);
+      assert.match(await active(), /Suivant/);
+      await key(13);
+      assert.equal(await active(), cable ? "Tyrolienne" : "Me guider");
+      if (cable) {
+        await key(14);
+        assert.equal(await active(),"À pied");
+        await key(15);
+        assert.equal(await active(),"Tyrolienne");
+      }
+      await key(0);
       assert.equal((await saved()).pin,id);
       if(cable) assert.ok((await saved()).detour);
       await enter();
       assert.equal(await preview(),id);
       if(cable) assert.equal(await page.locator("#panel").getAttribute("data-preview"),"cable");
+      await key(7);
+      assert.notEqual(await preview(),id);
+      assert.equal((await saved()).pin,id);
       await room(18,18);
       assert.notEqual(await preview(),id);
       await key(1);

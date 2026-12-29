@@ -2681,6 +2681,7 @@ function resize() {
 }
 window.onresize = resize;
 function place() {
+  for (const [i, a] of stars.entries()) a.visible = !s.coins.includes(i);
   optionalTarget = null;
   shortcut = null;
   combatView = 0;
@@ -2774,6 +2775,7 @@ let voicemail = false,
   stitchButtons = null,
   dialogueSpace = 0;
 let cycleRoom = null,
+  cyclePin = null,
   flipNote = null,
   noteGesture = null;
 let voiceSample, voiceNotice;
@@ -2807,6 +2809,7 @@ function ui() {
   clearTimeout(voiceSample);
   voiceNotice = null;
   cycleRoom = null;
+  cyclePin = null;
   flipNote = null;
   noteGesture = null;
   heldMenu = null;
@@ -5631,7 +5634,6 @@ function endDuel(outcome) {
   pitch = previous.pitch;
   health = previous.health;
   positionTwin();
-  for (const [i, a] of stars.entries()) a.visible = !s.coins.includes(i);
   hideControl("book", false);
   if (outcome === "quit") return play();
   const success = outcome === "win";
@@ -5782,13 +5784,27 @@ function tripMap(inspected = -1, pin = null) {
     const plan = $("trip");
     function describeRoom(index) {
       inspected = index;
-      const remaining = stars.filter(
-        a => a.visible && zoneIndex(a.position.x, a.position.z) === index,
-      ).length;
+      const choices = [];
+      stars.forEach(({visible, position}, id) => {
+        if (visible && zoneIndex(position.x, position.z) === index) choices.push(id);
+      });
+      const remaining = choices.length;
       const label = $("roomName");
       label.textContent = zones[index] + " · " + remaining + " ●";
+      if (canPin && remaining > 1 && choices.includes(pin)) {
+        label.textContent += " · LT/RT";
+        cyclePin = delta => {
+          const next = (choices.indexOf(pin) + delta + remaining) % remaining;
+          tripMap(index, choices[next]);
+        };
+      }
       label.setAttribute("aria-label", zones[index] + ", " + remaining +
         (remaining === 1 ? " bouton restant" : " boutons restants"));
+    }
+    // Conserver l’identité de la cible utilisée par le détour en tyrolienne.
+    if (inspected < 0 && canPin && s.pin != null) {
+      pin = s.pin;
+      inspected = zoneIndex(...target);
     }
     if (inspected >= 0) describeRoom(inspected);
     else if (canPin) $("roomName").textContent = "Choisir une pièce · L1/R1";
@@ -5856,6 +5872,24 @@ function tripMap(inspected = -1, pin = null) {
   } else {
     delete mapPanel.dataset.preview;
     drawPlan(home, target, path, null, false, inspected);
+  }
+  // Les points du plan sont trop petits pour les viser tous au pouce.
+  if (cyclePin) {
+    const back = mapPanel.querySelector("button");
+    const row = document.createElement("div");
+    row.className = "tripBrowse";
+    const next = document.createElement("button");
+    next.id = "nextPin";
+    next.textContent = "Suivant ›";
+    next.setAttribute("aria-label", "Bouton suivant dans la pièce");
+    next.onclick = () => {
+      audioStart();
+      sound("pop");
+      cyclePin(1);
+      if (lastPad) $("nextPin")?.focus();
+    };
+    back.replaceWith(row);
+    row.append(back, next);
   }
 }
 function drawPlan(home, target, path, option, via, inspected = -1) {
@@ -6670,6 +6704,14 @@ function menuKey(i) {
     list[next].focus();
     return;
   }
+  // Deux commandes en haut, un ou deux trajets en dessous.
+  if (cyclePin && j >= 0 && i >= 12 && i <= 15) {
+    const next = i >= 14
+      ? j < 2 || list.length === 4 ? j ^ 1 : j
+      : j < 2 ? Math.min(j + 2, list.length - 1) : j - 2;
+    list[next].focus();
+    return;
+  }
   // Les deux trajets sont sur la même ligne sous le bouton Retour.
   if (
     j >= 0 &&
@@ -6917,6 +6959,9 @@ function gamepad() {
           button.focus();
           button.click();
         }
+        break;
+      } else if (cyclePin && (i === 6 || i === 7)) {
+        if (now[6] !== now[7]) cyclePin(i === 6 ? -1 : 1);
         break;
       } else if ((cycleRoom || flipNote) && (i === 4 || i === 5)) {
         if (now[4] !== now[5]) (cycleRoom || flipNote)(i === 4 ? -1 : 1);
@@ -7874,7 +7919,6 @@ function move(dt) {
   if (duel || mode !== "play") return;
   if (world.visible)
     stars.forEach((a, i) => {
-      a.visible = !s.coins.includes(i);
       if (!a.visible) return;
       if (
         dist(a.position.x, a.position.z) < 0.9 &&

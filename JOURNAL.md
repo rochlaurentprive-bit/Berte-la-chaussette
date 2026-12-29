@@ -1081,3 +1081,9 @@ Après les retrouvailles, toucher une pièce ou la parcourir avec L1/R1 propose 
 ## 29 décembre · Des boutons en relief
 
 Les 24 boutons dorés ont quatre trous traversants et un bord biseauté. Le bouton choisi pulse. Un seul appel dessine les exemplaires dans le champ de la caméra. Au départ, Chromium mesure 82 appels au lieu de 97, avec 323 620 triangles contre 321 828. Tests de rendu, caméra et collecte réussis.
+
+## 29 décembre · Parcourir les boutons au pouce et à la manette
+
+Le plan propose Suivant ou LT/RT dans les pièces où il reste plusieurs boutons. La croix rejoint les trajets sur la ligne du dessous. La sélection reprend dans la pièce épinglée. La visibilité des boutons est rétablie au placement et à la sortie des duels, sans recalcul à chaque image.
+
+Vérifié dans Chromium sur la page Android hors ligne avec une cible tactile d’au moins 48 × 48 à 533 × 300, changement de bouton, trajet en tyrolienne, reprise et annulation. Tests des neuf pièces avec 0 puis 12 boutons ramassés, collecte des 24, cinq duels, commandes, pont Android et DEX réussis. Aucun chevauchement dans les 225 configurations du HUD. Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Aucun essai sur téléphone physique.
