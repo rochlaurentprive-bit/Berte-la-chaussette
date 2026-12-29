@@ -44,6 +44,13 @@ const { chromium } = require("playwright"),
       const saved = await read();
       assert.equal(saved.step, 8);
       assert.equal(saved.call, part);
+      if (part === "reveal") {
+        // Un combat ancien et distant ne doit pas remplacer la révélation de Gérard.
+        await page.evaluate(save => {
+          localStorage.berteSave=JSON.stringify({...save,fight:{id:2,hearts:1,hp:3,phase:1}});
+        },saved);
+      }
+      if (part === "reaction") assert.equal(saved.fight,undefined);
       await page.reload();
       assert.equal(await page.innerText("#start small"),"Appel à Gérard");
       await page.tap("#start");

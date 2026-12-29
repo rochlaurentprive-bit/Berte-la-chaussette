@@ -206,7 +206,7 @@ function rememberPosition() {
     stageBoss &&
     health > 0 &&
     stageBoss.hp > 0 &&
-    dist(stageBoss.x, stageBoss.z) <= 5.8
+    dist(stageBoss.x, stageBoss.z) <= encounterRange
   ) {
     s.fight = { id: stageBoss.id, hp: stageBoss.hp, hearts: health };
     // Les tirs en vol disparaissent à la reprise. Le deuxième renvoi a
@@ -1726,7 +1726,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { guardianSpots, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringLanes, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { guardianSpots, encounterRange, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringLanes, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     ...albertSpot,
@@ -3362,7 +3362,7 @@ function start() {
   if (s.victory != null) return victoryLine(foes[s.victory]);
   if (s.fight) {
     const f = foes[s.fight.id];
-    if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
+    if (f.a.visible && world.visible && dist(f.x, f.z) <= encounterRange)
       return resumeEncounter(f);
     delete s.fight;
   }
@@ -11019,7 +11019,7 @@ function markSilk(f, reach, sin, cos) {
   // ensuite le lot sans réécrire ses matrices à chaque image.
   if (trail.volley !== silk.volley) {
     trail.volley = silk.volley;
-    const end = Math.min(5.8, reach + spell * silk.volley.specs[0].speed);
+    const end = Math.min(encounterRange, reach + spell * silk.volley.specs[0].speed);
     let total = 0;
     for (let i = 0; i < trail.instanceMatrix.count / 2; i++) {
       const r = silkStart + .2 * i;
@@ -11346,7 +11346,7 @@ function combat(dt, dashMoved = false, oldX = P.x, oldZ = P.z, oldY = P.y, oldVy
       f.a.position.y = 0.23 + 0.17 * Math.sin(time * 3 + f.id);
       f.a.scale.setScalar(1);
       guardianPose(f);
-      if (d > 5.8) continue;
+      if (d > encounterRange) continue;
       if (!stageBoss || d < dist(stageBoss.x, stageBoss.z)) stageBoss = f;
     }
   if (stageBoss !== last) clearAttacks();
@@ -11900,7 +11900,7 @@ function royalDashCue() {
     const t = Math.min(.2, shot.life, -(x*vx + z*vz)/(vx*vx + vz*vz));
     if (t < .035 || Math.hypot(x+t*vx, z+t*vz) > .54) continue;
     const px = P.x + t*dir.x*dashSpeed, pz = P.z + t*dir.z*dashSpeed;
-    if (Math.hypot(px-stageBoss.x,pz-stageBoss.z) > 5.8 ||
+    if (Math.hypot(px-stageBoss.x,pz-stageBoss.z) > encounterRange ||
         Math.max(Math.abs(px),Math.abs(pz)) > 28 || blocked(px,pz) ||
         ground(px,pz) > P.y+.12) continue;
     if (!shot.volley.dashHeard) {

@@ -1,4 +1,4 @@
-import { restoreProgress, ringLanes } from "./progress.mjs";
+import { restoreProgress, ringLanes, guardianSpots } from "./progress.mjs";
 import { guardians, reactionTime } from "./guardians.mjs";
 import assert from "node:assert/strict";
 const read = (data) => restoreProgress(JSON.stringify(data));
@@ -120,7 +120,18 @@ const fighting = {
   pos: [-18, 0.05, 19],
   fight: { id: 0, hp: 3, hearts: 2 },
 };
+function atGuardian(fight) {
+  const [x,z]=guardianSpots[fight.id];
+  return {...fighting, pos:[x,.05,z+2], fight};
+}
 assert.deepEqual(read(fighting).fight, fighting.fight);
+for (const [id,[x,z]] of guardianSpots.entries()) {
+  const fight={id,hp:2,hearts:3};
+  for(const distance of [5.79,5.81]){
+    const pos=[x,.05,z-Math.sign(z||1)*distance];
+    assert.deepEqual(read({...fighting,pos,fight}).fight,distance<5.8?fight:undefined);
+  }
+}
 for (const change of [
   { step: 3 },
   { won: [0] },
@@ -195,14 +206,15 @@ for (const change of [
   { pos:[18,1.25,19] },
   { call: "next" },
   { call: 1 },
-  { fight: { id: 2, hp: 3, hearts: 5 } },
+  { pos:[19,.05,18], fight: { id: 3, hp: 3, hearts: 5 } },
 ])
   assert.equal(read({ ...phone, ...change }).call, undefined);
 
+assert.equal(read({...phone,fight:{id:2,hp:3,hearts:5}}).call,phone.call);
 for (const phase of [1, 0, 2, "1", null]) {
   const fight = { id: 3, phase, hp: 6, hearts: 4 };
   assert.equal(
-    read({ ...fighting, fight }).fight.phase,
+    read(atGuardian(fight)).fight.phase,
     phase === 1 ? 1 : undefined,
   );
   assert.equal(
@@ -251,7 +263,7 @@ for (const hz of [20, 24, 30, 45, 60, 90, 120, 144]) {
 for (const recharge of [2, 3]) {
   for (const spell of [0.1, recharge, recharge + 1.75, recharge + 2]) {
     const fight = { ...fighting.fight, recharge, spell, inv: 0.25, attack: 0.46, dash: 0.9 };
-    assert.deepEqual(read({ ...fighting, fight }).fight, fight);
+    assert.deepEqual(read(atGuardian(fight)).fight, fight);
   }
 }
 for (const bad of [
@@ -294,7 +306,7 @@ assert.equal(
 for (const id of [0, 1, 2, 3, 4]) {
   for (const foam of [true, false, "true", 1]) {
     const fight = { ...fighting.fight, id, foam };
-    assert.equal(read({ ...fighting, fight }).fight.foam,
+    assert.equal(read(atGuardian(fight)).fight.foam,
       id === 0 && foam === true ? true : undefined);
   }
 }
@@ -302,7 +314,7 @@ for (const id of [0, 1, 2]) {
   for (const jammed of [2.8, 2.4, 1.85, 2.81, -1, "2.5", null]) {
     const fight = { ...fighting.fight, id, jammed };
     assert.equal(
-      read({ ...fighting, fight }).fight.jammed,
+      read(atGuardian(fight)).fight.jammed,
       id === 1 && [2.8, 2.4].includes(jammed) ? jammed : undefined,
     );
   }
@@ -482,11 +494,11 @@ for (const signature of ["fleur", "chaton", "inconnu", ["chaton"], 1]) {
 for (const [id, {period}] of guardians.entries()) {
   for (const cooldown of [0, reactionTime, 1.16, period, period+.01, "1.5", null]) {
     const fight = { ...fighting.fight, id, cooldown };
-    assert.equal(read({...fighting, fight}).fight.cooldown,
+    assert.equal(read(atGuardian(fight)).fight.cooldown,
       cooldown===period || cooldown===1.16 ? cooldown : undefined);
   }
 }
-assert.equal(read({...fighting, fight:{...fighting.fight,id:1,jammed:2.4,cooldown:1.5}}).fight.cooldown,undefined);
+assert.equal(read(atGuardian({...fighting.fight,id:1,jammed:2.4,cooldown:1.5})).fight.cooldown,undefined);
 
 const visit = {step:12, pos:[26,.05,20], shells:[1,1,-1,3,2], pin:0,
   beachTrip:{pos:[3,2,4],view:{yaw:.3,pitch:.45},flight:{vy:3,jumps:1}}};
@@ -496,7 +508,8 @@ for (const pos of [null,[24,0,0],[0,9,0],[0,0,"0"]])
   assert.equal(read({...visit,beachTrip:{pos}}).beachTrip,undefined);
 assert.equal(read({...visit,step:9}).shells,undefined);
 assert.equal(read({...visit,step:10}).beachTrip,undefined);
-assert.equal(read({...visit,fight:{id:2,hp:2,hearts:3}}).beachTrip,undefined);
+assert.equal(read({...visit,fight:{id:3,hp:2,hearts:3}}).beachTrip,undefined);
+assert.deepEqual(read({...visit,fight:{id:2,hp:2,hearts:3}}).beachTrip,visit.beachTrip);
 
 for (const pin of [0,1,2,3,-1,"0",.5])
   assert.equal(read({...visit,beachTrip:{...visit.beachTrip,pin}}).beachTrip.pin, pin===0 ? 0 : undefined);
@@ -652,13 +665,13 @@ assert.equal(read({step:2,pos:[-4,.05,4],enquiry:"stitches"}).enquiry,undefined)
 for (const other of [{pocket:0},{stitchDraft:"R"}])
   assert.equal(read({step:3,pos:[-18,.05,2],enquiry:"washer",...other}).enquiry,undefined);
 
-import { guardianSpots } from "./progress.mjs";
 for (const [id,[x,z]] of guardianSpots.entries()){
   const win={step:id===0?4:12,won:[0,id],pos:[x,.05,z+2],victory:id};
   assert.equal(read(win).victory,id);
   assert.equal(read(read(win)).victory,id);
+  assert.equal(read({...win,fight:{id:id===1?2:1,hp:1,hearts:2}}).victory,id);
   for(const patch of [{victory:String(id)},{won:[]},{pos:null},{pos:[x,.05,z+5]},
-    {step:9},{step:10},{stitchDraft:"R"},{fight:{id:id===1?2:1,hp:1,hearts:2}}])
+    {step:9},{step:10},{stitchDraft:"R"}])
     assert.equal(read({...win,...patch}).victory,undefined,JSON.stringify([id,patch]));
 }
 assert.equal(read({step:4,won:[0],pos:[-18,.05,18]}).victory,0);

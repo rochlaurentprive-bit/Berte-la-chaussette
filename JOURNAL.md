@@ -1857,3 +1857,8 @@ Tests leçons, combat et Web Audio réussis. Neuf fichiers décodés, baisse pui
 
 ## 29 décembre · Conseils sur petits écrans
 Texte du Mouton raccourci, marges et boutons ajustés en portrait. Le conseil débordait de 11 pixels à 320 × 200 et de 40 pixels à 320 × 480. Les deux formats tiennent maintenant sans défilement. Vérifié sur cinq formats avec les polices du paquet Android, des boutons d’au moins 48 pixels et le retour sans écriture au combat sauvegardé. Leçons et ressources embarquées validées.
+
+## 29 décembre · Écarter un combat périmé dès la lecture
+La sauvegarde, la reprise et la simulation partagent la portée de 5,8 mètres. Un gardien éloigné ne masque plus l’appel de Gérard, la visite à Tahiti ou une victoire. Tests des cinq gardiens à 5,79 et 5,81 mètres et récupération depuis la copie de secours.
+
+Six suites MJS, combat, leçon, repli avec panne de quota et appel hors ligne avec quatre reprises validés. Parcours complet à 20, 30, 60 et 90 Hz dans Chromium. Pont Android, compilation DEX de test, 12 ressources, paquet reproductible et empreinte de la 1.0 vérifiés.

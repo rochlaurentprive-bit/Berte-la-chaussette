@@ -19,6 +19,7 @@ export function nearTimi(x, y, z) {
   return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
 }
 export const guardianSpots = [[-18,16],[18,0],[8,-24],[24,18],[-24,-12]];
+export const encounterRange = 5.8;
 export const meleeRange = 4.4;
 export const albertSpot = [0,14];
 export const threadSpot = [-4,4];
@@ -247,7 +248,11 @@ export function restoreProgress(raw) {
     state.pos &&
     step !== 9 &&
     step !== 10 &&
-    bounded(fight?.id, 4) &&
+    bounded(fight?.id, guardianSpots.length - 1) &&
+    // Un ancien combat hors de portée ne doit pas écarter le dialogue
+    // ou la visite à Tahiti avant même la création du monde 3D.
+    Math.hypot(state.pos[0] - guardianSpots[fight.id][0],
+      state.pos[2] - guardianSpots[fight.id][1]) <= encounterRange &&
     (fight.id !== 0 || step === 4) &&
     !won.includes(fight.id) &&
     bounded(fight.hp, 5 + fight.id) &&

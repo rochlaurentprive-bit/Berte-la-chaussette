@@ -1010,3 +1010,22 @@ for (const caller of [{timeo:true}, {}]) {
   entries.set("berteSave","{");
   assert.deepEqual(loadGame(storage).visit,line(4).visit);
 }
+
+// Une ancienne rencontre avec la Reine ne doit pas masquer la révélation
+// au téléphone, même si seule la copie de secours reste lisible.
+{
+  entries.clear();
+  const report = {};
+  const state = {step:8,pos:[18,.05,19],call:"reveal",coins:[2,5],won:[0],
+    fight:{id:2,hearts:1,hp:3,phase:1}};
+  entries.set("berteSave",'{"step":8,');
+  entries.set("berteBackup",JSON.stringify(state));
+  const recovered=loadGame(storage,report);
+  assert.equal(report.source,"backup");
+  assert.equal(recovered.call,"reveal");
+  assert.equal(recovered.fight,undefined);
+  assert.deepEqual(recovered.coins,state.coins);
+  assert.ok(storeGame(storage,recovered,undefined,report).progress);
+  assert.deepEqual(loadGame(storage),recovered);
+  assert.equal(JSON.parse(entries.get("berteSave")).fight,undefined);
+}
