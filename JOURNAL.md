@@ -1577,3 +1577,9 @@ Le test reproduisait un déplacement supplémentaire avec R1 maintenu pendant la
 ## 29 décembre · Reprendre en plein saut
 
 La pause indique la montée ou la descente, les sauts disponibles et le moment où il faut attendre le sol. Le sprint de Berte ignore les sauts de la maison. Tests du sprint et de la reprise hors ligne réussis sur la page actualisée, dont six formats de 320 × 200 à 900 × 506. Un essai sur l’ancien assemblage ne trouvait pas le nouvel indicateur.
+
+## 29 décembre · Du dialogue au premier anneau
+
+Le test reproduisait le décalage de caméra hérité du dialogue de Bernadette. L’entrée dans le tambour efface ce cadrage. En fenêtre étroite, le zoom conserve les pistes latérales. Vérifications de 504 positions et modes de cadrage sur quatre formats, départ hors ligne, veille, reprise, échec et victoire à 30 et 60 Hz. Captures contrôlées au premier anneau et à mi-course.
+
+Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à quatre fréquences, combats, neuf fichiers audio et transitions validés. Assemblages hors ligne identiques. Tests sur Chromium et commandes simulées, sans appareil physique.

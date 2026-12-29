@@ -172,6 +172,9 @@ const { chromium } = require("playwright"),
     assert.equal(saved.spin.passed, 0);
     assert.equal(saved.spin.x,2);
     assert.equal(saved.timi, true);
+    await page.waitForFunction(()=>document.getElementById("quest").textContent.includes("Anneau"));
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/Berte-premier-anneau.jpg",quality:96});
     assert.deepEqual(errors, []);
     console.log(
       "Trois programmes, erreur, retour, reprises et entrée dans le tambour validés",

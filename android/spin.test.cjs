@@ -57,7 +57,15 @@ window.drive=(target,success,hz,method="stick")=>{
  r.render=draw;
  return JSON.parse(localStorage.berteSave);
 };
-window.beginTest=()=>{init();play();beginSpin();window.original=drum.room};
+window.beginTest=()=>{
+ init();play();
+ // Simuler le décalage vertical du dialogue avant la première image du tambour.
+ cam.zoom=.48;
+ cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.3,innerWidth,innerHeight);
+ beginSpin();
+ if(cam.view?.enabled || cam.zoom!==1)throw Error("Cadrage de Bernadette toujours actif");
+ window.original=drum.room;
+};
 window.checkBoundary=()=>{
  const d=drum, draw=r.render;
  r.render=()=>{};
@@ -326,8 +334,12 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
       "Appels de rendu du tambour",
       await page.evaluate(() => checkMotion()),
     );
-    assert.equal(await page.evaluate(() => checkFraming()), 63);
-    assert.equal(await page.evaluate(() => checkFraming(true)), 63);
+    for(const [width,height] of [[320,680],[360,640],[400,500],[568,320]]){
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>window.dispatchEvent(new Event("resize")));
+      assert.equal(await page.evaluate(() => checkFraming()), 63);
+      assert.equal(await page.evaluate(() => checkFraming(true)), 63);
+    }
     await page.evaluate(() => drive(2, false, 30));
     assert.equal(await page.evaluate(() => inspectBurst()), 0xff6387);
     assert.equal(await page.evaluate(()=>stillDrum(true)),0xff6387);

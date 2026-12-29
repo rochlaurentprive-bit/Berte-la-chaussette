@@ -2992,6 +2992,7 @@ function resize() {
   }
   dialogueSpace = 0;
   cam.aspect = innerWidth / innerHeight;
+  if (drum) cam.zoom = drumZoom();
   cam.updateProjectionMatrix();
 }
 window.onresize = resize;
@@ -13164,9 +13165,17 @@ function startRace() {
   saveCheckpoint();
   beginSpin(undefined, { score: 0, vy, jumps });
 }
+// En fenêtre étroite, conserver les pistes latérales dans le champ.
+function drumZoom() {
+  return Math.min(1, cam.aspect / .8);
+}
 function leaveDrum() {
   const race = drum.race;
   drum = null;
+  if (cam.zoom !== 1) {
+    cam.zoom = 1;
+    cam.updateProjectionMatrix();
+  }
   $("quest").style.removeProperty("--gate");
   hideControl("lanes", true);
   vy = race?.vy ?? 0;
@@ -13205,6 +13214,10 @@ function raceResult(score, finished) {
 }
 function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
   play();
+  // La scène de Bernadette occupe seulement le haut de l’écran.
+  // Le tambour reprend toute la fenêtre avant même son premier rendu.
+  cam.zoom = drumZoom();
+  cam.clearViewOffset();
   spinSet ??= createSpinSet();
   if (race) spinSet.berte ??= sock(spinSet.room, "#ff88bb", true);
   spinSet.body.visible = !race;
