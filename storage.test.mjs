@@ -595,3 +595,29 @@ for (const backup of ['{"step":9}', "invalide", null]) {
   assert.equal(report.pendingBackup, undefined);
   assert.equal(JSON.parse(entries.get("berteBackup")).step, backup === '{"step":9}' ? 9 : 10);
 }
+
+// Chaque réplique de Timi doit survivre à la perte de la principale,
+// y compris quand une seconde commission reste à transmettre.
+for (const step of [3, 4, 5, 6, 7, 8, 11, 12]) {
+  for (const teddyPart of ["question", "hot", "dry", "cold", "thanks"]) {
+    entries.clear();
+    const tracking = {};
+    entries.set("berteSave", JSON.stringify({
+      step, pos: [-14, 1.29, 4], timi: true, coldWash: true,
+      apology: "message", followTimi: true, teddyPart,
+    }));
+    const previous = loadGame(storage, tracking);
+    assert.equal(previous.teddyPart, teddyPart);
+    const after = { ...previous };
+    delete after.teddyPart;
+    if (teddyPart === "thanks") after.teddy = true;
+    assert.ok(storeGame(storage, after, undefined, tracking).progress);
+    assert.deepEqual(loadGame(storage), after);
+    entries.set("berteSave", "{");
+    assert.deepEqual(loadGame(storage, tracking), previous);
+    assert.equal(tracking.source, "backup");
+    assert.ok(storeGame(storage, previous, undefined, tracking).progress);
+    assert.deepEqual(loadGame(storage, tracking), previous);
+    assert.equal(tracking.source, "primary");
+  }
+}
