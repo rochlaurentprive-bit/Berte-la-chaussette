@@ -2902,7 +2902,10 @@ function dressBerte(body) {
       ball(bloom, i % 2 ? "#ab2448" : "#ff992e", 0, 0, 0.048, 0.052);
     }
     tiareModel = batch(band);
-    tiareModel.position.y = 1.846;
+    // Le revers côtelé dépasse le rayon de la bande. Les fleurs doivent
+    // rester visibles de face comme de dos, même pendant la course.
+    tiareModel.position.y = 1.91;
+    tiareModel.scale.setScalar(1.16);
     tiareModel.rotation.z = 0.08;
   }
   if (!body.userData.tiare) {
@@ -7201,7 +7204,8 @@ function drawStudio(dt) {
   const t = studio.still ? 0 : (studio.t += dt);
   studio.rim.position.x = speaker ? twins[speaker-1].position.x : 0;
   studio.rim.scale.x = speaker ? .94 : 1.18;
-  frameSet(studio, 2.98, 7.3, 1.43);
+  if (studio.award) frameSet(studio, 3.68, 7.3, 1.73);
+  else frameSet(studio, 2.98, 7.3, 1.43);
   const host = studio.guest || reporter;
   if (host === studio.phone)
     studio.waves.forEach((wave, i) => {
@@ -7222,7 +7226,59 @@ function drawStudio(dt) {
     a.userData.arms[i].rotation.z =
       (i ? 1 : -1) * (live ? 1.5 + 0.34 * Math.sin(7 * t) : 0.22);
   });
+  if (studio.award) drawAward(dt);
   r.render(room, eye);
+}
+// Le plateau conserve son propre exemplaire de la couronne, pour laisser
+// celle de Berte intacte dans la maison et dans le tambour.
+function drawAward(dt) {
+  const shot=studio.award;
+  const [micheline,berte]=studio.twins;
+  const crown=berte.userData.tiare;
+  const t=studio.still ? 2 : (shot.age+=dt);
+  const u=shot.line===0 ? 0 : shot.line===1 ? clamp(t/1.24,0,1) : 1;
+  const arc=4*u*(1-u);
+  const pass=studio.flyingCrown;
+  crown.visible=u===1;
+  pass.visible=!crown.visible;
+  micheline.userData.arms[1].rotation.z=.18+(.7+1.12*arc)*(1-u);
+  berte.userData.arms[0].rotation.z=-.16-.88*arc;
+  if(pass.visible){
+    // Le lancer suit une parabole et rejoint la tête même en plein rebond.
+    studio.landing.copy(crown.position);
+    berte.updateMatrix();
+    studio.landing.applyMatrix4(berte.matrix);
+    pass.position.set(-1.34,1.25,.58).lerp(studio.landing,u);
+    pass.position.y+=1.29*arc;
+    pass.quaternion.copy(berte.quaternion).multiply(crown.quaternion);
+    pass.rotateX(.33*(1-u));
+    pass.rotateZ(.34*arc);
+  }
+  if(u===1 && shot.landingCue){
+    shot.landingCue=false;
+    if(!studio.still)sound("magic",.5,.43);
+  }
+}
+function crownShow(back,line=0) {
+  if(s.bestRings!==12)return back();
+  const [speaker,name,text]=[
+    [0,"Monsieur le Bac à linge","Flash info ! Berte a traversé les douze anneaux sans perdre une seule maille !"],
+    [1,"Micheline","Attrape, Berte ! Douze anneaux, ça mérite une couronne de fleurs de Tahiti."],
+    [2,"Berte","Merci, ma jumelle ! Si je repars à Tahiti, cette fois, on prend la même valise !"],
+  ][line];
+  const next=line===2?back:()=>crownShow(back,line+1);
+  livePanel(speaker,name,text,[[line===2?"Retour":"Suite",next]],back);
+  $("panel").className="studio interview cart witness detail";
+  if(!studio.flyingCrown){
+    studio.flyingCrown=tiareModel.clone();
+    studio.room.add(studio.flyingCrown);
+    studio.landing=new V();
+  }
+  studio.award={line,age:0,landingCue:line===1};
+  if(line===1 && !reducedMotion.matches)sound("swish",-.56,.39,.48);
+  flipNote=dir=>{
+    if(line+dir>=0 && line+dir<=2)crownShow(back,line+dir);
+  };
 }
 const reportQuestions = [
   [
@@ -7424,6 +7480,12 @@ function livePanel(speaker, title, line, buttons, back) {
   $("panel").className = "studio telecast";
   $("panel").style.setProperty("--actions",buttons.length);
   studio ??= buildStudio();
+  studio.award=null;
+  if(studio.flyingCrown) {
+    studio.flyingCrown.visible=false;
+    studio.twins[0].userData.arms[1].rotation.z=0;
+    studio.twins[1].userData.arms[0].rotation.z=0;
+  }
   if (studio.guest) studio.guest.visible = false;
   studio.guest = null;
   showPeg(studio.reporter,!!s.peg);
@@ -13159,6 +13221,7 @@ function raceRules() {
     "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Glisse à gauche ou à droite pour changer de piste, vers le haut pour sauter. Douze anneaux et Berte gagne une couronne de fleurs de Tahiti !</p>",
     [
       ["Lancer le sprint", startRace],
+      ...(s.bestRings===12 ? [["Remise des fleurs",()=>crownShow(raceRules)]] : []),
       ["Retour aux défis", rematches],
     ],
     rematches,
@@ -13267,6 +13330,7 @@ function raceResult(race, finished) {
     [
       ["Réessayer", startRace],
       ...(misses.length ? [["Anneaux manqués",()=>reviewSprint(misses,0,show)]] : []),
+      ...(score===12 ? [["Remise des fleurs",()=>crownShow(show)]] : []),
       ["Autres défis", rematches],
       ["Retour à la maison", play],
     ],

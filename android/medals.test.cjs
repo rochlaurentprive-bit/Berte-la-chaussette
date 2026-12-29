@@ -44,6 +44,7 @@ const assert = require("node:assert/strict");
     await page.evaluate(() => {
       localStorage.berteSave = JSON.stringify({
         step: 12,
+        bestRings: 12,
         won: [0, 1, 3],
         medals: [1, 3, 3, 2],
         coins: [1, 2],
@@ -54,6 +55,28 @@ const assert = require("node:assert/strict");
     await page.tap("#start");
     await page.tap("#book");
     await tap("Défis de Téléplacard · 2/5");
+    await tap("Le sprint de Berte · 12/12");
+    const podiumSave = await read();
+    await tap("Remise des fleurs");
+    for(const [width,height] of [[320,200],[360,203],[533,300],[900,506]]){
+      await page.setViewportSize({width,height});
+      assert.ok(await page.locator("#panel").evaluate(p=>{
+        const rect=p.getBoundingClientRect();
+        return rect.top>=60 && p.scrollHeight<=p.clientHeight+1 &&
+          p.querySelector("button").offsetHeight>=48;
+      }),"Plateau "+width);
+      await shot("micro-"+width);
+    }
+    await key(5);
+    assert.match(await page.innerText("h2"),/Micheline/);
+    await key(0);
+    assert.match(await page.innerText("#panel"),/même valise/);
+    await shot("couronne");
+    await key(1);
+    assert.match(await page.innerText("h2"),/sprint de Berte/);
+    assert.deepEqual(await read(),podiumSave);
+    await page.setViewportSize({width:568,height:320});
+    await tap("Retour aux défis");
     await tap("Mes étoiles · 2/5");
     const state = await read();
     assert.deepEqual(state.medals, [1, 3]);

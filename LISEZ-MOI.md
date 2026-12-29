@@ -127,6 +127,8 @@ Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le spri
 
 Dans le bilan du sprint, **Anneaux manqués** montre la piste visée et celle de Berte au passage. Utilise **Suivant**, la croix ou L1/R1 pour parcourir les erreurs. **S’entraîner** reprend à la position latérale et à la vitesse du passage précédent, les pieds au sol. L’essai s’arrête à l’anneau choisi. **Bilan** retrouve le score de la course. Seuls les sprints terminés peuvent améliorer le record et débloquer la couronne.
 
+Après un 12 sur 12, choisis **Remise des fleurs** dans le bilan ou sur l’écran de départ du sprint. Monsieur le Bac à linge accueille les jumelles sur le plateau de Téléplacard. Utilise **Suite** ou A pour avancer, L1/R1 pour revoir les répliques et Retour ou B pour quitter la cérémonie.
+
 Trois coups marquent le décompte. Le son plus aigu donne le départ. Le rappel de direction se fait entendre entre deux coups si un anneau est proche.
 
 En pause ou à la reprise de l’essorage, la barre rose indique ta position et le cercle doré la piste à viser. Si tu as déjà demandé un changement de piste, le cadre turquoise indique la direction choisie. Touche une piste ou utilise la croix gauche/droite ou L1/R1 pour la corriger sans relancer le décompte. La flèche indique si tu montes ou si tu redescends. Après le deuxième saut, attends de toucher le sol pour repartir. Dans le sprint de Berte, ce choix reste temporaire. Dans l’essorage de Micheline, il est enregistré avec le saut en cours.

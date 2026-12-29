@@ -1589,3 +1589,9 @@ Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à 
 Le bilan du sprint distingue les chocs des sauts qui évitent un bloc sans marquer. La fiche montre la position de Berte et la piste à viser. Chaque essai démarre au passage précédent, à la vitesse de la course et au sol. Les exercices ne changent ni le record, ni la couronne, ni la sauvegarde de la maison.
 
 Les douze passages ont été rejoués à 20, 60 et 90 Hz. Fiche contrôlée sur quatre formats dès 320 × 200. Un toucher juste après un balayage pouvait ne produire aucun clic. Le test de navigation vérifie le premier toucher et celui suivant le geste. Sprint, pause, commandes, essorage à 30 et 60 Hz et douze ressources hors ligne validés sous Chromium.
+
+## 29 décembre · Les fleurs de Tahiti
+
+Après un sprint parfait, Monsieur le Bac à linge présente la remise des fleurs. Micheline lance la couronne à Berte sur le plateau de Téléplacard. La scène est accessible depuis le bilan et le départ, y compris après rechargement. Le mode réduit passe directement à la réception. La couronne partagée reste visible au-dessus du revers.
+
+Tests du lancer, de la réception, du record inchangé et de la relecture par A, B et R1. Quatre formats vérifiés sur la page hors ligne, captures avant et après le lancer contrôlées. Tests des médailles, de l’animation et du rendu réussis.

@@ -272,6 +272,19 @@ window.verifyRace=()=>{
       check(!drum && $("panel").textContent.includes("Nouveau record") && !$("panel").querySelector("[role=alert]"),"récupération sprint");
     }
     check(loadGame(storage).bestRings===12,"record perdu");
+    const beforeAward=JSON.stringify(saved());
+    choose("Remise des fleurs");
+    draw(.01);
+    const podium=studio.twins[1].userData.tiare;
+    check(studio.flyingCrown.visible&&!podium.visible,"couronne en double");
+    check(studio.flyingCrown.position.y<1.4,"visage de Micheline caché");
+    choose("Suite");draw(.62);
+    check(studio.flyingCrown.position.y>2.85,"hauteur du lancer");
+    check(studio.flyingCrown.scale.equals(podium.scale),"taille de la couronne");
+    draw(.63);
+    check(!studio.flyingCrown.visible&&podium.visible&&buddy.userData.tiare.visible,"réception de la couronne");
+    choose("Suite");draw(.05);choose("Retour");
+    check(!onAir&&JSON.stringify(saved())===beforeAward,"bilan ou sauvegarde écrasés");
     check(buddy.userData.tiare.visible,"récompense absente");
     check(buddy.userData.tiare.children.length===1,"couronne non fusionnée");
     choose("Réessayer");
