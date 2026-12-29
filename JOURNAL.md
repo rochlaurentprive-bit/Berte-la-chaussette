@@ -1173,3 +1173,7 @@ Tests de progression, entrées et rendu réussis. Sous Chromium, trajet à la ma
 ## 29 décembre · Carnet à la manette
 
 Le maintien vertical suit la colonne choisie en paysage et s’arrête au bord. Le retour depuis la dernière ligne pleine respecte la colonne d’origine. Le maintien cesse si la disposition change. Test input réussi sur grilles de sept et huit choix, sans activation involontaire.
+
+## 29 décembre · Champ de vision des témoins
+
+Masquage de Timi reproduit devant Bernadette avec le recul de caméra du mode portrait. Les meubles, le linge, les piles et les gardiens tiennent maintenant compte du témoin proche, en plus des jumelles. Les meubles restent solides. Rotation par pas de cinq degrés autour de Timi, collisions, rendu et commandes vérifiés. Le parcours atteint l’étape 12 à 20, 30, 60 et 90 Hz et la collecte des 24 boutons débloque la collection de José. Reprise Android après corruption vérifiée sur la page embarquée.

@@ -145,6 +145,30 @@ window.checkCamera=()=>{
  check(!washer.object.visible,"gardien caché par le meuble");
  stageBoss=null;positionCamera(pairAim,0,8,.2);
  check(washer.object.visible,"meuble absent après combat");
+ // La machine peut laisser voir les jumelles et cacher uniquement Timi.
+ let blockedTimi=0;
+ P.set(-12,.05,2.8);
+ const nearShirt=new V(-12,1.05,2.8), testRay=new T.Ray();
+ for(const talk of [false,true]){
+   mode=talk?"talk":"play";
+   buddy.visible=talk;buddy.position.set(-11,.05,3);
+   for(let k=0;k<8;k++)for(let turn=0;turn<72;turn++){
+     P.set(-13.6+1.6*Math.cos(k*pi/4),.05,2.8+1.6*Math.sin(k*pi/4));
+     if(blocked(P.x,P.z))continue;
+     nearShirt.set(P.x,1.05,P.z);
+     const yaw=turn*pi/36;
+     focus=null;positionCamera(nearShirt,yaw,10.2,.2);
+     const length=sightLength(testRay,timi.actor.position);
+     if(!washer.object.visible||!cutsView(washer.hide,testRay,length))continue;
+     blockedTimi++;
+     focus=timi;positionCamera(nearShirt,yaw,10.2,.2);
+     check(!washer.object.visible,"Timi masqué par la machine");
+     positionCamera(nearShirt,0,8,.2);
+     check(washer.object.visible,"Machine absente après rotation");
+   }
+ }
+ check(blockedTimi>=2,"Absence de cas de masquage du témoin");
+ focus=null;mode="play";buddy.visible=false;
  // En regardant vers le téléphone, la couronne ne doit pas masquer les jumelles.
  const royal=foes[3],body=royal.a.children[0];
  P.set(18,.05,18);cam.position.set(26,2,18);clearView();

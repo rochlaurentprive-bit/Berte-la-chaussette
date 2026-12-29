@@ -9084,6 +9084,7 @@ function hud() {
 }
 const sight = new T.Ray(),
   secondSight = new T.Ray(),
+  speakerSight = new T.Ray(),
   hitPoint = new V();
 function cameraPartner() {
   return mode === "play"
@@ -9091,6 +9092,18 @@ function cameraPartner() {
     : mode === "talk" && buddy.visible
       ? buddy
       : null;
+}
+// Garder le témoin accessible au toucher sans masquer Bernadette lorsqu’on
+// s’adresse à la machine elle-même. Les deux jumelles gardent leurs rayons.
+function nearbyWitness() {
+  if (!focus || !world.visible || stageBoss || riding ||
+      (mode !== "play" && mode !== "talk")) return null;
+  if (focus === timi) return timi.actor.position;
+  if (focus === "jose") return companion.position;
+  const index = focus === "main" ? s.step : focus.mission;
+  if ((index === 0 || index === 1 || index === 6) && actors[index]?.visible)
+    return actors[index].position;
+  return null;
 }
 function wallLimit(origin, axis) {
   return Math.abs(axis) < 1e-8
@@ -9118,13 +9131,16 @@ function positionCamera(aim, yaw, distance, elevation) {
   if (!world.visible) return;
   // Protéger aussi Berte pendant les entretiens à trois.
   const partner = cameraPartner();
+  const speaker = nearbyWitness();
+  const third = speaker ? sightLength(speakerSight, speaker) : 0;
   const primary = sightLength(sight, P);
   const secondary = partner ? sightLength(secondSight, partner.position) : 0;
   function visible(box) {
     return !(
       box.containsPoint(cam.position) ||
       cutsView(box, sight, primary) ||
-      (partner && cutsView(box, secondSight, secondary))
+      (partner && cutsView(box, secondSight, secondary)) ||
+      (speaker && cutsView(box, speakerSight, third))
     );
   }
   for (const { object, hide, reveal } of furniture)
@@ -9132,6 +9148,7 @@ function positionCamera(aim, yaw, distance, elevation) {
   // Écarter le linge hors du volume reliant la caméra aux personnages.
   viewBounds.makeEmpty().expandByPoint(cam.position).expandByPoint(sight.origin);
   if (partner) viewBounds.expandByPoint(secondSight.origin);
+  if (speaker) viewBounds.expandByPoint(speakerSight.origin);
   let changed = false;
   for (const item of hanging) {
     const box = item.visible ? item.hide : item.reveal;
@@ -9158,6 +9175,7 @@ function cutsView(box, ray, lengthSq) {
 // Comparer la hauteur réelle du rayon avec le tronc, les feuilles et les valises.
 function clearView() {
   const partner = cameraPartner();
+  const speaker = nearbyWitness();
   function obscures(ob, subject = P) {
     const dx = cam.position.x - subject.x,
       dz = cam.position.z - subject.z;
@@ -9202,13 +9220,15 @@ function clearView() {
       const { a } = foe;
       if (!a.visible) continue;
       a.children[0].visible = foe === stageBoss ||
-        (!obscures(a) && !(partner && obscures(a, partner.position)));
+        (!obscures(a) && !(partner && obscures(a, partner.position)) &&
+          !(speaker && obscures(a, speaker)));
     }
   }
   for (const ob of props) {
     if (!ob.parent.visible) continue;
     const hidden = obscures(ob);
-    const behindPartner = !hidden && !!partner && obscures(ob, partner.position);
+    const behindPartner = !hidden && !!((partner && obscures(ob, partner.position)) ||
+      (speaker && obscures(ob, speaker)));
     ob.visible = !hidden && !behindPartner;
     // Après un duel la marge du gardien ne doit pas masquer le décor de Micheline.
     if (!ob.visible) ob.userData.hiddenByPartner = behindPartner;
