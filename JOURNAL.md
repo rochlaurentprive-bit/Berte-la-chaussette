@@ -1027,3 +1027,7 @@ Le compteur affiche les coups et signale les écritures refusées. À la manette
 ## 29 décembre · Neuf tapis pour se repérer
 
 Deux écussons par tapis, avec les mêmes motifs et couleurs sur le plan. Après inspection des captures, déplacement des symboles masqués par les meubles. Rendu vérifié pour les 18 écussons regroupés en un lot, 95 appels dans la scène initiale. Caméra validée sur 1 944 orientations. Tests du plan Android hors ligne réussis pour la maison, Tahiti et la collection complète.
+
+## 29 décembre · Plan interactif
+
+Le toucher et L1/R1 permettent de consulter le nom d’une pièce et son nombre de boutons restants sans changer la destination. Tests Chromium du plan sur quatre formats de 432 × 243 à 1 024 × 768, sauvegarde intacte et Tahiti inchangé. Parcours jusqu’au chapitre 12 à 20, 30, 60 et 90 Hz réussi. Adaptateur Android, DEX et 12 ressources hors ligne vérifiés.

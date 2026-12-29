@@ -2635,7 +2635,8 @@ let voicemail = false,
   sewing = false,
   stitchButtons = null,
   dialogueSpace = 0;
-let flipNote = null,
+let cycleRoom = null,
+  flipNote = null,
   noteGesture = null;
 let voiceSample, voiceNotice;
 // La liste des voix arrive parfois après l’ouverture des réglages Android.
@@ -2665,6 +2666,7 @@ function ui() {
   jumpBuffer = 0;
   clearTimeout(voiceSample);
   voiceNotice = null;
+  cycleRoom = null;
   flipNote = null;
   noteGesture = null;
   heldMenu = null;
@@ -5412,7 +5414,11 @@ function tripMap() {
       (target
         ? "<p>" + destination + " · " + Math.ceil(length) + " m</p>"
         : "") +
-      "<small>Nord en haut<br>▲ Position" +
+      "<small>" +
+      (home
+        ? '<b id="roomName" aria-live="polite">Toucher une pièce · L1/R1</b><br>↑ N　'
+        : "Nord en haut<br>") +
+      "▲ Position" +
       (target ? "　<span>★ Destination</span>" : "") +
       "<br>" +
       (home
@@ -5432,6 +5438,31 @@ function tripMap() {
   );
   const mapPanel = $("panel");
   mapPanel.className = "tripMap";
+  let inspected = -1;
+  if (home) {
+    const plan = $("trip");
+    function inspectRoom(index) {
+      inspected = index;
+      const remaining = stars.filter(
+        a => a.visible && zoneIndex(a.position.x, a.position.z) === index,
+      ).length;
+      const label = $("roomName");
+      label.textContent = zones[index] + " · " + remaining + " ●";
+      label.setAttribute("aria-label", zones[index] + ", " + remaining +
+        (remaining === 1 ? " bouton restant" : " boutons restants"));
+      drawPlan(home, target, path, option, mapPanel.dataset.preview === "cable", index);
+    }
+    plan.onclick = e => {
+      const bounds = plan.getBoundingClientRect();
+      const x = 64 * ((e.clientX - bounds.left) / bounds.width - .5);
+      const z = 64 * ((e.clientY - bounds.top) / bounds.height - .5);
+      if (Math.abs(x) <= 27 && Math.abs(z) <= 27) inspectRoom(zoneIndex(x, z));
+    };
+    cycleRoom = delta => {
+      const from = inspected < 0 ? zoneIndex(P.x, P.z) : inspected;
+      inspectRoom((from + delta + zones.length) % zones.length);
+    };
+  }
   if (option) {
     const actions = document.createElement("div");
     actions.className = "tripChoices";
@@ -5443,7 +5474,7 @@ function tripMap() {
         index === 2 ? option.total - walkSpeed / railSpeed : length;
       mapPanel.querySelector(".tripInfo p").textContent =
         destination + " · " + Math.ceil(metres) + " m à pied";
-      drawPlan(home, target, path, option, index === 2);
+      drawPlan(home, target, path, option, index === 2, inspected);
     }
     for (const i of [1, 2]) {
       const estimate =
@@ -5471,7 +5502,7 @@ function tripMap() {
     drawPlan(home, target, path, null, false);
   }
 }
-function drawPlan(home, target, path, option, via) {
+function drawPlan(home, target, path, option, via, inspected = -1) {
   const ctx = $("trip").getContext("2d");
   ctx.resetTransform();
   ctx.clearRect(0, 0, 640, 640);
@@ -5519,6 +5550,11 @@ function drawPlan(home, target, path, option, via) {
         1.5,
       );
       rect(x - 8.5, z - 8.5, 17, 17, rugColors[i] + "52", 1.3);
+      if (i === inspected) {
+        ctx.lineWidth = .85;
+        ctx.strokeStyle = "#14635e";
+        ctx.stroke();
+      }
       const [dx, dz] = offsets[i];
       ctx.drawImage(
         badges.map.image,
@@ -6517,8 +6553,8 @@ function gamepad() {
           button.click();
         }
         break;
-      } else if (flipNote && (i === 4 || i === 5)) {
-        if (now[4] !== now[5]) flipNote(i === 4 ? -1 : 1);
+      } else if ((cycleRoom || flipNote) && (i === 4 || i === 5)) {
+        if (now[4] !== now[5]) (cycleRoom || flipNote)(i === 4 ? -1 : 1);
         break;
       } else if ([0, 1, 2, 9, 12, 13, 14, 15].includes(i)) {
         const el = document.activeElement;

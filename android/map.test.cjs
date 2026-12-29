@@ -118,6 +118,19 @@ const { chromium } = require("playwright"),
           bounds.width >= Math.min(200, height * 0.7) &&
             Math.abs(bounds.width - bounds.height) < 1,
         );
+        if (step !== 9) {
+          const room = () => page.innerText("#roomName");
+          await page.touchscreen.tap(bounds.x + bounds.width * .22, bounds.y + bounds.height * .22);
+          assert.match(await room(), /^Chambre de Timéo · /);
+          await key(4);
+          assert.match(await room(), /^Valise mystérieuse · /);
+          await key(5);
+          assert.match(await room(), /^Chambre de Timéo · /);
+          await page.touchscreen.tap(bounds.x + bounds.width * .22, bounds.y + bounds.height * .78);
+          assert.match(await room(), /^Royaume de la mousse · /);
+          if (step === 12) assert.match(await room(), /0 ●$/);
+          assert.equal(await page.evaluate(() => localStorage.berteSave), snapshot);
+        } else assert.equal(await page.locator("#roomName").count(), 0);
         for (const b of await page.locator("#panel button").all()) {
           const r = await b.boundingBox();
           assert.ok(
