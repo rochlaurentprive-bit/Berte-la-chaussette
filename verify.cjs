@@ -41,6 +41,7 @@ for (const test of [
   "animation.test.cjs",
   "combat.test.cjs",
   "counter.test.cjs",
+  "lesson.test.cjs",
   "duel.test.cjs",
   "android/guardians.test.cjs",
   "android/spin.test.cjs",

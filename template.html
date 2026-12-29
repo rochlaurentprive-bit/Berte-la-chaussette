@@ -265,6 +265,30 @@ article.fourChoices button{padding:5px 2px;margin:0;min-height:48px;font-size:cl
  article.fourChoices p{font-size:12px}
  .visit.five button{overflow-wrap:anywhere}
 }
+#overlay.lesson{backdrop-filter:none;background:none;justify-items:end;padding-right:3vw}
+#panel.lessonCard{width:43vw;max-height:94vh;padding:clamp(12px,3vh,32px);font-size:clamp(14px,2.15vw,22px)}
+#panel.lessonCard h2{margin:.2em 0;font-size:1.28em}
+#panel.lessonCard p{line-height:1.23;margin:.48em 0}
+#panel.lessonCard button{min-height:48px;margin:2px;padding:5px 10px}
+#panel.lessonCard button:nth-of-type(2){background:#ad2054;color:white}
+#overlay.lesson::after,#panel.lessonCard .demoButton{position:fixed;left:var(--board-x);transform:translateX(-50%);white-space:nowrap;font-size:clamp(14px,2vw,22px)}
+#overlay.lesson::after{content:attr(data-cue);top:calc(var(--board-h) - 42px);color:#241a3d;background:#ffe492;padding:6px 12px;border-radius:22px;pointer-events:none}
+#panel.lessonCard .demoButton{top:2px;margin:0;padding:0 12px;color:#fff6de;background:#493967}
+@media(max-width:640px){#panel.lessonCard{width:49vw}}
+@media(max-width:420px){
+ #overlay.lesson::after,#panel.lessonCard .demoButton{font-size:13px;padding-inline:8px}
+}
+@media(max-height:300px){
+ #panel.lessonCard{width:56vw;padding:10px;font-size:13px}
+ #panel.lessonCard h2{font-size:14px}
+ #panel.lessonCard p{margin:3px 0;line-height:1.13}
+ #panel.lessonCard p+p{display:none}
+ #panel.lessonCard button:not(.demoButton){margin:1px;padding:3px;width:47%;font-size:13px;vertical-align:middle}
+}
+@media(orientation:portrait){
+ #overlay.lesson{place-items:end center;padding:0 0 2vh}
+ #panel.lessonCard{width:94vw;max-height:50vh}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

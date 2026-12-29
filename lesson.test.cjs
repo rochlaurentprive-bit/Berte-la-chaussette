@@ -1,0 +1,143 @@
+// Les maquettes de Timi partagent la géométrie, jamais les horloges du combat.
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 900, height: 506 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const source = require("esbuild").buildSync({
+      stdin: {
+        resolveDir: process.cwd(),
+        contents:
+          fs.readFileSync("game.js", "utf8") +
+          `
+const saved=new Map();
+storage={getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)};
+loadGame(storage,loadReport);
+let before,active;
+function snapshot(){
+ return JSON.stringify([P.toArray(),active.hp,active.timer,active.turn,
+ active.a.position.toArray(),active.a.children[0].morphTargetInfluences,
+ shots.map(s=>s.position.toArray()),health,spell,attack,inv,angle,pitch,
+ [...saved]]);
+}
+window.lessonState=(rotate=false)=>{
+ if(rotate)resize();
+ return {still:lesson?.still,width:lesson?.w,resumed:!lesson&&mode==="play"&&snapshot()===before};
+};
+window.teach=id=>{
+ if(!r)init();
+ const f=active=foes[id];
+ s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+(id===3?-3:3)]};
+ place();play();combat(0);f.timer=.01;combat(.02);saveCheckpoint();
+ pause();before=snapshot();guardianHelp(f)[1]();
+ lesson.t=.88+lesson.arrival-.15;
+ drawLesson(0);
+ return {shots:lesson.shots.children.length,
+ clipped:lesson.card.scrollWidth>lesson.card.clientWidth+1,
+ width:lesson.card.clientWidth,
+ visible:lesson.shots.visible,calls:r.info.render.calls};
+};
+window.leaveLesson=()=>{
+ const l=lesson;
+ l.toggle.focus();
+ menuKey(0);
+ const initial=l.t;
+ drawLesson(.55);
+ if(!l.still||l.t!==initial)throw Error("Arrêt sur image à la manette");
+ menuKey(0);
+ drawLesson(.8);
+ if(l.still||l.t===initial||l.cue!==l.result)throw Error("Résultat de la parade "+l.cue);
+ for(let i=0;i<4;i++)drawLesson(.55);
+ if(snapshot()!==before)throw Error("Combat modifié pendant la leçon");
+ menuBack();
+ if(lesson||mode!=="menu")throw Error("Retour à la pause");
+ menuBack();
+ if(mode!=="play"||stageBoss!==active)throw Error("Reprise impossible");
+ if(snapshot()!==before)throw Error("Combat modifié à la reprise");
+};`,
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await page.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await page.evaluate(() => {
+      window.requestAnimationFrame = () => 0;
+    });
+    await page.addScriptTag({ content: source });
+    for (const [width, height, ids] of [
+      [900, 506, [0, 1, 2, 3, 4]],
+      [568, 320, [4]],
+      [360, 240, [1]],
+      [320, 200, [3, 4]],
+      [360, 720, [2]],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const id of ids) {
+        const result = await page.evaluate((id) => teach(id), id);
+        const layout = await page.evaluate(() => {
+          const rect = (el) => el.getBoundingClientRect();
+          const btn = rect(document.querySelector(".demoButton"));
+          const card = rect(document.querySelector(".lessonCard"));
+          return {
+            overlap: btn.right > card.left && btn.bottom > card.top,
+            small: btn.height < 48 || btn.width < 48,
+            outside: btn.x < 0 || btn.y < 0,
+          };
+        });
+        assert.ok(
+          !layout.small && !layout.overlap && !layout.outside,
+          JSON.stringify({ width, id, layout }),
+        );
+        if (process.argv.includes("--galerie"))
+          await page.screenshot({
+            path: "/tmp/Timi-" + id + "-" + width + ".jpg",
+            quality: 93,
+          });
+        assert.equal(result.shots, [1, 1, 4, 8, 2][id]);
+        assert.ok(!result.clipped && result.visible && result.calls < 35);
+        await page.evaluate(() => leaveLesson());
+      }
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => teach(4));
+    assert.ok(await page.evaluate(() => lessonState().still));
+    await page.setViewportSize({ width: 640, height: 360 });
+    const rotated = await page.evaluate(() => lessonState(true));
+    assert.ok(rotated.still && rotated.width === 640);
+    const tap = async name => {
+      const b = await page.getByRole("button", {name,exact:true}).boundingBox();
+      await page.touchscreen.tap(b.x+b.width/2, b.y+b.height/2);
+    };
+    await tap("Lire la démonstration");
+    assert.equal(await page.evaluate(() => lessonState().still), false);
+    await tap("Reprendre");
+    assert.ok(await page.evaluate(() => lessonState().resumed));
+    assert.deepEqual(errors, []);
+    console.log(
+      "Cinq démonstrations, commandes et reprise sans modification validées",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

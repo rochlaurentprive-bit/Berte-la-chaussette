@@ -1211,3 +1211,9 @@ Tests de parade au toucher et à la gâchette gauche simulés, interruption pend
 Tests de cadence de 20 à 120 Hz, reprise exacte, contact annulé, gâchette numérique et analogique, veille et déconnexion réussis. Les cinq duels, le HUD et les 285 configurations d’interface passent sous Chromium.
 
 Page Android hors ligne vérifiée sur le Kraken avec recharge initiale de 460 ms, frappe en cours d’image, repli, saut à la manette et riposte tactile après rechargement.
+
+## 29 décembre · Leçons de Timi
+
+Les cinq conseils de pause montrent les trajectoires au ralenti sur un tambour à broder 3D. Le bouton de lecture fonctionne au doigt et à la manette. Avec la réduction des animations, la leçon attend sur une image fixe. Le plateau et les géométries sont réutilisés.
+
+Sous Chromium, les cinq leçons sont vérifiées de 320 × 200 à 900 × 506, dont une rotation depuis le portrait. De 13 à 17 appels de rendu sur les images contrôlées. Positions, tirs en vol, cœurs, délais, caméra et stockage restent identiques à la reprise. Tests de menus Android sur treize écrans, quatre gardiens facultatifs, duels et ressources embarquées réussis.
