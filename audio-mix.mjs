@@ -11,6 +11,7 @@ export function levels({
   cue = false,
   incoming = false,
   studio = false,
+  lesson = false,
   sunsetPhoto = false,
   bedtime = false,
   speaking = false,
@@ -48,6 +49,13 @@ export function levels({
     step = 6;
     position = null;
     combat = spin = false;
+  }
+  // Le plateau de Timi est détaché du décor, même si le gardien
+  // n’est pas encore réinstallé après le chargement de la partie.
+  const demo = lesson && menu;
+  if (demo) {
+    position = null;
+    combat = true;
   }
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
@@ -134,6 +142,7 @@ export function levels({
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   // Le dernier murmure de Nounours laisse la piste en cours se poursuivre.
   if (studio && talk && bedtime) targets[music] *= 0.68;
+  if (demo) targets.battle *= .62;
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;
   return {
     alert,
@@ -142,7 +151,7 @@ export function levels({
     washTreble: proof ? -5 - 9 * focus : detail ? -14 : shade ? -shade : 0,
     waveTreble,
     wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
-    wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
+    wet: studio || demo ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };
 }
 // Fondre la fin des ambiances dans leur début, sans créer de nouveau son.

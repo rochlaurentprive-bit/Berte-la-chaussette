@@ -358,3 +358,17 @@ for(const hz of [20,30,60,90,120]){
   assert.deepEqual(played,["swish","bump"]);
 }
 assert.equal(cartCue(1.5,1.55),null);
+
+// Le même plateau de Timi est accessible en pause, après une défaite
+// et avant de restaurer le gardien. Les trois entrées doivent sonner pareil.
+const tutorial = mix({menu:true,lesson:true});
+assert.ok(tutorial.targets.battle > 0 && tutorial.targets.battle < mix({menu:true,combat:true}).targets.battle);
+for (const combat of [false,true]) {
+  const options = {menu:true,lesson:true,combat,incoming:true,position:{x:-18,z:-3}};
+  assert.deepEqual(mix(options),tutorial);
+  assert.equal(tutorial.targets.theme + tutorial.targets.island + tutorial.targets.wash + tutorial.targets.wave,0);
+  assert.equal(tutorial.alert,false);
+  assert.equal(mix({...options,hidden:true}).targets.battle,0);
+  assert.equal(mix({...options,settings:{theme:0,ambient:100,fx:100}}).targets.battle,0);
+  assert.ok(mix({...options,speaking:true}).targets.battle < tutorial.targets.battle);
+}

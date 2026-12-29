@@ -398,6 +398,7 @@ function mix() {
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
     combat: !!stageBoss,
+    lesson: !!lesson,
     incoming: !!pendingVolley || waveCueActive || parryCueActive,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,

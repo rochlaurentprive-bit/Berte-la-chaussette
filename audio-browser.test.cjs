@@ -126,6 +126,15 @@ window.audioCheck=()=>{
  };
  window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
+ // Le test sonore ne construit pas la scène WebGL de la démonstration.
+ drawLesson=()=>{};
+ let musicSource;
+ window.lessonMix=active=>{
+   if(active) musicSource=tracks.battle.source;
+   lesson=active?{}:null;
+   mix();
+ };
+ window.sameBattleSource=()=>!!musicSource && tracks.battle.source===musicSource;
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
  window.inspectAudio=()=>Object.fromEntries(Object.entries(tracks).map(([k,g])=>[k,{running:!!g.source,level:g.gain.value,offset:g.offset||0,seam:g.startAt||0}]))
 }
@@ -224,6 +233,16 @@ window.audioCheck=()=>{
     await p.waitForFunction(
       () => !inspectAudio().theme.running && inspectAudio().battle.level > 0.15,
     );
+    await p.evaluate(()=>lessonMix(true));
+    await p.waitForFunction(()=>{
+      const {battle,wash}=inspectAudio();
+      return battle.level>.12 && battle.level<.15 && !wash.running;
+    });
+    await p.evaluate(()=>setScene(4,false,false,false));
+    assert.ok(await p.evaluate(()=>inspectAudio().battle.running && !inspectAudio().theme.running));
+    await p.evaluate(()=>{setScene(4,false,true,false);lessonMix(false)});
+    await p.waitForFunction(()=>inspectAudio().battle.level>.20 && inspectAudio().wash.running);
+    assert.ok(await p.evaluate(()=>sameBattleSource()));
     await p.evaluate(() => warn(false));
     await p.waitForFunction(() => inspectAudio().battle.level > 0.33);
     await p.evaluate(() => warn(true));

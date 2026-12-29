@@ -1649,3 +1649,7 @@ Réduction du joystick à 74 pixels et repositionnement des commandes Android so
 ## 29 décembre · Timi avant la reprise
 
 « Conseil de Timi » est accessible avant de relancer un combat sauvegardé. La fiche affiche l’état du bouclier et les cœurs. Retour conserve la pause. Reprendre réinstalle le combat et ses bonus. Cinq gardiens sur cinq formats contrôlés, avec phase, recharge de frappe, santé, bouclier et bonus. Paquet hors ligne testé dans Chromium après veille, repli et riposte tactile sur le Kraken.
+
+## 29 décembre · Ambiance de la démonstration
+
+La piste de combat existante accompagne désormais le plateau de Timi même avant la restauration du gardien. Son niveau descend à 62 % de celui de la pause. La machine se tait et les réflexions diminuent. Vérification du silence en arrière-plan, des niveaux et de la continuité de la source Web Audio pour la transition pause, leçon, pause. Les neuf fichiers sont décodés. Tests des cinq combats et des 792 configurations d’affichage réussis.
