@@ -344,6 +344,23 @@ window.checkCombat=(gallery)=>{
  P.y=1.5;inv=0;kraken.timer=.01
  for(let i=0;i<50;i++)combat(1/60)
  check(health===4&&!foamStrike,'pas de bonus en hauteur sans saut')
+ for(const hz of [20,30,60,90,120])for(const range of [1.7,3,4.3,5.1]){
+   clearAttacks();kraken.hp=5;kraken.timer=.74;
+   P.set(kraken.x,.05,kraken.z-range);vy=jumps=attack=inv=spell=0;
+   cues.length=0;
+   let cue=-1;
+   for(let n=0;n<3*hz&&!foamStrike;n++){
+     move(1/hz);hud();
+     if(cue<0&&touchActions.jump.hasAttribute("data-wave")){
+       check($("boss").textContent.includes("Saute !"),"signal de saut");
+       cue=n;
+     }
+     if(n===cue+Math.round(.16*hz)&&cue>=0)act("jump");
+   }
+   const signals=cues.filter(c=>c.name==="beacon");
+   check(signals.length===1 && signals[0].pan===0 && !waveCueActive,"signal sonore "+[range,hz,signals.length]);
+   check(cue>=0 && foamStrike && health===4 && !touchActions.jump.hasAttribute("data-wave"),"signal "+[range,hz,cue,health,P.y]);
+ }
  for(const hz of [20,30,60,90,120]){
    clearAttacks();kraken.hp=5;kraken.timer=.01;
    P.set(kraken.x,.05,kraken.z-3);vy=jumps=attack=inv=spell=0;

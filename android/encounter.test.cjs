@@ -94,7 +94,7 @@ const { chromium } = require("playwright"),
     await start();
     await page.locator("#hud").waitFor({ state: "visible" });
     // Nouvelle approche, cette fois sans bouclier. Déclencher le saut à
-    // la disparition du signal puis fermer avant de dépenser la riposte.
+    // l’invite de saut puis fermer avant de dépenser la riposte.
     await page.evaluate(() => {
       berteSleep();
       localStorage.berteSave = JSON.stringify({
@@ -105,7 +105,10 @@ const { chromium } = require("playwright"),
     await page.waitForFunction(() => {
       const boss = document.getElementById("boss");
       if (boss.querySelector("strong")) window.sawWarning = true;
-      else if (window.sawWarning) {
+      if (window.sawWarning && boss.textContent.includes("Saute !")) {
+        const jump = document.querySelector("#mobile [data-a=jump]");
+        if (!jump.hasAttribute("data-wave") || getComputedStyle(jump).backgroundColor !== "rgb(255, 221, 126)")
+          throw Error("Signal tactile absent");
         berteKey(0, true, 14);
         berteKey(0, false, 14);
         return true;

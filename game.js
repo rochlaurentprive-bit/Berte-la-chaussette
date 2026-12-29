@@ -318,7 +318,7 @@ function mix() {
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
     combat: !!stageBoss,
-    incoming: !!pendingVolley,
+    incoming: !!pendingVolley || waveCueActive,
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
@@ -7473,6 +7473,7 @@ function updateSilk(f) {
   if (!duel) saveCheckpoint();
 }
 function clearAttacks() {
+  waveCueActive = false;
   if (silk) silk.visible = false;
   foamStrike = false;
   counterTime = 0;
@@ -7552,7 +7553,7 @@ function fireVolley(f) {
       const shape = (geo.wave ??= new T.TorusGeometry(1, 0.028, 6, 48));
       shot = mesh(scene, shape, guardians[f.id].color, f.x, 0.27, f.z);
       shot.rotation.x = pi / 2;
-      shot.radius = 0.7;
+      shot.radius = waveStart;
     } else {
       shot = projectileShape(f.id).clone();
       scene.add(shot);
@@ -7658,11 +7659,11 @@ function combat(dt, dashMoved = false) {
       a.radius += spec.speed * flight;
       a.scale.set(a.radius, a.radius, 1);
       const gap = dist(f.x, f.z) - a.radius;
-      const crossing = Math.abs(gap) < 0.46;
+      const crossing = Math.abs(gap) < waveMargin;
       hit = crossing && P.y < 0.57;
       // Attendre le bord arrière pour éviter de récompenser un saut trop court.
       if (crossing && !hit && jumps > 0) a.jumped = true;
-      if (a.jumped && gap <= -0.46) {
+      if (a.jumped && gap <= -waveMargin) {
         a.jumped = false;
         if (!foamStrike && !a.rewarded) {
           a.rewarded = foamStrike = true;
@@ -8092,6 +8093,29 @@ function pathLength(path, previous = P) {
   }
   return length;
 }
+const waveStart = 0.7, waveMargin = 0.46;
+let waveCueActive = false;
+function waveJumpCue() {
+  if (stageBoss?.id !== 0 || jumps || P.y > .56 || shieldTime() > 0) return false;
+  const range = dist(stageBoss.x, stageBoss.z);
+  // Une vague lointaine peut atteindre les pieds bien après la fin de l’annonce.
+  // À bout portant, il faut au contraire sauter avant son émission.
+  const wave = shots.find(a => a.spec.kind === "wave");
+  const volley = wave?.volley ?? pendingVolley;
+  const speed = wave?.spec.speed ?? volley?.specs[0].speed;
+  if (!speed) return false;
+  const eta = wave
+    ? (range - wave.radius - waveMargin) / speed
+    : stageBoss.timer + Math.max(0, range - waveStart - waveMargin) / speed;
+  if (eta < .075 || eta > .415) return false;
+  // L’annonce et la vague partagent la même salve. Un seul appel sonore
+  // même si Micheline recule et traverse à nouveau la fenêtre de saut.
+  if (!volley.jumpHeard) {
+    volley.jumpHeard = true;
+    sound("beacon", 0, .46);
+  }
+  return true;
+}
 function hud() {
   $("guide").classList.toggle("rail", !!riding);
   if (riding) {
@@ -8207,6 +8231,9 @@ function hud() {
                       ? missions[s.step][3]
                       : who)),
   );
+  const leapNow = waveCueActive = waveJumpCue();
+  if (touchActions.jump.hasAttribute("data-wave") !== leapNow)
+    touchActions.jump.toggleAttribute("data-wave", leapNow);
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
     const warning = timer < 0.75;
@@ -8233,7 +8260,8 @@ function hud() {
         "<br><span>" +
         "♥".repeat(hp) +
         "</span> · " +
-        (counterTime > 0 ? counterNotice : action),
+        (leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
+          counterTime > 0 ? counterNotice : action),
       "innerHTML",
     );
   } else label("boss", "");

@@ -1,7 +1,7 @@
 // Les angles des projectiles sont relatifs à la direction du joueur.
 export const guardians = [
   {
-    warning: "Saute la vague !",
+    warning: "Vague en approche !",
     tip: "Saute par-dessus la vague de mousse. Quand un anneau bleu entoure tes pieds, ta prochaine frappe enlève un cœur de plus !",
     period: 2.3,
     color: 0x83efff,

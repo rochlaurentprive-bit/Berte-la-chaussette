@@ -41,6 +41,8 @@ const { readFileSync } = require("node:fs");
         "prompt",
         "boss",
         "bonus",
+        "wave",
+        "padWave",
         "spin",
         "sprint",
         "Vers Chambre de Timéo",
@@ -60,7 +62,14 @@ const { readFileSync } = require("node:fs");
           hit.dataset.reach = mode === "bonus" ? "bonus" : "free";
           const pad = mode.startsWith("pad");
           document.documentElement.classList.toggle("padFocus", pad);
-          const boss = mode === "boss" || mode === "bonus" || mode === "padBoss";
+          const wave = mode === "wave" || mode === "padWave";
+          const jump = document.querySelector("[data-a=jump]");
+          jump.dataset.jumps = "2";
+          jump.toggleAttribute("data-wave", wave);
+          if (mode === "wave" && (getComputedStyle(jump).backgroundColor !== "rgb(255, 221, 126)" ||
+              getComputedStyle(jump,"::before").backgroundColor !== "rgb(52, 35, 68)"))
+            return ["Contraste du signal de saut"];
+          const boss = wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
           document.querySelector("[data-a=spell]").textContent =
             mode === "boss"
               ? "Actif 2 s"
@@ -80,6 +89,8 @@ const { readFileSync } = require("node:fs");
             boss
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
               : "";
+          if (wave) el("boss").innerHTML = "<strong>Vague en approche !</strong><br><span>♥♥♥♥♥</span> · " +
+            (pad ? "A / ✕ · Saute !" : "Saute !");
           const station = mode.startsWith("Vers ");
           el("prompt").hidden = mode !== "prompt" && !station;
           el("prompt").textContent = station ? mode : "Jean-Patrique-Michel";
@@ -107,7 +118,7 @@ const { readFileSync } = require("node:fs");
             el("prompt").textContent = "X / □　Vers Valise mystérieuse";
           }
           if (mode === "padTravel") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
-          if (mode === "padBoss") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
+          if (mode === "padBoss" || mode === "padWave") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
           if (mode === "padSpin") el("tip").textContent = "Stick ou croix • Bouger　 A / ✕ • Saut";
           const boxes = Array.from(
             document.querySelectorAll(

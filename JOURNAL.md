@@ -1103,3 +1103,9 @@ Tests réussis pour la validation des sauvegardes, les deux écussons en 3D, les
 ## 29 décembre · Caméra et reprise des combats
 
 Une pile occultée par la caméra emporte son bouton à l’écran sans le retirer du plan. Les cinq gardiens conservent leur délai après une salve si celui-ci dépasse les 1,15 s de sécurité à la reprise. Les durées incohérentes sont écartées. Tests de caméra, rendu, collecte, sauvegarde, combat, duel, Téléplacard et témoin réussis.
+
+## 29 décembre · Lire la vague du Kraken
+
+Le Kraken annonce la vague puis affiche « Saute ! » en fonction du temps avant impact. Le bouton Saut devient doré immédiatement. La manette affiche A / ✕. Un bruitage existant ponctue le signal une seule fois par salve avec baisse temporaire du mixage.
+
+Tests réussis à quatre distances de 1,7 à 5,1 m et cinq fréquences de 20 à 120 Hz. Le test Android hors ligne confirme le saut manette et la riposte tactile après reprise. Vérifications du HUD sur 255 configurations, des quatre autres gardiens, du parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz, des 12 ressources embarquées et du pont natif avec DEX réussies.
