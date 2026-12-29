@@ -1521,3 +1521,7 @@ Le souffle suit le mouvement à 0,36 s puis un choc assourdi marque le retour da
 ## 29 décembre · Feuilleter à la manette
 
 La croix suit les rangées des indices, y compris les trois boutons au-dessus de deux en paysage. Après une relecture, la sélection revient au souvenir lancé. Tests des commandes et des douze pages hors ligne réussis en portrait et paysage, avec rotation et retour du caddie.
+
+## 29 décembre · Fermer le jeu au dernier coup
+
+La réplique des cinq gardiens se recharge avec la victoire et le butin. Le conseil de Bernadette reste accessible après une fermeture sur le Kraken, y compris pour une ancienne sauvegarde de l’étape 4. La validation ne saute pas le lavage. Tests de progression, combat avec rechargement des cinq victoires et parcours jusqu’à l’étape 12 à quatre fréquences réussis.

@@ -18,6 +18,8 @@ export const timiSpot = [-13.6, 2.8];
 export function nearTimi(x, y, z) {
   return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
 }
+export const guardianSpots = [[-18,16],[18,0],[8,-24],[24,18],[-24,-12]];
+export const meleeRange = 4.4;
 export const albertSpot = [0,14];
 export const threadSpot = [-4,4];
 export const albertAtHome = [-3.8, 14];
@@ -363,6 +365,18 @@ export function restoreProgress(raw) {
       state.shellGift = data.shellGift;
     if (!state.beachTrip && state.shellLine == null && !state.pairs &&
         !state.stitchDraft && !state.teddyPart) restoreVisit(state, data.visit);
+  }
+  // Une victoire de l’ancienne version laissait le Kraken vaincu à l’étape 4
+  // jusqu’à la fermeture du dialogue de Bernadette.
+  const win = data.step===4 && won.includes(0) && data.victory===undefined ? 0 : data.victory;
+  if (bounded(win,guardianSpots.length-1) && won.includes(win) && state.pos &&
+      step!==9 && step!==10 && (win!==0 || step===5) &&
+      !state.fight && !state.ride && !state.spin && !state.program && !state.beachTrip &&
+      !state.stitchDraft && !state.teddyPart && !state.visit && !state.enquiry &&
+      !state.pairs && state.shellLine==null && !state.witness && !state.broadcast &&
+      !state.call && !state.tag && !state.reunion && state.pocket==null) {
+    const [x,z]=guardianSpots[win];
+    if(Math.hypot(state.pos[0]-x,state.pos[2]-z)<meleeRange) state.victory=win;
   }
   return state;
 }

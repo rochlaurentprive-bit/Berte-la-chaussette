@@ -640,3 +640,15 @@ for (const [step,pos,parts] of [
 assert.equal(read({step:2,pos:[-4,.05,4],enquiry:"stitches"}).enquiry,undefined);
 for (const other of [{pocket:0},{stitchDraft:"R"}])
   assert.equal(read({step:3,pos:[-18,.05,2],enquiry:"washer",...other}).enquiry,undefined);
+
+import { guardianSpots } from "./progress.mjs";
+for (const [id,[x,z]] of guardianSpots.entries()){
+  const win={step:id===0?4:12,won:[0,id],pos:[x,.05,z+2],victory:id};
+  assert.equal(read(win).victory,id);
+  assert.equal(read(read(win)).victory,id);
+  for(const patch of [{victory:String(id)},{won:[]},{pos:null},{pos:[x,.05,z+5]},
+    {step:9},{step:10},{stitchDraft:"R"},{fight:{id:id===1?2:1,hp:1,hearts:2}}])
+    assert.equal(read({...win,...patch}).victory,undefined,JSON.stringify([id,patch]));
+}
+assert.equal(read({step:4,won:[0],pos:[-18,.05,18]}).victory,0);
+assert.equal(read({step:5,won:[0],pos:[-18,.05,18]}).victory,undefined);

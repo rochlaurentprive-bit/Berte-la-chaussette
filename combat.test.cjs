@@ -545,6 +545,27 @@ window.checkCombat=(gallery)=>{
  check(shots.length>0,'active wave')
  kraken.hp=1;act('hit')
  check(!stageBoss && !shots.length && !kraken.a.visible,'victory cleanup')
+ const victorySave=loadGame(storage);
+ check(victorySave.victory===0 && victorySave.step===5,"indice sauvegardé au dernier coup");
+ menuBack();
+ check(s.step===5 && loadGame(storage).victory==null,"validation du Kraken");
+ for(const foe of foes){
+   s={step:foe.id?12:4,coins:[2],won:foe.id?[0]:[],pos:[foe.x,.05,foe.z+2.5]};
+   place();play();attack=0;combat(0);
+   check(stageBoss===foe,"gardien introuvable "+foe.id);
+   foe.hp=1;
+   act("hit");
+   const saved=entries.get("berteSave");
+   const message=$("panel").textContent;
+   check(s.victory===foe.id && mode==="talk","victoire "+foe.id);
+   s=loadGame(storage,loadReport);place();start();
+   check(!foe.a.visible && !stageBoss && mode==="talk" && $("panel").textContent===message,"reprise victoire "+foe.id);
+   check(entries.get("berteSave")===saved,"réécriture à la reprise");
+   if(foe.id%2)menuBack();else $("panel").querySelector("button").click();
+   const after=loadGame(storage);
+   check(mode==="play" && after.victory==null && after.step===(foe.id?12:5) &&
+     after.won.filter(id=>id===foe.id).length===1,"victoire doublée "+foe.id);
+ }
  play();s.step=12;s.pos=[18,.05,3];place();
  health=1;attack=spell=inv=0;
  combat(.01);foes[1].timer=.005;

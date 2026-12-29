@@ -1713,7 +1713,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { guardianSpots, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     ...albertSpot,
@@ -2725,11 +2725,11 @@ function init() {
   ocean.visible = false;
   extras();
   [0, 1, 2, 6, 7, 8, 9, 10, 11].forEach(npc);
-  monster(-18, 16, "Kraken de mousse", 0x9075df, 0);
-  monster(18, 0, "Aspirator 3000", 0x53769d, 1);
-  monster(8, -24, "Reine des mites", 0xc269aa, 2);
-  monster(24, 18, "Seigneur des orphelines", 0x673771, 3);
-  monster(-24, -12, "Mouton de poussière", 0x997d89, 4);
+  monster(...guardianSpots[0], "Kraken de mousse", 0x9075df, 0);
+  monster(...guardianSpots[1], "Aspirator 3000", 0x53769d, 1);
+  monster(...guardianSpots[2], "Reine des mites", 0xc269aa, 2);
+  monster(...guardianSpots[3], "Seigneur des orphelines", 0x673771, 3);
+  monster(...guardianSpots[4], "Mouton de poussière", 0x997d89, 4);
   buildButtons();
   P = new V();
   hero = group(scene);
@@ -3118,6 +3118,7 @@ function resumeInfo() {
   if (s.call) return "Appel à Gérard";
   if (s.intro) return "Flash info · 6 h 30";
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
+  if (s.victory != null) return "Victoire · " + (s.victory===0 ? "Kraken" : "Gardien");
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
   if (s.ride) return "Sur le fil";
   if (s.stitchDraft) return "Atelier · Maille " + (s.stitchDraft.length + 1) +
@@ -3322,6 +3323,7 @@ function start() {
       return;
     }
   }
+  if (s.victory != null) return victoryLine(foes[s.victory]);
   if (s.fight) {
     const f = foes[s.fight.id];
     if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
@@ -9396,7 +9398,7 @@ function touchFeedback() {
     else hit.removeAttribute("aria-description");
   }
 }
-const meleeRange = 4.4, hitWindow = .12;
+const hitWindow = .12;
 function act(k, hitOffset = 0) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
@@ -9465,15 +9467,28 @@ function act(k, hitOffset = 0) {
         f.a.visible = false;
         clearAttacks();
         s.won.push(f.id);
+        s.victory=f.id;
         stageBoss = null;
         health = 5;
         saveCheckpoint();
         sound("magic");
-        if (!f.id) say("Bernadette", missions[4][4], next);
-        else say(f.name, guardians[f.id].victory);
+        victoryLine(f);
       } else saveCheckpoint();
     }
   }
+}
+function victoryLine(f) {
+  const finish=()=>{
+    delete s.victory;
+    // À la reprise, la victoire sur le Kraken a déjà débloqué le lavage.
+    if(f.id===0 && s.step===4) return next();
+    save();
+    play();
+  };
+  const line=f.id===0 ? missions[4][4] : guardians[f.id].victory;
+  panel(f.id===0 ? "Bernadette" : f.name,
+    "<p>"+line+"</p>"+pendingNotice("Victoire non enregistrée"),
+    [["Suite  ›",finish]],finish,"talk");
 }
 // Le maintien ne doit jamais activer un choix ou passer au menu suivant.
 let heldMenu = null;
