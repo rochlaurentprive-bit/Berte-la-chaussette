@@ -2,6 +2,7 @@ import { guardians, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 // Coordonnées au sol partagées par les objectifs et la validation avant
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
+export const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
 export const witnessSpot = [-18, -17];
 export const broadcastSpot = [0, -17];
 export const tagSpot = [18, -16];
@@ -247,6 +248,15 @@ export function restoreProgress(raw) {
     const pairs = restorePairs(data.pairs);
     if (pairs) state.pairs = pairs;
   }
+  // Une maille en cours ne doit pas remplacer un autre point de reprise.
+  const model = stitchPatterns[state.stitches || 0];
+  const draft = data.stitchDraft;
+  if (step >= 3 && model && typeof draft === "string" && draft.length > 0 &&
+      draft.length < model.length && model.startsWith(draft) &&
+      !state.fight && !state.spin && !state.program && !state.ride &&
+      !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
+      !state.boarding && !state.reunion && !state.pairs)
+    state.stitchDraft = draft;
   const route = data.detour;
   if (
     state.pos &&

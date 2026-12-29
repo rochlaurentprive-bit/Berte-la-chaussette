@@ -1039,3 +1039,7 @@ Une serviette qui masque Micheline ou Berte disparaît individuellement. Les 34 
 ## 29 décembre · Contrôles de régression
 
 Les 90 distributions de José passent les 3 240 tests de restauration après le premier choix puis après deux cartes distinctes. Après la correction de caméra, le parcours simulé rejoint à nouveau le chapitre 12 à 20, 30, 60 et 90 Hz. Commandes, combat et cinq duels validés. Tests ciblés de stockage, guidage, résolution, mixage et narration réussis. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · L’atelier après une interruption
+
+Chaque maille correcte du modèle en cours est conservée. Le chargement vérifie la suite, écarte les brouillons impossibles et donne priorité aux scènes en cours. Revoir le modèle, se tromper ou quitter annule l’essai. Tests réussis de progression, stockage avec sauvegarde principale endommagée, animation, commandes et atelier Chromium hors ligne. Reprise à la troisième maille sur sept, refus d’écriture et nouvelle tentative vérifiés.

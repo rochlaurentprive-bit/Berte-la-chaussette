@@ -71,7 +71,14 @@ const { chromium } = require("playwright"),
     await page.setViewportSize({ width: 360, height: 203 });
     await check();
     await tap("Cacher le modèle");
+    await tap("Rose");
+    assert.equal((await read()).stitchDraft, "R");
+    await tap("Revoir");
+    assert.equal((await read()).stitchDraft, undefined);
+    await tap("Cacher le modèle");
+    await tap("Rose");
     await tap("Blanc");
+    assert.equal((await read()).stitchDraft, undefined);
     assert.match(await page.innerText("#panel"), /Recommence/);
     assert.equal((await read()).stitches, undefined);
     await tap("Réessayer");
@@ -102,13 +109,25 @@ const { chromium } = require("playwright"),
         });
         assert.match(await page.innerText("#panel"), /Maille 2 sur 7/);
         await check();
-        for (const letter of pattern.slice(1))
+        await key(5);
+        assert.equal((await read()).stitchDraft, "RB");
+        await page.reload();
+        await page.tap("#start");
+        assert.match(await page.innerText("#panel"), /Maille 3 sur 7/);
+        await check();
+        if (process.argv.includes("--galerie")) {
+          await page.setViewportSize({width:800,height:420});
+          await page.screenshot({path:"/tmp/berte-couture.jpg",quality:95});
+          await page.setViewportSize({width:360,height:203});
+        }
+        for (const letter of pattern.slice(2))
           await key(letter === "R" ? 4 : 5);
         await key(4);
         await key(5);
         assert.match(await page.innerText("#panel"), /Bravo/);
       } else if (i === 0) {
         await key(0);
+        assert.match(await page.innerText("#panel"), /Non enregistré/);
         await key(0);
         await key(13);
         await key(0);
@@ -132,6 +151,7 @@ const { chromium } = require("playwright"),
       }
       const saved = await read();
       assert.equal(saved.stitches, i + 1);
+      assert.equal(saved.stitchDraft, undefined);
       assert.equal(saved.step, 3);
       assert.deepEqual(saved.coins, [2, 4]);
       if (i === 0) await play();

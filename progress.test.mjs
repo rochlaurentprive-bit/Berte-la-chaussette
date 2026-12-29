@@ -413,3 +413,18 @@ for (const bestPairs of [null,-1,0,2,3.2,"3",1e19])
   }
   assert.equal(deals, 90);
 }
+
+// Les modèles terminés restent acquis, même si le brouillon est illisible.
+for (const [stitches, pattern] of ["RRB","BRBRR","RBBRRBR"].entries()) {
+  const base = {step:3, stitches, coins:[2,4]};
+  for (let n=1; n<pattern.length; n++) {
+    const stitchDraft = pattern.slice(0,n);
+    const loaded = read({...base, stitchDraft});
+    assert.equal(loaded.stitchDraft, stitchDraft);
+    assert.deepEqual(read(loaded), loaded);
+  }
+  for (const stitchDraft of [true, {}, 1, "", pattern, pattern+"R", "XYZ", ["B"]])
+    assert.deepEqual(read({...base, stitchDraft}), read(base));
+}
+for (const data of [{step:2}, {step:3,stitches:3}, {step:5,program:2}])
+  assert.equal(read({...data,stitchDraft:"R"}).stitchDraft, undefined);

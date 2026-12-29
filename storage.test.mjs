@@ -549,3 +549,20 @@ for (const replacement of [null, '{"step":9}']) {
   assert.equal(state.bestPairs,5);
   assert.equal(state.gift,"chemise");
 }
+
+// Le brouillon précédent reste jouable si la dernière maille est illisible.
+{
+  entries.clear();
+  entries.set("berteSave", JSON.stringify({
+    step: 12, stitches: 2, coins: [0, 2], gift: "lunettes", bestRings: 11,
+  }));
+  const player = loadGame(storage, report);
+  for (const prefix of ["R", "RB", "RBB"]) {
+    player.stitchDraft = prefix;
+    assert.ok(storeGame(storage, player, undefined, report).progress);
+    assert.deepEqual(loadGame(storage), player);
+  }
+  entries.set("berteSave", "{");
+  assert.deepEqual(loadGame(storage, report), { ...player, stitchDraft: "RB" });
+  assert.equal(report.source, "backup");
+}

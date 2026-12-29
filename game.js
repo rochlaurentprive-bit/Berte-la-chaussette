@@ -126,6 +126,7 @@ function retryPendingSave() {
   } else return;
   voiceNotice?.();
   pairRound?.status();
+  stitchStatus?.();
   // Rafraîchir le bilan sans rejouer la scène ni déplacer la sélection.
   const warning = $("panel").querySelector("[data-save-warning]");
   if (!warning) return;
@@ -1585,7 +1586,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { stitchPatterns, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -2674,6 +2675,7 @@ let voicemail = false,
   witnessPart = null,
   showingBow = false,
   sewing = false,
+  stitchStatus = null,
   stitchButtons = null,
   dialogueSpace = 0;
 let cycleRoom = null,
@@ -2697,6 +2699,8 @@ function resumeInfo() {
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
   if (s.ride) return "Sur le fil";
+  if (s.stitchDraft) return "Atelier · Maille " + (s.stitchDraft.length + 1) +
+    "/" + stitchPatterns[s.stitches || 0].length;
   if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
@@ -2722,6 +2726,7 @@ function ui() {
   pairRound = null;
   showingBow = false;
   sewing = false;
+  stitchStatus = null;
   stitchButtons = null;
   interviewing = false;
   viewingCard = false;
@@ -2930,6 +2935,7 @@ function start() {
     focus = "jose";
     return playPairs();
   }
+  if (s.stitchDraft) return openWorkshop(() => readNotes(2));
   if (s.step || s.pos) return play();
   opening();
 }
@@ -3443,7 +3449,6 @@ function drawProof(dt) {
   r.render(p.room, eye);
 }
 // Le premier motif reprend les trois mailles observées sur la pince.
-const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
 let sewingRoom;
 function buildSewingRoom() {
   const { room, eye } = morningRoom();
@@ -3546,11 +3551,20 @@ function openWorkshop(back) {
   panel("Atelier de Berte", "", buttons, back);
   $("panel").className = "sewing archive";
 }
-function stitchRound(level, back) {
+function stitchRound(level, returnToNotes) {
   sewingRoom ??= buildSewingRoom();
   const shot = sewingRoom,
     pattern = stitchPatterns[level];
-  let count = 0;
+  let count = s.stitchDraft?.length || 0;
+  function clearDraft() {
+    if (!s.stitchDraft) return;
+    delete s.stitchDraft;
+    save();
+  }
+  function back() {
+    clearDraft();
+    returnToNotes();
+  }
   function display(preview) {
     sewing = true;
     shot.still = false;
@@ -3581,6 +3595,7 @@ function stitchRound(level, back) {
     display(preview);
   }
   function preview() {
+    clearDraft();
     count = 0;
     const words = Array.from(pattern, (c) =>
       c === "R" ? "rose" : "blanc",
@@ -3601,6 +3616,13 @@ function stitchRound(level, back) {
       ["Revoir", preview],
     ]);
     stitchButtons = $("panel").querySelectorAll("button");
+    const hint = $("panel").querySelector("p");
+    hint.setAttribute("role", "status");
+    stitchStatus = () => {
+      const suffix = saveStatus.progress ? "Boucle ou fleur ?" : "Non enregistré";
+      hint.textContent = "Maille " + (count + 1) + " sur " + pattern.length + " · " + suffix;
+    };
+    if (count) stitchStatus();
     const shapes = [
       '<ellipse cx="12" cy="12" rx="6" ry="9" stroke="#ff8fb1" stroke-width="4" fill="none"/>',
       '<path fill="#fff6de" d="M12 7C6 -2 0 7 7 11C-3 15 6 24 10 17C12 27 22 20 17 14C27 13 22 2 16 8C18 0 7 -1 12 7Z"/><circle cx="12" cy="12" r="3" fill="#ffc14e"/>',
@@ -3614,6 +3636,7 @@ function stitchRound(level, back) {
   function placeStitch(choice) {
     sound(...stitchCue(pattern, count, choice));
     if (choice !== pattern[count]) {
+      clearDraft();
       screen(
         "Recommence à gauche. Observe la maille " + (count + 1) + ".",
         [
@@ -3629,15 +3652,15 @@ function stitchRound(level, back) {
     count++;
     if (count < pattern.length) {
       display(false);
-      $("panel").querySelector("p").textContent =
-        "Maille " +
-        (count + 1) +
-        " sur " +
-        pattern.length +
-        " · Boucle ou fleur ?";
+      if ((s.stitches || 0) === level && !s.fight && !s.ride) {
+        s.stitchDraft = pattern.slice(0, count);
+        save();
+      }
+      stitchStatus();
       return;
     }
     if ((s.stitches || 0) < level + 1) {
+      delete s.stitchDraft;
       s.stitches = level + 1;
       if (s.stitches === 3) {
         dressSatchel(hero.children[0]);
@@ -3669,7 +3692,8 @@ function stitchRound(level, back) {
     }
     screen(message, actions);
   }
-  preview();
+  if (count) start();
+  else preview();
 }
 function readNotes(index = s.step - 1, back = book) {
   const pages = availableNotes(s.step);
