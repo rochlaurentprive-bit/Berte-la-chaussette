@@ -6318,6 +6318,9 @@ function drawJoseVisit(dt){
   }
   const welcome=line===4 || line===6 ? T.MathUtils.smootherstep(still?1:t,0,.9) : 0;
   const bounce=still?0:Math.sin(pi*Math.min(1,t/.56));
+  // Berte lève la main en proposant de sortir ensemble et la garde levée
+  // pendant la lecture. En mouvement réduit, montrer directement la pose.
+  const invite=line===3 ? T.MathUtils.smootherstep(still?1:t,0,.35) : 0;
   const cast=[shot.twins[0],shot.host,shot.twins[1]];
   for(const [i,body] of cast.entries()){
     const side=i-1, active=i===speaker;
@@ -6334,7 +6337,8 @@ function drawJoseVisit(dt){
       const sign=j?1:-1;
       const wave=.22+(active ? .52*bounce : 0)+(i===1 ? welcome*.68 : sign===-side ? close*.45 : 0);
       const joined=i===1 ? .93 : sign===-side ? .72 : .28;
-      arm.rotation.z=sign*T.MathUtils.lerp(wave,joined,paired);
+      const pose=i===2 && j===1 ? T.MathUtils.lerp(wave,1.27,invite) : wave;
+      arm.rotation.z=sign*T.MathUtils.lerp(pose,joined,paired);
     }
     shot.shadows[i].position.set(x,.021,body.position.z+.18);
     shot.shadows[i].scale.set(1.66-hop,1,1.21-hop);

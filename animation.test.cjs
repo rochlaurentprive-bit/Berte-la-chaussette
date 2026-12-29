@@ -190,7 +190,7 @@ window.checkAnimation=()=>{
  check(suitcaseStand.visible&&actors[9].visible&&marker.visible&&thread.visible,"retour de la piste de Tahiti");
  angle=0;pitch=.38;
  P.set(-3,.05,-8);hud();
- check($("quest").textContent.includes("Double saut"),"aide à la montée");
+ check($("quest").textContent.includes("Saute !"),"aide à la montée");
  P.set(-3,1.59,-10.95);hud();
  check(focus==="main"&&$("prompt").textContent.includes("Carte postale"),"carte de Tahiti");
  s.step=10;P.set(0,.05,13.5);hud();draw(.02);
@@ -450,6 +450,7 @@ window.checkAnimation=()=>{
      s.joseLine=i;
      joseTalk(i,true);
      quietLine();
+     check((joseScene.twins[1].userData.arms[1].rotation.z>1.2)===(i===3),"Invitation fixe "+i);
      check(joseScene.gifts[gift].visible && joseScene.flies.length===6,"Cadeau et mouches");
    }
    check(joseScene.pairs===1,"trois paires au réveil");

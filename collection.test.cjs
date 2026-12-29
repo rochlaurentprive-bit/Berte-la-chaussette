@@ -219,7 +219,11 @@ window.checkCollection=()=>{
    for(const voice of ["Micheline","José","Micheline","Berte","José"]){
      draw(dt);
      if($("panel").querySelector("h2").textContent!==voice)throw Error("Réplique de "+voice);
-     if(voice==="Berte"&&buddy.userData.arms[1].rotation.z<.8)throw Error("Geste absent");
+     if(voice==="Berte"){
+       if(!joseSpeaking)throw Error("Plateau de José absent");
+       for(let i=0;i<18;i++)draw(dt);
+       if(joseScene.twins[1].userData.arms[1].rotation.z<1.2)throw Error("Invitation de Berte absente");
+     }
      menuBack();
    }
    if(mode!=="play"||progress(s)!==snapshot)throw Error("Progrès après la visite");

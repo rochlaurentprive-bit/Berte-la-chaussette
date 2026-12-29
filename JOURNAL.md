@@ -1681,3 +1681,7 @@ La touche de saut choisie apparaît dans les commandes, le guidage, le tambour e
 ## 29 décembre · Guidage au bord des meubles
 
 Défaut reproduit puis corrigé. Entrer dans la marge de guidage ne retire plus le meuble entier du calcul. Douze trajets de bord, trois départs contre l’étagère, caméra, parcours des jumelles et collecte à Tahiti validés. Le test de collecte dans la maison arrive chez José puis signale un geste absent, à vérifier sur le plateau du dialogue.
+
+## 29 décembre · L’invitation de Berte
+
+Berte tend le bras pendant « Et si on sortait tous les trois ? ». La pose reste lisible en mouvement réduit et à la reprise. Le contrôle observe désormais la jumelle du plateau de José. Les 24 boutons, les sept répliques avec les deux cadeaux, la carte, le répondeur et les commandes tactiles et manette passent les tests. Vérification de la nouvelle consigne de saut à Tahiti intégrée au test d’animation.
