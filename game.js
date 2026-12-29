@@ -173,6 +173,7 @@ function retryPendingSave() {
     if (insideWasher) portholeScene.width = 0;
     if (reunionPart === "shell") reunionScene.width = 0;
     if (teddyPart) teddyStudio.width = 0;
+    if (witnessPart) witnessScene.width = 0;
   } else if (notice && saveStatus.conflict) {
     notice.textContent = "Partie modifiée ailleurs.";
   }
@@ -480,6 +481,7 @@ function invalidateStillScenes() {
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
   if (teddyPart) teddyStudio.width = 0;
+  if (witnessPart) witnessScene.width = 0;
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
   if (pairRound) pairRound.still = false;
@@ -2936,6 +2938,7 @@ function resize() {
   if (watchingProof) proofScene.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
+  if (witnessScene) witnessScene.width = 0;
   if (advising) adviceRoom.width = 0;
   // Un geste commencé dans l’ancienne orientation ne change pas de page.
   noteGesture = null;
@@ -5217,6 +5220,25 @@ function previewGift() {
   showCard(s.pendingGift);
 }
 let witnessScene;
+// Gros plan du motif RRB, repris sur la pince et à l’atelier.
+function witnessStitches(room) {
+  const card = group(room,0,1.18,.45);
+  box(card,0x392355,0,0,0,4.8,1.94,.26,.13);
+  box(card,0x563b75,0,0,.11,4.56,1.72,.12,.06);
+  for (const side of [-1,1]) {
+    for(let i=-7;i<=7;i++)
+      box(card,0xd4a1ce,i*.286,side*.72,.18,.15,.033,.03,.012);
+    ring(card,0xe8aa55,side*1.95,0,.18,.143,.045);
+  }
+  for(const [index,stitch] of [...stitchPatterns[0]].entries()){
+    const loop = group(card,(index-1)*1.08,0,.28);
+    const tint = stitch==="R" ? 0xff4385 : 0xfff8e7;
+    cord(loop,tint,[[-.4,-.41,0],[-.12,-.28,0],[.28,.18,.08],[.21,.45,.07],
+      [-.17,.44,.05],[-.28,.23,.04],[.1,-.31,.17],[.4,-.41,0]],.102);
+    for(const side of [-1,1]) ball(loop,0x2c1748,side*.4,-.41,-.09,.14,.11,.03);
+  }
+  return batch(card);
+}
 function witness(part = "intro", reviewDone = null) {
   if (!reviewDone && s.witness !== part) {
     s.witness = part;
@@ -5229,7 +5251,17 @@ function witness(part = "intro", reviewDone = null) {
   else if (part === "albert")
     say("Albert", "MICHELINE !", turn("reply"));
   else if (part === "reply")
-    say("Micheline", "QUOI, ALBERT ?!", turn("clue"));
+    panel("Micheline", "<p>QUOI, ALBERT ?!</p>", [
+      ["Suite  ›", turn("clue")], ["Voir le fil", turn("thread")],
+    ], turn("clue"), "talk");
+  else if (part === "thread" || part === "again")
+    panel("Albert", part === "thread"
+      ? "<p>Regarde bien. Combien de mailles roses ?</p>"
+      : "<p>La dernière est blanche. Et les autres ?</p>", [
+        ["Une", turn("again")], ["Deux", turn("match")],
+      ], turn("reply"), "talk");
+  else if (part === "match")
+    say("Micheline", "Deux roses, une blanche… C’est la couture de maman ! Où as-tu vu ça ?", turn("clue"));
   else if (part === "clue")
     say(who, line, reviewDone || next, reviewDone ? "Retour aux indices" : "Chercher le fil");
   else panel(
@@ -5246,7 +5278,7 @@ function witness(part = "intro", reviewDone = null) {
     }),
     "talk",
   );
-  $("panel").className = part === "clue" ? "studio interview witness detail" : "studio interview witness";
+  $("panel").className = (part === "clue" || part === "match") ? "studio interview witness detail" : "studio interview witness";
   witnessPart = part;
   if (!witnessScene) {
     const {room, eye} = morningRoom();
@@ -5266,25 +5298,44 @@ function witness(part = "intro", reviewDone = null) {
     }
     witnessScene = {room,eye,trio,shadows};
   }
+  const detail = part === "thread" || part === "again";
+  if (detail) {
+    witnessScene.stitches ??= witnessStitches(witnessScene.room);
+    $("panel").querySelector("p").setAttribute("aria-description",
+      "De gauche à droite, une boucle rose, une rose et une blanche.");
+  }
+  if (witnessScene.stitches) witnessScene.stitches.visible = detail;
+  for (const node of [...witnessScene.trio,...witnessScene.shadows]) node.visible = !detail;
   witnessScene.width = witnessScene.t = 0;
 }
 function drawWitness(dt) {
   const shot = witnessScene;
+  const still = reducedMotion.matches;
+  const detail = shot.stitches?.visible;
+  // Laisser le temps de lire sans redessiner un plan immobile.
+  if (shot.wasStill === still && (still || (detail && shot.t >= .8)) &&
+      shot.width === innerWidth && shot.height === innerHeight) return;
+  shot.wasStill = still;
   const t = shot.t += dt;
+  if (detail) {
+    frameSet(shot,2.42,5.32,1.18);
+    shot.stitches.rotation.y = still ? 0 : -.34*(1-T.MathUtils.smootherstep(t,0,.8));
+    return r.render(shot.room,shot.eye);
+  }
   frameSet(shot,3.08,8.15,1.18);
   const speaking = witnessPart === "albert" ? 2 :
-    witnessPart === "tease" || witnessPart === "reply" ? 1 : 0;
+    ["tease","reply","match"].includes(witnessPart) ? 1 : 0;
   const surprise = witnessPart === "albert" || witnessPart === "reply";
-  const focus = T.MathUtils.smootherstep(t,0,1.4);
+  const focus = still ? 0 : T.MathUtils.smootherstep(t,0,1.4);
   shot.eye.position.x = (speaking-1)*.4*focus;
   shot.eye.lookAt((speaking-1)*.23*focus,1.18,0);
   for (const [i, actor] of shot.trio.entries()) {
     const active = i === speaking;
     const arc = Math.min(1,t/.42);
-    const lift = active && surprise ? 1.24*arc*(1-arc) : 0;
+    const lift = !still && active && surprise ? 1.24*arc*(1-arc) : 0;
     actor.position.y = (i===0 ? -.17 : .025)+lift;
     actor.rotation.x = 0;
-    actor.rotation.z = active ? .056*Math.sin(7*t) : .018*(1-i);
+    actor.rotation.z = active && !still ? .056*Math.sin(7*t) : .018*(1-i);
     actor.rotation.y = i===1 ? (surprise ? .65 : -.65) : (1-i)*.45;
     const size = (i===1 ? 1.55 : 2.1)-lift;
     shot.shadows[i].scale.set(size,1,size*.66);
@@ -5292,7 +5343,7 @@ function drawWitness(dt) {
   const {arms,eyes} = shot.trio[1].userData;
   arms[0].rotation.z = witnessPart === "tease" ? -1.18 : -.18;
   arms[1].rotation.z = witnessPart === "reply" ? 1.29 : .18;
-  eyes.scale.y = 1-.95*Math.max(0,1-Math.abs((t%3.7)-1.1)/.09);
+  eyes.scale.y = still ? 1 : 1-.95*Math.max(0,1-Math.abs((t%3.7)-1.1)/.09);
   r.render(shot.room,shot.eye);
 }
 

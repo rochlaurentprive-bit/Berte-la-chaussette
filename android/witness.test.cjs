@@ -26,6 +26,17 @@ const { chromium } = require("playwright"),
       errors.push("Requête externe inattendue");
       return route.abort();
     });
+    await page.addInitScript(() => {
+      window.drawCalls = 0;
+      const gl = WebGL2RenderingContext.prototype;
+      for (const method of ["drawElements","drawArrays"]) {
+        const draw = gl[method];
+        gl[method] = function(...args) {
+          window.drawCalls++;
+          return draw.apply(this,args);
+        };
+      }
+    });
     await page.goto(url);
     await page.evaluate(() => {
       localStorage.berteSave = JSON.stringify({ step:1, pos:[-18,.05,-15.45], coins:[2] });
@@ -38,7 +49,9 @@ const { chromium } = require("playwright"),
     await page.tap("#prompt");
     for (const [part, text] of [
       ["intro", /irremplaçable/], ["tease", /face de chaussure/],
-      ["albert", /MICHELINE/], ["reply", /QUOI, ALBERT/], ["clue", /élastique rose/],
+      ["albert", /MICHELINE/], ["reply", /QUOI, ALBERT/],
+      ["thread", /mailles roses/], ["again", /dernière est blanche/],
+      ["match", /couture de maman/], ["clue", /élastique rose/],
     ]) {
       const before = await read();
       assert.equal(before.witness,part);
@@ -58,9 +71,29 @@ const { chromium } = require("playwright"),
           })
         ),"Cadrage "+part+" "+width);
       }
+      if(part==="thread" || part==="reply") {
+        if(part==="thread") assert.match(await page.getAttribute("#panel p","aria-description"),/boucle rose/);
+        await page.emulateMedia({reducedMotion:"reduce"});
+        const idle = await page.evaluate(async()=>{
+          const frame=()=>new Promise(requestAnimationFrame);
+          for(let n=0;n<5;n++) await frame();
+          const start=window.drawCalls;
+          for(let n=0;n<4;n++) await frame();
+          if(!start || window.drawCalls!==start) return false;
+          window.dispatchEvent(new Event("resize"));
+          await frame();await frame();
+          return window.drawCalls>start;
+        });
+        assert.ok(idle,"Repos du rendu et redimensionnement "+part);
+      }
       if(process.argv.includes("--galerie"))
         await page.screenshot({path:"/tmp/berte-temoin-"+part+".jpg",quality:96});
+      if(part==="thread" || part==="reply")
+        await page.emulateMedia({reducedMotion:"no-preference"});
       if(part==="intro") await tap("Prends pas la grosse tête !");
+      else if(part==="reply") await tap("Voir le fil");
+      else if(part==="thread") await key(0);
+      else if(part==="again") await tap("Deux");
       else await key(0);
     }
     const after=await read();
@@ -75,7 +108,7 @@ const { chromium } = require("playwright"),
     assert.equal(await page.innerText("h2"),"Le témoin");
     assert.deepEqual(await read(),after);
     assert.deepEqual(errors,[]);
-    console.log("Témoin, cinq reprises et relecture validés");
+    console.log("Témoin, huit reprises et relecture validés");
   } finally {
     await browser.close();
   }

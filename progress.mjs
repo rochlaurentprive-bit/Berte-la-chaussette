@@ -233,7 +233,7 @@ export function restoreProgress(raw) {
   }
   if (
     step === 1 && canResumeDialogue(state, witnessSpot) &&
-    ["intro", "tease", "albert", "reply", "clue"].includes(data.witness)
+    ["intro", "tease", "albert", "reply", "thread", "again", "match", "clue"].includes(data.witness)
   ) state.witness = data.witness;
   if (step === 3 && canResumeDialogue(state, [-18,1]) && bounded(data.pocket,2)) {
     state.pocket = data.pocket;

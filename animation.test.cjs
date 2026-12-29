@@ -263,6 +263,25 @@ window.checkAnimation=()=>{
    }
    check(mode==="play"&&!witnessPart&&JSON.stringify(s)===stored,"relecture sans sauvegarde");
  }
+ for(const hz of [20,30,60,120]){
+   witness("thread",play);
+   const {stitches,eye,trio}=witnessScene;
+   const top=$("panel").getBoundingClientRect().top;
+   check(stitches.visible && trio.every(a=>!a.visible),"motif masqué");
+   for(let n=0;n<hz;n++){
+     draw(1/hz);
+     for(const x of [-2.4,2.4]) for(const y of [-.97,.97]){
+       const p=stitches.localToWorld(new V(x,y,.13)).project(eye);
+       const screenY=innerHeight*(1-p.y)/2;
+       check(Math.abs(p.x)<1 && screenY>0 && screenY<top,"cadrage des mailles "+[hz,n,x,y,screenY,top]);
+     }
+   }
+   check(!stitches.rotation.y,"rotation persistante");
+   $("panel").querySelectorAll("button")[1].click();
+   check(witnessPart==="match"&&!stitches.visible&&trio.every(a=>a.visible),"retour au plateau");
+   menuBack();menuBack();
+   check(mode==="play"&&!witnessPart&&JSON.stringify(s)===stored,"relecture du fil");
+ }
  check(npcBefore.every((p,i)=>p.equals(actors[i].position)),"témoins déplacés");
  r.render=trioRender;
  const tagPos=actors[7].position.clone(),tagYaw=actors[7].rotation.y;

@@ -1409,3 +1409,7 @@ Trois coups centrés accompagnent les chiffres, puis un son plus aigu marque le 
 ## 29 décembre · Direction mémorisée
 
 Le cadre turquoise et la flèche signalent la direction déjà demandée avant la pause. Le lecteur d’écran distingue position, destination et anneau. Au décompte, la direction est rappelée à la manette. Rechargement hors ligne sur cinq tailles d’écran, correction tactile pendant le décompte et choix par R1 dans le sprint validés.
+
+## 29 décembre · La couture de maman
+
+Après « QUOI, ALBERT ?! », Micheline peut examiner trois mailles en 3D et répondre à Albert. L’indice en cas d’erreur et la réponse sont sauvegardés. Le carnet rejoue la scène sans modifier la partie. En mode réduit, les plans immobiles cessent de solliciter le GPU. Huit reprises hors ligne, tactile, manette, arrêt et redémarrage du rendu après redimensionnement vérifiés. Les mailles restent dans le cadre et le parcours atteint l’étape 12 à quatre cadences.
