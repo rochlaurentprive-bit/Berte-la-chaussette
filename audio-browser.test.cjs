@@ -18,6 +18,7 @@ const assert = require("node:assert/strict");
           `
 import {cues} from "./audio-mix.mjs";
 window.pickupAudio=(side,complete)=>renderStereo(shellCue({x:0,z:0},{x:side*2,z:0},0,complete));
+window.hopAudio=(i,voice)=>renderStereo(hopCue(i,voice));
 window.cartAudio=t=>renderStereo(cartCue(t-.02,t));
 window.cableAudio=side=>Promise.all([
  renderStereo(["slide",0,.74,side*.544]),
@@ -35,7 +36,8 @@ async function renderStereo([name,pan,level,endPan]){
    return (right-left)/(right+left);
  };
  return [balance(0,end*.25),balance(Math.floor(end*.75),end),
-   Math.max(...[l,r].map(ch=>ch.reduce((max,x)=>Math.max(max,Math.abs(x)),0)))];
+   Math.max(...[l,r].map(ch=>ch.reduce((max,x)=>Math.max(max,Math.abs(x)),0))),
+   l.reduce((energy,x,i)=>energy+x*x+r[i]*r[i],0)];
 };
 window.matchedCards=async(cards)=>{
  const ctx=new OfflineAudioContext(2,24000,48000);
@@ -183,6 +185,17 @@ window.audioCheck=()=>{
     await p.goto("https://appassets.androidplatform.net/index.html");
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
+    let balance=-1, lastEnergy=0;
+    for (let i=0;i<3;i++) {
+      const [pan,,peak,energy]=await p.evaluate(i=>hopAudio(i,false),i);
+      const [,,quiet]=await p.evaluate(i=>hopAudio(i,true),i);
+      console.log("Cloche-pied à 48 kHz",i,pan,peak,quiet,energy);
+      assert.ok(pan>balance && energy>lastEnergy && peak<1);
+      assert.ok(Math.abs(quiet/peak-.5)<.01);
+      balance=pan;
+      lastEnergy=energy;
+    }
+    assert.ok(Math.abs(balance)<.1);
     for(const instant of [.36,1.02]){
       const [a,b,peak]=await p.evaluate(t=>window.cartAudio(t),instant);
       console.log("Caddie à 48 kHz",instant,a,b,peak);

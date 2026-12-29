@@ -291,7 +291,7 @@ function homeSavePanel() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, shellCue, cartCue, arenaImpact } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, shellCue, cartCue, hopCue, arenaImpact } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -7272,7 +7272,7 @@ function drawStudio(dt) {
     hops.elapsed += dt;
     const beat = hops.elapsed - .18 - .46 * hops.count;
     if (beat >= 0 && hops.count < 3) {
-      sound("right", 0, narrator.speaking ? .16 : .31);
+      sound(...hopCue(hops.count, narrator.speaking));
       hops.count++;
     }
     pulse = hops.count > 0 && hops.elapsed - (.18 + .46 * (hops.count - 1)) < .16;

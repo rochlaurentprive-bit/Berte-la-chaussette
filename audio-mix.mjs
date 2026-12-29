@@ -219,6 +219,13 @@ export const cues = {
   curlHigh: ["swish", 0.044, 0.25, 1.09],
   curl: ["swish", 0.024, 0.32, 0.68],
 };
+// Timéo se rapproche du combiné, de la gauche vers le centre.
+// Laisser de la place à la narration même sur le haut-parleur mono.
+export function hopCue(index, speaking) {
+  const pan = (index - 2) * .18;
+  const gain = (.21 + .05 * index) * (speaking ? .5 : 1);
+  return ["right", pan, gain, pan];
+}
 // Le pantalon revient de la droite, puis se pose dans le panier.
 // Les pas du moteur sont bornés à 50 ms, bien en dessous de l’écart entre les deux sons.
 export function cartCue(before,after) {

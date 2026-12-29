@@ -1813,3 +1813,6 @@ Tests réussis de stockage, progression et collection (trois pas à 20, 60 et 90
 Les deux messages indiquent la progression sur « Suite ». Le bouton « Précédent » permet de revenir depuis les répliques 2 et 3. Vérifié par appui à 360 × 203 après rechargement des deux messages. Un test de corruption de la sauvegarde principale vérifie aussi le correspondant et la réplique récupérés depuis la copie de secours.
 
 Les six suites MJS, le pont manette, la collection et le parcours José passent. Deux paquets HTML identiques, 12 ressources intégrées une fois chacune et empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Des pas vers le combiné
+Les trois pas de Timéo se rapprochent de la gauche vers le centre. Leur amplitude est divisée par deux pendant la narration. Rendu Web Audio à 48 kHz vérifié sur les deux canaux réunis (énergie croissante, crêtes sous 0,18). Neuf fichiers décodés, transitions et reprise audio, collection et 12 ressources embarquées validés. Avant le réglage stéréo, parcours complet jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz dans Chromium. Écoute sur téléphone à confirmer.
