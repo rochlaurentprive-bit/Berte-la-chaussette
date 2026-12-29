@@ -409,6 +409,7 @@ function mix() {
     spin: !!drum,
     roll: drum?.roller?.rotation.z ?? 0,
     flight: riding ? railBlend() : 0,
+    wakeAngle: watchingFlight ? flightBearing() : null,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
     studio: joseSpeaking || !!cartPart || inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
@@ -7253,7 +7254,11 @@ function inspectTag(face, turning = false, reviewDone = null) {
       reviewDone ? ["Retour aux indices", reviewDone] : ["Au téléphone !", next],
       [back ? "Relire le code" : "Retourner l’étiquette", flip],
     ],
-    back ? flip : (reviewDone || leave),
+    back ? () => {
+      // Retour quitte l’examen du verso, contrairement à A ou aux gâchettes.
+      flip();
+      if (lastPad) $("panel").querySelector("button").focus();
+    } : (reviewDone || leave),
     "talk",
   );
   if (reviewDone) {
@@ -12860,6 +12865,10 @@ function lightWorld(center) {
 // Réutiliser les décors de la plage sans téléporter les jumelles ni lancer
 // les interactions de Tahiti pendant la consultation du carnet.
 const offCamera = [];
+function flightBearing() {
+  return -.55 + flightOrbit * 1.02 +
+    (reducedMotion.matches ? 0 : .065 * Math.sin(time * .37));
+}
 function drawFlight(dt) {
   animateLagoon(true);
   if (!dialogueSpace) {
@@ -12872,8 +12881,7 @@ function drawFlight(dt) {
   // Interpolation indépendante de la cadence, réversible en plein mouvement.
   const still = reducedMotion.matches;
   flightOrbit = still ? flightView : T.MathUtils.damp(flightOrbit, flightView, 6, dt);
-  const azimuth = floatplane.rotation.y - .55 + flightOrbit * 1.02 +
-    (still ? 0 : .065 * Math.sin(time * .37));
+  const azimuth = floatplane.rotation.y + flightBearing();
   const wide = Math.abs(flightOrbit);
   const range = Math.max(10, 5.15 * innerHeight / dialogueSpace) * (1 + .28 * wide);
   aim.copy(floatplane.position);

@@ -8,6 +8,7 @@ export function levels({
   roll = 0,
   flight = 0,
   airborne = 0,
+  wakeAngle = null,
   cue = false,
   incoming = false,
   studio = false,
@@ -134,8 +135,13 @@ export function levels({
   // Le répondeur restitue le ressac de Tahiti tout en gardant le thème du placard.
   const recorded = voicemail && talk && !beach && !studio && !action;
   if (recorded) targets.wave = volume / 135;
-  // Assourdir uniquement la mer derrière le combiné ou la coquille.
+  // Le filtre agit sur la mer, indépendamment du thème du lagon.
   let waveTreble = recorded ? -12 : 0;
+  if (step === 10 && talk && Number.isFinite(wakeAngle)) {
+    // Le sillage est derrière les flotteurs. La vue de face le centre.
+    wavePan = .34 * Math.cos(wakeAngle) * (1 - airborne);
+    waveTreble = -8 * airborne;
+  }
   // Le combiné est à gauche de Micheline. Le ressac se rapproche
   // lorsque la caméra rejoint Gérard et se referme au retour au placard.
   if (calling && (phoneScene === "receiver" || phoneScene === "reply")) {

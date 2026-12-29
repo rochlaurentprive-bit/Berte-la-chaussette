@@ -124,6 +124,18 @@ window.audioCheck=()=>{
    mix();
  };
  window.twinShot=part=>{reunionPart=part;mix()};
+ let seaSource,themeSource;
+ window.flyOver=(orbit,seconds)=>{
+   watchingFlight=orbit!==null;
+   flightOrbit=orbit??0;
+   departureTime=time-seconds;
+   if(seconds===0){
+     seaSource=tracks.wave.source;
+     themeSource=tracks.island.source;
+   }
+   mix();
+ };
+ window.sameFlight=()=>!!seaSource&&!!themeSource&&tracks.wave.source===seaSource&&tracks.island.source===themeSource;
  let callLoop;
  window.callShot=part=>{
    if(part==="lagoon") callLoop=tracks.wave.source;
@@ -337,6 +349,15 @@ window.audioCheck=()=>{
     await p.waitForFunction(() => shorePosition() > 0.38);
     await p.evaluate(() => lookAtBeach(Math.PI));
     await p.waitForFunction(() => shorePosition() < -0.38);
+    await p.evaluate(()=>{setScene(10,false,false,true);flyOver(0,0)});
+    await p.waitForFunction(()=>shorePosition()>.26&&seaColour()[1]>.98);
+    await p.evaluate(()=>flyOver(-1,1));
+    await p.waitForFunction(()=>Math.abs(shorePosition())<.04);
+    await p.evaluate(()=>flyOver(1,9));
+    await p.waitForFunction(()=>seaColour()[1]<.5&&Math.abs(shorePosition())<.01);
+    assert.ok(await p.evaluate(()=>sameFlight()));
+    await p.evaluate(()=>flyOver(null,9));
+    await p.waitForFunction(()=>seaColour()[1]>.98);
     await p.evaluate(() => setScene(12, false, false, false));
     await p.waitForFunction(() => inspectAudio().theme.level > 0.2);
 

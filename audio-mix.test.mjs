@@ -203,6 +203,16 @@ for (const reunion of ["micheline", "berte"]) {
 
 const taxi = {step:10,talk:true};
 const seaplane = mix(taxi).targets;
+for (const wakeAngle of [-Math.PI/2,-.55,.47]) {
+  for (const airborne of [0,.25,.5,.75,1]) {
+    const view = mix({...taxi,wakeAngle,airborne});
+    assert.deepEqual(view.targets,mix({...taxi,airborne}).targets);
+    assert.equal(view.waveTreble,-8*airborne);
+    assert.ok(Math.abs(view.wavePan-.34*Math.cos(wakeAngle)*(1-airborne))<1e-8);
+    if(wakeAngle===-Math.PI/2 || airborne===1) assert.ok(Math.abs(view.wavePan)<1e-8);
+  }
+}
+assert.deepEqual(mix({...taxi,talk:false,wakeAngle:.4}),mix({...taxi,talk:false}));
 let surf = seaplane.wave;
 for (let i=1;i<=100;i++) {
   const airborne = i/100;

@@ -105,7 +105,10 @@ window.testRun=(hz)=>{
  }
  if(j===7 && hz===30){
    press(13);press(0);check(tagBack && s.step===7,"dessin de Timéo");
+   press(0);check(!tagBack && s.step===7,"A retourne la carte");
+   press(0);check(tagBack && s.step===7,"A montre encore le dessin");
    press(1);check(!tagBack && mode==="talk","retour au code PPT");
+   check(document.activeElement.innerText.includes("téléphone"),"B revient au départ");
  }
  if(j===8){
    check(interviewing&&morning.phone.visible&&!morning.reporter.visible,"téléphone");

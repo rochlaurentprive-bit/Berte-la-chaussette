@@ -1941,3 +1941,6 @@ Le mode de mise à jour exige la clé existante et protège les fichiers déjà 
 
 ## 29 décembre · Trois vues du vol de retour
 Balayage et L1/R1 déplacent la caméra autour de l’hydravion. L’ombre suit les flotteurs et disparaît en altitude. Une fleur rappelle les chaussettes sur la dérive. Cadrage contrôlé à 20, 60 et 90 Hz et sur cinq tailles dans Chromium, reprise après quota, vol et carnet validés. Rendu du lagon dans le budget du test (44 appels, 139 466 triangles). Les captures de l’étiquette attendent désormais la fin de la rotation.
+
+## 29 décembre · Sillage et parcours complet
+Le sillage se centre en vue de face et perd ses aigus avec l’altitude. Tests Web Audio dans Chromium et du mixage réussis, neuf fichiers décodés, musique et ressac continus. Le parcours à 30 Hz a révélé un blocage de la manette sur l’étiquette. B replace désormais la sélection sur « Au téléphone ! », tandis que A retourne toujours le dessin. Test étendu et parcours jusqu’à l’étape 12 réussis à 20, 30, 60 et 90 Hz simulés. Contrôles caméra, entrées, pont, Java et DEX réussis.
