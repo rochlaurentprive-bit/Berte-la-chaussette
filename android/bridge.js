@@ -114,6 +114,8 @@ window.berteSleep = () => {
 window.berteWake = () => {
   if (!sleeping) return;
   sleeping = false;
+  // Le joueur a pu libérer de la place pendant la veille.
+  if (!document.hidden) retryPendingSave();
   // Une manette Web peut encore signaler un bouton maintenu avant la veille.
   waitForRelease = true;
   if (!document.hidden) narrator.wake();

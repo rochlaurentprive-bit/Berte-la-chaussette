@@ -141,9 +141,19 @@ const { chromium } = require("playwright"),
         assert.match(await page.innerText("#panel"), warning);
         await tap(retry);
         assert.match(await page.innerText("#panel"), warning);
-        await page.evaluate(() => restoreWrites());
-        if (i) await tap(retry);
-        else await key(0);
+        if (i) {
+          await page.getByRole("button", {name:retry}).focus();
+          await page.evaluate(() => {
+            berteSleep();
+            restoreWrites();
+            berteWake();
+          });
+          assert.equal(await page.evaluate(() => document.activeElement.innerText), "Modèle suivant");
+          assert.equal(await page.locator("[data-save-retry]").count(), 0);
+        } else {
+          await page.evaluate(() => restoreWrites());
+          await key(0);
+        }
         assert.match(await page.innerText("#panel"), /Bravo/);
         await check();
         if (i) assert.equal(await page.evaluate(() =>

@@ -1069,3 +1069,7 @@ Les deux tambours répondent au toucher et à la croix directionnelle. Le centre
 Le passage en veille annule immédiatement le toucher en cours, même sans image intermédiaire. Vérifié sur les broderies, à la manette et au toucher dans Chromium. Tests de récupération depuis la copie pour le portrait, l’atelier et la couleur des nœuds, avec refus d’écriture. Neuf états hybrides conservent leur scène prioritaire. Passage de la sauvegarde de la page 1.0 à la page de développement, 12 ressources intégrées, 225 dispositions, adaptateur Java et DEX vérifiés. Aucun essai sur appareil physique.
 
 Le parcours simulé de cette reprise rejoint le chapitre 12 à 20, 30, 60 et 90 Hz. Après les dernières corrections tactiles, les cinq duels, les combats, les animations et les commandes passent. Les scènes de départ, du lagon et de combat utilisent respectivement 97, 48 et 43 appels de rendu dans le test. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Réessayer au réveil
+
+La WebView réessaie les écritures en attente au réveil ou au retour à l’écran. Les alertes de l’atelier, du lavage et du cadeau de Tahiti disparaissent après confirmation. Le résultat de couture conserve la sélection sans rejouer la récompense. Tests Chromium des trois activités avec quota temporaire, essais du pont Android, des animations et des commandes réussis.

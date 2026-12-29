@@ -127,6 +127,13 @@ function retryPendingSave() {
   voiceNotice?.();
   pairRound?.status();
   stitchStatus?.();
+  const notice = $("panel").querySelector("[data-pending-progress]");
+  if (notice && saveStatus.progress) {
+    notice.remove();
+    if (viewingCard) postcardSet.width = 0;
+  } else if (notice && saveStatus.conflict) {
+    notice.textContent = "Partie modifiée ailleurs.";
+  }
   // Rafraîchir le bilan sans rejouer la scène ni déplacer la sélection.
   const warning = $("panel").querySelector("[data-save-warning]");
   if (!warning) return;
@@ -404,7 +411,10 @@ document.addEventListener("visibilitychange", () => {
     retryPendingSave();
     narrator.sleep();
   }
-  else if (!sleeping) narrator.wake();
+  else if (!sleeping) {
+    retryPendingSave();
+    narrator.wake();
+  }
   if (document.hidden && mode === "play") pause();
   mix();
 });
@@ -3810,21 +3820,32 @@ function stitchRound(level, returnToNotes) {
     if (level < 2)
       actions.unshift(["Modèle suivant", () => stitchRound(level + 1, back)]);
     else actions.unshift(["Voir le nœud", () => showBow(back)]);
-    let message = level === 2
+    const success = level === 2
       ? "Bravo ! Un nœud fleuri pour chaque sacoche !"
       : "Bravo ! Pas une maille de travers.";
-    if (saveStatus.conflict) {
-      message = "Partie modifiée ailleurs. Modèle non enregistré.";
-    } else if (!saveStatus.progress || loadReport.pendingBackup) {
-      message = saveStatus.progress
-        ? "Modèle enregistré. Copie de secours en attente."
-        : "Modèle réussi. Sauvegarde indisponible.";
-      actions.unshift(["Réessayer la sauvegarde", () => {
-        retryPendingSave();
-        result();
-      }]);
+    function message() {
+      if (saveStatus.conflict) return "Partie modifiée ailleurs. Modèle non enregistré.";
+      if (!saveStatus.progress) return "Modèle réussi. Sauvegarde indisponible.";
+      if (loadReport.pendingBackup) return "Modèle enregistré. Copie de secours en attente.";
+      return success;
     }
-    screen(message, actions);
+    const pending = () => !saveStatus.conflict &&
+      (!saveStatus.progress || loadReport.pendingBackup);
+    if (pending()) actions.unshift(["Réessayer la sauvegarde", retryPendingSave]);
+    screen(message(), actions);
+    const panelEl = $("panel");
+    const line = panelEl.querySelector("p");
+    line.setAttribute("role", "status");
+    stitchStatus = () => {
+      line.textContent = message();
+      const retry = panelEl.querySelector("[data-save-retry]");
+      if (!pending() && retry) {
+        if (document.activeElement === retry) retry.nextElementSibling?.focus();
+        retry.remove();
+        panelEl.classList.remove("three");
+      }
+      shot.width = 0;
+    };
   }
   if (count) start();
   else preview();
@@ -4150,6 +4171,11 @@ function chooseGift(gift) {
   saveCheckpoint();
   previewGift();
 }
+function pendingNotice(label) {
+  if (saveStatus.progress) return "";
+  return "<small role='alert' data-pending-progress>" +
+    (saveStatus.conflict ? "Partie modifiée ailleurs." : label) + "</small>";
+}
 function previewGift() {
   const confirm = () => {
     s.gift = s.pendingGift;
@@ -4169,9 +4195,7 @@ function previewGift() {
     "<p>" +
       missions[9][4] +
       "</p>" +
-      (!saveStatus.progress
-        ? "<small role='alert'>Choix non enregistré</small><br>"
-        : ""),
+      pendingNotice("Choix non enregistré"),
     [
       ["Glisser la carte dans la valise", confirm],
       ["Changer de cadeau", revise],
@@ -5363,9 +5387,7 @@ function puzzle() {
       ' sur 3">' +
       steps +
       "</div>" +
-      (count && !saveStatus.progress
-        ? "<small role='alert'>Progression non enregistrée.</small><br>"
-        : ""),
+      (count ? pendingNotice("Progression non enregistrée.") : ""),
     [
       ...[2, 0, 1]
         .filter((i) => i >= count)

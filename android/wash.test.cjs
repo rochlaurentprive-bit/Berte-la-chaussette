@@ -48,7 +48,22 @@ const { chromium } = require("playwright"),
       }, i);
     await start();
     await page.tap("#prompt");
+    await page.evaluate(() => {
+      const write = Storage.prototype.setItem;
+      window.allowSave = () => { Storage.prototype.setItem = write; };
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "berteSave") throw Error("Quota");
+        write.call(this, key, value);
+      };
+    });
     await tap("Lavage");
+    assert.match(await page.innerText("[role=alert]"), /non enregistré/);
+    await page.evaluate(() => {
+      berteSleep();
+      allowSave();
+      berteWake();
+    });
+    assert.equal(await page.locator("[role=alert]").count(), 0);
     assert.equal((await read()).program, 1);
     await tap("Essorage");
     await key(0);
