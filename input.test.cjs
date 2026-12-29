@@ -306,6 +306,13 @@ window.checkInputs=()=>{
  stageBoss=foes[1];$("boss").click();
  for(let i=0;i<12;i++)turnCamera(dt);
  if(Math.cos(angle-Math.atan2(P.x-stageBoss.x,P.z-stageBoss.z))<.9999)throw Error("Viser le gardien");
+ for(const control of [$("guide"),$("boss")]){
+   stageBoss=control.id==="boss"?foes[1]:null;hud();
+   control.focus();control.click();
+   if(document.activeElement!==control)throw Error("Focus clavier perdu "+control.id);
+   control.dispatchEvent(new MouseEvent("click",{detail:1}));
+   if(document.activeElement===control)throw Error("Focus persistant "+control.id);
+ }
  stageBoss=null;
  $("guide").click();pause();play();if(cameraTurn)throw Error("Rotation après pause");
  const shoulder=(i)=>{window.berteKey(i,true,17);window.berteKey(i,false,17)};

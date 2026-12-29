@@ -1757,3 +1757,9 @@ Six suites de modules et pont Android validés. Deux pages Android identiques av
 Près du placard, le meuble pouvait cacher le bouton sans cacher Micheline. La caméra vérifie désormais aussi le bouton et son repère à moins de six unités sur le trajet direct. Les détours gardent leurs obstacles et les collisions restent actives. La pince conserve sa hauteur propre.
 
 Masquage reproduit puis corrigé. Balayage autour des piles, 1 944 vues aux murs, affichage et collecte des 24 boutons validés dans Chromium.
+
+## 29 décembre · Saut après recentrage
+
+Après un clic sur la flèche ou le gardien, Espace recentrait encore la caméra. La commande libère maintenant la sélection après un clic physique et la garde après une activation au clavier ou assistée.
+
+Échec reproduit puis corrigé sur la page Android hors ligne. Deux montées tactiles avec veille, saut après clic, touche V, entrées, six suites de modules et quatre parcours à 20, 30, 60 et 90 Hz jusqu’au retour de Tahiti validés. Deux pages identiques, douze ressources embarquées et empreinte de la 1.0 vérifiée. Tests sur ordinateur.

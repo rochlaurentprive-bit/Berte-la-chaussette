@@ -78,7 +78,7 @@ const fs = require("node:fs");
     });
     await keyboard.addInitScript(()=>{
       localStorage.berteSave=JSON.stringify({step:2,pos:[-4,.05,7]});
-      localStorage.berteOptions=JSON.stringify({keys:{jump:"KeyV"}});
+      localStorage.berteOptions=JSON.stringify(sessionStorage.defaultKeys ? {} : {keys:{jump:"KeyV"}});
     });
     await keyboard.goto(url);
     await keyboard.click("#start");
@@ -97,6 +97,15 @@ const fs = require("node:fs");
     await keyboard.locator("#hud").waitFor({state:"visible"});
     await keyboard.keyboard.press("v");
     await keyboard.locator("#quest").filter({hasText:"V · Encore !"}).waitFor();
+    // Le clic sur la flèche ne doit pas détourner le prochain saut.
+    await keyboard.evaluate(()=>{sessionStorage.defaultKeys="1"});
+    await keyboard.reload();
+    await keyboard.click("#start");
+    await keyboard.locator("#quest").filter({hasText:"Espace · Saute !"}).waitFor();
+    await keyboard.click("#guide");
+    assert.notEqual(await focusId(),"guide","La flèche conserve Espace après un clic");
+    await keyboard.keyboard.press("Space");
+    await keyboard.locator("#quest").filter({hasText:"Espace · Encore !"}).waitFor();
     assert.deepEqual(errors,[]);
     console.log("Saut tactile, veille, rechargement et deuxième impulsion sur les deux piles, touche V personnalisée");
   } finally {

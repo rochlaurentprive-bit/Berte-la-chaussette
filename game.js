@@ -11468,7 +11468,12 @@ function centerCamera(local = null) {
   };
 }
 // La flèche garde le cap choisi, même devant un autre coquillage.
-$("guide").onclick = $("boss").onclick = () => centerCamera();
+$("guide").onclick = $("boss").onclick = (event) => {
+  // Après un contact, Espace doit à nouveau déclencher le saut.
+  // Conserver la sélection pour une activation au clavier ou assistée.
+  if (event.detail > 0) event.currentTarget.blur();
+  centerCamera();
+};
 function railBlend() {
   return Math.sin(pi * riding.t) ** 2;
 }
