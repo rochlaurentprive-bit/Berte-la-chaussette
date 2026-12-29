@@ -238,6 +238,14 @@ window.verifyRace=()=>{
    return frames/hz;
  };
  enter();run(30,true,false);
+ for (const [startX,x,lane,advice] of [
+   [2,0,1,"Reste sur ta piste"],[-2,1.5,0,"au centre"],[2,-1.2,0,"au centre"],
+   [0,-1,-1,"Un peu plus à gauche"],[0,1,1,"Un peu plus à droite"],
+   [-2,0,1,"Vise plus à droite"],[2,0,-1,"Vise plus à gauche"]
+ ]) for(const jumped of [true,false]) {
+   const msg=sprintHint({startX},{x,jumped},lane);
+   check(msg.includes(advice) && msg.includes(jumped?"évité":"touché"),msg);
+ }
  const missedSnapshot=JSON.stringify(saved());
  const choices=$("panel").querySelectorAll("button");
  choices[0].focus();menuKey(13);
@@ -315,6 +323,7 @@ window.verifyRace=()=>{
      check($("panel").textContent.includes("Bloc évité"),"saut non expliqué");
      choose(slow?"Ralenti":"S’entraîner");
      spinFrame(0);
+     check($("life").textContent===(slow?"Ralenti":"Normal"),"vitesse d’essai");
      const path=spinSet.stitches;
      check(drum.obstacles.filter(o=>o.a.visible).length===1 && drum.obstacles[gate.i].a.visible,"anneau unique");
      check(path.visible && path.count<=20,"chemin d’entraînement");
@@ -339,6 +348,14 @@ window.verifyRace=()=>{
  check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
  play();startRace();run(60,true,true,[0,8]);
  check(saved().bestRings===10,"record partiel");
+ delete s.bestMisses;
+ save();
+ s=loadGame(storage);
+ check(s.bestRings===10 && !s.bestMisses,"ancien record");
+ choose("Réessayer");run(30,true,true,[0,8]);
+ check(!$("panel").textContent.includes("Nouveau record"),"égalité annoncée comme record");
+ check(loadGame(storage).bestMisses?.length===2,"ancien record sans exercices après égalité");
+ choose("Réessayer");run(60,true,true,[2,5]);
  s=loadGame(storage);
  check(s.bestMisses.map(g=>g.i).join()==="0,8","erreurs du record non restaurées");
  const retained=JSON.stringify(saved()), normalized=JSON.stringify(s);

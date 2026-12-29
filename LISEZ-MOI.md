@@ -127,7 +127,7 @@ Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le spri
 
 Dans le bilan du sprint, **Anneaux manqués** montre la piste visée et celle de Berte au passage. Utilise **Suivant**, la croix ou L1/R1 pour parcourir les erreurs. **S’entraîner** reprend à la position latérale et à la vitesse du passage précédent, les pieds au sol. **Ralenti** te laisse davantage de temps pour réagir. Après le même décompte, Berte et le tambour avancent à 60 % de leur vitesse normale. Un fil turquoise relie Berte au seul anneau visible. L’essai s’arrête à son passage. **Bilan** retrouve le score de la course. Seuls les sprints terminés peuvent améliorer le record et débloquer la couronne.
 
-Si tu améliores ton record sans atteindre 12, **Revoir mes erreurs** sur l’écran de départ retrouve les anneaux manqués de cette course, même après fermeture. Les anciens records sans détail restent valables.
+Si tu améliores ton record sans atteindre 12, **Revoir mes erreurs** sur l’écran de départ retrouve les anneaux manqués de cette course, même après fermeture. Si ton ancien record ne contient aucun détail, égaler ce score entre 1 et 11 suffit pour ajouter les exercices. Une fois enregistrés, ils restent les mêmes jusqu’au prochain record.
 
 Après un 12 sur 12, choisis **Remise des fleurs** dans le bilan ou sur l’écran de départ du sprint. Monsieur le Bac à linge accueille les jumelles sur le plateau de Téléplacard. Utilise **Suite** ou A pour avancer, L1/R1 pour revoir les répliques et Retour ou B pour quitter la cérémonie.
 

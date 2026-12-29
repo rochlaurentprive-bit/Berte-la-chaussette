@@ -1619,3 +1619,9 @@ Le bouton « Ralenti » réduit à 60 % le temps de simulation après le décomp
 ## 29 décembre · Le fil de l’entraînement
 
 Un fil turquoise suit les déplacements de Berte jusqu’au seul anneau de l’exercice. Les mailles partagent une géométrie. Sur 72 essais, contrôle de l’anneau visible, de la destination du fil et de sa disparition au retour. Capture en 568 × 320 et budget de 32 appels de rendu vérifiés dans Chromium. Tests de progression, pont Android, compilation DEX des commandes et empreinte de l’APK 1.0 validés.
+
+## 29 décembre · Conseils et anciens records
+
+Après un choc ou un saut manqué, le bilan indique le sens de la correction, un dépassement du centre ou la possibilité de rester sur place. L’exercice à vitesse normale affiche « Normal » à la place des vies. Une égalité complète un ancien record sans historique une seule fois.
+
+Quatorze cas de conseil, deux égalités successives, départ et retour en maison, essorage, commandes, 570 configurations d’affichage et parcours jusqu’à Tahiti à quatre fréquences validés dans Chromium.

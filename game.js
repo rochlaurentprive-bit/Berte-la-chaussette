@@ -13295,6 +13295,19 @@ function leaveDrum() {
 function sprintTime(distance) {
   return (2 * distance) / (7 + Math.sqrt(49 + distance / 2));
 }
+function sprintHint(gate, outcome, lane) {
+  if (outcome.hit) return "Bravo, Berte ! Anneau attrapé.";
+  const goal = 2 * lane;
+  const from = gate.startX - goal, to = outcome.x - goal;
+  const direction = to > 0 ? "à gauche" : "à droite";
+  const event = outcome.jumped ? "Bloc évité !" : "Bloc touché.";
+  // Les deux positions suffisent pour repérer un dépassement, mais
+  // ne disent pas quand le joueur a commencé à se déplacer.
+  if (Math.abs(from) <= .95) return event + " Reste sur ta piste.";
+  if (from * to < 0) return event + " Arrête-toi au centre.";
+  if (Math.abs(to) < 1.15) return event + " Un peu plus " + direction + ".";
+  return event + " Vise plus " + direction + ".";
+}
 function reviewSprint(misses, index, back, result = null) {
   const gate = misses[index];
   const lane = -ringLanes[gate.i];
@@ -13307,9 +13320,7 @@ function reviewSprint(misses, index, back, result = null) {
       { score: 0, vy, jumps, drill: { gate, again, slow } });
   };
   const outcome = result || gate;
-  const hint = outcome.hit ? "Bravo, Berte ! Anneau attrapé." :
-    outcome.jumped ? "Bloc évité ! Vise le cercle pour marquer." :
-    "Bloc touché. Change de piste plus tôt.";
+  const hint = sprintHint(gate, outcome, lane);
   const lanes = laneNames.map((name,i) => {
     const goal = lane === i-1;
     const here = Math.round(outcome.x/2) === i-1;
@@ -13360,6 +13371,10 @@ function raceResult(race, finished) {
     if (misses.length) s.bestMisses = misses;
     else delete s.bestMisses;
     dressBerte(buddy);
+    save();
+  } else if (finished && score > 0 && score === s.bestRings && misses.length && !s.bestMisses) {
+    // Premier sprint à égalité après une mise à jour sans historique.
+    s.bestMisses = misses;
     save();
   }
   const show = () => challengeResult(
@@ -13600,7 +13615,7 @@ function spinFrame(dt) {
       ? "Prêt · " + Math.max(1, startBeat(d.ready))
       : slow ? "60 %" : d.race?.drill ? "Essai" : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
   );
-  label("life", slow ? "Ralenti" : "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
+  label("life", d.race?.drill ? (slow ? "Ralenti" : "Normal") : "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
   label(
     "tip",
     touch && !lastPad
