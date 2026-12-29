@@ -10129,7 +10129,21 @@ function afterDoubleReturn(hp) {
   // Le dernier cœur se gagne toujours en frappant soi-même.
   return Math.max(1, hp - 2);
 }
-function combat(dt, dashMoved = false) {
+// Interpoler la distance au gardien entre deux positions, même lors d’une
+// esquive qui franchit toute la largeur de la vague en une seule image.
+function waveContact(gap, initialGap, start, duration, y, speed) {
+  if (Math.min(initialGap,gap) >= waveMargin || Math.max(initialGap,gap) <= -waveMargin)
+    return "clear";
+  const delta = gap - initialGap;
+  const front = delta ? (waveMargin - initialGap) / delta : 0;
+  const rear = delta ? (-waveMargin - initialGap) / delta : 1;
+  const enter = start + duration * Math.max(0,Math.min(front,rear));
+  const leave = start + duration * Math.min(1,Math.max(front,rear));
+  // La hauteur minimale du saut parabolique est à une extrémité du contact.
+  return Math.min(y + enter*(speed-10.5*enter), y + leave*(speed-10.5*leave)) < .57
+    ? "hit" : "over";
+}
+function combat(dt, dashMoved = false, oldX = P.x, oldZ = P.z, oldY = P.y, oldVy = null) {
   counterTime = Math.max(0, counterTime - dt);
   shieldPulse = Math.max(0, shieldPulse - dt * 4);
   const last = stageBoss;
@@ -10210,12 +10224,17 @@ function combat(dt, dashMoved = false) {
     if (spec.kind === "wave") {
       a.radius += spec.speed * flight;
       a.scale.set(a.radius, a.radius, 1);
-      const gap = dist(f.x, f.z) - a.radius;
-      const crossing = Math.abs(gap) < waveMargin;
-      hit = crossing && P.y < 0.57;
+      const range = dist(f.x, f.z);
+      const gap = range - a.radius;
+      const radial = Math.hypot(oldX-f.x,oldZ-f.z) - range;
+      const initialGap = gap + spec.speed*flight + (dt ? radial*flight/dt : 0);
+      const contact = oldVy == null
+        ? waveContact(gap,initialGap,0,0,P.y,0)
+        : waveContact(gap,initialGap,dt-flight,flight,oldY,oldVy);
+      hit = contact === "hit";
       // Attendre le bord arrière pour éviter de récompenser un saut trop court.
-      if (crossing && !hit && jumps > 0) a.jumped = true;
-      if (a.jumped && gap <= -waveMargin) {
+      if (contact === "over" && jumps > 0) a.jumped = true;
+      if (!hit && a.jumped && gap <= -waveMargin) {
         a.jumped = false;
         if (!foamStrike && !a.rewarded) {
           a.rewarded = foamStrike = true;
@@ -10490,8 +10509,7 @@ function move(dt) {
       return false;
     return ground(x, z) <= P.y + 0.12 && !blocked(x, z);
   }
-  const beforeX = P.x,
-    beforeZ = P.z;
+  const beforeX = P.x, beforeZ = P.z, beforeY = P.y, beforeVy = vy;
   // Approcher le bord au lieu de perdre un pas entier en cas de collision.
   // Traiter chaque axe séparément pour conserver le glissement le long du bord.
   function slide(to, alongX) {
@@ -10574,7 +10592,7 @@ function move(dt) {
   inv -= dt;
   // Compter la dernière fraction de poussée même si le délai vient de
   // franchir 0,69 s. Contre un obstacle, le délai seul ne suffit pas.
-  combat(dt, evading > 1e-8 && walked > 0.001);
+  combat(dt, evading > 1e-8 && walked > 0.001, beforeX, beforeZ, beforeY, beforeVy);
   if (held.nextHit && (held.nextHit !== stageBoss || dist(stageBoss.x, stageBoss.z) >= meleeRange))
     held.nextHit = null;
   // La répétition respecte la cadence normale et ne frappe pas dans le vide.

@@ -478,6 +478,33 @@ window.checkCombat=(gallery)=>{
  P.y=1.5;inv=0;kraken.timer=.01
  for(let i=0;i<50;i++)combat(1/60)
  check(health===4&&!foamStrike,'pas de bonus en hauteur sans saut')
+ // Le front arrive après 2 ms, ou le bord arrière quitte les pieds après 4 ms.
+ for(const hz of [20,30,60,90,120])for(const [edge,y,v,damage] of [
+   [1,.54,7,1],[1,.56,7,0],[-1,.578,-4,1],[-1,.60,-4,0]
+ ]){
+   clearAttacks();kraken.timer=1.4;health=4;
+   P.set(kraken.x,y,kraken.z-3);vy=v;jumps=1;attack=inv=spell=0;
+   fireVolley(kraken);
+   const wave=shots[0];
+   wave.radius=3-edge*waveMargin-wave.spec.speed*(edge===1 ? .002 : .004);
+   wave.jumped=edge===-1;
+   move(1/hz);
+   check(health===4-damage && foamStrike===(edge===-1&&!damage),
+     "bord de vague "+[hz,edge,y,health,foamStrike]);
+ }
+ // À 20 Hz l’esquive et la vague peuvent parcourir 0,995 m en sens opposés.
+ for(const high of [false,true])for(const hz of [20,30,60,90,120]){
+   clearAttacks();kraken.timer=1.4;health=4;
+   P.set(kraken.x,high?1.4:.05,kraken.z-3);
+   jumps=Number(high);vy=attack=inv=spell=dash=0;angle=pi;
+   fireVolley(kraken);
+   shots[0].radius=3-.49;
+   act("dash");
+   for(let n=0;n<Math.ceil(hz*.05);n++)move(1/hz);
+   check(health===4 && foamStrike===high && shots.length===Number(high),
+     "esquive de vague "+[hz,high,health,foamStrike,shots.length]);
+ }
+ health=4;dash=inv=0;
  for(const hz of [20,30,60,90,120])for(const range of [1.7,3,4.3,5.1]){
    clearAttacks();kraken.hp=5;kraken.timer=.74;
    P.set(kraken.x,.05,kraken.z-range);vy=jumps=attack=inv=spell=0;
