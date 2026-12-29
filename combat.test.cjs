@@ -75,7 +75,10 @@ window.checkCombat=(gallery)=>{
    pause();
    const hint=[...$("panel").querySelectorAll("button")].find(b=>b.textContent==="Conseil de Timi");
    check(hint,"conseil absent");hint.click();
-   check(mode==="menu"&&$("panel").textContent.includes(guardians[f.id].tip),"mauvais gardien");
+   const tip = f.id===2 ? "Trois mites !" : f.id===3 && health===5 ? duelDodge : guardians[f.id].tip;
+   check(mode==="menu"&&lesson?.id===f.id&&$("panel").textContent.includes(tip),"mauvais gardien "+f.id);
+   if(f.id===3 && health===5)check(lesson.result==="Esquivé !","soin à pleine vie");
+   if(f.id===4)check($("panel").textContent.includes("Petites boucles"),"premières boucles");
    menuBack();menuBack();
    check(mode==="play"&&stageBoss===f,"sortie conseil");
    const yaw=angle,tilt=pitch;

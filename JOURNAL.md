@@ -1839,3 +1839,8 @@ Contrôles de cette reprise réussis en simulation, dont les entrées, les 16 bo
 Timi montre le pas de côté entre trois mites ou le recul entre quatre selon le combat et sa sauvegarde. Les peluches du Mouton suivent leurs petites ou grandes boucles réelles. La revanche repart de la première salve.
 
 Tests de stockage et progression, trajectoires à 60 Hz, relecture sur cinq formats, interruption et retour au Kraken sous Chromium réussis. Les 12 ressources sont embarquées hors ligne.
+
+## 29 décembre · L’élan du Seigneur des orphelines
+La démonstration reproduit les deux orientations des huit rayons. Micheline traverse le rayon pendant ses 210 ms de poussée. En duel ou à pleine vie, Timi annonce une esquive sans promettre de soin. Les tests à 60 Hz vérifient le croisement dans les deux phases.
+
+Le test de duel envoyait encore un score seul au bilan du sprint. Il fournit désormais le score et les trois anneaux manqués et vérifie leur conservation avant le conflit de sauvegarde. Suites leçons, combat et duel réussies.

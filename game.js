@@ -9204,9 +9204,10 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
   const singleHeart = rematch || !!duel;
   // Après une défaite, la revanche repart de la première salve.
   const turn = resumeSaved ? s.fight.phase : afterLoss ? 0 : f.turn;
-  const phase = (f.id === 2 || f.id === 4) && turn % 2 ? 1 : 0;
+  const phase = f.id >= 2 && turn % 2 ? 1 : 0;
+  const canHeal = !singleHeart && (resumeSaved ? s.fight.hearts : afterLoss ? 5 : health) < 5;
   const sidestep = f.id === 2 && !phase;
-  let tip = singleHeart && f.id === 3 ? duelDodge : guardians[f.id].tip;
+  let tip = !canHeal && f.id === 3 ? duelDodge : guardians[f.id].tip;
   if (sidestep) tip = "Trois mites ! Dès le départ du tir, décale-toi entre la mite du milieu et celle de gauche.";
   if (f.id === 2 && phase) tip = "Quatre mites ! Recule au centre. Si ton bouclier se recharge, attrape la bobine bleue pour le récupérer.";
   if (f.id === 4) tip = (phase ? "Grandes boucles. " : "Petites boucles. ") + tip;
@@ -9262,7 +9263,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
     "Frappe +1",
     "Tuyau bouché",
     sidestep ? "Évitée !" : "Bouclier prêt",
-    singleHeart ? "Esquivé !" : "Soin +1",
+    canHeal ? "Soin +1" : "Esquivé !",
     "Double renvoi",
   ][f.id];
   cycleRoom = (delta) => {
@@ -9437,9 +9438,21 @@ function drawLesson(dt) {
   const jump = clamp(t - contact + 0.4, 0, 0.8);
   // Traverser le rayon pendant les 210 ms de poussée, puis rester
   // hors de son axe quand la protection s’arrête.
-  const dodge = id === 3 ? clamp((t - contact) * 16, -1.68, 1.68)
-    : l.sidestep ? 1.1 * T.MathUtils.smoothstep(t, 0, .42) : 0;
-  const retreat = id === 2 && !l.sidestep ? 1.2 * (1 - T.MathUtils.smoothstep(t, 0, 0.52)) : 0;
+  let dodge = 0, retreat = 0;
+  const dashing = id === 3 && Math.abs(t - contact) < .105;
+  if (id === 3) {
+    // La salve impaire est décalée d’un demi-secteur. Traverser le
+    // rayon de gauche à angle droit, en visant son point à quatre mètres.
+    const tilt = specs[0].angle;
+    const side = Math.sin(tilt), forward = Math.cos(tilt);
+    const stride = dashSpeed * clamp(t - contact, -.105, .105);
+    const ready = T.MathUtils.smoothstep(t, 0, .52);
+    dodge = ready * (distance * side + stride * forward);
+    retreat = ready * (distance * (1 - forward) + stride * side);
+  } else if (id === 2) {
+    if (l.sidestep) dodge = 1.1 * T.MathUtils.smoothstep(t, 0, .42);
+    else retreat = 1.2 * (1 - T.MathUtils.smoothstep(t, 0, .52));
+  }
   player.position.set(
     -x - dodge * dz - retreat * dx,
     id === 0 ? 10.5 * jump * (0.8 - jump) : 0,
@@ -9447,7 +9460,7 @@ function drawLesson(dt) {
   );
   player.rotation.y = -1.1;
   player.rotation.z =
-    id === 3 && Math.abs(dodge) < 1.68 ? 0.34 : 0.04 * Math.cos(l.t * 7);
+    dashing ? 0.34 : 0.04 * Math.cos(l.t * 7);
   player.userData.arms[0].rotation.z = -0.22 - 0.13 * Math.sin(l.t * 5);
   shades[0].position.set(x, 0.035, z);
   shades[1].position.set(player.position.x, 0.035, player.position.z);

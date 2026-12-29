@@ -88,10 +88,11 @@ window.reviewSavedBattle=()=>{
    if(document.activeElement.textContent!=="Reprendre le combat")throw Error("Sélection initiale");
    menuKey(15);menuKey(0);
    if(!lesson)throw Error("Ouverture à la croix");
-   if(id===2 || id===4){
+   if(id>=2){
      if(JSON.stringify(lesson.specs)!==JSON.stringify(volley(id,phase)))throw Error("Phase de la démo "+id);
      if(lesson.shots.children.length!==lesson.specs.length)throw Error("Éventail en cache");
      const player=lessonSet.player.position;
+     let crossed=false;
      for(let frame=1;frame<=90;frame++){
        const t=frame/60;
        seekLesson(.88+t);drawLesson(0);
@@ -102,12 +103,23 @@ window.reviewSavedBattle=()=>{
              throw Error("Mite sur Micheline "+[phase,t]);
          }
        }
+       if(id===3){
+         if(lesson.result!=="Soin +1")throw Error("Soin absent");
+         for(const shot of lesson.shots.children){
+           if(lesson.shots.visible && shot.visible &&
+              Math.hypot(shot.position.x-player.x,shot.position.z-player.z)<.74){
+             if(Math.abs(t-lesson.contact)>.105)throw Error("Rayon hors élan "+[phase,t]);
+             crossed=true;
+           }
+         }
+       }
        if(id===4 && Math.abs(t-lesson.arrival)<.009){
          if(!lessonSet.barrier.visible)throw Error("Bouclier absent");
          for(const {position:p} of lesson.shots.children)
            if(Math.hypot(p.x-player.x,p.z-player.z)>.8)throw Error("Renvoi trop loin");
        }
      }
+     if(id===3&&!crossed)throw Error("Rayon manqué");
    }
    drawLesson(.3);menuKey(1);
    if(document.activeElement.textContent!=="Conseil de Timi")throw Error("Retour manette");

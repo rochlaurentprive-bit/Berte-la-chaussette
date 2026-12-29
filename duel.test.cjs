@@ -176,7 +176,9 @@ window.checkDuel=()=>{
  // Entre l’échec et le nouvel essai, une autre fenêtre a terminé un sprint.
  const disk=storage;
  storage=null;
- raceResult(9,true);
+ const misses=[0,1,3].map(i=>({i,startX:0,x:0,jumped:false}));
+ raceResult({score:9,misses},true);
+ check(s.bestRings===9&&s.bestMisses===misses,"historique du sprint avant conflit");
  check($("panel").querySelector("[role=alert]"),"alerte quota avant conflit");
  const other=JSON.stringify({...resumed,bestRings:12});
  entries.set("berteSave",other);
