@@ -38,7 +38,14 @@ window.checkTwins=()=>{
  }));
  let crossings=0,rides=0,starts=0;
  const descents=[];
- sound=(key,pan)=>{if(key==="descent")descents.push(pan)};
+ const launches=[];
+ sound=(key,pan,volume,endPan)=>{
+   if(key==="descent"){
+     check(endPan===0,"Descente décentrée à la réception");
+     descents.push(pan);
+   }
+   if(key==="slide"||key==="swish")launches.push({key,pan,endPan});
+ };
  const witnesses=[[0,0],timi.at,...neighbours.map(({mission,at})=>at??missions[mission])];
  for(const [x,z] of witnesses){
    for(let i=0;i<8;i++){
@@ -205,6 +212,11 @@ window.checkTwins=()=>{
  for (const rail of rails){
    s={step:12,pos:[rail.x,.05,rail.z],won:[0,1,2,3,4],coins:[]};
    place();play();hud();act("use");
+   const [clip,roll]=launches.slice(-2),launchCount=launches.length;
+   check(clip.key==="swish" && clip.endPan===0 &&
+     Math.abs(clip.pan-stereoPan(P,dockPoints.get(rail),angle))<1e-6,"Déclic au mât");
+   check(roll.key==="slide" && roll.pan===0 &&
+     Math.abs(roll.endPan-.68*stereoPan(P,{x:rail.u,z:rail.v},angle))<1e-6,"Panorama du câble");
    travel(.12);releaseRailCamera();angle+=pi;
    const twin=buddy.position.clone(),player=P.clone();
    saveCheckpoint();s=loadGame(storage,loadReport);place();start();
@@ -219,7 +231,7 @@ window.checkTwins=()=>{
    travel(1.3);
    const after=descents.length;
    saveCheckpoint();s=loadGame(storage,loadReport);place();start();travel(3);
-   check(descents.length===after,"double son après reprise");
+   check(descents.length===after && launches.length===launchCount,"double son après reprise");
  }
  // La carte tourne avec la caméra. Le mode réduit garde le son du câble.
  const mapContext=$("radar").getContext("2d"),rotateMap=mapContext.rotate;

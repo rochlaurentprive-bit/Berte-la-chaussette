@@ -19,12 +19,16 @@ const assert = require("node:assert/strict");
 import {cues} from "./audio-mix.mjs";
 window.pickupAudio=(side,complete)=>renderStereo(shellCue({x:0,z:0},{x:side*2,z:0},0,complete));
 window.cartAudio=t=>renderStereo(cartCue(t-.02,t));
+window.cableAudio=side=>Promise.all([
+ renderStereo(["slide",0,.74,side*.544]),
+ renderStereo(["descent",side*.576,.42,0]),
+]);
 async function renderStereo([name,pan,level,endPan]){
- const ctx=new OfflineAudioContext(2,48000,48000);
+ const end=Math.floor(48000*cues[name][2]/cues[name][3]);
+ const ctx=new OfflineAudioContext(2,Math.max(48000,end+1),48000);
  playCue(ctx,buf,ctx.destination,null,name,pan,level*100/65,1,endPan);
  const audio=await ctx.startRendering();
  const [l,r]=[0,1].map(c=>audio.getChannelData(c));
- const end=Math.floor(48000*cues[name][2]/cues[name][3]);
  const balance=(a,b)=>{
    let left=0,right=0;
    for(let j=a;j<b;j++){left+=l[j]**2;right+=r[j]**2}
@@ -185,6 +189,11 @@ window.audioCheck=()=>{
       assert.ok(peak>.001 && peak<1 && a>0 && (instant!==.36 || a>b),"Geste du caddie");
     }
     for (const direction of [-1, 1]) {
+      const [up,down]=await p.evaluate(side=>window.cableAudio(side),direction);
+      console.log("Tyrolienne à 48 kHz",direction,up,down);
+      assert.ok((up[1]-up[0])*direction>.25 && (down[0]-down[1])*direction>.25,
+        "Déplacement stéréo du chariot");
+      assert.ok([up,down].every(([, , peak])=>peak>.001 && peak<1),"Niveau du chariot");
       for(const done of [false,true]){
         const [a,b,peak]=await p.evaluate(([side,last])=>window.pickupAudio(side,last),[direction,done]);
         assert.ok(a*direction>.65 && Math.abs(b)<.34 && peak>.01 && peak<1,

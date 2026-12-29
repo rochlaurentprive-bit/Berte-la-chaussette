@@ -1775,3 +1775,9 @@ Quatre départs tactiles, 12 traversées et 52 départs décalés simulés dans 
 Un aller-retour du doigt regroupé par la WebView pouvait provoquer une frappe ou perdre un changement de piste. Le jeu lit les positions intermédiaires lorsqu’elles sont disponibles et garde une seule action par geste dans le tambour.
 
 Échec reproduit avant correction. Tests des entrées et de l’essorage à 30 et 60 Hz réussis, y compris veille, reprise, échec et victoire.
+
+## 29 décembre · Son des poulies
+
+Le bruit de départ part du mât actif, la glissade suit le câble et la descente revient au centre. Les effets existants gardent leur volume et ne redémarrent pas à la reprise.
+
+Vérifications sous Chromium à 48 kHz dans les deux sens, sans saturation des effets mesurés séparément. Neuf fichiers décodés, 12 traversées, six suites de modules, pont manette et parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz réussis. Deux pages Android identiques avec douze ressources embarquées. Empreinte de la 1.0 inchangée. Écoute sur téléphone à vérifier.

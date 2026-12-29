@@ -13114,8 +13114,11 @@ function boardRail(rail, t = 0) {
   shield.visible = halo.visible = false;
   twinPath = null;
   if (!t) {
-    sound("swish", 0, 0.66);
-    sound("slide", 0, 0.74);
+    // Le déclic vient du mât puis la poulie suit le sens du câble.
+    const mast = dockPoints.get(rail);
+    const destination = { x: rail.u, z: rail.v };
+    sound("swish", mast ? stereoPan(P, mast, angle) : 0, 0.66, 0);
+    sound("slide", 0, 0.74, stereoPan(P, destination, angle) * .68);
   }
 }
 function railHeight(rail, t) {
@@ -13151,7 +13154,7 @@ function travel(dt) {
     // Un seul passage sonore au sommet, même après une reprise à mi-parcours.
     if (before < 0.54 && a.t >= 0.54) {
       const pan = stereoPan(P, { x: a.u, z: a.v }, railYaw());
-      sound("descent", pan * 0.72, 0.42);
+      sound("descent", pan * 0.72, 0.42, 0);
     }
     if (a.t >= 1) {
       riding = null;
