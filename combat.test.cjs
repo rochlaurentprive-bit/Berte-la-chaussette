@@ -236,7 +236,7 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(dt);
  }
  // La bobine ne récompense que le passage central sans impact.
- for(const hz of [20,30,60,120])for(const test of ["centre","écart","impact","saut","protégé","presque prêt","sortie","trois"]){
+ for(const hz of [20,30,60,120])for(const test of ["centre","intérieur","extérieur","écart","impact","saut","protégé","presque prêt","sortie","trois"]){
    const f=foes[2],dt=1/hz;
    P.set(f.x,.05,f.z+4);combat(dt);f.turn=test==="trois"?0:1;
    f.timer=.001;spell=test==="protégé"?5:test==="presque prêt"?.25:2;recharge=3;
@@ -245,17 +245,61 @@ window.checkCombat=(gallery)=>{
    const offered=!["trois","protégé","presque prêt"].includes(test);
    check($("boss").textContent.includes("Bobine")===offered,"signal bobine "+test);
    if(offered)check(silk.children.length===1 && $("boss").textContent.includes("Recharge"),"bobine fusionnée");
-   if(test==="écart")P.x+=2.6;
+   check(!!silkTrail?.visible===offered,"fil de recharge "+test);
+   if(offered){
+     const stitch=new T.Matrix4();
+     check(silkTrail.count===34,"longueur du fil");
+     for(let i=0;i<silkTrail.count;i++){
+       silkTrail.getMatrixAt(silkTrail.count-1-i,stitch);
+       const [x,y,z]=stitch.elements.slice(12,15);
+       check(Math.abs(x-f.x-(i%2?-1:1)*.64)<.001 && Math.abs(z-f.z-2.5-Math.floor(i/2)*.2)<.001 && y>.05,"axe du fil");
+     }
+     P.z=f.z+1.4;hud();
+     check($("bossAction").textContent==="Recule !","invitation à reculer");
+     P.z=f.z+4;
+   }
+   if(test==="écart"){
+     P.x+=2.6;hud();
+     check($("bossAction").textContent==="Suis le fil !","retour au centre");
+   }
+   // Au bord de la couture, le contact dure moins d’une image.
+   if(test==="intérieur")P.x+=.63999;
+   if(test==="extérieur")P.x+=.64001;
    if(test==="impact")P.x+=1.5;
    if(test==="saut")P.y=2;
    if(test==="sortie")P.set(0,.05,19);
-   for(let i=0;i<hz;i++)combat(dt);
-   const won=test==="centre";
+   const version=silkTrail?.instanceMatrix.version;
+   let remaining=silkTrail?.count;
+   for(let i=0;i<hz;i++){
+     combat(dt);
+     if(offered){
+       check(silkTrail.instanceMatrix.version===version,"réécriture du fil");
+       check(silkTrail.count<=remaining,"fil rallongé");
+       remaining=silkTrail.count;
+     }
+   }
+   const won=test==="centre" || test==="intérieur";
+   if(won||test==="impact"||test==="sortie")check(!silkTrail.visible,"fil persistant");
    check((spell===0)===won,"bobine "+[test,hz,spell]);
    check(cues.filter(c=>c.name==="ring"&&c.volume===.62).length===Number(won),"son bobine");
    if(won)check(!loadGame(storage).fight.spell,"recharge perdue");
    if(test==="impact"||test==="sortie")check(!silk.visible,"bobine persistante");
    P.set(0,.05,19);combat(dt);check(!silk.visible,"nettoyage bobine");
+ }
+ inv=spell=0;
+ // Les deux extrémités sont hors de portée, le mouvement coupe le bord
+ // entre les deux. Une réception après le passage ne doit pas compter.
+ for(const late of [false,true]){
+   const f=foes[2],dt=.05;
+   P.set(f.x,.05,f.z+4);combat(dt);
+   f.timer=.001;f.turn=1;spell=2;recharge=3;
+   combat(dt);
+   const speed=silk.volley.specs[0].speed;
+   f.timer=guardians[2].period-4/speed-dt/2;
+   P.set(f.x+.642,late?1.21:.05,f.z+4);
+   updateSilk(f,dt,f.x+.637,f.z+4,late?1.42:.05);
+   check((spell===0)===!late,"hauteur pendant la traversée "+late);
+   P.set(0,.05,19);combat(dt);
  }
  inv=spell=0;
  // Deux rayons passent à la même distance, une seule réponse sonore.

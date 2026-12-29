@@ -1713,3 +1713,9 @@ Les boutons d’action et de piste reconnaissent les clics sans contact. Le clic
 ## 29 décembre · Ambiance du flash
 
 Le bruit du tambour reste continu entre l’interrogatoire et le flash. Il recule à gauche et ses aigus diminuent quand Micheline répond. Vérification Web Audio de la continuité de la source, de la position stéréo, du filtrage et des transitions sur les neuf fichiers décodés. Tests du volume de narration et de la coupure des ambiances réussis.
+
+## 29 décembre · Le fil de la Reine des mites
+
+Deux coutures turquoise délimitent le passage de la bobine. Les 34 points au maximum partagent un seul lot, raccourci sans réécrire les matrices. La consigne aide à reculer ou à revenir au centre. Un contact très bref au bord était manqué entre deux images. Le jeu teste désormais le mouvement relatif en tenant compte de la hauteur du saut.
+
+Tests réussis sur 40 situations de collecte de 20 à 120 Hz, deux traversées avec et sans réception tardive, cinq gardiens, 936 configurations et quatre parcours jusqu’aux retrouvailles. Deux pages Android identiques et empreinte de la 1.0 vérifiée. Capture de combat sur ordinateur.

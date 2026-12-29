@@ -10871,7 +10871,8 @@ function endWarning() {
   if (warningMarks) warningMarks.visible = false;
 }
 // Entre les deux mites centrales, la bobine suit la bissectrice de la salve.
-let silk;
+let silk, silkTrail;
+const silkStart = 2.5, silkRadius = .64;
 function makeSilk(parent) {
   const model = group(parent);
   for (const y of [-0.23, 0.23]) ball(model, cream, 0, y, 0, 0.24, 0.055, 0.24);
@@ -10889,29 +10890,91 @@ function makeSilk(parent) {
   ring(model, 0x6cffff, 0, 0, 0, 0.42, 0.031);
   return batch(model);
 }
+// Montrer uniquement la portion de fil où le bouclier peut être rechargé.
+// Le fil suit la direction mémorisée au départ de la salve, pas le joueur.
+function markSilk(f, reach, sin, cos) {
+  const trail = silkTrail ??= effectBatch(
+    34, new T.OctahedronGeometry(1), new T.MeshBasicMaterial({color:0x43fffc}),
+  );
+  // Inscrire les points à rebours une seule fois. La bobine raccourcit
+  // ensuite le lot sans réécrire ses matrices à chaque image.
+  if (trail.volley !== silk.volley) {
+    trail.volley = silk.volley;
+    const end = Math.min(5.8, reach + spell * silk.volley.specs[0].speed);
+    let total = 0;
+    for (let i = 0; i < trail.instanceMatrix.count / 2; i++) {
+      const r = silkStart + .2 * i;
+      if (r > end || blocked(f.x + r*sin, f.z + r*cos)) break;
+      total++;
+    }
+    transform.rotation.set(0, silk.volley.direction, 0);
+    transform.scale.set(.078, .066, .096);
+    for (let i = 0; i < total; i++) {
+      const r = silkStart + .2 * i;
+      // Les deux coutures encadrent le rayon de ramassage de la bobine.
+      for (let j = 0; j < 2; j++) {
+        const side = j ? silkRadius : -silkRadius;
+        const x = f.x + r*sin + side*cos, z = f.z + r*cos - side*sin;
+        transform.position.set(x, .15, z);
+        transform.updateMatrix();
+        trail.setMatrixAt(2*(total-1-i)+j, transform.matrix);
+      }
+    }
+    trail.total = total;
+    trail.instanceMatrix.needsUpdate = true;
+  }
+  const passed = Math.max(0, Math.ceil((reach - silkStart) / .2));
+  trail.count = 2 * Math.max(0, trail.total - passed);
+  trail.visible = trail.count > 0;
+}
+function clearSilk() {
+  if (silk) silk.visible = false;
+  if (silkTrail) silkTrail.visible = false;
+}
+function silkAdvice(f) {
+  const dx = P.x-f.x, dz = P.z-f.z, angle = silk.volley.direction;
+  const sin = Math.sin(angle), cos = Math.cos(angle);
+  if (Math.abs(dx*cos-dz*sin) > silkRadius) return "Suis le fil !";
+  if (dx*sin+dz*cos < silkStart-silkRadius) return "Recule !";
+  return "Recharge";
+}
 function launchSilk(volley) {
   silk ??= makeSilk(scene);
   silk.volley = volley;
   silk.visible = true;
 }
-function updateSilk(f) {
+function updateSilk(f, dt, oldX, oldZ, oldY) {
   if (!silk?.visible) return;
   const v = silk.volley;
   const t = guardians[2].period - f.timer;
   const reach = t * v.specs[0].speed;
-  const x = f.x + reach * Math.sin(v.direction);
-  const z = f.z + reach * Math.cos(v.direction);
+  const sin = Math.sin(v.direction), cos = Math.cos(v.direction);
+  const x = f.x + reach * sin, z = f.z + reach * cos;
   if (v.touched || reach > 6.5 || blocked(x, z) || spell <= 0) {
-    silk.visible = false;
+    clearSilk();
     return;
   }
   silk.position.set(x, 0.84, z);
   silk.quaternion.copy(cam.quaternion);
   silk.rotateZ(4 * t);
-  silk.scale.setScalar(clamp(reach / 2.5, 0, 1));
-  if (reach < 2.5 || shieldTime() > 0 || P.y > 1.22 || dist(x, z) > 0.64)
-    return;
-  silk.visible = false;
+  silk.scale.setScalar(clamp(reach / silkStart, 0, 1));
+  markSilk(f,reach,sin,cos);
+  if (reach < silkStart || shieldTime() > 0) return;
+  // Remonter le mouvement relatif jusqu’au début de l’image ou du fil.
+  // Limiter le contact à la partie du saut où la bobine est à portée.
+  const travel = dt * v.specs[0].speed;
+  let first = 0, last = travel ? Math.min(1, (reach-silkStart)/travel) : 0;
+  if (P.y > 1.22) {
+    if (oldY > 1.22) return;
+    first = (P.y-1.22)/(P.y-oldY);
+  } else if (oldY > 1.22) last = Math.min(last, (1.22-P.y)/(oldY-P.y));
+  if (first > last) return;
+  const dx = P.x-x, dz = P.z-z;
+  const vx = oldX-P.x + travel*sin, vz = oldZ-P.z + travel*cos;
+  const speed2 = vx*vx + vz*vz;
+  const closest = speed2 ? clamp(-(dx*vx+dz*vz)/speed2, first, last) : first;
+  if (Math.hypot(dx+closest*vx, dz+closest*vz) > silkRadius) return;
+  clearSilk();
   spell = 0;
   burst(silk.position);
   sound("ring", stereoPan(P, silk.position, angle), 0.62);
@@ -11022,7 +11085,7 @@ function clearAttacks() {
   if (stitchesInFlight) stitchesInFlight.visible = false;
   if (crossing) crossing.visible = false;
   waveCueActive = parryCueActive = false;
-  if (silk) silk.visible = false;
+  clearSilk();
   foamStrike = false;
   counterTime = 0;
   shieldPulse = 0;
@@ -11091,7 +11154,7 @@ function fireVolley(f) {
   if (!pendingVolley) prepareWarning(f);
   const volleyState = pendingVolley;
   const { direction, specs } = volleyState;
-  if (f.id === 2 && specs.length === 4 && spell > 2.5 / specs[0].speed && !shieldTime())
+  if (f.id === 2 && specs.length === 4 && spell > silkStart / specs[0].speed && !shieldTime())
     launchSilk(volleyState);
   f.turn++;
   endWarning();
@@ -11336,7 +11399,7 @@ function combat(dt, dashMoved = false, oldX = P.x, oldZ = P.z, oldY = P.y, oldVy
       return loseEncounter(f);
     }
   }
-  if (f.id === 2) updateSilk(f);
+  if (f.id === 2) updateSilk(f, dt, oldX, oldZ, oldY);
   if (f.id === 4) updateCrossing(f);
   if (f.id === 1 || f.id === 4) drawShotThreads(f);
   if (flyby && !flyby.shot.volley.resolved) {
@@ -11957,7 +12020,7 @@ function hud() {
   if (stageBoss) {
     const { name, id, hp, timer, x, z } = stageBoss;
     const warning = timer < 0.75;
-    const bonus = id === 2 && silk?.visible;
+    const bonus = id === 2 && silkTrail?.visible;
     // Le décompte suit la simulation. Une pause ou une image lente ne le décale pas.
     if (warning) {
       const level = String(Math.ceil(24 * clamp(timer / 0.75, 0, 1)) / 24);
@@ -11966,7 +12029,7 @@ function hud() {
         style.setProperty("--warning", level);
     }
     const action = bonus
-      ? "Recharge"
+      ? silkAdvice(stageBoss)
       : dist(x, z) >= meleeRange
         ? "Approche-toi"
         : foamStrike ? "Frappe +1" : "À portée";

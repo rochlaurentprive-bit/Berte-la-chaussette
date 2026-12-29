@@ -48,6 +48,8 @@ const { readFileSync } = require("node:fs");
         "rail",
         "prompt",
         "boss",
+        "silk",
+        "padSilk",
         "bonus",
         "wave",
         "padWave",
@@ -88,7 +90,8 @@ const { readFileSync } = require("node:fs");
           spell.toggleAttribute("data-parry",parry);
           if (mode === "parry" && getComputedStyle(spell).backgroundColor !== "rgb(255, 221, 126)")
             return ["Contraste du signal de parade"];
-          const boss = parry || wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
+          const silk = mode === "silk" || mode === "padSilk";
+          const boss = silk || parry || wave || mode === "boss" || mode === "bonus" || mode === "padBoss";
           spell.textContent = parry ? "Renvoie !" :
             mode === "boss"
               ? "Actif 2 s"
@@ -108,6 +111,7 @@ const { readFileSync } = require("node:fs");
             boss
               ? "<strong>Attention aux tourbillons !</strong><br><span>♥♥♥♥♥♥♥♥♥</span> · Approche-toi"
               : "";
+          if (silk) el("boss").innerHTML = "Bobine au centre !<br><span>♥♥♥♥♥♥♥</span> · <i>Suis le fil !</i>";
           if (wave) el("boss").innerHTML = "<strong>Vague en approche !</strong><br><span>♥♥♥♥♥</span> · " +
             (pad ? "A / ✕ · Saute !" : "Saute !");
           if (parry) el("boss").innerHTML = "<strong>Aspiration !</strong><br><span>♥♥♥♥♥♥</span> · " +
@@ -160,7 +164,7 @@ const { readFileSync } = require("node:fs");
           }
           if (mode === "padLagoonTravel") el("tip").textContent="LT • Plan　 RT • Viser";
           if (mode === "padTravel" || mode === "padClimb") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
-          if (mode === "padBoss" || mode === "padWave") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
+          if (mode === "padBoss" || mode === "padWave" || mode === "padSilk") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
           if (mode === "padSpin") el("tip").textContent = "Stick ou croix • Bouger　 A / ✕ • Saut";
           const boxes = Array.from(
             document.querySelectorAll(
