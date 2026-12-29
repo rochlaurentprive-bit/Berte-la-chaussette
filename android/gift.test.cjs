@@ -102,6 +102,19 @@ const { chromium } = require("playwright"),
     await tap("Relire la carte");
     await layout();
     assert.match(await page.innerText("#panel"), /lunettes/);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await tap("Retourner");
+    await layout();
+    assert.match(await page.innerText("#panel"), /ma moitié/);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-verso.jpg",quality:95});
+    await key(4);
+    assert.equal(await page.innerText("h2"),"Carte de Berte");
+    await key(5);
+    assert.equal(await page.innerText("h2"),"Pour ma jumelle");
+    await tap("Voir le recto");
+    assert.deepEqual(await read(),before);
     await tap("Retour aux indices");
     assert.match(await page.innerText("h2"), /Tahiti/);
     assert.deepEqual(await read(), before);

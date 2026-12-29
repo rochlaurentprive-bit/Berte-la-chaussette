@@ -5031,7 +5031,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
@@ -5129,6 +5129,8 @@ function makePostcard() {
   rim.position.set(2, 3, -4);
   room.add(sun, rim, new T.HemisphereLight(0xfffbef, 0xf4b5a5, 1.26));
   const boat = postcardLandscape(room, false);
+  const luggage = batch(travelCase(room));
+  luggage.position.set(1.17, .02, 0);
   const guest = sock(room, "#ff88bb", true);
   guest.position.set(-1.37, 0.015, 0.03);
   guest.rotation.y = 0.44;
@@ -5138,7 +5140,7 @@ function makePostcard() {
   shade.scale.set(1.8, 1, 1.63);
   room.add(shade);
   const gifts = souvenirModels(room);
-  return { room, eye, guest, gifts, boat, t: 0 };
+  return { room, eye, guest, gifts, boat, shade, luggage, t: 0 };
 }
 function postcardLandscape(room, sunset) {
   const beach = group(room);
@@ -5196,7 +5198,6 @@ function postcardLandscape(room, sunset) {
         .96-.058*i, .021, .086, .01);
   } else {
     ball(beach, 0xfff1b1, 0.35, 2.76, -10, 0.63, 0.63, 0.2);
-    travelCase(beach).position.set(1.17, 0.02, 0);
   }
   batch(beach);
   const boat = sailboat.clone();
@@ -5240,9 +5241,78 @@ function sunsetSky(root,height,depth) {
   horizon.position.set(0, height/2-.5, depth);
   root.add(horizon);
 }
-function showCard(gift) {
+// La carte ne se matérialise que lors de la relecture. La garder hors de
+// la scène de choix du cadeau, même après plusieurs visites chez José.
+function makeCardBack(room) {
+  const sheet = group(room, 0, 1.14, .03);
+  box(sheet, 0xcf8654, 0, 0, 0, 4.08, 2.08, .065, .03);
+  const paper = document.createElement("canvas");
+  paper.width = 1024;
+  paper.height = 512;
+  const c = paper.getContext("2d");
+  c.fillStyle = "#fff4d6";
+  c.fillRect(0, 0, 1024, 512);
+  // Bordure avion et quadrillage du manuscrit.
+  c.save();
+  c.transform(1, 0, -.55, 1, 0, 0);
+  for (let x=0;x<1340;x+=44) {
+    c.fillStyle = x%88 ? "#c92f57" : "#227187";
+    c.fillRect(x,0,26,512);
+  }
+  c.restore();
+  c.fillStyle = "#fff5db";
+  c.fillRect(16,16,992,480);
+  c.fillStyle = "#bbd6de";
+  for(let x=49;x<490;x+=32)c.fillRect(x,38,1.5,436);
+  for(let y=56;y<470;y+=32)c.fillRect(34,y,451,1.5);
+  c.fillStyle = "#e79a99";
+  c.fillRect(80,38,3,436);
+  c.fillStyle = "#b98062";
+  c.fillRect(509,38,3,436);
+  for(let y=298;y<=458;y+=80)c.fillRect(546,y,420,2);
+  c.fillStyle = "#253562";
+  c.font = "italic bold 51px serif";
+  c.fillText("Pour ma jumelle",90,114,386);
+  c.fillText("Micheline",554,285);
+  c.font = "bold 40px sans-serif";
+  c.fillText("Chez Timéo",554,365);
+  c.fillText("Plouf-les-Bains",554,445);
+  c.save();
+  c.translate(745,129);
+  c.rotate(-.18);
+  c.strokeStyle = c.fillStyle = "#276778";
+  c.lineWidth = 5;
+  c.beginPath();
+  c.arc(0,0,84,0,tau);
+  c.stroke();
+  c.font = "bold 33px sans-serif";
+  c.textAlign = "center";
+  c.fillText("TAHITI",0,10);
+  for(const y of [-30,30])c.fillRect(-65,y,130,4);
+  c.restore();
+  const map = new T.CanvasTexture(paper);
+  map.colorSpace = T.SRGBColorSpace;
+  mesh(sheet,new T.PlaneGeometry(4,2),new T.MeshBasicMaterial({map}),0,0,.034);
+  const relief = group(sheet);
+  // Timbre au tiaré et fil de laine rose en forme de cœur.
+  box(relief,teal,1.57,.48,.05,.52,.66,.035,.016);
+  flower(relief,1.57,.48,.086,.125);
+  cord(relief,pink,[
+    [-1.81,-.69,.09],[-1.54,-.72,.09],[-.99,-.61,.09],
+    [-.49,-.06,.09],[-.56,.24,.09],[-.8,.24,.09],[-.99,.06,.09],
+    [-1.2,.24,.09],[-1.43,.24,.09],[-1.54,-.06,.09],
+    [-.99,-.61,.13],[-.55,-.71,.09],[-.28,-.57,.09],
+  ],.041);
+  flower(relief,-.43,-.61,.126,.105);
+  batch(relief);
+  return sheet;
+}
+function showCard(gift, reverse = false) {
   postcardSet ??= makePostcard();
   postcardSet.gift = gift;
+  if (reverse) postcardSet.sheet ??= makeCardBack(postcardSet.room);
+  if (postcardSet.sheet) postcardSet.sheet.visible = reverse;
+  postcardSet.luggage.visible = postcardSet.guest.visible = postcardSet.shade.visible = !reverse;
   postcardSet.width = postcardSet.t = 0;
   viewingCard = true;
   $("panel").className = "studio";
@@ -5256,13 +5326,18 @@ function drawCard(dt) {
   const t = still ? 0 : (postcardSet.t += dt);
   boat.position.x = -0.48 + 1.1 * Math.sin(0.23 * t);
   boat.rotation.z = 0.086 * Math.sin(t * 1.45);
+  const sheet = postcardSet.sheet;
+  if (sheet?.visible) {
+    sheet.rotation.y = still ? 0 : .055 * Math.sin(t) - 1.4 * (1 - T.MathUtils.smootherstep(t,0,.42));
+    sheet.rotation.z = still ? 0 : .023 * Math.sin(t * 1.3);
+  }
   guest.userData.eyes.scale.y =
     1 - 0.95 * Math.max(0, 1 - Math.abs((t % 3.7) - 0.7) / 0.09);
   guest.userData.arms[1].rotation.z = 1.12 + 0.2 * Math.sin(4 * t);
   guest.rotation.z = 0.05 * Math.sin(t * 3);
   for (const [name, object] of Object.entries(gifts)) {
     const glasses = name === "lunettes";
-    object.visible = !gift || gift === name;
+    object.visible = !sheet?.visible && (!gift || gift === name);
     if (!object.visible) continue;
     const phase = t * 2 + (glasses ? 0 : pi);
     const size = gift ? (glasses ? 2.3 : 1.41) : glasses ? 1.32 : 0.88;
@@ -5282,17 +5357,22 @@ function drawCard(dt) {
   }
   r.render(room, eye);
 }
-function reviewCard(done, button = "Retour aux indices") {
+function reviewCard(done, button = "Retour aux indices", reverse = false) {
   const gift = s.gift || "chemise";
-  say(
-    "Carte de Berte",
-    gift === "lunettes"
+  const turn = () => {
+    sound("turnTag", reverse ? -.24 : .24, .42);
+    reviewCard(done, button, !reverse);
+  };
+  const line = reverse
+    ? "J’ai toute la valise de Gérard pour moi. Devine quoi ? Je dors quand même sur ma moitié. — Berte"
+    : gift === "lunettes"
       ? "Micheline, j’ai rapporté des lunettes à José. Deux verres pour lui, mais combien pour toutes ses mouches ?"
-      : "Chère Micheline, j’ai trouvé une chemise à fleurs pour José. Ses mouches vont se croire en vacances !",
-    done,
-    button,
-  );
-  showCard(gift);
+      : "Chère Micheline, j’ai trouvé une chemise à fleurs pour José. Ses mouches vont se croire en vacances !";
+  panel(reverse ? "Pour ma jumelle" : "Carte de Berte", "<p>" + line + "</p>",
+    [[button,done],[reverse ? "Voir le recto" : "Retourner",turn,false]],done,"talk");
+  showCard(gift,reverse);
+  $("panel").classList.add("interview","postcard");
+  flipNote = turn;
 }
 function postcard() {
   panel(

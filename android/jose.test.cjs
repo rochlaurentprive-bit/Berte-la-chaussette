@@ -87,6 +87,23 @@ const { chromium } = require("playwright"),
     }
     await tap("La carte de Tahiti");
     await layout();
+    const gestures=await page.context().newCDPSession(page);
+    const flip=async (dx,cancel=false)=>{
+      for(const [type,touchPoints] of [
+        ["touchStart",[{x:175,y:35}]],["touchMove",[{x:175+dx,y:35}]],
+        [cancel?"touchCancel":"touchEnd",[]]
+      ]) await gestures.send("Input.dispatchTouchEvent",{type,touchPoints});
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+    };
+    await page.setViewportSize({width:360,height:203});
+    await flip(-80,true);
+    assert.equal(await page.innerText("h2"),"Carte de Berte");
+    await flip(-80);
+    await layout();
+    assert.equal(await page.innerText("h2"),"Pour ma jumelle");
+    await flip(80);
+    assert.match(await page.innerText("#panel"),/lunettes/);
+    await tap("Retourner");
     await tap("Retour chez José");
     await tap("Faire la paire ?");
     for (const name of ["Micheline", "José", "Micheline", "Berte", "José"]) {

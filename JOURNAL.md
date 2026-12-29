@@ -1862,3 +1862,8 @@ Texte du Mouton raccourci, marges et boutons ajustés en portrait. Le conseil d�
 La sauvegarde, la reprise et la simulation partagent la portée de 5,8 mètres. Un gardien éloigné ne masque plus l’appel de Gérard, la visite à Tahiti ou une victoire. Tests des cinq gardiens à 5,79 et 5,81 mètres et récupération depuis la copie de secours.
 
 Six suites MJS, combat, leçon, repli avec panne de quota et appel hors ligne avec quatre reprises validés. Parcours complet à 20, 30, 60 et 90 Hz dans Chromium. Pont Android, compilation DEX de test, 12 ressources, paquet reproductible et empreinte de la 1.0 vérifiés.
+
+## 29 décembre · Le mot de Berte
+Depuis le carnet ou José, retourner la carte dévoile un mot inédit pour Micheline, un cœur en fil et un timbre sur papier quadrillé. La valise se retire au verso pour laisser l’adresse visible. Le cadeau et la progression restent inchangés.
+
+Sauvegarde, progression, collection, cadeaux et José validés dans les tests locaux. Contrôle visuel à 533 × 300, balayage et annulation simulés à 360 × 203, manette simulée et mouvements réduits. Ressources hors ligne vérifiées.

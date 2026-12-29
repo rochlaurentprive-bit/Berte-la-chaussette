@@ -245,6 +245,16 @@ window.checkCollection=()=>{
    if(!$("panel").textContent.includes(gift))throw Error("Cadeau de José");
    click("La carte de Tahiti");draw(dt);
    if(!viewingCard||postcardSet.gift!==gift)throw Error("Carte de José");
+   const cardSave=entries.get("berteSave");
+   click("Retourner");draw(dt);
+   const sheet=postcardSet.sheet;
+   if(!sheet?.visible||postcardSet.luggage.visible||postcardSet.guest.visible||postcardSet.shade.visible||
+      Object.values(postcardSet.gifts).some(g=>g.visible))throw Error("Verso encombré");
+   flipNote(-1);draw(dt);
+   if(sheet.visible||!postcardSet.luggage.visible||!postcardSet.guest.visible||!postcardSet.gifts[gift].visible)
+     throw Error("Cadeau perdu au recto");
+   flipNote(1);draw(dt);
+   if(sheet!==postcardSet.sheet||entries.get("berteSave")!==cardSave)throw Error("Verso recréé ou enregistré");
    click("Retour chez José");draw(dt);
    if(viewingCard||focus!=="jose")throw Error("Retour de Tahiti");
    click("Faire la paire ?");
