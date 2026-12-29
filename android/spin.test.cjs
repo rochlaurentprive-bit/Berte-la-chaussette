@@ -129,6 +129,19 @@ window.inspectProof=()=>{
  const still=r.info.render.frame;
  draw(.016);
  if(r.info.render.frame!==still)throw Error("Détail redessiné");
+ for(const points of [
+   [[-1.42,.32,.84],[-1.32,1.05,-.03]],
+   [[1.81,1.99,-.46],[1.96,.64,-.46]],
+ ]){
+   flipNote(1);draw(.016);
+   const textTop=$("panel").getBoundingClientRect().top;
+   for(const point of points){
+     const v=new V(...point).project(camera);
+     const y=(1-v.y)*innerHeight/2;
+     if(Math.abs(v.x)>.98 || y<1 || y>textTop-1)throw Error("Indice masqué "+[point,y,textTop]);
+   }
+   if(r.info.render.calls>32)throw Error("Coût du souvenir "+r.info.render.calls);
+ }
 };
 window.jumpInDrum=()=>{
  const render=r.render;r.render=()=>{};

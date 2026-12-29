@@ -3857,6 +3857,76 @@ function next() {
 }
 import { availableNotes } from "./casebook.mjs";
 let proofScene = null;
+// Accessoires fixes regroupés avec les serviettes au chargement du souvenir.
+function laundryEvidence(linens) {
+  const jug = group(linens, 1.96, 0.625, -0.46);
+  jug.rotation.y = -0.18;
+  const lilac = 0xa581e9;
+  box(jug, lilac, 0, 0.49, 0, 0.86, 0.98, 0.61, 0.22);
+  ball(jug, lilac, -0.13, 0.88, 0, 0.305, 0.32, 0.29);
+  ring(jug, lilac, 0.29, 0.97, 0, 0.244, 0.069);
+  box(jug, 0x603a95, -0.15, 1.15, 0, 0.42, 0.12, 0.43, 0.05);
+  box(jug, cream, -0.15, 1.28, 0, 0.385, 0.18, 0.385, 0.05);
+  ball(jug, cream, 0, 0.5, 0.306, 0.339, 0.38, 0.03);
+  for (const i of [-1, 0, 1]) {
+    const stalk = group(jug, 0, 0.23, 0.335);
+    stalk.rotation.z = 0.36 * i;
+    box(stalk, 0x257a60, 0, 0.21, 0, 0.018, 0.42, 0.012, 0.004);
+    for (let n = 0; n < 5; n++)
+      ball(
+        stalk,
+        n % 2 ? 0x8243bb : 0x542693,
+        n === 4 ? 0 : n % 2 ? -0.025 : 0.025,
+        0.32 + n * 0.046 - Math.abs(i) * 0.058,
+        0.01,
+        0.039,
+        0.052,
+        0.019,
+      );
+  }
+  // Le fil rose se prend dans la pince et retombe sur le pli de la serviette.
+  const clip = group(linens, -1.77, 0.95, 0.16);
+  clip.rotation.y = 0.42;
+  for (const sign of [-1, 1])
+    box(
+      clip,
+      0xf3bb67,
+      0,
+      0.08 + sign * 0.067,
+      0,
+      1.05,
+      0.11,
+      0.2,
+      0.028,
+    ).rotation.z = -sign * 0.065;
+  ring(clip, 0x725475, 0, 0.08, 0.11, 0.08, 0.022);
+  const pink = 0xff4095;
+  cord(
+    linens,
+    pink,
+    [
+      [-1.32, 1.05, -0.03],
+      [-1.17, 0.944, 0.18],
+      [-1.31, 0.94, 0.48],
+      [-1.57, 0.93, 0.78],
+      [-1.56, 0.78, 0.82],
+      [-1.38, 0.61, 0.85],
+      [-1.42, 0.39, 0.84],
+    ],
+    0.029,
+  );
+  for (const d of [-1, 1])
+    cord(
+      linens,
+      pink,
+      [
+        [-1.42, 0.39, 0.84],
+        [-1.42 + d * 0.04, 0.34, 0.85],
+        [-1.42 + d * 0.08, 0.32, 0.84],
+      ],
+      0.012,
+    );
+}
 function buildProof() {
   const room = new T.Scene(),
     camera = new T.PerspectiveCamera(45, cam.aspect, 0.03, 30);
@@ -3867,7 +3937,13 @@ function buildProof() {
   rim.position.set(2, 3, -3);
   room.add(key, rim, new T.HemisphereLight(0xffebe3, 0x9b7dbb, 1.4));
   const linens = group(room);
-  box(linens, 0x5bb3b8, 0, 2, -2.2, 10, 8, 0.46, 0.18);
+  box(linens, 0x5bb3b8, 0, 2, -2.2, 22, 8, 0.46, 0.18);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      box(linens, 0x397788, side * 4.32, 1.32 + i * 0.21, -1.96, 1.44, 0.089, 0.08, 0.038);
+      box(linens, 0x81d2d0, side * 4.32, 1.37 + i * 0.21, -1.93, 1.42, 0.03, 0.06, 0.014);
+    }
+  }
   ball(linens, 0x37234f, 0, 1.18, -1.9, 2.08, 2.08, 0.2);
   ring(linens, cream, 0, 1.18, -1.75, 2.2, 0.21);
   ring(linens, 0x83ccde, 0, 1.18, -1.61, 1.91, 0.12);
@@ -3898,7 +3974,8 @@ function buildProof() {
       box(fold, cream, -0.59 * k, 0, 0, 0.09, 0.33, 1.59, 0.04);
     }
   }
-  box(linens, "#74c7cf", 0, -0.2, 0, 8, 0.4, 4, 0.12);
+  box(linens, "#74c7cf", 0, -0.2, 0, 20, 0.4, 4, 0.12);
+  laundryEvidence(linens);
   batch(linens);
   const berte = sock(room, "#ff88bb", true);
 
@@ -3918,6 +3995,8 @@ function showProof(done, review = false) {
     "Berte est sortie avec le linge propre. Le Bac a vu la suite.",
     "Voilà le chaton de Berte ! Je reconnais ses petites moustaches.",
     "Des fleurs sur l’élastique rose bonbon. Timéo les repère de loin !",
+    "Voilà le fil rose que Jean-Patrique-Michel a trouvé !",
+    "La lavande ? Albert aussi la porte. Ça fait de lui un suspect ?",
   ];
   function inspect(delta) {
     const current = p.manual ? p.index : Number(p.t >= 1.9);
@@ -3967,19 +4046,19 @@ function drawProof(dt) {
   }
   if (!p.manual) p.t = Math.min(3.1, p.t + dt);
   // Le travelling et les vues fixes partagent le même cadre au-dessus du texte.
-  const flower = p.manual && p.index === 2;
   const zoom = proofFocus(p);
-  const x = flower ? 0.32 : 0;
-  const y = flower ? 1.64 : 1 - 0.66 * zoom;
-  const z = flower ? 0.45 : 0.34 + 0.62 * zoom;
-  const height = flower ? 0.57 : 2.4 - 1.74 * zoom;
-  const width = flower ? 0.74 : 2.2 - 1.34 * zoom;
+  // Centre, hauteur et largeur du motif à garder dans la zone libre.
+  const [x, y, z, height, width, side = 0.16, lift = 0.12] =
+    p.manual && p.index === 2 ? [0.32, 1.64, 0.45, 0.57, 0.74] :
+    p.manual && p.index === 3 ? [-1.56, 0.79, 0.52, 1.36, 1.8, 0.16, 0.39] :
+    p.manual && p.index === 4 ? [1.99, 1.33, -0.38, 1.82, 1.6, -0.18] :
+    [0, 1 - 0.66 * zoom, 0.34 + 0.62 * zoom, 2.4 - 1.74 * zoom, 2.2 - 1.34 * zoom];
   const span = Math.max(
     (height * innerHeight) / p.space,
     (width * innerHeight) / innerWidth,
   );
   const distance = span / (2 * Math.tan((eye.fov * pi) / 360));
-  eye.position.set(x + 0.16 * distance, y + 0.12 * distance, z + distance);
+  eye.position.set(x + side * distance, y + lift * distance, z + distance);
   eye.lookAt(x, y, z);
   const blink = p.manual ? 0 : Math.max(0, 1 - Math.abs(p.t - 0.53) / 0.1);
   p.berte.userData.eyes.scale.y = 1 - 0.94 * blink;

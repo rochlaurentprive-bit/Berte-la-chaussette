@@ -76,6 +76,8 @@ const { chromium } = require("playwright"),
       for (const [name, line] of [
         ["chaton", /chaton/],
         ["fleur", /rose bonbon/],
+        ["fil", /fil rose/],
+        ["lavande", /lavande/],
         ["berte", /linge propre/],
       ]) {
         assert.match(await page.innerText("#panel p"), line);
@@ -135,12 +137,12 @@ const { chromium } = require("playwright"),
     await swipe(340);
     assert.match(await page.innerText("#panel p"), /linge propre/);
     await swipe(470);
-    assert.match(await page.innerText("#panel p"), /rose bonbon/);
+    assert.match(await page.innerText("#panel p"), /lavande/);
     await page.evaluate(() => {
       berteSleep();
       berteWake();
     });
-    assert.match(await page.innerText("#panel p"), /rose bonbon/);
+    assert.match(await page.innerText("#panel p"), /lavande/);
     await swipe(170);
     assert.match(await page.innerText("#panel p"), /linge propre/);
     await tap("Retour aux indices");

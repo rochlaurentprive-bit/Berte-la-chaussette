@@ -1367,3 +1367,9 @@ Reproduit puis corrigé le remplacement d’une copie modifiée dans une autre f
 ## 29 décembre · La voix de Bernadette
 
 La relecture de la preuve restitue la buanderie même depuis Tahiti. Le bruit de la machine se recentre et ses aigus baissent progressivement de 5 à 14 dB avec le rapprochement de la caméra. La musique garde son niveau pendant le zoom. Tests du mix sur six chapitres, des neuf fichiers décodés et du retour au ressac sous Chromium. Écoute sur téléphone à faire.
+
+## 29 décembre · Le fil rose et la lavande
+
+Deux détails en 3D rejoignent la preuve de Bernadette. Sa pince retient le fil rose trouvé par Jean-Patrique-Michel et le flacon rappelle la lessive du manuscrit. Cinq vues avec dialogue, relecture hors ligne sur quatre formats et contour de sélection intérieur pour dégager le texte. Les extrémités du fil et du flacon restent visibles avec au plus 32 appels de rendu par vue testée.
+
+Essorage à 30 et 60 Hz, parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz, commandes Android simulées et douze ressources embarquées vérifiés. Empreinte de l’APK 1.0 inchangée. Ces tests sous Chromium ne mesurent pas les performances sur téléphone.
