@@ -470,6 +470,7 @@ function invalidateStillScenes() {
   if (advising) adviceRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (viewingCard) postcardSet.width = 0;
+  if (watchingProof) proofScene.width = 0;
   if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
@@ -2927,12 +2928,12 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (fitting) fittingRoom.width = 0;
   if (viewingCard) postcardSet.width = 0;
+  if (watchingProof) proofScene.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
-  if (advising) {
-    adviceRoom.width = 0;
-    noteGesture = null;
-  }
+  if (advising) adviceRoom.width = 0;
+  // Un geste commencé dans l’ancienne orientation ne change pas de page.
+  noteGesture = null;
   if (insideWasher || teddyPart || fitting) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
@@ -3907,41 +3908,80 @@ function buildProof() {
   return { room, camera, berte, t: 0 };
 }
 function showProof(done, review = false) {
-  say(
+  const p = (proofScene ??= buildProof());
+  p.t = 0;
+  p.manual = reducedMotion.matches;
+  p.index = p.manual ? 1 : 0;
+  p.width = 0;
+  const lines = [
+    "Berte est sortie avec le linge propre. Le Bac a vu la suite.",
+    "Voilà le chaton de Berte ! Je reconnais ses petites moustaches.",
+    "Des fleurs sur l’élastique rose bonbon. Timéo les repère de loin !",
+  ];
+  function inspect(delta) {
+    const current = p.manual ? p.index : Number(p.t >= 1.9);
+    p.index = (current + delta + lines.length) % lines.length;
+    p.manual = true;
+    p.width = 0;
+    const line = lines[p.index];
+    $("panel").querySelector("p").textContent = line;
+    sound("turnTag", delta * 0.3, 0.32);
+    narrator.read("Bernadette", line, cfg.voice);
+  }
+  panel(
     "Bernadette",
-    "Voilà le chaton de Berte ! Elle est sortie avec le linge propre. Le Bac à linge a vu la suite.",
+    "<p aria-live='polite'>Le chaton de Berte ! Elle est sortie avec le linge propre. Interroge le Bac.</p>",
+    [
+      [review ? "Retour aux indices" : "Suite  ›", done],
+      ["Autre détail", () => inspect(1), false],
+    ],
     done,
-    review ? "Retour aux indices" : "Suite  ›",
+    "talk",
   );
-  proofScene ??= buildProof();
-  proofScene.t = 0;
+  $("panel").className = "studio proofCard";
   watchingProof = true;
+  flipNote = inspect;
 }
 function drawProof(dt) {
   const p = proofScene;
-  p.t += dt;
-  const ease = T.MathUtils.smootherstep(p.t, 0.7, 3.1);
-  const small = innerHeight < 345;
   const eye = p.camera;
-  if (eye.aspect !== cam.aspect) {
-    eye.aspect = cam.aspect;
-    eye.updateProjectionMatrix();
+  if (!p.manual && reducedMotion.matches) {
+    p.manual = true;
+    p.index = 1;
+    p.width = 0;
   }
-  eye.position.set(
-    1.07 * (1 - ease) + 0.07,
-    1.34 - 0.81 * ease,
-    small ? 7.28 - 4.73 * ease : 5.65 - 3.55 * ease,
+  const resized = p.width !== innerWidth || p.height !== innerHeight;
+  if (!resized && (p.manual || p.t >= 3.1)) return;
+  if (resized) {
+    p.width = innerWidth;
+    p.height = innerHeight;
+    p.space = Math.max(56, $("panel").getBoundingClientRect().top);
+    eye.setViewOffset(
+      innerWidth, innerHeight, 0, (innerHeight - p.space) / 2,
+      innerWidth, innerHeight,
+    );
+  }
+  if (!p.manual) p.t = Math.min(3.1, p.t + dt);
+  // Le travelling et les vues fixes partagent le même cadre au-dessus du texte.
+  const flower = p.manual && p.index === 2;
+  const zoom = p.manual ? Number(p.index === 1) : T.MathUtils.smootherstep(p.t, 0.7, 3.1);
+  const x = flower ? 0.32 : 0;
+  const y = flower ? 1.64 : 1 - 0.66 * zoom;
+  const z = flower ? 0.45 : 0.34 + 0.62 * zoom;
+  const height = flower ? 0.57 : 2.4 - 1.74 * zoom;
+  const width = flower ? 0.74 : 2.2 - 1.34 * zoom;
+  const span = Math.max(
+    (height * innerHeight) / p.space,
+    (width * innerHeight) / innerWidth,
   );
-  eye.lookAt(
-    0,
-    (small ? -1.04 : -0.07) * (1 - ease) + (small ? -0.09 : 0.11) * ease,
-    0.28 + 0.67 * ease,
-  );
-  p.berte.userData.eyes.scale.y =
-    1 - 0.94 * Math.max(0, 1 - Math.abs(p.t - 0.53) / 0.1);
+  const distance = span / (2 * Math.tan((eye.fov * pi) / 360));
+  eye.position.set(x + 0.16 * distance, y + 0.12 * distance, z + distance);
+  eye.lookAt(x, y, z);
+  const blink = p.manual ? 0 : Math.max(0, 1 - Math.abs(p.t - 0.53) / 0.1);
+  p.berte.userData.eyes.scale.y = 1 - 0.94 * blink;
+  const swing = p.manual ? 0 : 0.05 * Math.cos(p.t * 3) * (1 - zoom);
   p.berte.userData.arms.forEach(
-    (arm, i) =>
-      (arm.rotation.z = (i ? 1 : -1) * (0.2 + 0.05 * Math.cos(p.t * 3))),
+    (arm, i) => (arm.rotation.z = (i ? 1 : -1) * (0.2 + swing)),
   );
   r.render(p.room, eye);
 }
@@ -4774,7 +4814,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && !advising && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };

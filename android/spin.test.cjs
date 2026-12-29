@@ -118,6 +118,17 @@ window.inspectProof=()=>{
  if(camera.position.z>wide-2||Math.abs(face.x)>.2||face.y<.3||face.y>.9)throw Error("Cadrage chaton "+face.toArray());
  if(window.lastScene && window.lastScene!==room)throw Error("Décor recréé");
  window.lastScene=room;
+ const frame=r.info.render.frame;
+ draw(.016);
+ if(r.info.render.frame!==frame)throw Error("Travelling relancé");
+ flipNote(1);
+ draw(.016);
+ const flower=new V(.32,1.64,.45).project(camera);
+ if(proofScene.index!==2||Math.abs(flower.x)>.01||Math.abs(flower.y-face.y)>.15)throw Error("Cadrage fleur "+flower.toArray());
+ if(r.info.render.frame<=frame)throw Error("Fleur absente");
+ const still=r.info.render.frame;
+ draw(.016);
+ if(r.info.render.frame!==still)throw Error("Détail redessiné");
 };
 window.jumpInDrum=()=>{
  const render=r.render;r.render=()=>{};

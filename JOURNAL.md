@@ -1345,3 +1345,9 @@ Réglages → Confort mémorise indépendamment les axes Y du tactile et du stic
 ## 29 décembre · Réduire les mouvements
 
 En mode réduit, l’essayage et la carte de Tahiti gardent une image fixe entre deux actions. La rotation demandée reste disponible. L’étiquette et le tambour changent de face directement, et les oscillations de caméra cessent pendant les dialogues et le vol. Test de l’essayage par comparaison des poses après deux demi-tours et une veille. Inspection du hublot, reprise et retour au parcours vérifiés.
+
+## 29 décembre · Les motifs de Berte
+
+Après l’essorage et dans « Mes indices », Bernadette commente trois vues de Berte. Le chaton et la fleur restent au-dessus des commandes. Le travelling se termine sur une image fixe, sans rendu 3D répété. Un redimensionnement annule le balayage en cours.
+
+Vérifications sous Chromium hors ligne avec manette simulée. Essorage à 30 et 60 Hz, relecture sur quatre formats, boutons de 48 px minimum, gestes dans les deux sens, veille et sauvegarde inchangée après consultation. Les 285 configurations de commandes passent. Migration depuis la page de l’APK 1.0 vérifiée. Essai sur téléphone encore nécessaire.

@@ -57,12 +57,93 @@ const { chromium } = require("playwright"),
     assert.equal(after.step, 6);
     assert.equal(after.spin, undefined);
     await page.tap("#book");
-    for (const name of [
-      "Mes indices · 6",
-      "Revoir le chaton",
-      "Retour aux indices",
-    ])
-      await page.getByRole("button", { name, exact: true }).tap();
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 6);
+        berteKey(i, false, 6);
+      }, i);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await tap("Mes indices · 6");
+    await tap("Revoir le chaton");
+    for (const [width, height] of [
+      [320, 200],
+      [360, 720],
+      [640, 360],
+      [900, 506],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const [name, line] of [
+        ["chaton", /chaton/],
+        ["fleur", /rose bonbon/],
+        ["berte", /linge propre/],
+      ]) {
+        assert.match(await page.innerText("#panel p"), line);
+        const layout = await page.locator("#panel").evaluate((p) => ({
+          space: p.getBoundingClientRect().top,
+          fits:
+            p.scrollHeight <= p.clientHeight + 1 &&
+            [...p.querySelectorAll("button")].every(
+              (b) => b.offsetHeight >= 48 && b.scrollWidth <= b.clientWidth + 1,
+            ),
+        }));
+        assert.ok(
+          layout.fits && layout.space >= 54,
+          JSON.stringify({ width, height, name, layout }),
+        );
+        if (process.argv.includes("--galerie"))
+          await page.screenshot({
+            path: "/tmp/preuve-" + name + "-" + width + ".jpg",
+            quality: 94,
+          });
+        if (name === "chaton") await tap("Autre détail");
+        else await key(5);
+      }
+    }
+    await key(4);
+    assert.match(await page.innerText("#panel p"), /linge propre/);
+    const touch = await page.context().newCDPSession(page);
+    const swipe = async (end, type = "touchEnd") => {
+      for (const [action, points] of [
+        ["touchStart", [{ x: 320, y: 70 }]],
+        ["touchMove", [{ x: end, y: 70 }]],
+        [type, []],
+      ])
+        await touch.send("Input.dispatchTouchEvent", {
+          type: action,
+          touchPoints: points,
+        });
+    };
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 320, y: 70 }],
+    });
+    await page.setViewportSize({ width: 840, height: 420 });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    );
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 470, y: 70 }],
+    });
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    assert.match(await page.innerText("#panel p"), /linge propre/);
+    await swipe(470, "touchCancel");
+    await swipe(340);
+    assert.match(await page.innerText("#panel p"), /linge propre/);
+    await swipe(470);
+    assert.match(await page.innerText("#panel p"), /rose bonbon/);
+    await page.evaluate(() => {
+      berteSleep();
+      berteWake();
+    });
+    assert.match(await page.innerText("#panel p"), /rose bonbon/);
+    await swipe(170);
+    assert.match(await page.innerText("#panel p"), /linge propre/);
+    await tap("Retour aux indices");
     assert.match(await page.innerText("h2"), /La preuve/);
     assert.deepEqual(await read(), after);
     assert.deepEqual(errors, []);
