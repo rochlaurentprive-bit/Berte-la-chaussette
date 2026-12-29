@@ -1595,3 +1595,9 @@ Les douze passages ont été rejoués à 20, 60 et 90 Hz. Fiche contrôlée sur 
 Après un sprint parfait, Monsieur le Bac à linge présente la remise des fleurs. Micheline lance la couronne à Berte sur le plateau de Téléplacard. La scène est accessible depuis le bilan et le départ, y compris après rechargement. Le mode réduit passe directement à la réception. La couronne partagée reste visible au-dessus du revers.
 
 Tests du lancer, de la réception, du record inchangé et de la relecture par A, B et R1. Quatre formats vérifiés sur la page hors ligne, captures avant et après le lancer contrôlées. Tests des médailles, de l’animation et du rendu réussis.
+
+## 29 décembre · Commandes du sprint
+
+Le départ explique le geste adapté au tactile, à la manette ou au clavier. Le bilan se parcourt en deux colonnes à la croix. Le retour aux défis débordait à 320 × 200. Les cinq variantes du départ ou du bilan passent sur quatre formats, boutons de 48 pixels minimum.
+
+Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à 20, 30, 60 et 90 Hz, modules, pont manette et DEX API 35 validés. Deux assemblages hors ligne identiques avec douze ressources. Empreinte de l’APK 1.0 inchangée. Aucun téléphone physique testé.

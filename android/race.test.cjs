@@ -239,6 +239,11 @@ window.verifyRace=()=>{
  };
  enter();run(30,true,false);
  const missedSnapshot=JSON.stringify(saved());
+ const choices=$("panel").querySelectorAll("button");
+ choices[0].focus();menuKey(13);
+ check(document.activeElement===choices[2],"colonne du bilan");
+ menuKey(15);
+ check(document.activeElement===choices[3],"ligne du bilan");
  choose("Anneaux manqués");
  check($("panel").querySelector("h2").textContent==="Anneau 1 sur 12","premier raté");
  check($("panel").textContent.includes("Bloc touché"),"choc non expliqué");
@@ -318,6 +323,12 @@ window.verifyRace=()=>{
    }
  }
  check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
+ window.showResult=win=>{
+   if(typeof win==="boolean")return raceResult({score:win?12:0,misses:win?[]:sample.slice(0,5)},win);
+   lastPad=win==="pad";
+   touch=win==="touch";
+   raceRules();
+ };
  window.showDrill=()=>{leaveDrum();reviewSprint(sample,11,play)};
  window.restartRace=()=>{play();hud();startRace();drum.ready=0;spinFrame(.016)};
  delete view.setPointerCapture;
@@ -386,6 +397,16 @@ window.verifyRace=()=>{
     await contact("touchMove", 296, 140);
     await contact("touchCancel");
     assert.deepEqual(await read(), [yaw, pitch, null, 0]);
+    for(const win of [true,false,"touch","pad","keyboard"]){
+      await page.evaluate(win=>showResult(win),win);
+      for(const [width,height] of [[320,200],[360,203],[533,300],[360,640]]){
+        await page.setViewportSize({width,height});
+        const ok=await page.locator(".sprintCard").evaluate(p=>p.scrollHeight<=p.clientHeight+1 &&
+          [...p.querySelectorAll("button")].every(b=>b.offsetHeight>=48 && b.scrollWidth<=b.clientWidth+1));
+        if(process.argv.includes("--galerie"))await page.screenshot({path:"/tmp/bilan-"+win+"-"+width+"-"+height+".jpg"});
+        assert.ok(ok,"Bilan "+[win,width,height]);
+      }
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

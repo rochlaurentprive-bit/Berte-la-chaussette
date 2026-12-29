@@ -368,6 +368,18 @@ article.drill .ringPreview{justify-self:center;margin-bottom:6px}
 article.drill>button{max-width:none;margin:0;padding:4px 2px}
 article.drill>button:last-child:nth-of-type(2){grid-column:span 2}
 .padFocus article.drill>button:focus,article.drill>button:focus-visible{outline:3px solid #ffe189;outline-offset:-5px;transform:none}
+article.sprintCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(96vw,570px);gap:8px;padding:18px;max-height:98vh}
+.sprintCard h2,.sprintCard p,.sprintCard button:last-child:nth-of-type(3),.sprintCard button[data-save-retry]{grid-column:1/-1;margin:0}
+.sprintCard .sprintText{color:#812349}
+.sprintCard button{margin:0;padding:5px;min-height:48px}
+.sprintCard button:first-of-type{background:#23635e}
+.padFocus article.sprintCard button:focus,article.sprintCard button:focus-visible{outline:3px solid #ffda73;outline-offset:-5px;transform:none}
+@media(max-height:350px),(max-width:400px){
+ article.sprintCard{padding:9px 12px;gap:3px 6px;font-size:13px}
+ .sprintCard h2{font-size:17px;line-height:1.08}
+ .sprintCard p{line-height:1.12}
+ .sprintCard button{line-height:1.03;padding:4px}
+}
 article.spinPause{width:min(95vw,540px);padding:16px}
 .spinPause h2,.spinPause p{margin:0 0 6px}
 .ringPreview{max-width:400px;margin:0 auto 12px}

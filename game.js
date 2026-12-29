@@ -3229,6 +3229,7 @@ function panel(title, body, buttons, back, type = "menu") {
     comparingThread = s.step === 2 && buttons.length === 1;
   }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
+  if (p.querySelector(".sprintText")) p.classList.add("sprintCard");
   if (p.querySelector(".ringPreview")) p.classList.add("spinPause");
   if (p.querySelector(".ringPreview[role=img]")) p.classList.add("drill");
   for (let [label, cb, clickSound = true] of buttons) {
@@ -10021,6 +10022,11 @@ function menuKey(i) {
     list[next].focus();
     return;
   }
+  if (j >= 0 && i >= 12 && i <= 15 && list.length === 4 &&
+      $("panel").classList.contains("sprintCard")) {
+    list[j ^ (i >= 14 ? 1 : 2)].focus();
+    return;
+  }
   // Le carnet compact se parcourt verticalement dans la colonne choisie.
   if (
     j >= 0 &&
@@ -13218,7 +13224,11 @@ function spinFeedback(d, distance) {
 function raceRules() {
   panel(
     "Le sprint de Berte",
-    "<p>« À Tahiti, j’ai appris à surfer. Voyons si ça marche sur la mousse ! »</p><p>Vise les douze anneaux avant la fin de l’essorage. Le tambour accélère. Glisse à gauche ou à droite pour changer de piste, vers le haut pour sauter. Douze anneaux et Berte gagne une couronne de fleurs de Tahiti !</p>",
+    '<p class="sprintText">« Après Tahiti, je surfe sur la mousse ! »</p><p>'+
+      (lastPad ? "Croix ou L1/R1 pour changer de piste. A pour sauter." :
+       touch ? "Touche la piste dorée. Glisse vers le haut pour sauter." :
+       "Flèches pour changer de piste. Espace pour sauter.")+
+      " 12 anneaux pour la couronne !</p>",
     [
       ["Lancer le sprint", startRace],
       ...(s.bestRings===12 ? [["Remise des fleurs",()=>crownShow(raceRules)]] : []),
@@ -13314,7 +13324,7 @@ function raceResult(race, finished) {
   }
   const show = () => challengeResult(
     finished ? "Arrivée du sprint" : "Un peu trop de mousse !",
-    "<p>" +
+    '<p class="sprintText">' +
       score +
       " / 12 anneaux · " +
       (record ? "Nouveau record !" : "Record · " + (s.bestRings ?? 0) + "/12") +
