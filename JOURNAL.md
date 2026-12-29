@@ -1381,3 +1381,7 @@ Les cinq gardiens gardent leur chronomètre après consultation du carnet. Le ra
 ## 29 décembre · Joystick à droite ou à gauche
 
 Réglages → Confort permet de changer de côté en jouant. Sur Android, l’objectif, la pause et l’invite se déplacent aussi. Les flèches du tambour gardent leur sens. Le premier essai en 360 × 203 révélait un chevauchement désormais corrigé. Les 570 configurations passent, ainsi que les menus sur treize écrans, la persistance du réglage et la course avec saut à deux doigts simulés dans Chromium. Les anciennes parties gardent le joystick à gauche.
+
+## 29 décembre · Changement de manette
+
+Le stick, la croix ou la gâchette encore engagés sur la première manette attendaient une mise en veille pour être neutralisés. Ils attendent désormais le retour au centre dès le changement d’appareil. Un autre axe reste utilisable. Échec reproduit avant correction, puis dix axes testés. Passerelle, entrées du jeu, commandes tactiles à deux doigts et compilation DEX avec l’API 35 validées. Aucun APK signé.

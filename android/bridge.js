@@ -4,7 +4,7 @@ let nativePad = null;
 // autre a pris la main. Garder les groupes à recentrer par appareil.
 const suspendedAxes = new Map();
 // Les gâchettes peuvent arriver sur deux axes différents pour le même geste.
-// Seuls les groupes déjà sollicités avant la veille attendent leur relâchement.
+// Seuls les groupes déjà sollicités avant la veille ou le changement attendent leur relâchement.
 const axisGroups = [[0,1], [2,3], [4,5], [6,9], [7,8]];
 function heldGroups(device) {
   return [
@@ -14,9 +14,18 @@ function heldGroups(device) {
     device.buttons[6].analog, device.buttons[7].analog,
   ];
 }
+function suspendHeldAxes() {
+  if (nativePad) {
+    const groups = heldGroups(nativePad);
+    const blocked = suspendedAxes.get(nativePad.id);
+    if (blocked) groups.forEach((held, i) => { blocked[i] ||= held; });
+    else if (groups.some(Boolean)) suspendedAxes.set(nativePad.id, groups);
+  }
+}
 function controller(id) {
   if (nativePad?.id !== id) {
-    // Une autre manette ne doit pas attendre le recentrage de la précédente.
+    // L’ancien stick peut continuer à émettre des MOVE après le changement.
+    suspendHeldAxes();
     waitForRelease = false;
     menuDirection = null;
     old = [];
@@ -131,12 +140,7 @@ window.berteSleep = () => {
   sleeping = true;
   // La WebView peut suspendre les images avant le prochain rendu.
   invalidateStillScenes();
-  if (nativePad) {
-    const groups = heldGroups(nativePad);
-    const blocked = suspendedAxes.get(nativePad.id);
-    if (blocked) groups.forEach((held, i) => { blocked[i] ||= held; });
-    else if (groups.some(Boolean)) suspendedAxes.set(nativePad.id, groups);
-  }
+  suspendHeldAxes();
   window.berteReset();
   if (mode === "play") pause();
   else retryPendingSave();

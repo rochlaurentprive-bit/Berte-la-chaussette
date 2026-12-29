@@ -228,4 +228,31 @@ assert.equal(state.pad.id, 8, "La manette 5 n’a pas encore été recentrée");
 axes(neutral, 5);
 axes(heldAxes, 5);
 assert.equal(state.pad.id, 5);
-console.log("Commandes simultanées, déconnexion et recentrage après veille validés");
+
+
+// Changer de manette en pleine course ne doit pas faire alterner les deux
+// appareils à chaque échantillon. Les groupes non engagés restent libres.
+for (const [i, strength] of [[0,.79],[1,-.84],[2,.53],[3,-.91],[4,-1],[5,1],[6,.79],[7,.8],[8,.87],[9,.75]]) {
+  reset(34);
+  reset(35);
+  const first = [...neutral];
+  first[i] = strength;
+  axes(first,34);
+  key(0,true,35);
+  axes(first,34);
+  assert.equal(state.pad.id,35,"Commande maintenue sur l’axe " + i);
+  assert.equal(pressed(0),true);
+  const fresh = [...first];
+  const other = i < 2 ? 2 : 0;
+  fresh[other] = .91;
+  axes(fresh,34);
+  assert.equal(state.pad.id,34);
+  assert.equal(state.pad.axes[other],.91);
+  if(i<4)assert.equal(state.pad.axes[i],0);
+  else assert.ok(![6,7,12,13,14,15].some(pressed));
+  axes(neutral,34);
+  key(0,true,35);
+  axes(first,34);
+  assert.equal(state.pad.id,34,"Groupe recentré sur l’axe " + i);
+}
+console.log("Commandes simultanées, relais entre manettes, déconnexion et recentrage validés");
