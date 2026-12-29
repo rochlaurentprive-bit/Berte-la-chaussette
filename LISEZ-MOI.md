@@ -187,4 +187,4 @@ Si « Progression non enregistrée » apparaît, garde le jeu ouvert, libère de
 
 ## Confort de jeu
 
-Ouvre **Réglages → Confort** depuis l’accueil ou la pause. Tu peux inverser séparément les mouvements verticaux au doigt et au stick droit. L’option « Animations réduites » démarre les démonstrations en pause, limite les clignotements et immobilise les portraits de la collection. « Selon le système » suit la préférence de ton appareil. Les réglages restent sur cet appareil.
+Ouvre **Réglages → Confort** depuis l’accueil ou la pause. Tu peux inverser séparément les mouvements verticaux au doigt et au stick droit. L’option « Animations réduites » démarre les démonstrations en pause, limite les clignotements et immobilise les portraits de la collection. « Selon le système » suit la préférence de ton appareil. Sur une tyrolienne, cette option de réduction des animations désactive le zoom et la rotation automatiques. Les réglages restent sur cet appareil.

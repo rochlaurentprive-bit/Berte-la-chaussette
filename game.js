@@ -10207,14 +10207,18 @@ $("guide").onclick = $("boss").onclick = centerCamera;
 function railBlend() {
   return Math.sin(pi * riding.t) ** 2;
 }
+// Garder la progression sonore même quand le travelling est désactivé.
+function railCameraBlend() {
+  return reducedMotion.matches ? 0 : railBlend();
+}
 function railYaw() {
-  return riding && !riding.manual ? angle + riding.arc * railBlend() : angle;
+  return riding && !riding.manual ? angle + riding.arc * railCameraBlend() : angle;
 }
 function releaseRailCamera() {
   if (!riding || riding.manual) return;
   // Le premier geste part de la vue affichée, sans saut vers la vue du départ.
   angle = railYaw();
-  pitch = T.MathUtils.lerp(pitch, 0.17, railBlend());
+  pitch = T.MathUtils.lerp(pitch, 0.17, railCameraBlend());
   riding.manual = true;
 }
 function turnCamera(dt) {
@@ -10222,7 +10226,7 @@ function turnCamera(dt) {
   if (padAxis(2) || padAxis(3)) cameraTurn = null;
   const turn = cameraTurn;
   if (!turn) return;
-  turn.t = Math.min(1, turn.t + dt / 0.36);
+  turn.t = reducedMotion.matches ? 1 : Math.min(1, turn.t + dt / 0.36);
   const ease = turn.t * turn.t * (3 - 2 * turn.t);
   angle = turn.from + turn.delta * ease;
   if (!turn.side) pitch = turn.tilt + (0.38 - turn.tilt) * ease;
@@ -11109,7 +11113,7 @@ function draw(dt) {
   const aim = frameAim.copy(P);
   aim.y += talk ? 1 : 1.04;
   if (riding) {
-    const fly = railBlend();
+    const fly = railCameraBlend();
     a = railYaw();
     distance *= 1 - 0.34 * fly;
     if (buddy.visible) {
@@ -11160,7 +11164,7 @@ function draw(dt) {
   });
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)
-    elevation = T.MathUtils.lerp(elevation, 0.17, railBlend());
+    elevation = T.MathUtils.lerp(elevation, 0.17, railCameraBlend());
   if (talk && buddy.visible) elevation = 0.32;
   const inspecting = talk && focus === "main" && (s.step === 2 || s.step === 7);
   if (inspecting) {
@@ -11726,7 +11730,7 @@ function radar(target) {
   ctx.clearRect(0, 0, 180, 180);
   ctx.save();
   ctx.translate(90, 90);
-  ctx.rotate(angle);
+  ctx.rotate(railYaw());
   function dot(x, z, c, r) {
     ctx.beginPath();
     ctx.arc((x - P.x) * 3.3, (z - P.z) * 3.3, r, 0, tau);

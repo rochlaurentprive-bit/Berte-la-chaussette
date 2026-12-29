@@ -1351,3 +1351,7 @@ En mode réduit, l’essayage et la carte de Tahiti gardent une image fixe entre
 Après l’essorage et dans « Mes indices », Bernadette commente trois vues de Berte. Le chaton et la fleur restent au-dessus des commandes. Le travelling se termine sur une image fixe, sans rendu 3D répété. Un redimensionnement annule le balayage en cours.
 
 Vérifications sous Chromium hors ligne avec manette simulée. Essorage à 30 et 60 Hz, relecture sur quatre formats, boutons de 48 px minimum, gestes dans les deux sens, veille et sauvegarde inchangée après consultation. Les 285 configurations de commandes passent. Migration depuis la page de l’APK 1.0 vérifiée. Essai sur téléphone encore nécessaire.
+
+## 29 décembre · Caméra sur les câbles
+
+La mini-carte suit l’angle affiché sur les tyroliennes. Les animations réduites gardent l’angle, la distance et la pente choisis, avec recentrage et rotations de 45° directs. Le fondu sonore continue. Tests des jumelles sur les quatre trajets, commandes, 1 944 cadrages et aller-retour hors ligne avec veille et reprise réussis.

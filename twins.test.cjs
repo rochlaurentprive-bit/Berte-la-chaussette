@@ -200,6 +200,30 @@ window.checkTwins=()=>{
    saveCheckpoint();s=loadGame(storage,loadReport);place();start();travel(3);
    check(descents.length===after,"double son après reprise");
  }
+ // La carte tourne avec la caméra. Le mode réduit garde le son du câble.
+ const mapContext=$("radar").getContext("2d"),rotateMap=mapContext.rotate;
+ let mapRotation;
+ mapContext.rotate=function(a){mapRotation=a;rotateMap.call(this,a)};
+ for(const rail of rails){
+   s={step:12,pos:[rail.x,.05,rail.z],won:[0,1,2,3,4],coins:[]};
+   place();play();hud();act("use");travel(1.12);
+   radar([rail.u,rail.v]);
+   check(mapRotation===railYaw() && Math.abs(mapRotation-angle)>.01,"Radar désaligné sur le câble");
+   const view=angle,tilt=pitch;
+   cfg.reduceMotion=true;
+   draw(.016);radar([rail.u,rail.v]);
+   check(railBlend()>.95 && railCameraBlend()===0,"Fondu du câble");
+   check(mapRotation===view && railYaw()===view,"Rotation involontaire");
+   check(Math.abs(cam.position.distanceTo(P.clone().add(new V(0,1.04,0)))-8.1)<.01,"Zoom involontaire");
+   saveCheckpoint();s=loadGame(storage,loadReport);place();start();
+   check(Math.cos(railYaw()-view)>.99999,"Rotation à la reprise");
+   stepCamera(1);turnCamera(1/120);
+   check(!cameraTurn && riding.manual && Math.abs(pitch-tilt)<.0001 && Math.cos(angle-view-pi/4)>.99999,"Rotation directe");
+   centerCamera();turnCamera(1/120);
+   check(!cameraTurn && Math.abs(pitch-.38)<.001,"Recentrage direct");
+   travel(3);cfg.reduceMotion=false;
+ }
+ mapContext.rotate=rotateMap;
  // Aller vers le témoin puis retour vers le placard en suivant le fil.
  const choose=label=>{const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);check(button,"Trajet absent "+label);button.click()};
  for(const [step,pos,index] of [[1,[0,.05,20],0],[11,[-14,.05,-13],2]]){
