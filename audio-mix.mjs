@@ -203,6 +203,13 @@ export const cues = {
   curlHigh: ["swish", 0.044, 0.25, 1.09],
   curl: ["swish", 0.024, 0.32, 0.68],
 };
+// Le pantalon revient de la droite, puis se pose dans le panier.
+// Les pas du moteur sont bornés à 50 ms, bien en dessous de l’écart entre les deux sons.
+export function cartCue(before,after) {
+  if(before<.36 && after>=.36) return ["swish",.48,.28,.08];
+  if(before<1.02 && after>=1.02) return ["bump",.14,.21,.14];
+  return null;
+}
 // Suivre la broderie à l’écran, indépendamment de la caméra du placard.
 export function stitchCue(pattern, index, choice) {
   const pan = (index - (pattern.length - 1) / 2) * 0.18;

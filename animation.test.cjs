@@ -442,12 +442,16 @@ window.checkAnimation=()=>{
    check(twinFrames===start+3,"rotation du plateau");
  };
  const storedTwins=JSON.stringify(s);
+ const savedSound=sound,cartSounds=[];
+ sound=k=>{if(k==="swish"||k==="bump")cartSounds.push(k)};
  cartMemory("cart",play);
  quietLine();
  check(cartScene.grip.rotation.z>1,"Albert suspendu");
  flipNote(1);
  quietLine();
  check(cartScene.grip.rotation.z===0,"Albert debout");
+ check(!cartSounds.length,"geste sonore en mode réduit");
+ sound=savedSound;
  menuBack();
  check(JSON.stringify(s)===storedTwins,"relecture du caddie");
  for(const [answer,call,albert] of [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[false,false,true]]){
@@ -484,6 +488,8 @@ window.checkAnimation=()=>{
  for(const hz of [20,30,60,90]){
    cartMemory("cart",play);
    drawCart(.05);
+   cartSounds.length=0;
+   sound=k=>cartSounds.push(k);
    const startAngle=cartScene.grip.rotation.z;
    flipNote(1);
    drawCart(0);
@@ -501,6 +507,12 @@ window.checkAnimation=()=>{
    check(twinFrames===endFrames,"rendu continu après le sauvetage");
    invalidateStillScenes();drawCart(.05);
    check(twinFrames===endFrames+1,"réveil après le sauvetage");
+   check(cartSounds.join(",")==="swish,bump","sons du sauvetage à "+hz+" Hz");
+   cartSounds.length=0;
+   cartMemory("belt",play,true);
+   drawCart(.05);
+   check(!cartSounds.length,"reprise sonore du caddie");
+   sound=savedSound;
    menuBack();
  }
  // Les motifs du jeu de José doivent rester secrets avant le premier choix.

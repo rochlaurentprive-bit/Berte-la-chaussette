@@ -17,9 +17,10 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 import {cues} from "./audio-mix.mjs";
-window.pickupAudio=async(side,complete)=>{
+window.pickupAudio=(side,complete)=>renderStereo(shellCue({x:0,z:0},{x:side*2,z:0},0,complete));
+window.cartAudio=t=>renderStereo(cartCue(t-.02,t));
+async function renderStereo([name,pan,level,endPan]){
  const ctx=new OfflineAudioContext(2,48000,48000);
- const [name,pan,level,endPan]=shellCue({x:0,z:0},{x:side*2,z:0},0,complete);
  playCue(ctx,buf,ctx.destination,null,name,pan,level*100/65,1,endPan);
  const audio=await ctx.startRendering();
  const [l,r]=[0,1].map(c=>audio.getChannelData(c));
@@ -160,6 +161,11 @@ window.audioCheck=()=>{
     await p.goto("https://appassets.androidplatform.net/index.html");
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
+    for(const instant of [.36,1.02]){
+      const [a,b,peak]=await p.evaluate(t=>window.cartAudio(t),instant);
+      console.log("Caddie à 48 kHz",instant,a,b,peak);
+      assert.ok(peak>.001 && peak<1 && a>0 && (instant!==.36 || a>b),"Geste du caddie");
+    }
     for (const direction of [-1, 1]) {
       for(const done of [false,true]){
         const [a,b,peak]=await p.evaluate(([side,last])=>window.pickupAudio(side,last),[direction,done]);

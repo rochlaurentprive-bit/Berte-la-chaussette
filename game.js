@@ -286,7 +286,7 @@ function homeSavePanel() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, shellCue, arenaImpact } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, shellCue, cartCue, arenaImpact } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -6442,7 +6442,7 @@ function cartMemory(part, back = null, restored = false) {
   shot.width=0;
   shot.angle=lifting && shot.t>0 ? shot.grip.rotation.z : 1.14;
   shot.t=restored ? 1.5 : 0;
-  if(lifting && !reducedMotion.matches) sound("swish",.48,.28,.08);
+  shot.foley=lifting && !reducedMotion.matches;
   flipNote=dir=>{
     if(!rescue && dir>0) forward();
     else if(rescue && dir<0) again();
@@ -6457,7 +6457,12 @@ function drawCart(dt) {
   if(holdStudioPose(shot))return;
   const {berte,grip,room,eye}=shot;
   frameSet(shot,3.85,5.86,1.76);
+  const before=shot.t;
   const t=shot.still ? 1.5 : (shot.t+=dt);
+  if(shot.foley && !shot.still){
+    const cue=cartCue(before,t);
+    if(cue)sound(...cue);
+  }
   const lift=rescue ? T.MathUtils.smootherstep(t,0,1.14) : 0;
   const swing=shot.still || rescue ? 0 : Math.sin(t*5)*.055;
   const strain=Math.sin(pi*lift);

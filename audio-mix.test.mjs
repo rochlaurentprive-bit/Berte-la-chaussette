@@ -347,3 +347,14 @@ for (const done of [false,true]) {
   }
 }
 assert.ok(cues.treasure[2]>cues.ring[2]);
+
+import { cartCue } from "./audio-mix.mjs";
+for(const hz of [20,30,60,90,120]){
+  const played=[];
+  for(let i=0;i<2*hz;i++){
+    const cue=cartCue(i/hz,(i+1)/hz);
+    if(cue)played.push(cue[0]);
+  }
+  assert.deepEqual(played,["swish","bump"]);
+}
+assert.equal(cartCue(1.5,1.55),null);

@@ -1513,3 +1513,7 @@ Deux plans 3D montrent comment Berte a retenu Albert par la ceinture. Le souveni
 À 640 × 360 sous Chromium, les dalles et rayons simplifiés ramènent le plan de 80 232 à 52 104 triangles pour 14 appels de rendu. Le geste repart de l’angle affiché, accompagné d’un souffle stéréo existant. Le dernier plan reste fixe jusqu’au réveil ou au recadrage. Tests réussis pour le mouvement, le rendu, les gestes courts et annulés et une panne de stockage au changement de plan. La sauvegarde précédente reste lisible puis la réplique en attente est enregistrée au réveil.
 
 570 configurations tactiles et manette contrôlées, DEX API 35 compilé, deux assemblages hors ligne identiques. Tests locaux sans appareil physique ni publication stable.
+
+## 29 décembre · Bruitage du geste d’Albert
+
+Le souffle suit le mouvement à 0,36 s puis un choc assourdi marque le retour dans le panier à 1,02 s. Les deux effets existants restent silencieux en pose fixe ou en reprise. Déclenchement unique vérifié à cinq fréquences et dans la scène à quatre fréquences. Rendu stéréo isolé à 48 kHz sans saturation, neuf fichiers décodés et reprise audio validée. Tests de combat et de Tahiti réussis, y compris les deux ordres de collecte et le retour anticipé.
