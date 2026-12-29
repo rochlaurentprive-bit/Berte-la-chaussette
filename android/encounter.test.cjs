@@ -83,6 +83,21 @@ const { chromium } = require("playwright"),
     assert.match(await page.innerText("h2"), /Kraken/);
     assert.match(await page.innerText("#panel"), /4 \/ 5/);
     assert.match(await page.innerText("#panel"), /Bouclier actif · 2 s/);
+    const snapshot = await read();
+    for (const [width,height] of [[320,200],[360,203],[360,640],[533,300]]) {
+      await page.setViewportSize({width,height});
+      const fits=await page.locator("#panel").evaluate(p=>
+        p.scrollHeight<=p.clientHeight+1 && p.scrollWidth<=p.clientWidth+1 &&
+        [...p.querySelectorAll("button")].every(b=>b.offsetHeight>=48));
+      assert.ok(fits,"reprise "+width+"×"+height);
+      if (process.argv.includes("--galerie") && width===320)
+        await page.screenshot({path:"/tmp/berte-reprise-kraken.jpg",quality:95});
+    }
+    await tap("Conseil de Timi");
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    await tap("Retour");
+    assert.deepEqual(await read(),snapshot);
+    assert.match(await page.innerText("#panel"), /Bouclier actif · 2 s/);
     await tap("Reprendre le combat");
     await stopAfterHit();
     assert.equal((await read()).fight.hp, 3);
@@ -128,7 +143,8 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).fight.foam, true);
     await start();
     assert.match(await page.innerText("#panel"), /Frappe \+1/);
-    await tap("Reprendre le combat");
+    await tap("Conseil de Timi");
+    await tap("Reprendre");
     await page.tap("[data-a=hit]");
     const counter = (await read()).fight;
     assert.equal(counter.hp, 3);

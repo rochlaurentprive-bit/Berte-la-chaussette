@@ -3502,10 +3502,12 @@ function resumeEncounter(f) {
       " En cas de repli, le gardien et toi récupérez tous vos cœurs.</p>",
     [
       ["Reprendre le combat", resume],
+      ["Conseil de Timi", () => showLesson(f, null, resume)],
       ["Se replier au placard", retreatToCloset],
     ],
     resume,
   );
+  $("panel").className = "resumeFight";
 }
 let morning = null,
   interviewing = false;
@@ -9079,10 +9081,13 @@ let lesson, lessonSet;
 function guardianHelp(f) {
   return ["Conseil de Timi", () => showLesson(f)];
 }
-function showLesson(f, afterLoss = null) {
+function showLesson(f, afterLoss = null, resumeSaved = null) {
   const rematch = afterLoss === "duel";
   const singleHeart = rematch || !!duel;
-  const back = afterLoss ? () => lossPanel(f, rematch) : pause;
+  // Une reprise doit réinstaller le combat avant de rendre la main.
+  // play() seul laisserait les valeurs d’initialisation du gardien.
+  const back = resumeSaved ? () => resumeEncounter(f)
+    : afterLoss ? () => lossPanel(f, rematch) : pause;
   panel(
     f.name,
     "<p>" +
@@ -9091,9 +9096,9 @@ function showLesson(f, afterLoss = null) {
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
       "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
     [
-      [afterLoss ? "Retour" : "Retour à la pause", back],
+      [afterLoss || resumeSaved ? "Retour" : "Retour à la pause", back],
       rematch ? ["Réessayer", () => startDuel(f)]
-        : afterLoss ? ["Retenter", () => retryGuardian(f)] : ["Reprendre", play],
+        : afterLoss ? ["Retenter", () => retryGuardian(f)] : ["Reprendre", resumeSaved ?? play],
     ],
     back,
   );

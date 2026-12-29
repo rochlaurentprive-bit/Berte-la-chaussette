@@ -1645,3 +1645,7 @@ Retour prématuré reproduit en passant près de la valise. Berte peut désormai
 ## 29 décembre · Commandes dès 320 × 200
 
 Réduction du joystick à 74 pixels et repositionnement des commandes Android sous 360 pixels de large en paysage. Séparation des pistes, du guide, des invites et du carnet. Les 792 configurations passent. Course et saut à deux doigts vérifiés à 320 et 640 pixels des deux côtés dans Chromium. Les quatre trajets alternent désormais leur direction pour éviter une étagère. Tests de sensibilité, pistes, pont Android et compilation DEX validés. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Timi avant la reprise
+
+« Conseil de Timi » est accessible avant de relancer un combat sauvegardé. La fiche affiche l’état du bouclier et les cœurs. Retour conserve la pause. Reprendre réinstalle le combat et ses bonus. Cinq gardiens sur cinq formats contrôlés, avec phase, recharge de frappe, santé, bouclier et bonus. Paquet hors ligne testé dans Chromium après veille, repli et riposte tactile sur le Kraken.

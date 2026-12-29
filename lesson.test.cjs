@@ -64,6 +64,36 @@ window.scrubLesson=()=>{
  takeTouch();
  if(snapshot()!==before)throw Error("Le retour arrière a modifié la partie");
 };
+window.reviewSavedBattle=()=>{
+ if(!r)init();
+ const render=r.render;
+ r.render=()=>{};
+ const click=name=>{
+   const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===name);
+   if(!button)throw Error(name);
+   button.click();
+ };
+ for(const f of foes){
+   const id=f.id;
+   s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+(id===3?-3:3)],
+      fight:{id,hearts:2,hp:3,spell:4.4,recharge:3,attack:.22,
+        phase:id>=2?1:0,foam:id===0}};
+   place();resumeEncounter(f);
+   const card=$("panel");
+   if(card.scrollWidth>card.clientWidth+1 || card.scrollHeight>card.clientHeight+1 ||
+     [...card.querySelectorAll("button")].some(b=>b.offsetHeight<48))
+     throw Error("Fiche de reprise "+[id,innerWidth,card.clientHeight,card.scrollHeight]);
+   const snapshot=JSON.stringify([s,...saved]);
+   click("Conseil de Timi");drawLesson(.3);menuBack();
+   if(!card.classList.contains("resumeFight")||JSON.stringify([s,...saved])!==snapshot)
+     throw Error("Fiche modifiée "+id);
+   click("Conseil de Timi");click("Reprendre");
+   if(stageBoss!==f||f.hp!==3||health!==2||spell!==4.4||attack!==.22||
+      f.turn!==s.fight.phase||foamStrike!==(id===0)||mode!=="play"||lesson)
+     throw Error("Combat après leçon "+id);
+ }
+ r.render=render;
+};
 window.teach=id=>{
  if(!r)init();
  const f=active=foes[id];
@@ -158,6 +188,10 @@ window.leaveLesson=()=>{
     await page.evaluate(() => scrubLesson());
     await tap("Reprendre");
     assert.ok(await page.evaluate(() => lessonState().resumed));
+    for(const [width,height] of [[320,200],[360,203],[533,300],[360,640],[900,506]]){
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>reviewSavedBattle());
+    }
     assert.deepEqual(errors, []);
     console.log(
       "Cinq démonstrations, commandes et reprise sans modification validées",
