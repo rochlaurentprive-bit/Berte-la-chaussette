@@ -114,6 +114,40 @@ window.sample=()=>{
  if(scene.fog.color.getHex()!==0x9fe5ff)throw Error("Couleur du lagon");
  s.step=12;s.won=[0,1];place();startDuel(foes[1]);move(1/60);hud();draw(1/60);
  const battle=frame();
+ endDuel("quit");
+ s.step=3;s.pos=[-18,.05,2.6];place();play();hud();
+ inspectPorthole();
+ const tapPocket=(index,slide=false)=>{
+   draw(.05);
+   const shot=portholeScene;
+   const point=new V(0,1.08,.24).applyAxisAngle(new V(0,0,1),shot.wheel.rotation.z-index*tau/3);
+   point.project(shot.eye);
+   const event={isPrimary:true,pointerType:"touch",pointerId:4,button:0,
+     clientX:(point.x+1)*innerWidth/2,clientY:(1-point.y)*innerHeight/2};
+   const emit=type=>$("overlay").dispatchEvent(new PointerEvent(type,event));
+   emit("pointerdown");
+   if(slide){
+     event.clientX+=32;emit("pointermove");
+     event.clientX-=32;
+   }
+   emit("pointerup");
+ };
+ tapPocket(1,true);
+ if(s.pocket!==0)throw Error("Accrochage pendant un glissement");
+ for(const i of [2,0,1]){
+   tapPocket(i);
+   if(s.pocket!==i)throw Error("Choix du logement "+i);
+   const shot=portholeScene;
+   const render=r.render;r.render=()=>{};
+   for(let n=0;n<65;n++)drawPorthole(1/60);
+   r.render=render;
+   if(Math.abs(Math.sin(shot.wheel.rotation.z-i*tau/3))>.002)throw Error("Arrêt du tambour");
+   tapPocket(i);
+   if(!s.examinedPocket)throw Error("Inspection directe "+i);
+ }
+ if(!s.coldWash)throw Error("Étiquette perdue");
+ menuBack();
+ if(insideWasher||s.pocket!=null||s.step!==3)throw Error("Quitter le hublot");
  return {calm,action,trailCalls,lagoon,battle}
 }`,
         resolveDir: process.cwd(),

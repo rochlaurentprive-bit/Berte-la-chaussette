@@ -16,6 +16,7 @@ export function levels({
   voicemail = false,
   reunion = null,
   shellPan = null,
+  drumPan = null,
   talk,
   menu,
   hidden,
@@ -103,7 +104,7 @@ export function levels({
   return {
     alert,
     targets,
-    washPan,
+    washPan: detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
     washTreble: detail ? -14 : shade ? -shade : 0,
     wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,

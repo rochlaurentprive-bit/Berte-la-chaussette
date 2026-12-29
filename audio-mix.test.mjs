@@ -250,3 +250,13 @@ for (const shellPan of [-.34,0,.33]) {
   assert.equal(mix({...scene,hidden:true}).targets.wave,0);
   assert.ok(mix({...scene,speaking:true}).targets.wave < shot.targets.wave);
 }
+
+for(const drumPan of [-.54,0,.54]) {
+  const scene = {step:3,position:{x:-18,z:1},talk:true,closeUp:true,drumPan};
+  const shot=mix(scene);
+  assert.equal(shot.washPan,drumPan);
+  assert.equal(shot.washTreble,-14);
+  assert.ok(shot.targets.wash>0);
+  assert.ok(mix({...scene,speaking:true}).targets.wash < shot.targets.wash);
+  assert.equal(mix({...scene,hidden:true}).targets.wash,0);
+}

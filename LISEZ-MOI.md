@@ -127,3 +127,7 @@ Chromium ouvre la page extraite de `downloads/Berte-1.0.apk`, enregistre une par
 ### Interactions à portée
 
 Quand une invite apparaît, tu peux aussi toucher directement le personnage ou le coquillage visible. Un glissement reste réservé à la caméra. Pendant la promenade à Tahiti, « Plan » (LT/L2) ouvre la carte et « Suivant » (RT/R2) change de coquillage. Avec une seule destination, « Viser » recentre la caméra. La première écoute de la mer reprend après une interruption. Pour la revoir, choisis « Écouter la mer » dans le carnet de Tahiti.
+
+### L’étiquette de Timi
+
+Avant de montrer le fil rose à Bernadette, tu peux choisir « Inspecter le hublot ». Touche un objet pour le placer dans le cercle doré, puis touche-le à nouveau pour l’examiner. Tu peux aussi utiliser « Tourner », glisser sur le texte ou utiliser L1/R1 puis A. « Retour » ramène à l’interrogatoire. La découverte se retrouve dans la conversation avec Bernadette après les retrouvailles.

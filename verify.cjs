@@ -82,6 +82,7 @@ run("android/gift.test.cjs", html);
 run("android/jose.test.cjs", html);
 run("android/pairs.test.cjs", html);
 run("android/timi.test.cjs", html);
+run("android/porthole.test.cjs", html);
 run("android/encounter.test.cjs", html);
 run("android/rail.test.cjs", html);
 console.log("Vérifications terminées. Page Android préparée dans", html);

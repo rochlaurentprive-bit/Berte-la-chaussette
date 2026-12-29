@@ -504,3 +504,16 @@ for (const invalid of [{shells:[1,1,2]}, {pos:null}, {shellHeard:true},
   {step:11}, {beachTrip:{pos:[2,.05,4]}}])
   assert.equal(read({...listened,...invalid}).shellLine,undefined);
 assert.equal(read({...listened,shellHeard:true}).shellHeard,true);
+
+const windowClue = {step:3,pos:[-18,.05,2.6],examinedPocket:true,stitchDraft:"R"};
+for(const pocket of [0,1,2]) {
+  const state=read({...windowClue,pocket});
+  assert.equal(state.pocket,pocket);
+  assert.equal(state.examinedPocket,pocket===2?undefined:true);
+  assert.equal(state.stitchDraft,undefined);
+}
+for(const invalid of [{pocket:-1},{pocket:3},{pocket:"1"},{step:4},{pos:[-11,.05,2]}]) {
+  const state=read({...windowClue,pocket:0,...invalid});
+  assert.equal(state.pocket,undefined);
+  assert.equal(state.examinedPocket,undefined);
+}

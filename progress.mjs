@@ -117,6 +117,7 @@ export function restoreProgress(raw) {
   if (step >= 3 && bounded(data.stitches, 3) && data.stitches > 0) state.stitches = data.stitches;
   if (state.stitches === 3 && threadNames.includes(data.bowThread) &&
       data.bowThread !== threadNames[0]) state.bowThread = data.bowThread;
+  if (step >= 3 && data.coldWash === true) state.coldWash = true;
   if (data.timi === true) state.timi = true;
   if (
     step >= 3 &&
@@ -218,6 +219,11 @@ export function restoreProgress(raw) {
     step === 1 && canResumeDialogue(state, witnessSpot) &&
     ["intro", "tease", "albert", "reply", "clue"].includes(data.witness)
   ) state.witness = data.witness;
+  if (step === 3 && canResumeDialogue(state, [-18,1]) && bounded(data.pocket,2)) {
+    state.pocket = data.pocket;
+    if (data.examinedPocket === true && (data.pocket !== 2 || state.coldWash))
+      state.examinedPocket = true;
+  }
   if (
     step === 6 && canResumeDialogue(state, broadcastSpot) &&
     ["question", "lavender", "kitten", "suitcase"].includes(data.broadcast)
@@ -248,7 +254,7 @@ export function restoreProgress(raw) {
   if (step >= 3 && model && typeof draft === "string" && draft.length > 0 &&
       draft.length < model.length && model.startsWith(draft) &&
       !state.fight && !state.spin && !state.program && !state.ride &&
-      !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
+      state.pocket == null && !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
       !state.boarding && !state.reunion && !state.pairs)
     state.stitchDraft = draft;
   const route = data.detour;

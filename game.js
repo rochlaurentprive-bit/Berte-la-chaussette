@@ -350,7 +350,8 @@ function mix() {
     cue: drum && drum.quietFor > 0,
     studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound,
     speaking: narrator.speaking,
-    closeUp: comparingThread,
+    closeUp: comparingThread || insideWasher,
+    drumPan: insideWasher ? Math.sin(s.pocket*tau/3 - portholeScene.wheel.rotation.z)*.54 : null,
     voicemail,
     talk: mode === "talk",
     menu: mode === "menu",
@@ -2823,6 +2824,7 @@ function resumeInfo() {
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
   if (s.shellLine != null) return "Écouter la mer · " + (s.shellLine + 1) + "/4";
+  if (s.pocket != null) return "Le hublot · " + (s.pocket+1) + "/3";
   if (s.witness) return "Le témoin";
   if (s.broadcast) return "En direct · Téléplacard";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
@@ -2852,6 +2854,7 @@ function ui() {
   dialogueSpace = 0;
   voicemail = false;
   comparingThread = false;
+  insideWasher = false;
   tagBack = false;
   watchingProof = false;
   watchingFlight = false;
@@ -3019,6 +3022,10 @@ function start() {
     if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
       return resumeEncounter(f);
     delete s.fight;
+  }
+  if (s.pocket != null) {
+    focus = "main";
+    return inspectPorthole(s.pocket,false,!!s.examinedPocket);
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
@@ -4454,7 +4461,8 @@ const neighbours = [
       ],
       [
         "Bernadette",
-        "Excuses acceptées. Et pour Timi le tee-shirt, j’ai enfin retrouvé l’étiquette.",
+        s.coldWash ? "Excuses acceptées. J’ai recousu l’étiquette que tu as retrouvée dans mon hublot !"
+          : "Excuses acceptées. Et pour Timi le tee-shirt, j’ai enfin retrouvé l’étiquette.",
       ],
       ["Berte", "Lavage à froid ?"],
       [
@@ -4680,7 +4688,7 @@ function drawPairs(dt) {
 // de chaque carte et de la résolution choisie pour le rendu mobile.
 let studioPress;
 function motifAt(e) {
-  const shot = pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  const shot = insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
   if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   const ray = new T.Raycaster();
@@ -4691,6 +4699,13 @@ function motifAt(e) {
   const face = new T.Plane(new V(0, 0, 1), -0.24);
   const hit = ray.ray.intersectPlane(face, new V());
   if (!hit) return -1;
+  if (insideWasher) {
+    for (let i=0; i<3; i++) {
+      const angle = i*tau/3 - shot.wheel.rotation.z;
+      if (Math.hypot(hit.x-1.08*Math.sin(angle),hit.y-1.08*Math.cos(angle)) <= .9) return i;
+    }
+    return -1;
+  }
   if (shot === portraitStudio)
     return shot.hoops.findIndex(({position}) =>
       Math.hypot(hit.x - position.x, hit.y - position.y) <= 1.11);
@@ -4717,8 +4732,10 @@ $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
-  if (motifAt(e) === press.index)
-    $("panel").querySelectorAll("button")[press.index].click();
+  if (motifAt(e) !== press.index) return;
+  if (insideWasher && press.index !== s.pocket)
+    return flipNote((press.index-s.pocket+3)%3===1 ? 1 : -1);
+  $("panel").querySelectorAll("button")[insideWasher ? 1 : press.index].click();
 });
 function playPairs() {
   const previous = s.pairs;
@@ -4872,6 +4889,130 @@ function visitJose() {
   );
   $("panel").classList.add("four");
 }
+// Le tambour est construit à la première inspection. Les trois objets
+// tournent avec lui et restent lisibles quand ils arrivent en haut.
+let portholeScene, insideWasher = false;
+function buildPorthole() {
+  const room = new T.Scene(), eye = new T.PerspectiveCamera(36, 1, .1, 100);
+  room.background = new T.Color(0x68c9bd);
+  room.add(new T.HemisphereLight(0xfffaff, 0x9079bb, 1.65));
+  const key = new T.DirectionalLight(0xfff7e5, 2.15);
+  key.position.set(-4,6,5);
+  room.add(key);
+  const rim = group(room), wheel = group(room);
+  box(rim,0x68c9bd,0,0,-.74,42,18,.42);
+  for (const [radius,width,color,z] of [
+    [2.69,.21,cream,-.08],[2.4,.15,0x345574,.01],[2.23,.055,0xc1edff,.05],
+    [2.86,.04,0xffcc74,.03],
+  ]) ring(rim,color,0,0,z,radius,width);
+  ball(wheel,0x202148,0,0,-.36,2.53,2.53,.35);
+  for (let i=0;i<36;i++) {
+    const a=i*tau/36;
+    for(const radius of [1.96,2.1])
+      ball(wheel,0x526792,radius*Math.sin(a),radius*Math.cos(a),-.083,.044);
+  }
+  for (let i=0;i<3;i++) {
+    const section=group(wheel);
+    section.rotation.z=-i*tau/3;
+    box(section,0x58668c,0,-1.48,.02,.24,1.28,.22,.11);
+    box(section,0x9baad1,-.045,-1.48,.125,.052,1.01,.03);
+    ball(section,0x3d4978,0,1.08,0,.91,.8,.14);
+    ring(section,0x7184aa,0,1.08,.07,.8,.038);
+    const item=group(section,0,1.08,.21);
+    if (i===0) {
+      // Pince en bois et ressort.
+      for (const side of [-1,1]) {
+        box(item,0xffbd60,side*.145,0,0,.215,1.19,.25,.04).rotation.z=-side*.08;
+        box(item,0xfa995a,side*.145,-.33,.135,.14,.26,.02);
+      }
+      ring(item,ink,0,.06,.15,.12,.041);
+      item.rotation.z=-.56;
+    } else if (i===1) {
+      for (const side of [-1,0,1]) {
+        const sprig=group(item,0,-.51,0);
+        sprig.rotation.z=side*.38;
+        box(sprig,0x5ec398,0,.45,0,.048,.94,.05);
+        for (let j=0;j<4;j++) for(const d of [-1,1])
+          ball(sprig,j%2?0xcf97ff:0x9768f3,d*(.07-.013*j),.61+.125*j,.03,.072,.108,.077).rotation.z=-d*.38;
+      }
+      box(item,0xf35587,0,-.29,.1,.37,.115,.09);
+    } else {
+      box(item,0xe45366,0,0,0,1.24,1.03,.18,.12);
+      box(item,cream,0,0,.12,1, .85,.095,.045);
+      for(let j=-3;j<=3;j++)
+        box(item,0xc9656a,j*.12,.33,.18,.066,.028,.02);
+      for(let j=0;j<6;j++){
+        const arm=group(item,0,-.045,.19);
+        arm.rotation.z=j*pi/3;
+        box(arm,0x146a9b,0,.125,0,.042,.28,.032);
+        for (const d of [-1,1])
+          box(arm,0x146a9b,d*.043,.174,0,.035,.12,.03).rotation.z=-d*.84;
+      }
+    }
+  }
+  ball(wheel,0x7ea2c3,0,0,.1,.22,.22,.17);
+  ring(rim,gold,0,1.08,.45,.87,.067);
+  for (const d of [-1,1])
+    box(rim,gold,d*.12,2.13,.4,.13,.4,.16,.05).rotation.z=-d*.8;
+  for(const d of [-1,1]) for(let j=0;j<4;j++){
+    const x=d*(3.15+j*.45),y=1.36-.4*j;
+    ring(rim,0xaeefe5,x,y,0,.14+.058*j,.028);
+    ball(rim,cream,x-.08,y+.1,0,.05);
+  }
+  batch(rim);
+  batch(wheel);
+  return {room,eye,wheel};
+}
+function drawPorthole(dt) {
+  const shot=portholeScene;
+  frameSet(shot,5.86,6,0);
+  const delta=s.pocket*tau/3-shot.wheel.rotation.z;
+  const arc=Math.atan2(Math.sin(delta),Math.cos(delta));
+  shot.wheel.rotation.z=Math.abs(arc)<.001 ? s.pocket*tau/3 :
+    shot.wheel.rotation.z+arc*(1-Math.exp(-12*dt));
+  r.render(shot.room,shot.eye);
+}
+function inspectPorthole(index=0, turning=false, examined=false) {
+  const clues=[
+    ["Pince à linge","Micheline · « Une pince ! Elle a tenu bon. Mes nerfs, un peu moins. »"],
+    ["Lavande","Bernadette · « Mon parfum ! Tu vois bien que je ne cache rien. Enfin… sauf les peluches. »"],
+    ["Étiquette de Timi","Micheline · « Un flocon ! Lavage à froid. Qui a choisi le programme soupe ? »"],
+  ];
+  if (s.pocket !== index || examined !== !!s.examinedPocket) {
+    if (examined) s.examinedPocket=true;
+    else delete s.examinedPocket;
+    s.pocket=index;
+    if (examined && index===2) s.coldWash=true;
+    saveCheckpoint();
+  }
+  const turn = delta => {
+    sound("swish",delta*.43,.42);
+    inspectPorthole((index+delta+3)%3,true);
+  };
+  const back = () => {
+    delete s.pocket;
+    delete s.examinedPocket;
+    saveCheckpoint();
+    interact();
+  };
+  const [name,reply]=clues[index];
+  panel(examined ? name : "Le hublot · " + (index+1) + "/3",
+    "<p>"+(examined ? reply : "Touche un objet ou tourne avec L1/R1. Trouve l’étiquette de Timi.")+"</p>"+
+      pendingNotice("Inspection non enregistrée"),
+    [["Tourner",()=>turn(1),false],
+     [examined ? "Revoir" : "Examiner",()=>{
+       if (!examined && index===2) sound("ring",0,.55);
+       inspectPorthole(index,false,!examined);
+     }],
+     ["Retour",back]],back,"talk");
+  $("panel").className="studio broadcast";
+  insideWasher=true;
+  flipNote=turn;
+  const shot=portholeScene ??= buildPorthole();
+  shot.width=0;
+  if (!turning) shot.wheel.rotation.z=index*tau/3;
+  if (lastPad && turning) $("panel").querySelectorAll("button")[1].focus();
+}
 function interact() {
   if (s.beachTrip) return focus?.shell != null ? collectShell() : undefined;
   if (stageBoss) return act("hit");
@@ -4977,6 +5118,7 @@ function interact() {
               "talk",
             ),
         ],
+        ["Inspecter le hublot", () => inspectPorthole()],
       ],
       play,
       "talk",
@@ -8880,6 +9022,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (insideWasher) return drawPorthole(dt);
   if (pairRound) return drawPairs(dt);
   if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
