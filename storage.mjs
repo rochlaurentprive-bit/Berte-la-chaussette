@@ -240,29 +240,36 @@ export function eraseGame(storage, report) {
   return currentSave(storage, report);
 }
 
+function mergeOptions(raw, options, changed) {
+  if (!changed || raw == null) return options;
+  let saved;
+  try {
+    saved = JSON.parse(raw);
+  } catch {}
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return options;
+  // Les raccourcis constituent une seule répartition de touches.
+  for (const field of changed) saved[field] = options[field];
+  return saved;
+}
+
 export function storeOptions(storage, options, changed) {
   try {
-    const raw = storage.getItem("berteOptions");
-    let next = options;
-    if (changed && raw != null) {
-      // Relire à chaque tentative, y compris après un refus de quota.
-      // Les raccourcis constituent une seule répartition de touches.
-      let saved;
-      try {
-        saved = JSON.parse(raw);
-      } catch {}
-      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-        next = saved;
-        for (const field of changed) next[field] = options[field];
+    let raw = storage.getItem("berteOptions");
+    // Une seule nouvelle fusion en cas de changement. Au-delà, laisser le
+    // réglage en attente et rendre la main au jeu, sans écraser l’autre fenêtre.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const serialized = JSON.stringify(mergeOptions(raw, options, changed));
+      if (raw === serialized) return true;
+      const latest = storage.getItem("berteOptions");
+      if (latest === serialized) return true;
+      if (latest !== raw) {
+        if (latest == null || !changed) return false;
+        raw = latest;
+        continue;
       }
-    }
-    const serialized = JSON.stringify(next);
-    if (raw !== serialized) {
       storage.setItem("berteOptions", serialized);
       return storage.getItem("berteOptions") === serialized;
     }
-    return true;
-  } catch {
-    return false;
-  }
+  } catch {}
+  return false;
 }

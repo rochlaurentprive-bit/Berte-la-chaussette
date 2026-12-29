@@ -886,3 +886,35 @@ for (const initial of [null, '{"step":1}']) {
     }
   }
 }
+
+// Deux fenêtres règlent des champs différents juste avant l’écriture.
+for (const mode of ["replace", "create", "delete", "busy", "same"]) {
+  const initial = mode === "create" ? null : JSON.stringify({theme:22,fx:40});
+  const concurrent = mode === "delete" ? null :
+    JSON.stringify({theme:73,fx:mode === "same" ? 64 : 40});
+  let raw = initial, reads = 0, writes = 0;
+  const shared = {
+    getItem(key) {
+      assert.equal(key, "berteOptions");
+      if (++reads === 2) raw = concurrent;
+      if (mode === "busy") raw = JSON.stringify({theme:reads,fx:40});
+      return raw;
+    },
+    setItem(key,value) {
+      assert.equal(key, "berteOptions");
+      writes++;
+      raw = value;
+    },
+  };
+  const ok = storeOptions(shared,{theme:22,fx:64},new Set(["fx"]));
+  if (mode === "busy" || mode === "delete") {
+    assert.equal(ok,false,mode);
+    assert.equal(writes,0);
+    assert.ok(reads <= 4);
+    if (mode === "delete") assert.equal(raw,null);
+  } else {
+    assert.equal(ok,true,mode);
+    assert.deepEqual(JSON.parse(raw),{theme:73,fx:64},mode);
+    assert.equal(writes,mode === "same" ? 0 : 1);
+  }
+}

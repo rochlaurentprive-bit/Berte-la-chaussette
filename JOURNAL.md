@@ -1697,3 +1697,7 @@ Deux rayons supplémentaires près des piles repèrent les serviettes suspendues
 ## 29 décembre · Bonne journée ?!
 
 Après la présentation du fil rose, « Pourquoi la mer à boire ? » donne la parole à Bernadette. Le Bac rend l’antenne et Micheline se retourne pour protester. Trois nouvelles étapes sauvegardées. Le raccourci vers le Kraken reste disponible. Parcours avec et sans le flash, reprise hors ligne sur la réplique, réécoute, passage du tactile à la manette et livraison des excuses à Timi validés. Le test à 360 × 203 contrôle les boutons et la place du plateau en mouvement réduit. Deux assemblages identiques, 864 configurations, commandes Java et empreinte de l’APK 1.0 vérifiés. Tests sur ordinateur.
+
+## 29 décembre · Réglages modifiés dans deux fenêtres
+
+Conflit reproduit sur le réglage des effets pendant une modification du volume musical. Une relecture et au plus une nouvelle fusion protègent les autres réglages. Une suppression concurrente ou des changements répétés suspendent cette tentative. Le stockage local reste non transactionnel. Cinq cas simulés, progression, commandes et retour à l’accueil hors ligne validés.
