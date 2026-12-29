@@ -210,6 +210,34 @@ window.checkAnimation=()=>{
  check(scene.children.every((o,i)=>o.visible===visibleBefore[i]),"décor restauré");
  menuBack();draw(.02);
  check(!watchingFlight && !cam.view?.enabled && P.equals(locationBefore) && JSON.stringify(s)===stored,"aucune téléportation");
+ const trioRender=r.render;
+ r.render=()=>{witnessScene.room.updateMatrixWorld();witnessScene.eye.updateMatrixWorld()};
+ const npcBefore=[actors[0].position.clone(),actors[1].position.clone()];
+ for(const hz of [20,30,60,120]){
+   witness("intro",play);
+   $("panel").querySelectorAll("button")[1].click();
+   for(const part of ["tease","albert","reply","clue"]){
+     check(witnessPart===part,"ordre du témoignage");
+     const top=$("panel").getBoundingClientRect().top;
+     let peak=0;
+     for(let frame=0;frame<hz;frame++){
+       draw(1/hz);
+       const {eye,trio}=witnessScene;
+       for(let i=0;i<3;i++){
+         const person=trio[i];
+         const face=person.localToWorld(new V(0,i===1?1.2:1.5,.4)).project(eye);
+         const y=innerHeight*(1-face.y)/2;
+         check(Math.abs(face.x)<.95 && y>4 && y<top-4,"visage du témoin "+[part,i,y,top,face.x,person.position.toArray(),person.rotation.toArray(),eye.position.toArray(),person.matrixAutoUpdate]);
+         peak=Math.max(peak,person.position.y);
+       }
+     }
+     check((peak>.32)===(part==="albert"||part==="reply"),"bond de surprise "+part);
+     menuBack();
+   }
+   check(mode==="play"&&!witnessPart&&JSON.stringify(s)===stored,"relecture sans sauvegarde");
+ }
+ check(npcBefore.every((p,i)=>p.equals(actors[i].position)),"témoins déplacés");
+ r.render=trioRender;
  const tagPos=actors[7].position.clone(),tagYaw=actors[7].rotation.y;
  inspectTag("code",false,play);
  draw(.02);

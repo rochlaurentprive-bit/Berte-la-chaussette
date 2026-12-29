@@ -2,6 +2,7 @@ import { guardians, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 // Coordonnées au sol partagées par les objectifs et la validation avant
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
+export const witnessSpot = [-18, -17];
 export const broadcastSpot = [0, -17];
 export const tagSpot = [18, -16];
 export const phoneSpot = [18, 18];
@@ -196,6 +197,10 @@ export function restoreProgress(raw) {
       state.ride.twin = twin;
     delete state.flight;
   }
+  if (
+    step === 1 && canResumeDialogue(state, witnessSpot) &&
+    ["intro", "tease", "albert", "reply", "clue"].includes(data.witness)
+  ) state.witness = data.witness;
   if (
     step === 6 && canResumeDialogue(state, broadcastSpot) &&
     ["question", "lavender", "kitten", "suitcase"].includes(data.broadcast)

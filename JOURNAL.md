@@ -937,3 +937,7 @@ Micheline et le Bac à linge confrontent les indices sur le plateau de Télépla
 ## 29 décembre · Réplique interrompue et stockage temporairement indisponible
 
 Une panne simulée reproduisait la perte du direct à la mise en veille. Une écriture ou copie manquée pendant un dialogue est retentée avec son instantané lors de la veille Android, du masquage ou de la fermeture de la page. Les tests de saisie et sept suites Node vérifient la réparation et la protection contre le remplacement d’une autre partie.
+
+## 29 décembre · Le témoin et la répartie de Micheline
+
+Le tee-shirt, Micheline et Albert rejouent ensemble la dispute du manuscrit, avec réactions animées et deux chemins de dialogue. Cinq reprises et relecture depuis le deuxième indice. Correction de la rotation héritée par Albert et du dernier texte à 360 × 203. Tests du trio de 20 à 120 Hz, rechargements hors ligne, deux chemins, récupération Android et campagne complète réussis.

@@ -296,7 +296,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart,
     speaking: narrator.speaking,
     closeUp: comparingThread,
     voicemail,
@@ -1461,7 +1461,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1471,8 +1471,7 @@ const missions = [
     "Micheline ! Depuis le caddie du magasin, Berte est ma meilleure amie. Jean-Patrique-Michel a vu quelque chose dans la chambre de Timéo.",
   ],
   [
-    -18,
-    -17,
+    ...witnessSpot,
     "Retrouve le témoin",
     "Jean-Patrique-Michel",
     "Oui, c’est bien moi, le seul et l’unique ! J’ai vu briller un élastique rose sur la pile de serviettes. Saute deux fois pour grimper.",
@@ -2518,6 +2517,7 @@ let voicemail = false,
   watchingProof = false,
   watchingFlight = false,
   reviewingTag = false,
+  witnessPart = null,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2531,6 +2531,7 @@ function resumeInfo() {
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
+  if (s.witness) return "Le témoin";
   if (s.broadcast) return "En direct · Téléplacard";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
   if (s.call) return "Appel à Gérard";
@@ -2556,6 +2557,7 @@ function ui() {
   watchingProof = false;
   watchingFlight = false;
   reviewingTag = false;
+  witnessPart = null;
   interviewing = false;
   viewingCard = false;
   onAir = false;
@@ -2713,6 +2715,13 @@ function start() {
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 1 && s.witness) {
+    if (dist(...witnessSpot) < 2.55 && Math.abs(P.y - ground(...witnessSpot)) < 1.15) {
+      focus = "main";
+      return witness(s.witness);
+    }
+    delete s.witness;
+  }
   if (s.step === 6 && s.broadcast) {
     if (dist(...broadcastSpot) < 2.55 && Math.abs(P.y - ground(...broadcastSpot)) < 1.15) {
       focus = "main";
@@ -3145,6 +3154,7 @@ function next() {
   burst(P);
   delete s.spin;
   delete s.program;
+  delete s.witness;
   delete s.broadcast;
   delete s.call;
   delete s.tag;
@@ -3277,6 +3287,11 @@ function readNotes(index = s.step - 1, back = book) {
     buttons.push([
       "Revoir le flash info",
       () => opening(() => readNotes(0, back)),
+    ]);
+  if (index === 1 && back === book)
+    buttons.push([
+      "Revoir le témoin",
+      () => witness("intro", () => readNotes(index, back)),
     ]);
   if (index === 5)
     buttons.push([
@@ -3604,30 +3619,82 @@ function previewGift() {
   );
   showCard(s.pendingGift);
 }
-function witness() {
+let witnessScene;
+function witness(part = "intro", reviewDone = null) {
+  if (!reviewDone && s.witness !== part) {
+    s.witness = part;
+    saveCheckpoint();
+  }
   const [, , , who, line] = missions[1];
-  const answer = () => say(who, line, next, "Chercher le fil");
-  panel(
+  const turn = name => () => witness(name, reviewDone);
+  if (part === "tease")
+    say("Micheline", "Prends pas la grosse tête, face de chaussure !", turn("albert"));
+  else if (part === "albert")
+    say("Albert", "MICHELINE !", turn("reply"));
+  else if (part === "reply")
+    say("Micheline", "QUOI, ALBERT ?!", turn("clue"));
+  else if (part === "clue")
+    say(who, line, reviewDone || next, reviewDone ? "Retour aux indices" : "Chercher le fil");
+  else panel(
     who,
     "<p>Vous avez devant vous le seul, l’unique, l’irremplaçable…</p>",
     [
-      ["Tu as vu ma sœur ?", answer],
-      [
-        "Prends pas la grosse tête !",
-        () =>
-          say(
-            "Micheline",
-            "Prends pas la grosse tête, face de chaussure !",
-            () =>
-              say("Albert", "MICHELINE !", () =>
-                say("Micheline", "QUOI, ALBERT ?!", answer),
-              ),
-          ),
-      ],
+      ["Tu as vu ma sœur ?", turn("clue")],
+      ["Prends pas la grosse tête !", turn("tease")],
     ],
-    play,
+    reviewDone || (() => {
+      delete s.witness;
+      saveCheckpoint();
+      play();
+    }),
     "talk",
   );
+  $("panel").className = part === "clue" ? "studio interview witness detail" : "studio interview witness";
+  witnessPart = part;
+  if (!witnessScene) {
+    const {room, eye} = morningRoom();
+    const trio = [actors[1].clone(), sock(room,"#ff5287",true), actors[0].clone()];
+    const shadows = [];
+    for (const [i, actor] of trio.entries()) {
+      if (!actor.parent) room.add(actor);
+      actor.visible = true;
+      actor.position.set([-2.12,0.12,2.08][i],0.025,i===1?0.35:0);
+      const shade = shadow.clone();
+      shade.visible = true;
+      shade.position.set(actor.position.x,0.018,actor.position.z+0.21);
+      room.add(shade);
+      shadows.push(shade);
+    }
+    witnessScene = {room,eye,trio,shadows};
+  }
+  witnessScene.width = witnessScene.t = 0;
+}
+function drawWitness(dt) {
+  const shot = witnessScene;
+  const t = shot.t += dt;
+  frameSet(shot,3.08,8.15,1.18);
+  const speaking = witnessPart === "albert" ? 2 :
+    witnessPart === "tease" || witnessPart === "reply" ? 1 : 0;
+  const surprise = witnessPart === "albert" || witnessPart === "reply";
+  const focus = T.MathUtils.smootherstep(t,0,1.4);
+  shot.eye.position.x = (speaking-1)*.4*focus;
+  shot.eye.lookAt((speaking-1)*.23*focus,1.18,0);
+  for (const [i, actor] of shot.trio.entries()) {
+    const active = i === speaking;
+    const arc = Math.min(1,t/.42);
+    const lift = active && surprise ? 1.24*arc*(1-arc) : 0;
+    actor.position.y = (i===0 ? -.17 : .025)+lift;
+    actor.rotation.x = 0;
+    actor.rotation.z = active ? .056*Math.sin(7*t) : .018*(1-i);
+    actor.rotation.y = i===1 ? (surprise ? .65 : -.65) : (1-i)*.45;
+    const size = (i===1 ? 1.55 : 2.1)-lift;
+    shot.shadows[i].scale.set(size,1,size*.66);
+  }
+  const {arms,eyes} = shot.trio[1].userData;
+  arms[0].rotation.z = witnessPart === "tease" ? -1.18 : -.18;
+  arms[1].rotation.z = witnessPart === "reply" ? 1.29 : .18;
+  eyes.scale.y = 1-.95*Math.max(0,1-Math.abs((t%3.7)-1.1)/.09);
+  r.render(shot.room,shot.eye);
 }
 
 // Témoins encore présents dans la maison une fois les jumelles réunies.
@@ -3813,7 +3880,7 @@ function visitJose() {
 function interact() {
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
-  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && (s.step === 6 || s.step === 7 || s.step === 10))) saveCheckpoint();
+  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && [1, 6, 7, 10].includes(s.step))) saveCheckpoint();
   if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
@@ -7283,6 +7350,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (witnessPart) return drawWitness(dt);
   if (watchingFlight) return drawFlight();
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);

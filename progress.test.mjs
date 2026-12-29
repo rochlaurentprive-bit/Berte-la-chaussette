@@ -345,3 +345,10 @@ for (const broadcast of ["question","lavender","kitten","suitcase"]) {
     assert.equal(read({...saved,...change}).broadcast,undefined);
   }
 }
+
+for (const witness of ["intro","tease","albert","reply","clue"]) {
+  const saved = {step:1,pos:[-18,.05,-15.45],witness};
+  assert.equal(read(saved).witness,witness);
+  for(const change of [{step:2},{pos:null},{pos:[0,.05,0]},{pos:[-18,3,-17]},{witness:"other"}])
+    assert.equal(read({...saved,...change}).witness,undefined);
+}
