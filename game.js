@@ -8380,7 +8380,8 @@ function updateCrossing(f) {
     return;
   }
   const eta = volley.crossingAt + (pendingVolley ? f.timer : -first.elapsed);
-  crossing.visible = eta > 0 && (spell <= eta || shieldTime() > 0);
+  // Laisser le temps de réagir si la recharge se termine pendant la salve.
+  crossing.visible = eta > 0 && (spell <= 0 || spell + .22 <= eta || shieldTime() >= eta);
   crossing.rotation.y = eta * 1.6;
 }
 function crossingCue() {
@@ -8397,7 +8398,46 @@ function crossingCue() {
   }
   return true;
 }
+// Points de couture le long de la trajectoire réelle. Au retour, la traînée
+// repart du bouclier sans jamais dépasser le lieu de la parade.
+let stitchesInFlight;
+const outboundThread = new T.Color(0xffac51);
+const returnThread = new T.Color(0x62ffef);
+function drawShotThreads(f) {
+  if (!shots.length) {
+    if (stitchesInFlight) stitchesInFlight.visible = false;
+    return;
+  }
+  // Au plus deux salves simultanées, huit points par projectile.
+  const batch = stitchesInFlight ??= effectBatch(
+    32, new T.OctahedronGeometry(1), new T.MeshBasicMaterial(),
+  );
+  let index = 0;
+  for (const shot of shots) {
+    const { spec, elapsed, returning, heading } = shot;
+    for (let k = 0; k < 8; k++) {
+      const offset = (.37 + .24 * k) / spec.speed;
+      const t = elapsed + (returning ? offset : -offset);
+      if (t < 0 || (returning && t > shot.reflectedAt)) break;
+      const dir = trajectory(transform.position, f, heading, spec, t);
+      transform.position.y = shot.position.y;
+      transform.rotation.set(0, dir, 0);
+      const r = .078 - k * .008;
+      transform.scale.set(r, r, returning ? r : 1.65 * r);
+      transform.updateMatrix();
+      batch.setMatrixAt(index, transform.matrix);
+      batch.setColorAt(index++, returning ? returnThread : outboundThread);
+    }
+  }
+  batch.count = index;
+  batch.visible = index > 0;
+  if (index) {
+    batch.instanceMatrix.needsUpdate = true;
+    batch.instanceColor.needsUpdate = true;
+  }
+}
 function clearAttacks() {
+  if (stitchesInFlight) stitchesInFlight.visible = false;
   if (crossing) crossing.visible = false;
   waveCueActive = parryCueActive = false;
   if (silk) silk.visible = false;
@@ -8569,6 +8609,12 @@ function combat(dt, dashMoved = false) {
       a.elapsed = Math.max(0, a.elapsed - flight * 1.6);
       trajectory(a.position, f, a.heading, spec, a.elapsed);
       a.rotateZ(-flight * 12);
+      // Les deux souffles convergent vers le Mouton avant l’impact.
+      if (f.id === 4 && !a.swept && a.elapsed <= .38 && a.elapsed > 0) {
+        a.swept = true;
+        sound(spec.angle < 0 ? "curlLow" : "curlHigh",
+          stereoPan(P, a.position, angle), .18, stereoPan(P, f, angle));
+      }
       if (!a.elapsed) {
         scene.remove(a);
         shots.splice(i, 1);
@@ -8639,12 +8685,14 @@ function combat(dt, dashMoved = false) {
     if (hit && f.id === 4 && shieldTime() > 0 && a.elapsed >= 0.4) {
       // Laisser les deux boucles se former avant de pouvoir les renvoyer.
       a.returning = true;
+      a.reflectedAt = a.elapsed;
       a.volley.returned ??= 0;
       a.volley.reflected = (a.volley.reflected ?? 0) + 1;
       if (a.volley.reflected === 2 && !duel) saveCheckpoint();
     } else if (hit && f.id === 1 && shieldTime() > 0) {
       // Le délai de déblocage s’ajoute au cycle normal de l’aspirateur.
       a.returning = true;
+      a.reflectedAt = a.elapsed;
       f.timer = jamPeriod;
       if (!duel) saveCheckpoint();
     } else if (hit || a.life <= 0) {
@@ -8704,6 +8752,7 @@ function combat(dt, dashMoved = false) {
   }
   if (f.id === 2) updateSilk(f);
   if (f.id === 4) updateCrossing(f);
+  if (f.id === 1 || f.id === 4) drawShotThreads(f);
   if (flyby && !flyby.shot.volley.resolved) {
     const { shot, clearance } = flyby;
     shot.volley.resolved = true;
@@ -9244,6 +9293,7 @@ function hud() {
     const instruction = leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
       parryNow ? (lastPad ? "LT · Renvoie !" : "Bouclier !") :
       id === 1 && warning && spell > 0 && !shieldTime() ? "Décale-toi !" :
+      id === 4 && warning && counterTime <= 0 && !doubleReturnInFlight() && !crossing?.visible ? "Décale-toi !" :
       id === 4 && doubleReturnInFlight() ? "Double renvoi !" :
       id === 4 && crossing?.visible && spell <= 0 ? "Cercle bleu" :
       counterTime > 0 ? counterNotice : action;

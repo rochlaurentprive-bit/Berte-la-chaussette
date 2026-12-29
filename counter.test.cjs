@@ -38,13 +38,25 @@ window.beginCounter=()=>{
  return !!crossing?.visible;
 };
 window.advanceCounter=(action)=>{
- if(action==="shield")act("spell");
+
  for(let i=0;i<125;i++){
    move(1/60);hud();
    if(action==="cue" ? parryCueActive : doubleReturnInFlight())break;
  }
  draw(1/60);
  return {lateral:Math.abs(buddy.position.z-P.z),cue:parryCueActive,double:doubleReturnInFlight(),hp:stageBoss.hp,stored:loadGame(storage).fight?.hp};
+};
+window.traceCounter=()=>{
+ for(let i=0;i<13;i++)move(1/60);
+ hud();draw(1/60);
+ const batch=stitchesInFlight;
+ const colors=[];
+ const color=new T.Color();
+ for(let i=0;i<batch.count;i++){
+   batch.getColorAt(i,color);
+   colors.push(color.getHex());
+ }
+ return {colors,visible:batch.visible};
 };
 window.resumeCounter=()=>{
  saveCheckpoint();
@@ -53,7 +65,7 @@ window.resumeCounter=()=>{
  menuBack();
  for(let i=0;i<12;i++)move(1/60);
  hud();draw(1/60);saveCheckpoint();
- return {hp:stageBoss.hp,stored:loadGame(storage).fight.hp,shots:shots.length,marker:crossing.visible};
+ return {hp:stageBoss.hp,stored:loadGame(storage).fight.hp,shots:shots.length,marker:crossing.visible,trail:stitchesInFlight.visible};
 };`,
       },
       bundle: true,
@@ -85,9 +97,14 @@ window.resumeCounter=()=>{
     });
     assert.deepEqual(signal, ["Renvoie !", "rgb(32, 21, 53)", "rgb(255, 221, 126)"]);
     await snap("signal");
+    const button = await page.locator("[data-a=spell]").boundingBox();
+    await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
     const deflected = await page.evaluate(() => advanceCounter("shield"));
     assert.ok(deflected.double);
     assert.equal(deflected.stored, deflected.hp - 2);
+    const trail = await page.evaluate(() => traceCounter());
+    assert.ok(trail.visible && trail.colors.length === 10);
+    assert.ok(trail.colors.every(c => c === 0x62ffef));
     await snap("renvoi");
     const after = await page.evaluate(() => resumeCounter());
     assert.deepEqual(after, {
@@ -95,6 +112,7 @@ window.resumeCounter=()=>{
       stored: deflected.stored,
       shots: 0,
       marker: false,
+      trail: false,
     });
     assert.deepEqual(errors, []);
     console.log("Double renvoi, reprise sans tirs et dégâts uniques validés");

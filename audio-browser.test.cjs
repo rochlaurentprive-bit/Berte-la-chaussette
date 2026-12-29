@@ -32,6 +32,17 @@ window.crossing=async(direction)=>{
  const energy=(channel,a,b)=>audio.getChannelData(channel).slice(a,b).reduce((n,x)=>n+x*x,0);
  return [energy(0,0,3200)-energy(1,0,3200),energy(0,6400,9400)-energy(1,6400,9400)];
 };
+// Superposer le tintement et les deux souffles au niveau maximal des effets.
+window.renderDeflection=async(side)=>{
+ const ctx=new OfflineAudioContext(2,24000,48000);
+ const gain=100/65;
+ playCue(ctx,buf,ctx.destination,null,"ring",0,.58*gain);
+ playCue(ctx,buf,ctx.destination,null,"curlLow",-.45*side,.18*gain,1,0);
+ playCue(ctx,buf,ctx.destination,null,"curlHigh",.45*side,.18*gain,1,0);
+ const audio=await ctx.startRendering();
+ return Math.max(...[0,1].map(channel=>audio.getChannelData(channel)
+   .reduce((peak,x)=>Math.max(peak,Math.abs(x)),0)));
+};
 window.renderCues=async()=>{
  const stats={};
  for(const [name,[track,start,length,rate]] of Object.entries(cues)){
@@ -109,6 +120,9 @@ window.audioCheck=()=>{
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
     for (const direction of [-1, 1]) {
+      const peak = await p.evaluate(d => window.renderDeflection(d), direction);
+      console.log("Crête de la parade à 48 kHz", peak);
+      assert.ok(peak > .01 && peak < 1, "Saturation de la parade " + peak);
       const [first,last] = await p.evaluate(
         d=>window.matchedCards(d>0?[0,5]:[5,0]),direction);
       assert.ok(first*direction>0 && last*direction<0,"Paire stéréo "+[direction,first,last]);

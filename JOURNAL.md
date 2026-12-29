@@ -1195,3 +1195,11 @@ Un cadre doré désigne la carte sélectionnée. La veille conserve les déplace
 Le cercle bleu marque le croisement accessible des boucles. Un signal sonore et le bouton jaune annoncent la parade, avec une indication LT à la manette. Berte se décale pour dégager la vue. La sauvegarde crédite les deux dégâts dès la deuxième parade, même si Android interrompt le trajet retour. Le dernier cœur reste à gagner à la main.
 
 Tests Chromium réussis sur les deux salves à 20, 30, 60, 90 et 120 Hz, dont la parade simple, le dernier cœur et la reprise sans tir fantôme. Contraste instantané et déplacement de Berte vérifiés à 900 × 506. Duels, quatre gardiens, jumelles, caméra, parcours et Tahiti validés en simulation.
+
+## 29 décembre · Lire et entendre les trajectoires
+
+Des points de couture ambrés suivent le bouton et les peluches. Ils repartent en turquoise après une parade, dans un seul lot de rendu. Si le bouclier expire avant le croisement ou si le terrain coupe la trajectoire, le jeu conseille de se décaler. Deux souffles issus des bruitages existants convergent vers le Mouton.
+
+Tests de parade au toucher et à la gâchette gauche simulés, interruption pendant le retour et nettoyage des traînées. Neuf fichiers audio décodés. Crête de 0,223 sur 1 pour les deux souffles et le tintement superposés à 48 kHz, hors musique et réverbération. Sur la page Android, 285 configurations sans chevauchement, restauration après corruption et riposte du Kraken validées sous Chromium. Les douze ressources restent embarquées. Empreinte de l’APK 1.0 inchangée.
+
+À 20 Hz, l’avertissement de la salve suivante masquait le résultat du double renvoi. Le résultat garde la priorité pendant son affichage. Tests combat et counter relancés avec succès après correction.

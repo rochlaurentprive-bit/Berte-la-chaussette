@@ -219,10 +219,11 @@ window.checkCombat=(gallery)=>{
    const button=shots[0],start=button.position.z;
    hud();check($("boss").textContent.includes("Tuyau bouché"),"tuyau "+hz);
    spell=0;combat(dt);
+   check(!stitchesInFlight.visible || stitchesInFlight.count<=2,"Traînée au-delà du bouclier");
    check(button.position.z<start && health===hearts,"trajet retour");
    for(let i=1;i<hz;i++)combat(dt);
    hud();
-   check(!shots.length && !button.parent && health===hearts,"nettoyage après parade");
+   check(!stitchesInFlight.visible && !shots.length && !button.parent && health===hearts,"nettoyage après parade");
    check(!$("boss").textContent.includes("Tuyau bouché") && Math.abs(f.timer-1.8)<1e-6,"délai "+f.timer);
    check(cues.filter(c=>c.name==="clog" && c.volume===.52).length===1,"choc unique");
    P.set(0,.05,19);combat(dt);
@@ -335,6 +336,10 @@ window.checkCombat=(gallery)=>{
      P.set(0,.05,19);combat(dt);
    }
  }
+ const previousYaw=angle;angle=pi/2;
+ const controller={index:0,connected:true,mapping:"standard",axes:[0,0,0,0],
+   buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>[controller]});
  // Viser le point réellement commun aux courbes et réagir 220 ms après le signal.
  for(const hz of [20,30,60,90,120])for(const phase of [0,1]){
    const dt=1/hz;
@@ -342,6 +347,11 @@ window.checkCombat=(gallery)=>{
    combat(dt);sheep.turn=phase;sheep.timer=.73;sheep.hp=sheep.max;
    cues.length=0;combat(dt);
    check(crossing?.visible,"Cercle absent "+[phase,ground(sheep.x+3.18,sheep.z)]);
+   spell=recharge+.12;updateCrossing(sheep);hud();
+   check(!crossing.visible && $("boss").textContent.includes("Décale-toi !"),"Fin de protection avant le croisement");
+   spell=.2;updateCrossing(sheep);
+   check(crossing.visible,"Recharge possible avant le croisement");
+   spell=0;
    for(const spec of pendingVolley.specs){
      const point=new V();
      trajectory(point,sheep,pendingVolley.direction+spec.angle,spec,pendingVolley.crossingAt);
@@ -357,14 +367,25 @@ window.checkCombat=(gallery)=>{
        P.x+=.9;hud();check(!parryCueActive,"Signal hors du cercle");
        P.x-=.9;hud();check(parryCueActive,"Retour au cercle");
      }
-     if(signal>=0&&n===signal+Math.round(.22*hz))act("spell");
+     if(signal>=0&&n===signal+Math.round(.22*hz)){
+       if(phase===0)act("spell");
+       else {
+         controller.buttons[6]={pressed:true,value:1};gamepad();
+         check(shieldTime()>0,"Gâchette gauche sans effet");
+         controller.buttons[6]={pressed:false,value:0};gamepad();
+       }
+     }
      if($("boss").textContent.includes("Double renvoi !"))announced=true;
    }
    check(signal>=0&&announced&&health===hearts&&sheep.hp===sheep.max-2,"Cercle manqué "+[hz,phase,signal]);
    check(cues.filter(c=>c.name==="beacon").length===1,"Annonce répétée");
+   const winds=cues.filter(c=>c.name==="curlLow"||c.name==="curlHigh");
+   check(winds.length===2 && winds[0].pan*winds[1].pan<0 &&
+     winds.every(c=>Math.abs(c.endPan)<.001),"Convergence des deux sons "+JSON.stringify(winds));
    sheep.hp=sheep.max;spell=0;P.set(0,.05,19);combat(dt);
    check(!crossing.visible,"Cercle après sortie");
  }
+ delete navigator.getGamepads;takeTouch();angle=previousYaw;
  P.set(sheep.x,.05,sheep.z+3.5);combat(.01);
  sheep.turn=0;sheep.timer=.7;combat(.01);
  check(!crossing.visible && !pendingVolley.crossingAt,"Pas de cercle sur les serviettes");

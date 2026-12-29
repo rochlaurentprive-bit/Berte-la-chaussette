@@ -161,6 +161,9 @@ export const cues = {
   unravel: ["foley", 0.492, 0.34, 0.78],
   wings: ["swish", 0.024, 0.28, 1.32],
   spokes: ["magic", 0, 0.34, 0.8],
+  // Deux hauteurs et deux amorces pour éviter de doubler le même souffle.
+  curlLow: ["swish", 0.024, 0.26, 0.91],
+  curlHigh: ["swish", 0.044, 0.25, 1.09],
   curl: ["swish", 0.024, 0.32, 0.68],
 };
 // Suivre la broderie à l’écran, indépendamment de la caméra du placard.
