@@ -76,6 +76,22 @@ const assert = require("node:assert/strict");
                 },
               ],
       });
+    // Une commande de manette pendant une prise ne doit pas être annulée au lâcher.
+    await touch("touchStart", 15);
+    await key(5);
+    await touch("touchEnd");
+    assert.equal(await clock(), "06 h 05");
+    await key(4);
+    await touch("touchStart", 30);
+    await touch("touchCancel");
+    assert.equal(await clock(), "06 h 00");
+    for (const [minute, expected] of [[30,"06 h 30"],[55,"06 h 55"],[0,"06 h 00"]]) {
+      await touch("touchStart",minute);
+      await touch("touchEnd");
+      assert.equal(await clock(), expected);
+    }
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    assert.equal((await read()).alarm,undefined);
     await touch("touchStart", 0);
     for (const minute of [5, 10, 15, 20, 25, 30, 35])
       await touch("touchMove", minute);

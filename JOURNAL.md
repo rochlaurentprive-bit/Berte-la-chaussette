@@ -1247,3 +1247,7 @@ Dans Chromium hors ligne, contrôle des poses au toucher et avec les touches de 
 Avec la réduction des animations, l’aperçu reste fixe jusqu’au changement de pose. Vérifié en comptant les effacements WebGL, puis en réactivant les animations. Les douze étapes conservent la pince au rechargement. Une pose invalide est écartée indépendamment.
 
 Contrôle complémentaire de 067e9fd. Tests caméra, animation et jumelles réussis, dont 15 traversées, 12 trajets et 52 départs. Le HTML autonome démarre jusqu’au premier entretien dans Chromium hors ligne avec interception de la page. La politique locale bloque l’ouverture directe en file://.
+
+## 29 décembre · Cadran et commandes mixtes
+
+Le relâchement du doigt annulait le pas de cinq minutes demandé à la manette. Échec reproduit puis corrigé. Un appui sur un chiffre sélectionne les minutes dans l’heure courante. Un geste annulé ou un retour au réglage initial ne provoque plus de sauvegarde inutile. Test Android hors ligne dans Chromium réussi avec toucher, annulation, changement de commande, veille et rechargement.

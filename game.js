@@ -143,7 +143,7 @@ function retryPendingSave() {
   if (mode === "play") return;
   // La croix ne doit pas écrire à chaque déplacement. À la suspension,
   // conserver la carte visée sans retourner de carte ni ajouter de coup.
-  if (!saveStatus.conflict && alarmRound && !s.onTime && s.alarm!==alarmRound.value) {
+  if (!saveStatus.conflict && alarmChanged()) {
     storeAlarm();
   } else if (!saveStatus.conflict && pairRound && s.pairs && pairRound.column !== s.pairs.column) {
     s.pairs.column = pairRound.column;
@@ -4323,12 +4323,18 @@ function drawAlarm(dt) {
   a.dirty = false;
   r.render(room, eye);
 }
+function alarmChanged() {
+  // Un aller-retour à la valeur initiale ne doit pas faire tourner la copie de secours.
+  return alarmRound && !s.onTime && (s.alarm ?? startTime) !== alarmRound.value;
+}
 function storeAlarm() {
-  if (!alarmRound || s.onTime || s.alarm === alarmRound.value) return;
+  if (!alarmChanged()) return;
   s.alarm = alarmRound.value;
   save();
 }
-function turnAlarm(delta) {
+function turnAlarm(delta, fromDial = false) {
+  // Une commande explicite reprend la main même si le doigt touche encore le cadran.
+  if (!fromDial && studioPress?.dial) studioPress = null;
   const a = alarmRound;
   const value = turnDial(a.value, delta);
   if (value === a.value) return;
@@ -4572,7 +4578,7 @@ function openAlarm(back) {
       '<p id="alarmHint" role="status">' +
       clue +
       "</p>" +
-      "<small>Tourne la grande aiguille ou utilise L1 et R1.</small>",
+      "<small>Touche un chiffre, tourne l’aiguille ou utilise L1 et R1.</small>",
     [
       ["− 5 min", () => turnAlarm(-1), false],
       ["+ 5 min", () => turnAlarm(1), false],
@@ -4593,14 +4599,19 @@ function dragAlarm(press, e) {
   const a = alarmRound,
     dx = e.clientX - a.cx,
     dy = e.clientY - a.cy;
+  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8)
+    press.tap = false;
   if (Math.hypot(dx, dy) < a.radius * 0.22) {
+    press.tap = false;
     press.angle = null;
     return;
   }
   const angle = Math.atan2(dx, -dy);
   if (press.angle != null) {
     press.mark = turnDial(press.mark, dialStep(press.angle, angle));
-    turnAlarm(Math.round(press.mark) - a.value);
+    const delta = Math.round(press.mark) - a.value;
+    if (delta) press.tap = false;
+    turnAlarm(delta, true);
   }
   press.angle = angle;
 }
@@ -5395,7 +5406,10 @@ $("overlay").addEventListener("pointerdown", e => {
     const {cx,cy,radius,value}=alarmRound;
     const d=Math.hypot(e.clientX-cx,e.clientY-cy);
     if(d<radius*.22||d>radius*1.22)return;
-    studioPress={id:e.pointerId,dial:true,angle:null,mark:value};
+    studioPress = {
+      id: e.pointerId, dial: true, angle: null, mark: value,
+      x: e.clientX, y: e.clientY, tap: d >= radius * 0.48,
+    };
     dragAlarm(studioPress,e);
     if(e.isTrusted)$("overlay").setPointerCapture(e.pointerId);
     return;
@@ -5473,7 +5487,16 @@ $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
-  if (press.dial && alarmRound) return dragAlarm(press,e);
+  if (press.dial && alarmRound) {
+    dragAlarm(press, e);
+    // Un appui choisit les minutes dans l’heure courante. Seul un tour
+    // continu franchit midi et change l’heure.
+    if (press.tap && press.angle != null) {
+      const tick = (Math.round(dialStep(0, press.angle)) + 12) % 12;
+      turnAlarm(tick - alarmRound.value % 12, true);
+    }
+    return;
+  }
   if (press.preview) {
     if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
     return;

@@ -158,3 +158,5 @@ Dans le carnet, ouvre le premier indice puis « Le réveil du Bac ». Tourne la 
 ## La photo du Bac
 
 Pendant l’entretien sur la pince à linge, choisis « La garder pour Berte ». Après les retrouvailles, ouvre le dernier indice puis « Photo du Bac ». Change de pose au toucher ou avec L1 et R1. « Clic ! » garde la pose dans le carnet, sans utiliser la caméra du téléphone. Tu peux essayer une autre pose puis revenir en arrière pour conserver la précédente.
+
+Sur le réveil, tu peux aussi toucher directement un chiffre pour choisir les minutes sans changer l’heure. Le 6 donne trente minutes et le 12 revient à zéro minute.
