@@ -64,6 +64,37 @@ const { chromium } = require("playwright"),
     await reboot();
     await page.tap("#prompt");
     await layout();
+    const ready = () => page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await ready();
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-choix.jpg"});
+    const top = (await page.locator("#panel").boundingBox()).y;
+    const pick = async x => page.touchscreen.tap(266 + x * top / 2.95, top * .41);
+    const gestures = await page.context().newCDPSession(page);
+    const touch = (type, ...touchPoints) => gestures.send("Input.dispatchTouchEvent",{type,touchPoints});
+    const atShirt = {x:266 + .55 * top / 2.95, y:top * .41};
+    await touch("touchStart", atShirt);
+    await touch("touchCancel");
+    await touch("touchStart", atShirt);
+    await touch("touchMove",{x:atShirt.x-90,y:atShirt.y});
+    await touch("touchMove",atShirt);
+    await touch("touchEnd");
+    assert.equal((await read()).pendingGift, undefined);
+    await pick(-1.37);
+    assert.equal((await read()).pendingGift, undefined);
+    await pick(1.78);
+    assert.equal((await read()).pendingGift, "lunettes");
+    assert.equal((await read()).step, 9);
+    await tap("Changer de cadeau");
+    await page.setViewportSize({width:360,height:203});
+    await ready();
+    await layout();
+    const compact = (await page.locator("#panel").boundingBox()).y;
+    await page.touchscreen.tap(180 + .55 * compact / 2.95, compact * .41);
+    await page.setViewportSize({width:533,height:300});
+    assert.equal((await read()).pendingGift, "chemise");
+    await key(1);
+    assert.equal((await read()).pendingGift, undefined);
     await page.evaluate(() => {
       const write = Storage.prototype.setItem;
       window.allowSave = () => { Storage.prototype.setItem = write; };
@@ -98,7 +129,6 @@ const { chromium } = require("playwright"),
     await key(13);
     await key(0);
     assert.equal((await read()).pendingGift, "lunettes");
-    const gestures = await page.context().newCDPSession(page);
     const swipe = async dx => {
       for(const [type,touchPoints] of [
         ["touchStart",[{x:225,y:48}]],["touchMove",[{x:225+dx,y:48}]],["touchEnd",[]]

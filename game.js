@@ -2994,7 +2994,7 @@ function resize() {
   // Un geste commencé dans l’ancienne orientation ne change pas de page.
   noteGesture = null;
   if (studioPress?.turn) cancelDisplayTurn(studioPress.turn);
-  if (insideWasher || washPanel || teddyPart) studioPress = null;
+  if (insideWasher || washPanel || teddyPart || viewingCard || pairRound || portraitPart) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   if(photoSession)photoSet.width=0;
@@ -5143,7 +5143,7 @@ function makePostcard() {
   shade.scale.set(1.8, 1, 1.63);
   room.add(shade);
   const gifts = souvenirModels(room);
-  return { room, eye, guest, gifts, boat, shade, luggage, t: 0 };
+  return { room, eye, guest, gifts, models: Object.entries(gifts), boat, shade, luggage, t: 0 };
 }
 function postcardLandscape(room, sunset) {
   const beach = group(room);
@@ -5321,10 +5321,8 @@ function showCard(gift, reverse = false) {
   $("panel").className = "studio";
 }
 function drawCard(dt) {
-  const { room, eye, guest, gifts, boat, gift } = postcardSet;
-  const still = reducedMotion.matches;
-  if (still && postcardSet.still && postcardSet.width === innerWidth && postcardSet.height === innerHeight) return;
-  postcardSet.still = still;
+  if (holdStudioPose(postcardSet)) return;
+  const { room, eye, guest, models, boat, gift, still } = postcardSet;
   frameSet(postcardSet, 2.64, 6.3, 1.09);
   const t = still ? 0 : (postcardSet.t += dt);
   boat.position.x = -0.48 + 1.1 * Math.sin(0.23 * t);
@@ -5338,7 +5336,7 @@ function drawCard(dt) {
     1 - 0.95 * Math.max(0, 1 - Math.abs((t % 3.7) - 0.7) / 0.09);
   guest.userData.arms[1].rotation.z = 1.12 + 0.2 * Math.sin(4 * t);
   guest.rotation.z = 0.05 * Math.sin(t * 3);
-  for (const [name, object] of Object.entries(gifts)) {
+  for (const [name, object] of models) {
     const glasses = name === "lunettes";
     object.visible = !sheet?.visible && (!gift || gift === name);
     if (!object.visible) continue;
@@ -5389,6 +5387,7 @@ function postcard() {
     "talk",
   );
   showCard(null);
+  $("panel").classList.add("interview");
 }
 function chooseGift(gift) {
   s.pendingGift = gift;
@@ -5953,9 +5952,24 @@ function drawPairs(dt) {
 // de chaque carte et de la résolution choisie pour le rendu mobile.
 let studioPress;
 function motifAt(e) {
-  const shot = washPanel ? washScene : teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  const choosingGift = viewingCard && !postcardSet?.gift;
+  const shot = choosingGift ? postcardSet : washPanel ? washScene : teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
   if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
+  if (choosingGift) {
+    // Inclure le vide entre les verres. En cas de chevauchement sur
+    // petit écran, retenir le centre le plus proche du doigt.
+    const project = model => {
+      const v = model.position.clone().project(shot.eye);
+      return { x: (1 + v.x) * innerWidth / 2, y: (1 - v.y) * innerHeight / 2 };
+    };
+    const shirt = project(shot.gifts.chemise), glasses = project(shot.gifts.lunettes);
+    const distance = point => Math.hypot(e.clientX - point.x, e.clientY - point.y);
+    const a = distance(shirt), b = distance(glasses);
+    const radius = Math.max(24, (glasses.x - shirt.x) * .57);
+    if (Math.min(a,b) > radius) return -1;
+    return a < b ? 0 : 1;
+  }
   const ray = new T.Raycaster();
   ray.setFromCamera({
     x: 2 * e.clientX / innerWidth - 1,

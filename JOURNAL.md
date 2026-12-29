@@ -1875,3 +1875,8 @@ Tests des cadeaux à 360 × 203 et 533 × 300, quota, relance, annulation, compa
 
 ## 29 décembre · Le ressac derrière la lettre
 Au verso, le niveau des vagues passe à 62 % du recto et les aigus baissent de 6 dB. Le thème de Tahiti conserve son niveau. Les tests du mixage et de Web Audio dans Chromium vérifient le filtre, son retour au recto et la continuité des deux sources. Neuf fichiers décodés, sans écoute sur téléphone.
+
+## 29 décembre · Toucher le cadeau dans le décor
+Les deux objets 3D au-dessus de la valise répondent au toucher. Le centre projeté le plus proche départage les zones qui se recouvrent, y compris entre les verres. Les gestes annulés, déplacés ou interrompus par un changement de format ne doivent rien sélectionner. Le rendu réutilise la liste des modèles et le cache commun en mouvements réduits.
+
+Tests tactiles Chromium à 533 × 300 et 360 × 203, annulation, glissement aller-retour, toucher hors cadeau, choix et correction réussis. Paires et récupération Android après corruption également validées.
