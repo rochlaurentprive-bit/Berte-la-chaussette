@@ -41,6 +41,13 @@ const assert = require("node:assert/strict");
     await page.getByRole("button", { name: "Mes indices · 12" }).tap();
     const read = () => page.evaluate(() => localStorage.berteSave);
     const before = await read();
+    for (const [width,height] of [[320,200],[360,203],[533,300],[360,640],[568,320]]) {
+      await page.setViewportSize({width,height});
+      const fits=await page.locator(".note").evaluate(el=>
+        el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1 &&
+        [...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48 && b.scrollWidth<=b.clientWidth+1));
+      assert.ok(fits,"Carnet trop grand à "+width+" × "+height);
+    }
     const session = await page.context().newCDPSession(page);
     const send = (type, x, y) =>
       session.send("Input.dispatchTouchEvent", {

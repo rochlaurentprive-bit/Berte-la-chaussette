@@ -442,6 +442,14 @@ window.checkAnimation=()=>{
    check(twinFrames===start+3,"rotation du plateau");
  };
  const storedTwins=JSON.stringify(s);
+ cartMemory("cart",play);
+ quietLine();
+ check(cartScene.grip.rotation.z>1,"Albert suspendu");
+ flipNote(1);
+ quietLine();
+ check(cartScene.grip.rotation.z===0,"Albert debout");
+ menuBack();
+ check(JSON.stringify(s)===storedTwins,"relecture du caddie");
  for(const [answer,call,albert] of [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[false,false,true]]){
    say("Micheline","Essai");
    frameInterview(answer,call,albert);
@@ -473,6 +481,18 @@ window.checkAnimation=()=>{
  }
  check(mode==="play"&&!reunionPart&&JSON.stringify(s)===storedTwins,"souvenirs modifiés");
  cfg.reduceMotion=false;
+ for(const hz of [20,30,60,90]){
+   cartMemory("belt",play);
+   const {grip,albert,berte}=cartScene;
+   for(let i=0;i<hz*1.5;i++){
+     drawCart(1/hz);
+     const palm=berte.userData.arms[1].localToWorld(new T.Vector3(.246,-.525,.01));
+     const loop=albert.localToWorld(new T.Vector3(-.54,2.14,.45));
+     check(palm.distanceTo(loop)<1e-5,"ceinture lâchée à "+hz+" Hz");
+   }
+   check(Math.abs(grip.rotation.z)<1e-5,"fin du sauvetage à "+hz+" Hz");
+   menuBack();
+ }
  // Les motifs du jeu de José doivent rester secrets avant le premier choix.
  const beforePairs=JSON.stringify(s);
  let pairFrames=0;

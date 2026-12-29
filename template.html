@@ -141,6 +141,9 @@ article.note{
 .note button:nth-of-type(2):nth-last-of-type(3){background:#a32d59}
 .note button:last-child:nth-of-type(odd){grid-column:1/-1}
 @media(orientation:landscape) and (max-height:375px){
+ article.note.fiveActions{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .note.fiveActions button:nth-of-type(-n+3){grid-column:span 2}
+ .note.fiveActions button:nth-last-of-type(-n+2){grid-column:span 3}
  article.note{width:min(96vw,660px);max-height:96vh;padding:12px 14px 12px 39px;gap:5px 8px}
  .note h2{font-size:1.45em}
  .note p{margin:0 0 .3em;font-size:14px;line-height:1.32}
@@ -206,6 +209,7 @@ article.note{
  article.studio.interview{width:97vw;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
  article.interview h2,article.interview p,article.interview button:only-of-type{grid-column:1/-1}
  article.interview h2{font-size:16px}
+ article.interview.cart h2{margin:0;line-height:1.05}
  article.interview p{margin:0;font-size:13px;line-height:1.15}
  article.interview button{margin:0;padding:4px;min-height:48px;font-size:13px}
  article.reassurance{align-items:center}

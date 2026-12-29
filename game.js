@@ -167,6 +167,7 @@ function retryPendingSave() {
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
   if (notice && focus?.lines) dialogueSpace = 0;
+  if (notice && cartPart) cartScene.width = 0;
   if (notice && onAir) studio.width = 0;
   if (notice && inspectingShell) shellGallery.width = 0;
   if (notice && saveStatus.progress) {
@@ -401,7 +402,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: !!cartPart || inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
@@ -493,6 +494,7 @@ function invalidateStillScenes() {
   if (onAir) studio.width = 0;
   if (interviewing && !portraitPart) morning.width = 0;
   if (reviewingTag) tagStudio.width = 0;
+  if (cartPart) cartScene.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -2959,6 +2961,7 @@ function resize() {
   if (onAir) studio.width = 0;
   if (interviewing && !portraitPart) morning.width = 0;
   if (reviewingTag) tagStudio.width = 0;
+  if (cartPart) cartScene.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -3154,6 +3157,7 @@ function ui() {
   watchingProof = false;
   watchingFlight = false;
   reviewingTag = false;
+  cartPart = null;
   witnessPart = null;
   pairRound = null;
   studioPress = null;
@@ -4879,6 +4883,8 @@ function readNotes(index = s.step - 1, back = book) {
     ]);
   if(index===0 && back===book)
     buttons.push(["Le réveil du Bac",()=>openAlarm(()=>readNotes(0,back))]);
+  if (index === 0 && back === book)
+    buttons.push(["Le caddie",()=>cartMemory("cart",()=>readNotes(0,back))]);
   if (index === 1 && back === book)
     buttons.push([
       "Revoir le témoin",
@@ -4950,7 +4956,7 @@ function readNotes(index = s.step - 1, back = book) {
     buttons,
     back,
   );
-  $("panel").className = "note";
+  $("panel").className = buttons.length===5 ? "note fiveActions" : "note";
   flipNote = (delta) => {
     const nextPage = index + delta;
     if (nextPage < 0 || nextPage >= pages.length) return;
@@ -4963,7 +4969,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -6342,6 +6348,118 @@ function inspectPorthole(index=0, turning=false, examined=false) {
   if (!turning) shot.wheel.rotation.z=index*tau/3;
   if (lastPad && turning) $("panel").querySelectorAll("button")[1].focus();
 }
+// Souvenir d’Albert. Le point d’attache de sa ceinture reste dans
+// la main de Berte pendant tout le balancement, même à faible fréquence.
+let cartScene, cartPart = null;
+function makeCartScene() {
+  const room = new T.Scene(), eye = new T.PerspectiveCamera(38,1,.08,80);
+  room.background = new T.Color(0xffdea2);
+  room.add(new T.HemisphereLight(0xfff0cf,0xb093ba,1.72));
+  for (const [x,z,tint] of [[-4,5,0xffe7ca],[4,-4,0xffb867]]) {
+    const sun = new T.DirectionalLight(tint,2.08);
+    sun.position.set(x,4,z);
+    room.add(sun);
+  }
+  const set = group(room);
+  box(set,0x395875,0,2,-4.4,36,18,.25);
+  box(set,0xa66853,0,-.25,0,36,.5,16);
+  for(let i=-9;i<=9;i++) {
+    for(let j=-2;j<=3;j++)
+      box(set,(i+j)%2 ? 0xffc992 : 0xf2b37c,i*1.7,-.02,j*1.7,1.69,.08,1.69,.025);
+    for(let level=0;level<3;level++){
+      const y=.12+level*1.52;
+      box(set,0x805752,i*1.75,y,-3.52,1.75,.16,1.35,.04);
+      for(let n=0;n<3;n++){
+        const tint=[0x986582,0x417987,0x517399,0xd78367,0xc69961][(i+10+level*2+n)%5];
+        box(set,tint,i*1.75,y+.3+n*.39,-3.54,1.57,.39,1.09,.15);
+      }
+      box(set,cream,i*1.75-.33,y+.67,-2.98,.19,1.14,.05,.02);
+      box(set,0xb24d57,i*1.75,y+.66,-2.93,.58,.12,.06,.03);
+    }
+  }
+  for(let j=-2;j<=2;j++) box(set,0x643f4a,j*3.5+.875,2.29,-3.48,.13,4.64,1.47,.025);
+  box(set,0xffbf5d,0,4.67,-3.3,35,.26,1.72);
+  batch(set);
+  const cart=group(room), steel=0x9fbac7, red=0xdf3648;
+  for(const z of [-.59,.59]){
+    for(const x of [-1.45,1.37]){
+      ring(cart,ink,x,.25,z,.17,.061);
+      ball(cart,steel,x,.25,z,.129,.129,.071);
+      box(cart,steel,x,.45,z,.091,.36,.084,.03);
+    }
+    box(cart,steel,-.05,.58,z,3.34,.1,.1,.04);
+    box(cart,steel,-1.52,1.4,z,.11,1.8,.1,.04).rotation.z=.32;
+    for(const y of [.85,1.18,1.53])
+      box(cart,y>1.5 ? teal : steel,0,y,z,3.53,y>1.5?.119:.042,.09,.019);
+    for(let i=-7;i<=7;i++) box(cart,steel,i*.24,1.19,z,.035,.68,.043);
+    box(cart,teal,0,.85,z,3.6,.17,.13,.045);
+    box(cart,red,-1.91,2.25,z,.49,.145,.17,.061);
+    for(const x of [-1.7,1.7]) ball(cart,gold,x,1.54,z,.09);
+  }
+  for(const x of [-1.7,1.7])box(cart,teal,x,1.53,0,.1,.125,1.22,.032);
+  box(cart,red,-2.11,2.25,0,.16,.16,1.36,.069);
+  box(cart,steel,0,.87,0,3.39,.1,1.15);
+  box(cart,"#6c87a5",-.88,1.1,0,1.42,.33,1.05,.13);
+  box(cart,"#ffb852",-.84,1.41,0,1.39,.32,1.03,.13);
+  batch(cart);
+  const shade=shadow.clone();
+  shade.visible=true;
+  shade.scale.set(4.9,1,2.42);
+  shade.position.set(0,.03,.16);
+  room.add(shade);
+  const berte=sock(room,"#ff88bb",true);
+  berte.position.set(-.84,1.57,.17);
+  const grip=group(room);
+  const albert=actors[0].clone();
+  albert.visible=true;
+  albert.rotation.set(0,0,0);
+  albert.scale.setScalar(.76);
+  albert.position.set(.54*.76,-2.14*.76,-.45*.76);
+  grip.add(albert);
+  return {room,eye,berte,grip,albert,t:0};
+}
+function cartMemory(part, back = null, restored = false) {
+  const rescue=part==="belt";
+  const forward=()=>back ? cartMemory("belt",back) : enquiry("belt");
+  const finish=back || (()=>enquiry("witness"));
+  const again=()=>back ? cartMemory("cart",back) : enquiry("cart");
+  panel("Albert", "<p>"+(rescue
+    ? "Ta sœur ! Haute comme une poche, elle a repêché un pantalon entier !"
+    : "Chez Zeeman, je basculais du caddie. Qui m’a retenu par la ceinture ?")+
+    "</p>"+(back ? "" : pendingNotice("Dialogue non enregistré")),
+    rescue ? [[back ? "Retour aux indices" : "Qui peut nous aider ?",finish],["Revoir",again]]
+           : [["Berte ?",forward]],back || (rescue ? finish : forward),"talk");
+  $("panel").className="studio interview cart";
+  cartPart=part;
+  const shot=cartScene??=makeCartScene();
+  shot.width=0;
+  shot.t=restored ? 1.5 : 0;
+  flipNote=dir=>{
+    if(!rescue && dir>0) forward();
+    else if(rescue && dir<0) again();
+  };
+}
+function drawCart(dt) {
+  const shot=cartScene;
+  if(holdStudioPose(shot))return;
+  const {berte,grip,room,eye}=shot;
+  frameSet(shot,3.85,5.86,1.76);
+  const t=shot.still ? 1.5 : (shot.t+=dt);
+  const rescue=cartPart==="belt";
+  const lift=rescue ? T.MathUtils.smootherstep(t,0,1.14) : 0;
+  const swing=shot.still ? 0 : Math.sin(t*5)*.055*(1-lift);
+  const strain=Math.sin(pi*lift);
+  berte.rotation.z=-.16+.18*lift+.24*strain;
+  berte.rotation.y=.14;
+  berte.userData.eyes.scale.y=1-.88*strain**8;
+  berte.userData.arms[0].rotation.z=-.45-.71*strain;
+  const hand=berte.userData.arms[1];
+  hand.rotation.z=1.13+.27*lift+.38*strain;
+  hand.localToWorld(grip.position.set(.246,-.525,.01));
+  grip.rotation.z=1.14*(1-lift)+swing;
+  r.render(room,eye);
+}
+
 // Un seul point de reprise par réplique, y compris pour la promesse à Timi.
 // Relire après fermeture ne réécrit pas la copie de secours.
 function enquiry(part, restoring = false) {
@@ -6374,9 +6492,8 @@ function enquiry(part, restoring = false) {
         ["Tu as vu quelque chose ?",go("witness")],["Le caddie ?",go("cart")],
       ],go("albert"));
     case "cart":
-      return single("Chez Zeeman, Timéo m’a posé tout au bord. Je glissais entre les barreaux. Devine qui m’a retenu par la ceinture ?",go("belt"),"Berte ?");
     case "belt":
-      return single("Ta sœur. Elle était grande comme une poche et elle m’a repêché, moi, un pantalon entier !",go("witness"),"Qui peut nous aider ?");
+      return cartMemory(part,null,restoring);
     case "thread":
       return show(line,[["Voir Bernadette",next],["Comparer le fil",go("stitches")]]);
     case "stitches":
@@ -11611,6 +11728,7 @@ function tagAngle(dt) {
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
+  if (cartPart) return drawCart(dt);
   if (advising) return drawAdvice(dt);
   if(photoSession)return drawPhoto(dt);
   if(alarmRound)return drawAlarm(dt);

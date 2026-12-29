@@ -1503,3 +1503,7 @@ Vérifications du dernier assemblage. Budgets de rendu respectés dans la maison
 ## 29 décembre · Reprendre les premiers interrogatoires
 
 Douze points de reprise couvrent Albert, la comparaison du fil et Bernadette. La promesse à Timi et la réplique suivante sont enregistrées ensemble. Dialogues compacts en paysage. Tests de progression, commandes, caméra, fil, hublot et Timi réussis, parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz.
+
+## 29 décembre · Le caddie de Timéo
+
+Deux plans 3D montrent comment Berte a retenu Albert par la ceinture. Le souvenir se rejoue depuis les indices. En paysage, les cinq actions de la première page tiennent sur deux rangées. Reprise des deux plans, tactile, L1/R1, poses fixes, réveil et relecture sans modifier la partie validés. Quatre formats pour le souvenir et cinq pour le carnet, dès 320 × 200. Prise de la ceinture et parcours principal vérifiés à quatre fréquences. Modules et douze ressources hors ligne contrôlés, APK 1.0 inchangé.

@@ -32,6 +32,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 ## Quelques pistes
 
 - Retrouver Albert dans le placard. La flèche et le fil rose indiquent la prochaine étape. Sauter avant de franchir le bord d’une pile.
+- Chez Albert, choisis « Je soupçonne Bernadette » puis « Le caddie ? ». Découvre comment Berte et Albert se sont rencontrés. Passe au sauvetage avec « Berte ? » ou R1. Pour revoir le souvenir, ouvre la première page de **Carnet → Mes indices** et touche « Le caddie ».
 - Chez Jean-Patrique-Michel, choisis « Prends pas la grosse tête ! » puis « Voir le fil » après la réponse de Micheline à Albert. Tu peux revoir la scène dans le carnet sans modifier ton enquête.
 - Sur la pile de serviettes, « Comparer le fil » permet à Micheline de reconnaître les trois mailles de l’élastique. « Voir Bernadette » poursuit directement l’enquête.
 - Touche le nom du lieu en haut à gauche pour ouvrir le plan. Un glissement sur cette zone oriente la caméra. En revenant avec **Retour** ou **Sélection**, tu gardes ton itinéraire tant que tu n’as pas confirmé une nouvelle destination.
