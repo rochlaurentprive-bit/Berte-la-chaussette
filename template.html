@@ -156,8 +156,10 @@ article.note{
  .visit h2{font-size:1.45em}
  .visit p{margin:0;line-height:1.25}
  .visit button{margin:0;padding:5px 9px;min-height:48px}
+ article.visit.four{grid-template-columns:repeat(4,1fr);gap:4px}
+ .visit p:nth-last-child(5){grid-column:2/-1}
  .visit p:nth-last-child(4){grid-column:2/-1}
- .visit button:nth-last-child(3){grid-row:2}
+ .visit button:first-of-type{grid-row:2}
 }
 @media (orientation:landscape) and (max-width:479px){
  article.visit{width:97vw;gap:5px;padding:9px 11px}
@@ -219,6 +221,13 @@ article.sewing.archive button:nth-last-of-type(-n+2){grid-column:span 3}
 article.studio.sewing button:only-of-type{grid-column:1/-1}
 article.sewing button svg{margin-right:.2em;width:1.25em;height:1.25em}
 .padFocus article.sewing button[data-shoulder]::after{content:attr(data-shoulder);margin-left:.35em;font-size:.8em;color:#ffdc84}
+article.studio.pairs{display:grid;width:min(97vw,710px);grid-template-columns:repeat(6,1fr);gap:4px;padding:11px}
+@media(max-width:349px){article.studio.pairs{width:100vw;gap:2px;padding:9px 6px}}
+article.pairs h2{grid-area:1/1/2/5;align-self:center;font-size:clamp(15px,3.7vw,24px);margin:0}
+article.studio.pairs button{margin:0;padding:2px;min-width:48px;min-height:48px;font-size:16px}
+article.pairs button:last-child{grid-area:1/5/2/7}
+article.pairs button[data-face="open"]{background:#116862}
+article.pairs button[data-face="found"]{background:#ffcf64;color:#291832}
 article.ending p:nth-of-type(2){font-weight:800;color:#923459}
 article.ending p:last-of-type{font-style:italic}
 @media(orientation:landscape) and (max-height:420px){

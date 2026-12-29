@@ -363,6 +363,33 @@ window.checkAnimation=()=>{
    check(Math.abs(shot.twins[0].position.x+.79)<1e-6,"position des retrouvailles");
    menuBack();check(!reunionPart&&mode==="play"&&JSON.stringify(s)===saved,"fin de relecture");
  }
+ // Les motifs du jeu de José doivent rester secrets avant le premier choix.
+ const beforePairs=JSON.stringify(s);
+ let pairFrames=0;
+ r.render=(room,eye)=>{pairFrames++;room.updateMatrixWorld();eye.updateMatrixWorld()};
+ for(let round=0;round<4;round++){
+   playPairs();
+   const {deck}=pairRound;
+   for(let id=0;id<3;id++)check(deck.filter(n=>n===id).length===2,"paire manquante");
+   const first=pairFrames;
+   for(let i=0;i<60;i++)draw(1/60);
+   check(pairFrames===first+1,"plateau immobile redessiné");
+   const slots=pairStudio.tiles;
+   check(slots.every(tile=>tile.lid.visible&&!tile.badge.visible&&tile.faces.every(face=>!face.visible)),"réponse visible au départ");
+   const choose=i=>$("panel").querySelectorAll("button")[i].click();
+   choose(0);
+   for(let i=0;i<30;i++)draw(1/60);
+   check(!slots[0].lid.visible && slots[0].faces[deck[0]].visible,"première carte");
+   const other=deck.indexOf(deck[0],1);
+   choose(other);
+   for(let i=0;i<30;i++)draw(1/60);
+   check(slots[0].badge.visible && slots[other].badge.visible,"paire confirmée");
+   const frames=pairFrames;
+   for(let i=0;i<60;i++)draw(1/60);
+   check(pairFrames===frames,"animation non terminée");
+   menuBack();
+   check(!pairRound&&JSON.stringify(s)===beforePairs,"abandon sans gain");
+ }
  r.render=realRender;
  return true
 }`,

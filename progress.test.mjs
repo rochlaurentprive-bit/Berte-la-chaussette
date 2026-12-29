@@ -358,3 +358,14 @@ for(const stitches of [1,2,3]){
   assert.equal(read({step:2,stitches}).stitches,undefined);
 }
 for(const stitches of [0,4,1.5,"3",null])assert.equal(read({step:12,stitches}).stitches,undefined);
+
+// Le défi des paires appartient à José, après les retrouvailles.
+for (const bestPairs of [3,4,29]) {
+  const data={step:12,side:true,bestPairs,gift:"lunettes",bestRings:12,stitches:3};
+  assert.equal(read(data).bestPairs,bestPairs);
+  assert.deepEqual(read(read(data)),read(data));
+  assert.equal(read({...data,side:false}).bestPairs,undefined);
+  assert.equal(read({...data,step:11}).bestPairs,undefined);
+}
+for (const bestPairs of [null,-1,0,2,3.2,"3",1e19])
+  assert.equal(read({step:12,side:true,bestPairs}).bestPairs,undefined);

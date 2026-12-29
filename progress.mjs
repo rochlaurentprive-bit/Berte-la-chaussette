@@ -85,6 +85,8 @@ export function restoreProgress(raw) {
     state.medals = medals;
     if (medals.length === 5 && data.costume === 4) state.costume = 4;
   }
+  if (step === 12 && state.side && Number.isSafeInteger(data.bestPairs) && data.bestPairs >= 3)
+    state.bestPairs = data.bestPairs;
   if (step === 12 && bounded(data.bestRings, 12))
     state.bestRings = data.bestRings;
   if (step >= 3 && bounded(data.stitches, 3) && data.stitches > 0) state.stitches = data.stitches;

@@ -313,7 +313,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || !!pairRound,
     speaking: narrator.speaking,
     closeUp: comparingThread,
     voicemail,
@@ -392,6 +392,7 @@ function mix() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (sewing) sewingRoom.still = false;
+    if (pairRound) pairRound.still = false;
     retryPendingSave();
     narrator.sleep();
   }
@@ -2472,6 +2473,7 @@ function resize() {
     : Math.min(devicePixelRatio, 1.6);
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
+  if (pairStudio) pairStudio.width = 0;
   dialogueSpace = 0;
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
@@ -2609,6 +2611,7 @@ function ui() {
   watchingFlight = false;
   reviewingTag = false;
   witnessPart = null;
+  pairRound = null;
   showingBow = false;
   sewing = false;
   stitchButtons = null;
@@ -4131,6 +4134,162 @@ function interview(lines, index = 0) {
   voicemail = index < 2;
   if (index === 0) sound("beacon", 0, 0.4);
 }
+// Six écussons de tissu sur le présentoir de José.
+let pairStudio, pairRound;
+const emblems = ["Fleur", "Mouche", "Étoile"];
+function makePairStudio() {
+  const shot = morningRoom();
+  const rack = group(shot.room);
+  box(rack, wood, 0, 1.4, -0.35, 9.6, 2.56, 0.34, 0.15);
+  box(rack, 0x382554, 0, 1.4, -0.18, 9.42, 2.35, 0.1);
+  batch(rack);
+  shot.tiles = [];
+  for (let i = 0; i < 6; i++) {
+    const pivot = group(shot.room, (i - 2.5) * 1.53, 1.4, 0.12);
+    const lid = group(pivot);
+    box(lid, teal, 0, 0, 0, 1.35, 1.94, 0.24, 0.12);
+    ring(lid, cream, 0, 0, 0.14, 0.38, 0.046);
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        ball(lid, ink, x * 0.115, y * 0.115, 0.13, 0.066);
+    batch(lid);
+    const faces = emblems.map((_, id) => {
+      const tile = group(pivot);
+      box(
+        tile,
+        [0xd53b75, 0x97ddbf, 0x353577][id],
+        0,
+        0,
+        0,
+        1.35,
+        1.94,
+        0.24,
+        0.12,
+      );
+      if (!id) flower(tile, 0, 0, 0.23, 0.33);
+      if (id === 1) {
+        const fly = group(tile, 0, -0.72, -1.71);
+        fly.scale.setScalar(2.08);
+        embroiderFly(fly);
+      }
+      if (id === 2)
+        for (let j = 0; j < 3; j++)
+          box(tile, gold, 0, 0, 0.19, 0.15, 1.13, 0.08).rotation.z =
+            (j * pi) / 3;
+      return batch(tile);
+    });
+    const badge = box(pivot, gold, 0, -1.06, 0.12, 0.86, 0.094, 0.08);
+    shot.tiles.push({ pivot, lid, faces, badge });
+  }
+  return shot;
+}
+function drawPairs(dt) {
+  const shot = pairStudio;
+  if (
+    pairRound.still &&
+    shot.width === innerWidth &&
+    shot.height === innerHeight
+  )
+    return;
+  pairRound.still = true;
+  frameSet(shot, 2.88, 10.25, 1.4);
+  const { deck, found, open } = pairRound;
+  shot.tiles.forEach(({ pivot, lid, faces, badge }, i) => {
+    const shown = found.has(i) || open.includes(i);
+    const end = shown ? pi : 0;
+    pivot.rotation.y = T.MathUtils.damp(pivot.rotation.y, end, 20, dt);
+    if (Math.abs(pivot.rotation.y - end) < 0.004) pivot.rotation.y = end;
+    else pairRound.still = false;
+    lid.visible = pivot.rotation.y < pi / 2;
+    faces.forEach((face, id) => {
+      face.visible = !lid.visible && deck[i] === id;
+      face.rotation.y = pi;
+    });
+    badge.visible = found.has(i);
+  });
+  r.render(shot.room, shot.eye);
+}
+function playPairs() {
+  const deck = [0, 0, 1, 1, 2, 2];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const found = new Set(),
+    open = [];
+  let turns = 0;
+  panel(
+    "Trouve les trois paires",
+    "",
+    [
+      ...deck.map((_, i) => [String(i + 1), () => flip(i), false]),
+      ["Retour", visitJose],
+    ],
+    visitJose,
+    "talk",
+  );
+  const panelEl = $("panel");
+  panelEl.className = "studio pairs";
+  const buttons = panelEl.querySelectorAll("button");
+  const title = panelEl.querySelector("h2");
+  if (s.bestPairs) title.textContent = "3 paires · Record " + s.bestPairs;
+  title.setAttribute("aria-live", "polite");
+  pairRound = { deck, found, open, column: 0, still: false };
+  pairStudio ??= makePairStudio();
+  pairStudio.width = 0;
+  for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
+  function flip(i) {
+    if (found.has(i)) return;
+    if (open.length === 2) open.length = 0;
+    if (open.includes(i)) return;
+    open.push(i);
+    pairRound.still = false;
+    const match = open.length === 2 && deck[open[0]] === deck[i];
+    if (open.length === 2) turns++;
+    if (match) {
+      open.forEach((index) => found.add(index));
+      open.length = 0;
+    }
+    sound(match ? "ring" : "pop", (i - 2.5) * 0.29, 0.58);
+    deck.forEach((id, n) => {
+      const revealed = open.includes(n) || found.has(n);
+      buttons[n].dataset.face = found.has(n) ? "found" : revealed ? "open" : "";
+      buttons[n].setAttribute(
+        "aria-label",
+        n +
+          1 +
+          (revealed ? " · " + emblems[id] : "") +
+          (found.has(n) ? " · paire trouvée" : ""),
+      );
+    });
+    title.textContent =
+      found.size / 2 +
+      "/3 · " +
+      (match
+        ? "Bravo !"
+        : open.length === 2
+          ? "Essaie encore"
+          : emblems[deck[i]]);
+    if (found.size < 6) return;
+    if (!s.bestPairs || turns < s.bestPairs) {
+      s.bestPairs = turns;
+      save();
+    }
+    challengeResult(
+      "José",
+      "<p>Trois paires en " +
+        turns +
+        " coups ! Record · " +
+        s.bestPairs +
+        ". Même mes mouches se rangent deux par deux !</p>",
+      [
+        ["Rejouer", playPairs],
+        ["Retour chez José", visitJose],
+      ],
+      visitJose,
+    );
+  }
+}
 function visitJose() {
   const glasses = s.gift === "lunettes";
   panel(
@@ -4160,11 +4319,13 @@ function visitJose() {
           ]),
       ],
       ["La carte de Tahiti", () => reviewCard(visitJose, "Retour chez José")],
+      ["Les paires", playPairs],
       ["À bientôt", play],
     ],
     play,
     "talk",
   );
+  $("panel").classList.add("four");
 }
 function interact() {
   if (stageBoss) return act("hit");
@@ -5485,11 +5646,11 @@ function guardianHelp(f) {
   ];
 }
 // Réafficher uniquement le bilan, sans rejouer la victoire ni modifier la position.
-function challengeResult(title, body, actions) {
+function challengeResult(title, body, actions, back = play) {
   const warning = saveWarning();
   const retry = () => {
     save();
-    challengeResult(title, body, actions);
+    challengeResult(title, body, actions, back);
   };
   panel(
     title,
@@ -5497,7 +5658,7 @@ function challengeResult(title, body, actions) {
     warning && !saveStatus.conflict
       ? [["Réessayer la sauvegarde", retry], ...actions]
       : actions,
-    play,
+    back,
   );
 }
 function saveWarning() {
@@ -5959,6 +6120,13 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  if (pairRound && i >= 12 && i <= 15) {
+    if (j >= 0 && j < 6) pairRound.column = j;
+    if (j < 0 || j === 6) list[pairRound.column].focus();
+    else if (i === 12 || i === 13) list[6].focus();
+    else list[(j + (i === 14 ? 5 : 1)) % 6].focus();
     return;
   }
   // Trois modèles sur la première rangée, récompense et retour en dessous.
@@ -7696,6 +7864,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (pairRound) return drawPairs(dt);
   if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
   if (witnessPart) return drawWitness(dt);
@@ -7896,6 +8065,7 @@ function frame(t) {
   last = t;
   if (sleeping || document.hidden) {
     if (sewing) sewingRoom.still = false;
+    if (pairRound) pairRound.still = false;
     quality.reset();
     requestAnimationFrame(frame);
     return;

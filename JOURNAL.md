@@ -1003,3 +1003,9 @@ Les serviettes et les valises restent masquées pendant les petites oscillations
 ## 29 décembre · Saut anticipé
 
 Après un double saut, un appui pendant les 120 dernières millisecondes de chute déclenche le saut suivant au contact du sol. La pause annule la demande. Tests réussis à 20, 30, 60, 90 et 120 Hz, y compris un appui trop tôt à 121 ms. Essorage, reprise en plein saut et campagne jusqu’au chapitre 12 à quatre fréquences validés.
+
+## 29 décembre · Les paires de José
+
+Après les retrouvailles et la rencontre avec José pour les six boutons, « Les paires » ouvre un jeu de mémoire sans chronomètre. Les six cartes 3D associent fleurs, mouches et étoiles, avec un bruitage placé à gauche ou à droite selon la carte. Le meilleur nombre de coups est conservé hors ligne.
+
+Tests Chromium réussis sur cinq formats de 320 × 200 à 800 × 420. Abandon, double sélection, erreur, victoire tactile en quatre coups, victoire manette simulée en trois coups, conservation du record après un résultat inférieur et rechargement. Quatre distributions contrôlées en 3D, sans rendu supplémentaire au repos. Restauration après corruption et visite de José, carte postale et répondeur validés.

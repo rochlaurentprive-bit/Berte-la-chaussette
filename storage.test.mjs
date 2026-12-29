@@ -503,3 +503,26 @@ for (const replacement of [null, '{"step":9}']) {
   assert.equal(storage.getItem("berteSave"), replacement);
   assert.equal(entries.has("berteOptions"), false);
 }
+
+// Après la visite chez José, un incident ne doit pas effacer les récompenses de Tahiti.
+{
+  entries.clear();
+  const end = { step: 12, side: true, gift: "lunettes", bestRings: 12,
+    stitches: 3, medals: [0, 1], won: [0, 1], coins: [0, 1, 2, 3, 4, 5] };
+  entries.set("berteSave", JSON.stringify(end));
+  const player = loadGame(storage, report);
+  assert.equal(player.bestPairs, undefined);
+  player.bestPairs = 5;
+  assert.ok(storeGame(storage, player, undefined, report).progress);
+  blocked.add("berteSave");
+  player.bestPairs = 3;
+  assert.equal(storeGame(storage, player, undefined, report).progress, false);
+  assert.equal(loadGame(storage).bestPairs, 5);
+  blocked.clear();
+  assert.ok(storeGame(storage, player, undefined, report).progress);
+  assert.equal(loadGame(storage).bestPairs, 3);
+  entries.set("berteSave", "{");
+  const rescued = loadGame(storage, report);
+  assert.equal(report.source, "backup");
+  assert.deepEqual(rescued, { ...player, bestPairs: 5 });
+}
