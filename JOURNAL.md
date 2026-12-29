@@ -1203,3 +1203,11 @@ Des points de couture ambrés suivent le bouton et les peluches. Ils repartent e
 Tests de parade au toucher et à la gâchette gauche simulés, interruption pendant le retour et nettoyage des traînées. Neuf fichiers audio décodés. Crête de 0,223 sur 1 pour les deux souffles et le tintement superposés à 48 kHz, hors musique et réverbération. Sur la page Android, 285 configurations sans chevauchement, restauration après corruption et riposte du Kraken validées sous Chromium. Les douze ressources restent embarquées. Empreinte de l’APK 1.0 inchangée.
 
 À 20 Hz, l’avertissement de la salve suivante masquait le résultat du double renvoi. Le résultat garde la priorité pendant son affichage. Tests combat et counter relancés avec succès après correction.
+
+## 29 décembre · Enchaîner les frappes
+
+À 20 Hz, la septième frappe enregistrait 460 ms de recharge au lieu des 420 ms restantes. Le calcul précède maintenant la sauvegarde. Un appui bref dans les dernières 120 ms est accepté au contact du même gardien. Le contour tactile se rallume à ce moment. Une pause, une rotation de l’écran ou un éloignement annule la commande.
+
+Tests de cadence de 20 à 120 Hz, reprise exacte, contact annulé, gâchette numérique et analogique, veille et déconnexion réussis. Les cinq duels, le HUD et les 285 configurations d’interface passent sous Chromium.
+
+Page Android hors ligne vérifiée sur le Kraken avec recharge initiale de 460 ms, frappe en cours d’image, repli, saut à la manette et riposte tactile après rechargement.

@@ -571,6 +571,7 @@ window.checkCombat=(gallery)=>{
    act("hit");
    let frames=0;
    while(f.hp>2 && frames<4*hz){move(1/hz);frames++}
+   check(Math.abs(loadGame(storage).fight.attack-attack)<1e-8,"Délai sauvegardé après maintien "+[hz,input,attack,loadGame(storage).fight.attack]);
    check(frames===Math.ceil(2.76*hz),"frappes décalées "+[hz,input,frames]);
    held={};keys={};pad=null;
    for(let n=0;n<hz;n++)move(1/hz);
@@ -578,6 +579,30 @@ window.checkCombat=(gallery)=>{
    held.finger=8;move(1/hz);
    check(f.hp===1&&Math.abs(attack-.46)<1e-6,"coup stocké au repos");
    held={};
+ }
+ // Un appui bref au terme de la recharge vaut un seul coup à portée.
+ for(const hz of [20,30,60,90,120])for(const kind of ["bref","tôt","pause","annulé","rotation","loin","sortie","flou"]){
+   const f=foes[4];
+   s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+3]};
+   place();play();combat(0);f.timer=2;
+   attack=kind==="tôt"?.121:.119;
+   if(kind==="loin")P.z=f.z+5;
+   touchFeedback();
+   check(touchActions.hit.hasAttribute("data-chain")===(kind!=="tôt"&&kind!=="loin"),"Contour de frappe "+kind);
+   const tap=type=>touchActions.hit.dispatchEvent(new PointerEvent(type,{pointerType:"touch",pointerId:11}));
+   tap("pointerdown");tap(kind==="annulé"?"pointercancel":"pointerup");
+   if(kind==="pause"){pause();play()}
+   if(kind==="rotation")window.dispatchEvent(new Event("resize"));
+   if(kind==="flou")window.onblur();
+   if(kind==="sortie"){P.z=f.z+5;move(1/hz)}
+   P.z=f.z+3;
+   for(let n=0;n<hz;n++){
+     move(1/hz);
+     const landed=kind==="bref"&&(n+1)/hz>=.119;
+     check(f.hp===f.max-Number(landed),"Frappe anticipée "+[hz,kind,n,f.hp]);
+     if(landed&&n===Math.ceil(.119*hz)-1)
+       check(Math.abs(loadGame(storage).fight.attack-(.46+.119-(n+1)/hz))<1e-8,"Reprise frappe anticipée");
+   }
  }
  if(!gallery)return {counts};
  const studio=new T.Scene();

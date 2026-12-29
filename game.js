@@ -7423,6 +7423,10 @@ function touchFeedback() {
   const reach = beach ? (action === "Viser" ? "aim" : "shell") : !stageBoss ? "free" :
     dist(stageBoss.x, stageBoss.z) >= meleeRange ? "far" :
     foamStrike ? "bonus" : "near";
+  const buffered = attack > 0 && attack <= hitWindow &&
+    (reach === "near" || reach === "bonus");
+  if (hit.hasAttribute("data-chain") !== buffered)
+    hit.toggleAttribute("data-chain", buffered);
   if (hit.dataset.reach !== reach) {
     hit.dataset.reach = reach;
     const hint = {
@@ -7436,8 +7440,8 @@ function touchFeedback() {
     else hit.removeAttribute("aria-description");
   }
 }
-const meleeRange = 4.4;
-function act(k) {
+const meleeRange = 4.4, hitWindow = .12;
+function act(k, hitOffset = 0) {
   if (mode !== "play") return;
   if (k === "pause") return pause();
   if (k === "center") return centerCamera();
@@ -7480,8 +7484,16 @@ function act(k) {
     burst(P);
   }
   if (k === "use") interact();
-  if (k === "hit" && attack <= 0) {
-    attack = 0.46;
+  if (k === "hit") {
+    // Tolérer une pression brève en fin de recharge, seulement face au
+    // gardien actuel. Une commande en attente ne survit pas à une pause.
+    if (attack > 0) {
+      if (attack <= hitWindow && stageBoss && dist(stageBoss.x, stageBoss.z) < meleeRange)
+        held.nextHit = stageBoss;
+      return;
+    }
+    held.nextHit = null;
+    attack = .46 - hitOffset;
     sound("swish");
     let f = stageBoss;
     if (f && dist(f.x, f.z) < meleeRange) {
@@ -7760,7 +7772,7 @@ function takeController() {
   // Les boutons tactiles vont disparaître, même si le doigt est encore posé.
   resetStick();
   drag = null;
-  held.finger = null;
+  held.finger = held.nextHit = null;
   document.documentElement.classList.add("padFocus");
   lastPad = true;
 }
@@ -8073,7 +8085,7 @@ window.addEventListener("resize", () => {
   // Conserver le doigt capturé pour la prochaine mesure, sans prolonger
   // la course ou une frappe maintenue sur une ancienne zone de l’écran.
   if (stickPointer !== null) centerStick();
-  held.finger = null;
+  held.finger = held.nextHit = null;
   // Les coordonnées avant et après rotation ne sont pas comparables.
   drag = null;
 });
@@ -8133,7 +8145,9 @@ touchActions.hit.onpointerup =
   touchActions.hit.onpointercancel =
   touchActions.hit.onlostpointercapture =
     (e) => {
-      if (e.pointerId === held.finger) held.finger = null;
+      if (e.pointerId !== held.finger) return;
+      if (e.type !== "pointerup") held.nextHit = null;
+      held.finger = null;
     };
 import { guardians, reactionTime, jamPeriod, volley, trajectory, warningFor } from "./guardians.mjs";
 // Les flèches et les projectiles utilisent la même trajectoire, même si le joueur esquive.
@@ -8437,6 +8451,7 @@ function drawShotThreads(f) {
   }
 }
 function clearAttacks() {
+  held.nextHit = null;
   if (stitchesInFlight) stitchesInFlight.visible = false;
   if (crossing) crossing.visible = false;
   waveCueActive = parryCueActive = false;
@@ -8987,18 +9002,20 @@ function move(dt) {
   // Compter la dernière fraction de poussée même si le délai vient de
   // franchir 0,69 s. Contre un obstacle, le délai seul ne suffit pas.
   combat(dt, evading > 1e-8 && walked > 0.001);
+  if (held.nextHit && (held.nextHit !== stageBoss || dist(stageBoss.x, stageBoss.z) >= meleeRange))
+    held.nextHit = null;
   // La répétition respecte la cadence normale et ne frappe pas dans le vide.
   if (
     mode === "play" &&
     attack <= 0 &&
     stageBoss &&
     dist(stageBoss.x, stageBoss.z) < meleeRange &&
-    (held.finger != null ||
+    (held.nextHit === stageBoss || held.finger != null ||
       (held.trigger && pad?.buttons[7]?.pressed) ||
       keys[cfg.keys.hit || defaults.hit])
   ) {
-    act("hit");
-    if (attack > 0) attack -= hitOffset;
+    // Calculer le délai avant la sauvegarde du coup, y compris à faible cadence.
+    act("hit", hitOffset);
   }
   if (duel || mode !== "play") return;
   if (world.visible)

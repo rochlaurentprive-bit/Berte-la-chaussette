@@ -59,7 +59,12 @@ const { chromium } = require("playwright"),
         // Contrôler l’écriture avant toute autre cause de sauvegarde.
         const hit = JSON.parse(localStorage.berteSave).fight;
         if (!openBook && hit?.hp === 4) return false;
-        if (hit?.attack !== 0.46) throw Error("Recharge de frappe absente");
+        // La première frappe est immédiate. La suivante peut partir en
+        // cours d’image pendant la recharge, avec 50 ms de simulation au plus.
+        const remaining = hit?.attack;
+        if (!Number.isFinite(remaining) || remaining > .46 ||
+            remaining < (openBook ? .46 : .41 - 1e-9))
+          throw Error("Recharge de frappe incorrecte " + remaining);
         if (hit?.hp !== (openBook ? 4 : 3))
           throw Error("Dernière frappe absente avant la pause");
         if (openBook) {

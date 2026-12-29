@@ -431,6 +431,29 @@ window.checkInputs=()=>{
  }
  delete navigator.getGamepads;
  window.berteReset();
+ const originalState=s,originalStorage=storage;
+ const enemy=foes[4];
+ for(const action of ["bouton","axe","retrait","veille"]){
+   const memory=new Map();
+   storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+   loadGame(storage,loadReport);
+   s={step:4,pos:[enemy.x,.05,enemy.z+3],coins:[],won:[]};
+   place();play();combat(0);attack=.11;
+   if(action==="axe"){
+     window.berteAxes([0,0,0,0,0,0,0,.85,0,0],81);
+     window.berteAxes(Array(10).fill(0),81);
+   }else{
+     window.berteKey(7,true,81);window.berteKey(7,false,81);
+   }
+   if(!held.nextHit||held.trigger)throw Error("Appui bref RT "+action);
+   if(action==="retrait"){window.berteReset(81);menuBack()}
+   if(action==="veille"){window.berteSleep();window.berteWake();menuBack()}
+   for(let i=0;i<18;i++)move(1/30);
+   const expected=enemy.max-Number(action==="bouton"||action==="axe");
+   if(enemy.hp!==expected||held.nextHit)throw Error("Reprise RT "+[action,enemy.hp,expected]);
+   window.berteReset();takeTouch();
+ }
+ s=originalState;storage=originalStorage;loadGame(storage,loadReport);place();play();
  storage=null;
  s.pos=[0,.05,20];
  riding={t:.45};P.y=3;

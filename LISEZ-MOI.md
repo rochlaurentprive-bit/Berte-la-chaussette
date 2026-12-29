@@ -114,7 +114,7 @@ Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrou
 
 ## Course et combat
 
-Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Une pause interrompt l’enchaînement.
+Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Pour doser chaque coup, appuie dès que le contour du bouton se rallume. Le jeu accepte un appui dans les 120 dernières millisecondes de recharge. Une pause ou une sortie de portée annule cette frappe en attente.
 
 ## Vérifier la reprise depuis la version 1.0
 
