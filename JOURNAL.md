@@ -981,3 +981,7 @@ Une fois les trois modèles terminés, le troisième indice donne accès à chac
 ## 29 décembre · Vérification ciblée
 
 La commande `npm test -- --atelier` recompile la page Android et valide sauvegarde, progression, mixage des mailles, pont manette, tactile, navigation et animation. Exécution réussie. La liste générale intègre aussi les tests du direct, de l’indice, des retrouvailles, du témoin et de l’atelier. La suite générale lancée avant les derniers ajouts a été interrompue après la migration 1.0 pour éviter de tester les nouvelles scènes sur une page périmée. Neuf pistes décodées, 225 configurations et treize formats de menus validés. Contrôle Java et DEX réussi séparément.
+
+## 29 décembre · Allègement de la page Android
+
+Le dégradé portrait est superposé à l’unique image du menu. La page passe de 13 932 063 à 10 723 206 octets. Captures PNG identiques avant et après à 360 × 203, 800 × 420, 420 × 800 et 480 × 480. Les menus passent sur treize formats. Le nouveau test détecte le doublon sur l’ancienne page et confirme que les douze ressources sont présentes une seule fois sur la nouvelle. Ces mesures concernent le HTML hors ligne.

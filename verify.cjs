@@ -35,6 +35,7 @@ for (const test of [
   run(test);
 run("build.cjs");
 run("android/package.cjs", html);
+run("android/assets.test.cjs", html);
 for (const test of [
   "camera.test.cjs",
   "animation.test.cjs",
