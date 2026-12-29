@@ -973,3 +973,7 @@ Pendant la mémorisation, la boucle continue à traiter les commandes sans redes
 ## 29 décembre · Le nœud des jumelles
 
 Les trois modèles terminés débloquent un nœud brodé sur les deux sacoches. Le bouton « Voir le nœud » montre la récompense sur la tenue en cours. Le test 3D contrôle le maillage unique par sacoche, les changements de tenue, les retrouvailles avec ou sans couronne et le cadrage sur 120 images. Parcours de l’atelier validé hors ligne dans Chromium à 360 × 203 puis 800 × 420. Campagne automatisée au chapitre 12 à 20, 30, 60 et 90 Hz sans recourir à l’atelier.
+
+## 29 décembre · Rejouer les trois modèles
+
+Une fois les trois modèles terminés, le troisième indice donne accès à chacun et à la présentation du nœud. La croix suit les deux rangées du menu. Test Chromium réussi après rechargement à 360 × 203, sans modification de la partie. Le test des commandes vérifie dix déplacements et l’ouverture du modèle à sept mailles. Guide mis à jour.

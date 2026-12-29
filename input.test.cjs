@@ -209,6 +209,18 @@ window.checkInputs=()=>{
  options();
  if(heldMenu||document.activeElement!==$("theme"))throw Error("Maintien entre deux menus");
  send(0,0,0,0);
+ s.stitches=3;
+ openWorkshop(play);
+ const models=[...$("panel").querySelectorAll("button")];
+ for(const [key,expected] of [[15,1],[15,2],[15,0],[14,2],[13,4],[14,3],[12,0],[13,3],[15,4],[12,2]]){
+   chord(key);chord();
+   if(document.activeElement!==models[expected])throw Error("Navigation atelier "+key+" vers "+expected);
+ }
+ chord(0);chord();
+ if(!sewing||!$("panel").textContent.includes("3/3"))throw Error("Relecture du modèle");
+ chord(1);chord();
+ if(mode!=="play"||s.stitches!==3)throw Error("Sortie de l’atelier");
+ delete s.stitches;
  play();window.berteReset();
  P.set(0,.05,20);angle=2*pi-.6;pitch=1;
  window.berteKey(11,true,17);window.berteKey(11,false,17);

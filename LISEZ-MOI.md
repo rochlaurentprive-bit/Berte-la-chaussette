@@ -47,7 +47,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 - Dans « Mes indices », la page 6 « La preuve » permet de revoir la sortie de Berte et son chaton brodé.
 - Les flèches au sol annoncent les tirs des gardiens. La barre jaune sous la consigne se vide jusqu’au départ du tir. Pendant une esquive, la jauge turquoise indique la protection, puis la jauge jaune la recharge. Décale-toi dès leur apparition. Face au Kraken, saute par-dessus toute la vague pour obtenir un anneau bleu. Ta prochaine frappe réussie enlève un cœur supplémentaire. Le bouclier reste une autre façon de te défendre.
 - Au casque, un souffle court indique le côté où un projectile vient de te frôler. Son volume suit le réglage des effets sonores.
-- Au troisième indice, ouvre « Atelier ». Mémorise le modèle, puis cache-le. Touche « Rose » pour la boucle ou « Blanc » pour la fleur. À la manette, L1 et R1 posent directement ces deux points. Choisis « Revoir » pour reprendre sans limite de temps. Les trois modèles terminés offrent aux jumelles des nœuds assortis pour leurs sacoches.
+- Au troisième indice, ouvre « Atelier ». Mémorise le modèle, puis cache-le. Touche « Rose » pour la boucle ou « Blanc » pour la fleur. À la manette, L1 et R1 posent directement ces deux points. Choisis « Revoir » pour reprendre sans limite de temps. Les trois modèles terminés offrent aux jumelles des nœuds assortis pour leurs sacoches. Rouvre ensuite l’atelier pour choisir entre trois, cinq ou sept mailles ou revoir le nœud.
 - Si la sauvegarde échoue après une broderie, libère de l’espace puis choisis « Réessayer la sauvegarde ». Le modèle reste terminé pendant cette tentative.
 - Dans la buanderie, chercher le petit tee-shirt rouge sur une serviette turquoise. Interroger Timi sur son lavage pour obtenir un mot à relire dans le carnet. Il peut aussi donner un conseil pour le Kraken.
 - À Tahiti, suis le fil autour de la valise du retour. Fais un double saut sur les serviettes pour lire la carte postale. Choisis un souvenir pour José puis rejoins la plage pour embarquer. Retourne voir José après les retrouvailles.
@@ -59,7 +59,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 
 Avec Node.js 22 ou ultérieur, lancer npm ci puis node build.cjs. Le fichier Berte.html sera produit à la racine du dossier.
 
-Pour la suite complète de la branche, lancer npm test. Les deux scripts indépendants check.cjs et mobile.cjs nécessitent en plus de servir le dossier de travail sur le port local 8123. Les scripts Playwright utilisent Chromium à /usr/bin/chromium et écrivent leurs captures dans /tmp. Adapter ces chemins aux autres systèmes.
+Pour la suite complète de la branche, lancer npm test. Pour contrôler uniquement l’atelier et ses dépendances, lancer `npm test -- --atelier`. Les deux scripts indépendants check.cjs et mobile.cjs nécessitent en plus de servir le dossier de travail sur le port local 8123. Les scripts Playwright utilisent Chromium à /usr/bin/chromium et écrivent leurs captures dans /tmp. Adapter ces chemins aux autres systèmes.
 
 - node check.cjs teste le démarrage et le clavier.
 - node mobile.cjs teste les interactions tactiles, le chargement des pistes et la reprise.

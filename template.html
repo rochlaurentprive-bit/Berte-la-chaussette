@@ -212,6 +212,11 @@ article.note{
  article.sewing button{margin:0;padding:3px;min-height:48px;font-size:14px;line-height:1.1}
  article.sewing.three{grid-template-columns:repeat(3,1fr)}
 }
+article.sewing.archive{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(96vw,650px);padding:12px}
+article.sewing.archive h2{grid-column:1/-1;margin:0;font-size:18px}
+article.sewing.archive button{grid-column:span 2;margin:0;padding:3px;min-height:48px;font-size:14px}
+article.sewing.archive button:nth-last-of-type(-n+2){grid-column:span 3}
+article.studio.sewing button:only-of-type{grid-column:1/-1}
 article.sewing button svg{margin-right:.2em;width:1.25em;height:1.25em}
 .padFocus article.sewing button[data-shoulder]::after{content:attr(data-shoulder);margin-left:.35em;font-size:.8em;color:#ffdc84}
 article.ending p:nth-of-type(2){font-weight:800;color:#923459}

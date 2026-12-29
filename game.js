@@ -3402,6 +3402,16 @@ function drawBow(dt) {
   });
   r.render(shot.room, shot.eye);
 }
+function openWorkshop(back) {
+  if (s.stitches !== 3) return stitchRound(s.stitches || 0, back);
+  const buttons = stitchPatterns.map((pattern, level) => [
+    pattern.length + " mailles",
+    () => stitchRound(level, back),
+  ]);
+  buttons.push(["Voir le nœud", () => showBow(back)], ["Retour aux indices", back]);
+  panel("Atelier de Berte", "", buttons, back);
+  $("panel").className = "sewing archive";
+}
 function stitchRound(level, back) {
   sewingRoom ??= buildSewingRoom();
   const shot = sewingRoom,
@@ -3551,7 +3561,7 @@ function readNotes(index = s.step - 1, back = book) {
   if (index === 2 && back === book)
     buttons.push([
       "Atelier · " + (s.stitches || 0) + "/3",
-      () => stitchRound((s.stitches || 0) % 3, () => readNotes(index, back)),
+      () => openWorkshop(() => readNotes(index, back)),
     ]);
   if (index === 5)
     buttons.push([
@@ -5922,6 +5932,17 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  // Trois modèles sur la première rangée, récompense et retour en dessous.
+  if (j >= 0 && i >= 12 && i <= 15 && $("panel").classList.contains("archive")) {
+    const horizontal = i === 14 || i === 15;
+    const first = j < 3 ? 0 : 3;
+    const size = first ? 2 : 3;
+    const next = horizontal
+      ? first + (j - first + size + (i === 14 ? -1 : 1)) % size
+      : [3, 3, 4, 0, 2][j];
+    list[next].focus();
     return;
   }
   // Les deux trajets sont sur la même ligne sous le bouton Retour.

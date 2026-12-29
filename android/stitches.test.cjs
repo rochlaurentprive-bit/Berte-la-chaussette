@@ -147,6 +147,20 @@ const { chromium } = require("playwright"),
       await page.screenshot({path:"/tmp/berte-noeud.jpg", quality:95});
     await tap("Retour aux indices");
     assert.match(await page.innerText("#panel"), /3 ?\/ ?3/);
+    const completed = await read();
+    await page.setViewportSize({width:360,height:203});
+    await play();
+    assert.ok(await page.locator("#panel").evaluate(p =>
+      p.scrollHeight<=p.clientHeight+1 && [...p.querySelectorAll("button")].every(b =>
+        b.getBoundingClientRect().height>=48 && b.getBoundingClientRect().bottom<=innerHeight)));
+    await tap("7 mailles");
+    assert.match(await page.innerText("h2"), /3.3/);
+    await key(1);
+    await tap("Atelier · 3/3");
+    await tap("Voir le nœud");
+    await check();
+    await key(1);
+    assert.deepEqual(await read(), completed);
     assert.deepEqual(errors, []);
     console.log("Atelier tactile, manette, erreur et reprise validés");
   } finally {
