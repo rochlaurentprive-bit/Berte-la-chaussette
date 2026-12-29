@@ -666,6 +666,29 @@ window.checkCombat=(gallery)=>{
        check(Math.abs(loadGame(storage).fight.attack-(.46+.119-(n+1)/hz))<1e-8,"Reprise frappe anticipée");
    }
  }
+ // Refus de copie, puis écriture concurrente pendant le bilan.
+ const write=storage.setItem;
+ for(const key of ["berteBackup","berteSave"]){
+   s={step:4,pos:[-18,.05,19],coins:[0],won:[]};
+   place();play();combat(0);saveCheckpoint();
+   const previous=entries.get("berteSave");
+   storage.setItem=(k,v)=>{if(k===key)throw Error("Quota");write(k,v)};
+   loseEncounter(foes[0]);
+   const retry=$("panel").querySelector("[data-save-retry]");
+   check(retry,"reprise manquante "+key);
+   storage.setItem=write;
+   if(key==="berteBackup"){
+     check(!loadGame(storage).fight,"combat encore actif");
+     retry.click();
+     check(advising&&entries.get(key)===previous,"restauration de la copie");
+   }else{
+     const other=JSON.stringify({step:12,pos:[0,.05,19],coins:[2],won:[0]});
+     entries.set(key,other);
+     retry.click();
+     check(entries.get(key)===other&&saveStatus.conflict,"écrasement concurrent");
+     check($("panel").textContent.includes("Recharger la partie")&&!advising,"conflit invisible");
+   }
+ }
  if(!gallery)return {counts};
  const studio=new T.Scene();
  studio.background=new T.Color(0x96c1ce);

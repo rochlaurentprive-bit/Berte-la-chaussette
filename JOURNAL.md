@@ -1297,3 +1297,9 @@ Cinq gardiens testés, duels et parcours des gardiens validés. Dans la page And
 Après une défaite, Timi présente à Micheline une tactique et le gardien en miniature. Balayage horizontal ou L1/R1 pour le tourner. Les cinq modèles partagent la géométrie du combat et gardent leur propre pose. En mode animations réduites, le plateau reste fixe entre deux actions. La commode et la tringle ferment le décor en portrait.
 
 Sous Chromium, les cinq gardiens passent sur cinq formats de 320 × 200 à 360 × 720, sans défilement du bilan normal. Rotation tactile et manette simulée, annulation, redimensionnement, repli hors ligne, combats, duels, commandes et caméra vérifiés. Aucun essai physique Android.
+
+## 29 décembre · Stockage saturé au dernier cœur
+
+Si le retour au placard ne peut pas être enregistré, on peut réessayer avant le bilan. Deux refus successifs et une reprise réussie après une défaite réelle au Kraken sur la page Android hors ligne. Le test de combat vérifie aussi la réparation de la copie secondaire et le refus d’écraser la progression d’une autre fenêtre.
+
+Autres vérifications sous Chromium réussies pendant cette reprise. Récupération après corruption, migration depuis la page de l’APK 1.0, 285 configurations de commandes et parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz simulés. Empreinte de l’APK 1.0 inchangée.

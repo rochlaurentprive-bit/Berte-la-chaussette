@@ -109,7 +109,27 @@ const { chromium } = require("playwright"),
       });
     });
     await start();
+    // Refuser seulement le retour au placard, après le dernier cœur.
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "berteSave" && !JSON.parse(value).fight)
+          throw Error("Quota");
+        set.call(this, key, value);
+      };
+      window.repair = () => { Storage.prototype.setItem = set; };
+    });
     await tap("Reprendre le combat");
+    const retry = "Réessayer la sauvegarde";
+    await page.getByRole("button", { name: retry, exact: true })
+      .waitFor({ timeout: 90000 });
+    assert.match(await page.innerText("#panel"), /non enregistrée/);
+    const oldFight = await read();
+    assert.equal(oldFight.fight.hearts, 1);
+    await tap(retry);
+    assert.deepEqual(await read(), oldFight);
+    await page.evaluate(() => repair());
+    await tap(retry);
     await page
       .getByRole("button", { name: "Retenter", exact: true })
       .waitFor({ timeout: 90000 });

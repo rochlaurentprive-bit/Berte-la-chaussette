@@ -7139,7 +7139,20 @@ function loseEncounter(f) {
   if (buddy.visible) positionTwin();
   saveCheckpoint();
   if (saveStatus.conflict) return saveConflict();
-  lossPanel(f);
+  if (!saveWarning()) return lossPanel(f);
+  // Ne pas masquer les conseils sur petit écran. Une nouvelle tentative
+  // écrit le point en attente sans relancer le combat ni rejouer la perte.
+  const next = () => saveStatus.conflict ? saveConflict() : lossPanel(f);
+  const retry = () => {
+    retryPendingSave();
+    if (!saveWarning() || saveStatus.conflict) next();
+  };
+  panel(
+    "Retour au placard",
+    "<p>Micheline a récupéré ses cinq cœurs.</p>" + saveWarning(),
+    [["Réessayer la sauvegarde", retry], ["Voir le bilan", next]],
+    next,
+  );
 }
 function startDuel(f) {
   if (
