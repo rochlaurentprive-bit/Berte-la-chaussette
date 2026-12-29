@@ -117,6 +117,20 @@ window.checkHud=()=>{
        (expected && !quest.textContent.includes(expected)))throw Error("Indication de saut "+[step,power,hz,expected,jump.textContent,P.y,vy]);
    };
    checkCue("");
+   const stitch=new T.Matrix4();
+   for(const distance of [3,1.36]){
+     P.z=z+distance;hud();checkCue("Saute !");
+     let last=new V(P.x,.18,P.z), raised=0;
+     for(let i=0;i<thread.count;i++){
+       thread.getMatrixAt(i,stitch);
+       const next=new V().setFromMatrixPosition(stitch);
+       if(!stitch.elements.every(Number.isFinite) || next.distanceTo(last)>.23 ||
+          next.y<ground(next.x,next.z))throw Error("Fil interrompu "+[step,distance,i,next.y,last.y]);
+       if(next.y>.4 && next.y<1.5)raised++;
+       last=next;
+     }
+     if(raised<6 || last.y<1.59)throw Error("Montée du fil absente");
+   }
    P.z=z+3;hud();checkCue("Saute !");
    act("jump");hud();checkCue("");
    if(cues)throw Error("Signal trop tôt");

@@ -11620,6 +11620,7 @@ function directions(x, z) {
       step: s.step,
       x: P.x,
       z: P.z,
+      pile: floor.find(f => f.p.visible && f.x === x && f.z === z),
       path: planRoute(P, { x, z }, obstacles, world.visible ? houseLimit : 23),
     };
   }
@@ -11949,9 +11950,37 @@ function hud() {
     offset = 0;
   thread.visible = d > 1 && !stageBoss;
   if (!thread.visible) return;
+  // Une partie des points sert à monter jusqu’au rebord, même si Micheline
+  // est déjà contre la pile. Le calcul de distance de la flèche reste au sol.
+  const pile = guidance.pile;
+  let edge = Infinity, launch = 0, rise = 0, base = 0;
+  if (pile && length < 14) {
+    const from = path.length > 1 ? path[path.length - 2] : P;
+    const dx = from.x - x, dz = from.z - z;
+    const ratio = Math.max(Math.abs(dx) / pile.w, Math.abs(dz) / pile.d);
+    if (ratio > 1) {
+      const span = Math.hypot(dx, dz);
+      edge = length - span / ratio;
+      launch = Math.max(length - span, edge - 2.15);
+      const q = (length - launch) / span;
+      base = ground(x + dx*q, z + dz*q);
+      rise = Math.max(0, h - base);
+    }
+  }
+  const extent = Math.min(length + rise, 11);
   transform.scale.set(0.059, 0.055, 0.123);
   for (let i = 0; i < thread.count; i++) {
-    const at = ((i + ((time * 5) % 1)) / thread.count) * Math.min(length, 11);
+    let at = ((i + ((time * 5) % 1)) / thread.count) * extent;
+    let lift = 0, slope = 0;
+    if (rise && at > launch) {
+      const run = edge - launch;
+      if (at < edge + rise) {
+        const t = (at - launch) / (run + rise);
+        at = launch + t * run;
+        lift = base + rise * t * (2 - t);
+        slope = Math.atan2(2 * rise * (1 - t), run);
+      } else at -= rise;
+    }
     let target = path[segment],
       span = Math.hypot(target.x - origin.x, target.z - origin.z);
     while (segment + 1 < path.length && at > offset + span) {
@@ -11965,13 +11994,14 @@ function hud() {
       zz = origin.z + (target.z - origin.z) * q;
     transform.position.set(
       xx,
-      ground(xx, zz) + 0.135 + 0.056 * Math.sin(time * 5 + i * 0.3),
+      Math.max(lift, ground(xx, zz)) + 0.135 + 0.056 * Math.sin(time * 5 + i * 0.3),
       zz,
     );
-    transform.rotation.y = Math.atan2(target.x - origin.x, target.z - origin.z);
+    transform.rotation.set(-slope, Math.atan2(target.x - origin.x, target.z - origin.z), 0, "YXZ");
     transform.updateMatrix();
     thread.setMatrixAt(i, transform.matrix);
   }
+  transform.rotation.set(0, 0, 0, "XYZ");
   thread.instanceMatrix.needsUpdate = true;
 }
 const sight = new T.Ray(),

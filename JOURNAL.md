@@ -1685,3 +1685,7 @@ Défaut reproduit puis corrigé. Entrer dans la marge de guidage ne retire plus 
 ## 29 décembre · L’invitation de Berte
 
 Berte tend le bras pendant « Et si on sortait tous les trois ? ». La pose reste lisible en mouvement réduit et à la reprise. Le contrôle observe désormais la jumelle du plateau de José. Les 24 boutons, les sept répliques avec les deux cadeaux, la carte, le répondeur et les commandes tactiles et manette passent les tests. Vérification de la nouvelle consigne de saut à Tahiti intégrée au test d’animation.
+
+## 29 décembre · Fil rose en relief
+
+Les 55 points du fil épousent maintenant la montée vers les objets en hauteur. Pas de maillage supplémentaire et la distance reste mesurée au sol. Continuité vérifiée à 3 m et au bord des piles dans les deux décors, de 20 à 120 Hz. Animations, sauts tactiles après rechargement et touche V validés hors ligne. Une vue latérale révèle du linge suspendu devant la pince.
