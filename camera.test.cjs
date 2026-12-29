@@ -285,6 +285,39 @@ window.checkCamera=()=>{
    check(covers.every(item=>item.visible),"linge non rétabli");
  };
  checkThread();
+ // En approchant du bouton à côté du placard, le rayon vers le joueur
+ // peut longer le rangement alors que le bouton reste derrière le bois.
+ s.step=12;
+ let occlusions=0;
+ for(const pile of floor.filter(f=>f.p===world)){
+  for(let offset=0;offset<12;offset++){
+   P.set(pile.x+3.5*Math.sin(offset*pi/6),.05,pile.z+3.5*Math.cos(offset*pi/6));
+   if(blocked(P.x,P.z)||Math.max(Math.abs(P.x),Math.abs(P.z))>28)continue;
+   guidance=null;
+   directions(pile.x,pile.z);
+   if(guidance.path.length!==1)continue;
+   const aimRack=P.clone().add(new V(0,1,0));
+   marker.position.set(pile.x,pile.h+3,pile.z);
+   for(let turn=0;turn<72;turn++){
+    const yaw=turn*pi/36;
+    guidance=null;
+    positionCamera(aimRack,yaw,8.1,.38);
+    const len=sightLength(testRay,marker.position,pile.h+.54);
+    const rack=furniture.find(f=>f.object.visible && cutsView(f.hide,testRay,len));
+    if(!rack)continue;
+    occlusions++;
+    directions(pile.x,pile.z);
+    positionCamera(aimRack,yaw,8.1,.38);
+    check(!rack.object.visible,"bouton masqué "+[pile.x,pile.z,offset,turn]);
+    guidance.path.unshift({x:P.x,z:P.z});
+    positionCamera(aimRack,yaw,8.1,.38);
+    if(!cutsView(rack.reveal,sight,cam.position.distanceToSquared(sight.origin)))
+      check(rack.object.visible,"meuble absent pendant le détour");
+   }
+  }
+ }
+ check(occlusions>0,"aucun angle masqué");
+ guidance=null;
  window.checkWitnesses=()=>{
    resize();
    for(const [step,x,z,y,tilt] of [[0,0,14,1.65,1.15],[3,-13.6,2.8,.8,.12],[3,-18,1,6.83,1.15]]){

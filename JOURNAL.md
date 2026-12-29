@@ -1751,3 +1751,9 @@ Répétition reproduite avant correction. Tests des entrées, de treize écrans 
 Une commande sans fonction dans un menu absorbait la direction reçue au même instant. Les huit combinaisons testées avancent maintenant d’un seul choix, comme la diagonale. La reprise de l’essorage hors ligne et les quatre parcours à 20, 30, 60 et 90 Hz ont réussi sous Chromium.
 
 Six suites de modules et pont Android validés. Deux pages Android identiques avec douze ressources embarquées. Empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
+
+## 29 décembre · Vue sur les boutons
+
+Près du placard, le meuble pouvait cacher le bouton sans cacher Micheline. La caméra vérifie désormais aussi le bouton et son repère à moins de six unités sur le trajet direct. Les détours gardent leurs obstacles et les collisions restent actives. La pince conserve sa hauteur propre.
+
+Masquage reproduit puis corrigé. Balayage autour des piles, 1 944 vues aux murs, affichage et collecte des 24 boutons validés dans Chromium.

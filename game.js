@@ -12214,8 +12214,6 @@ function positionCamera(aim, yaw, distance, elevation) {
       (speaker && cutsView(box, speakerSight, third))
     );
   }
-  for (const { object, hide, reveal } of furniture)
-    object.visible = visible(object.visible ? hide : reveal);
   // Écarter le linge hors du volume reliant la caméra aux personnages.
   viewBounds.makeEmpty().expandByPoint(cam.position).expandByPoint(sight.origin);
   if (partner) viewBounds.expandByPoint(secondSight.origin);
@@ -12227,16 +12225,23 @@ function positionCamera(aim, yaw, distance, elevation) {
     marker.position.z === pile.z && dist(pile.x, pile.z) < 6;
   let clueLength, markerLength;
   if (nearby) {
-    clueLength = sightLength(clueSight, marker.position, pile.h + .65);
+    const clip = s.step === 2 && pile.x === threadSpot[0] && pile.z === threadSpot[1];
+    clueLength = sightLength(clueSight, marker.position, pile.h + (clip ? .65 : .54));
     markerLength = sightLength(markerSight, marker.position, marker.position.y);
     viewBounds.expandByPoint(clueSight.origin).expandByPoint(markerSight.origin);
   }
+  function inView(box, protectClue) {
+    if (!viewBounds.intersectsBox(box)) return true;
+    return visible(box) && (!protectClue ||
+      (!cutsView(box, clueSight, clueLength) && !cutsView(box, markerSight, markerLength)));
+  }
+  // Garder les obstacles visibles si le fil indique encore un détour.
+  const direct = nearby && guidance.path.length === 1;
+  for (const { object, hide, reveal } of furniture)
+    object.visible = inView(object.visible ? hide : reveal, direct);
   let changed = false;
   for (const item of hanging) {
-    const box = item.visible ? item.hide : item.reveal;
-    const show = !viewBounds.intersectsBox(box) || (visible(box) &&
-      (!nearby || (!cutsView(box, clueSight, clueLength) &&
-                   !cutsView(box, markerSight, markerLength))));
+    const show = inView(item.visible ? item.hide : item.reveal, nearby);
     if (show !== item.visible) {
       item.visible = show;
       changed = true;
