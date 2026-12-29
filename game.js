@@ -7128,16 +7128,7 @@ function lossPanel(f) {
 function loseEncounter(f) {
   // Tant que la joueuse hésite ou regarde la démo, le point de reprise
   // reste au placard. Retenter enregistre ensuite une rencontre neuve.
-  clearAttacks();
-  resetActions();
-  health = 5;
-  f.hp = f.max;
-  stageBoss = null;
-  focus = null;
-  P.set(0, 0.05, 19);
-  hero.position.copy(P);
-  if (buddy.visible) positionTwin();
-  saveCheckpoint();
+  resetToCloset();
   if (saveStatus.conflict) return saveConflict();
   if (!saveWarning()) return lossPanel(f);
   // Ne pas masquer les conseils sur petit écran. Une nouvelle tentative
@@ -8121,7 +8112,7 @@ function saveWarning() {
         : "";
 }
 // Même sortie depuis une reprise et depuis le combat en cours.
-function retreatToCloset() {
+function resetToCloset() {
   delete s.fight;
   delete s.flight;
   delete s.view;
@@ -8130,7 +8121,11 @@ function retreatToCloset() {
   cameraTurn = null;
   focus = null;
   place();
+  hero.rotation.y = pi;
   saveCheckpoint();
+}
+function retreatToCloset() {
+  resetToCloset();
   if (saveStatus.conflict) return saveConflict();
   if (saveWarning())
     return challengeResult("Retour au placard",

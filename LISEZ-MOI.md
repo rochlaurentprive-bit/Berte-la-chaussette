@@ -173,5 +173,8 @@ Hors duel, oriente ton élan vers un rayon violet. Quand le bouton « Élan » d
 
 En pleine enquête, ouvre Pause puis « Se replier au placard ». Confirme pour retrouver tes cinq cœurs. Le gardien récupère aussi les siens. Le chapitre, les indices et les boutons restent acquis. La touche Retour du téléphone annule la confirmation.
 
-Après une défaite, « Retenter » te place à cinq mètres du même gardien. Tu peux aussi consulter la démonstration de Timi et repartir depuis celle-ci. Tant que tu n’as pas choisi de retenter, ta partie reprend en sécurité au placard.
+Après une défaite, « Retenter » te place à cinq mètres du même gardien. Tu peux aussi consulter la démonstration de Timi et repartir depuis celle-ci. Une fois la sauvegarde confirmée, ta partie reprend au placard tant que tu n’as pas choisi de retenter.
+
 Sur la bobine de Timi, fais pivoter la miniature du gardien en balayant horizontalement ou avec L1 et R1.
+
+Si « Progression non enregistrée » apparaît, garde le jeu ouvert, libère de la place puis choisis « Réessayer la sauvegarde ». Si seule la copie de secours est en attente, ta partie principale est déjà enregistrée.

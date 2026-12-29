@@ -523,7 +523,10 @@ window.checkCombat=(gallery)=>{
    s={step:f.id ? 12 : 4, pos:[f.x,.05,f.z+1],coins:[2],won:f.id?[0]:[]};
    place();play();combat(0);
    f.hp=1;health=1;dash=.73;attack=.34;inv=.16;
+   angle=2.1;pitch=.85;combatView=.8;combatOffset.set(1,0,1);
    loseEncounter(f);
+   check(angle===0&&pitch===.38&&!combatView&&!combatOffset.lengthSq(),"caméra de retour "+f.id);
+   check(s.view.yaw===0&&s.view.pitch===.38,"vue enregistrée au placard");
    const home=loadGame(storage);
    check(!home.fight&&home.pos[2]===19&&health===5&&dash===0&&attack===0,"repli propre");
    const press=label=>{

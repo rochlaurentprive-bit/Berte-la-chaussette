@@ -1303,3 +1303,7 @@ Sous Chromium, les cinq gardiens passent sur cinq formats de 320 × 200 à 360 �
 Si le retour au placard ne peut pas être enregistré, on peut réessayer avant le bilan. Deux refus successifs et une reprise réussie après une défaite réelle au Kraken sur la page Android hors ligne. Le test de combat vérifie aussi la réparation de la copie secondaire et le refus d’écraser la progression d’une autre fenêtre.
 
 Autres vérifications sous Chromium réussies pendant cette reprise. Récupération après corruption, migration depuis la page de l’APK 1.0, 285 configurations de commandes et parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz simulés. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Caméra de retour
+
+Le repli volontaire et la défaite replacent Micheline face au parcours avec la même caméra. Test sur les cinq gardiens avec une caméra inclinée et décalée avant la perte du dernier cœur. Le décalage de combat disparaît et l’angle de retour est enregistré. Tests de caméra et de commandes réussis. Les douze ressources de la page Android sont embarquées une seule fois.
