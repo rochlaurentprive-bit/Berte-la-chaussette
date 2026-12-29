@@ -53,6 +53,31 @@ window.checkTwins=()=>{
    }
  }
  check(starts>=32,"Couverture des témoins");
+ // La caméra pouvait placer Berte entre Micheline et le gardien dès
+ // la première image après une fermeture Android.
+ const exploration=s;
+ for(const f of foes.slice(1)){
+   for(let i=0;i<8;i++){
+     const x=f.x+(f.id===4?3:0);
+     const z=f.z+(f.id===4?0:f.id===3?-3:3);
+     s={step:12,won:[0],coins:[],pos:[x,.05,z],view:{yaw:i*pi/4,pitch:.5},
+       fight:{id:f.id,hp:3,hearts:2}};
+     place();resumeEncounter(f);menuBack();
+     const p=buddy.position,dx=f.x-P.x,dz=f.z-P.z;
+     const side=Math.abs((p.x-P.x)*dz-(p.z-P.z)*dx)/Math.hypot(dx,dz);
+     check(stageBoss===f&&f.hp===3&&health===2,"Combat non restauré "+f.id);
+     check(side>1.6&&!blocked(p.x,p.z)&&!witnessAt(p.x,p.z),"Couloir obstrué "+[f.id,i,side]);
+     check(p.y===ground(p.x,p.z)&&!twinWalls.some(w=>crosses(P,p,w)),"Placement de Berte "+[f.id,i]);
+     const at=p.clone();move(1/30);
+     check(p.distanceTo(at)<.01,"Déplacement brusque à la reprise "+[f.id,i]);
+     saveCheckpoint();s=loadGame(storage,loadReport);
+     check(s.fight?.id===f.id&&s.fight.hp===3&&s.fight.hearts===2,"Cœurs perdus");
+     place();resumeEncounter(f);menuBack();
+     check(buddy.position.distanceTo(at)<.01&&P.distanceTo(new V(x,.05,z))<.01,
+       "Les jumelles ont changé de côté "+[f.id,i,angle]);
+   }
+ }
+ s=exploration;place();play();
  angle=0;
  for(const hz of [20,30,60]){
    const dt=1/hz;

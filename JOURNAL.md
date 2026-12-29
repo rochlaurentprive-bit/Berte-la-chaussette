@@ -1221,3 +1221,9 @@ Sous Chromium, les cinq leçons sont vérifiées de 320 × 200 à 900 × 506, do
 ### Revoir un geste
 
 Glisser sur la maquette ou utiliser L1 et R1 pour revoir un passage. Une jauge suit la lecture, sans écrire dans la sauvegarde. Tests de glissement annulé, de second doigt et de pas de 100 ms réussis. La page Android hors ligne conserve son curseur en veille et après rotation. Le bouton Retour ramène au Kraken. Tests de progression, stockage, commandes, rendu, combats et Tahiti réussis.
+
+## 29 décembre · Les jumelles à la reprise
+
+Selon l’angle de caméra, Berte pouvait se retrouver dans la ligne de tir au chargement. La reprise cherche désormais un emplacement latéral accessible, au sol et hors des témoins. Si les deux côtés sont bloqués, le placement d’exploration reste en vigueur.
+
+Tests de double chargement réussis sur chacun des quatre gardiens facultatifs sous huit angles. Position des deux sœurs, cœurs, absence de traversée de meuble et première image en mouvement vérifiés. Tests caméra, combats, double renvoi et leçon Android hors ligne réussis. APK 1.0 intact.

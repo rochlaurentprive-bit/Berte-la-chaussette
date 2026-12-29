@@ -3326,6 +3326,16 @@ function resumeEncounter(f) {
     dashStopped = dash > 0.69;
     f.hp = hp;
     combat(0);
+    // Le placement d’exploration dépend de la caméra sauvegardée. Au réveil,
+    // dégager la ligne de tir avant même que le premier pas soit simulé.
+    if (buddy.visible && stageBoss === f) {
+      const p = buddy.position;
+      const side = combatFlank(P, p);
+      if (side !== P) {
+        p.set(side.x, ground(side.x, side.z), side.z);
+        buddy.rotation.y = Math.atan2(f.x - p.x, f.z - p.z);
+      }
+    }
     f.turn = phase;
     // Garder la fenêtre de riposte déjà gagnée après une salve.
     f.timer = s.fight.jammed ?? s.fight.cooldown ?? reactionTime;
@@ -10409,11 +10419,11 @@ function positionTwin() {
 }
 // Laisser libre le couloir des tirs. Privilégier le côté où Berte se trouve déjà.
 const flank = new V();
-function combatFlank(p) {
+function combatFlank(p, preferred = p) {
   const dx = stageBoss.x - P.x, dz = stageBoss.z - P.z;
   const length = Math.hypot(dx, dz);
   if (length < .35) return P;
-  const side = (p.x-P.x)*dz - (p.z-P.z)*dx < 0 ? -1 : 1;
+  const side = (preferred.x - P.x) * dz - (preferred.z - P.z) * dx < 0 ? -1 : 1;
   for (const sign of [side, -side]) {
     const x = P.x + sign * 1.7 * dz / length;
     const z = P.z - sign * 1.7 * dx / length;
