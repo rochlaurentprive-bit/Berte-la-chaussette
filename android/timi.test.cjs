@@ -64,7 +64,14 @@ const { chromium } = require("playwright"),
     await page.tap("#prompt");
     await tap("Et Timi le tee-shirt ?");
     await tap("Il habille Nounours…");
+    const promise=await read();
+    assert.equal(promise.enquiry,"explanation");
+    assert.equal(promise.apology,undefined);
+    await start();
+    assert.deepEqual(await read(),promise);
     await tap("Je lui dirai.");
+    assert.equal((await read()).enquiry,"kraken");
+    await start();
     assert.equal((await read()).apology, "message");
     await key(0);
     assert.equal((await read()).step, 4);

@@ -1630,7 +1630,7 @@ function scenery() {
     [-25, -8],
     [11, -19],
     [26, -12],
-    [-4, 4],
+    threadSpot,
     [26, 24],
     [-13, -18],
   ]) {
@@ -1711,11 +1711,10 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
-    0,
-    14,
+    ...albertSpot,
     "Interroge Albert",
     "Albert",
     "Micheline ! Depuis le caddie du magasin, Berte est ma meilleure amie. Jean-Patrique-Michel a vu quelque chose dans la chambre de Timéo.",
@@ -1727,8 +1726,7 @@ const missions = [
     "Oui, c’est bien moi, le seul et l’unique ! J’ai vu briller un élastique rose sur la pile de serviettes. Saute deux fois pour grimper.",
   ],
   [
-    -4,
-    4,
+    ...threadSpot,
     "Examine la pince en hauteur",
     "Micheline",
     "Rose bonbon, comme le fil de Berte… Et cette odeur de lavande !",
@@ -3110,6 +3108,7 @@ function resumeInfo() {
   if (s.teddyPart === "forgive") return "Les excuses de Bernadette";
   if (s.teddyPart) return "Le pyjama de Nounours";
   if (s.pocket != null) return "Le hublot · " + (s.pocket+1) + "/3";
+  if (s.enquiry) return s.step === 0 ? "Chez Albert" : s.step === 2 ? "Le fil rose" : "Chez Bernadette";
   if (s.witness) return "Le témoin";
   if (s.broadcast) return "En direct · Téléplacard";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
@@ -3335,6 +3334,14 @@ function start() {
   if (s.pocket != null) {
     focus = "main";
     return inspectPorthole(s.pocket,false,!!s.examinedPocket);
+  }
+  if (s.enquiry) {
+    const [x,z] = missions[s.step];
+    if (world.visible && dist(x,z)<2.55 && Math.abs(P.y-ground(x,z))<1.15) {
+      focus = "main";
+      return enquiry(s.enquiry,true);
+    }
+    delete s.enquiry;
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
@@ -3887,6 +3894,7 @@ function next() {
   burst(P);
   delete s.spin;
   delete s.program;
+  delete s.enquiry;
   delete s.witness;
   delete s.broadcast;
   delete s.call;
@@ -6308,8 +6316,7 @@ function inspectPorthole(index=0, turning=false, examined=false) {
   const back = () => {
     delete s.pocket;
     delete s.examinedPocket;
-    saveCheckpoint();
-    interact();
+    enquiry("washer");
   };
   const guide = () => {
     delete s.pocket;
@@ -6335,10 +6342,81 @@ function inspectPorthole(index=0, turning=false, examined=false) {
   if (!turning) shot.wheel.rotation.z=index*tau/3;
   if (lastPad && turning) $("panel").querySelectorAll("button")[1].focus();
 }
+// Un seul point de reprise par réplique, y compris pour la promesse à Timi.
+// Relire après fermeture ne réécrit pas la copie de secours.
+function enquiry(part, restoring = false) {
+  if (!restoring) {
+    s.enquiry = part;
+    saveCheckpoint();
+  }
+  function leave() {
+    delete s.enquiry;
+    save();
+    play();
+  }
+  const go = id => () => enquiry(id);
+  const [, , , who, line] = missions[s.step];
+  function show(text,buttons,back = leave,title = who) {
+    panel(title,"<p>"+text+"</p>"+pendingNotice("Dialogue non enregistré"),buttons,back,"talk");
+    if (s.step !== 2) {
+      $("panel").className = "enquiry";
+      $("panel").style.setProperty("--actions",buttons.length);
+    }
+  }
+  const single = (text,cb,label = "Suite  ›") => show(text,[[label,cb]],cb);
+  switch (part) {
+    case "albert":
+      return show("Micheline ! Tu trembles comme une chaussette à l’essorage…",[
+        ["Tu as vu Berte ?",go("witness")],["Je soupçonne Bernadette",go("suspicion")],
+      ],leave,"Albert le pantalon");
+    case "suspicion":
+      return show("Une machine qui blanchit les preuves ? C’est plausible… Mais Berte, je la connais depuis le caddie.",[
+        ["Tu as vu quelque chose ?",go("witness")],["Le caddie ?",go("cart")],
+      ],go("albert"));
+    case "cart":
+      return single("Chez Zeeman, Timéo m’a posé tout au bord. Je glissais entre les barreaux. Devine qui m’a retenu par la ceinture ?",go("belt"),"Berte ?");
+    case "belt":
+      return single("Ta sœur. Elle était grande comme une poche et elle m’a repêché, moi, un pantalon entier !",go("witness"),"Qui peut nous aider ?");
+    case "thread":
+      return show(line,[["Voir Bernadette",next],["Comparer le fil",go("stitches")]]);
+    case "stitches":
+      return single("Deux mailles roses, une blanche… Maman nous a recousues ensemble.",go("deduction"),"Et mon élastique ?");
+    case "deduction":
+      return single("J’ai toutes mes mailles. Ce fil est à toi, Berte, tu es passée par ici !",next,"Voir Bernadette");
+    case "washer":
+      return show("Je suis présumée innocente jusqu’à preuve du linge contraire !",[
+        ["Montrer le fil rose",go("kraken")],
+        ["Et Timi le tee-shirt ?",go("timi")],
+        ["Inspecter le hublot",()=>{delete s.enquiry;inspectPorthole();}],
+      ]);
+    case "timi":
+      return show("Il a rétréci il y a trois ans et on en parle encore ! Personne ne m’a demandé ce que j’ai vu, moi.",[
+        ["Montrer le fil rose",go("kraken")],
+        [s.timi ? "Il habille Nounours…" : "Qu’as-tu vu ?",go("explanation")],
+      ],go("washer"));
+    case "explanation":
+      return single(s.apology === "delivered"
+        ? "On a fait la paix. Timi m’a même confié le bonnet de Nounours. Lavage à froid !"
+        : s.timi ? "Alors il a trouvé quelqu’un à sa taille… J’avais peur qu’on le jette. Tu lui diras que je suis désolée ?"
+          : "Timi, tout petit, qui frappait à mon hublot. Depuis, je vérifie chaque étiquette. Même celles qui grattent !",
+        () => {
+          if (s.timi && !s.apology) s.apology = "message";
+          enquiry("kraken");
+        },s.timi && !s.apology ? "Je lui dirai." : "Et ma sœur ?");
+    case "witness":
+    case "kraken":
+      return single(line,next);
+  }
+}
 function interact() {
   if (s.beachTrip) return focus?.shell != null ? collectShell() : undefined;
   if (stageBoss) return act("hit");
   if (focus?.lines) return interview(focus.lines(), 0, focus);
+  if (focus === "main") {
+    if (s.step === 0) return enquiry("albert");
+    if (s.step === 2) return enquiry("thread");
+    if (s.step === 3) return enquiry("washer");
+  }
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
   if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && [1, 6, 7, 10].includes(s.step))) saveCheckpoint();
   if (focus === timi) return askTimi();
@@ -6362,114 +6440,7 @@ function interact() {
   let [x, z, title, who, line] = missions[s.step];
   let done = s.step === 12 ? play : next,
     reply = () => say(who, line, done);
-  if (s.step === 0)
-    return panel(
-      "Albert le pantalon",
-      "<p>Micheline ! Tu trembles comme une chaussette à l’essorage…</p>",
-      [
-        ["Tu as vu Berte ?", reply],
-        [
-          "Je soupçonne Bernadette",
-          () =>
-            panel(
-              "Albert",
-              "<p>Une machine qui blanchit les preuves ? C’est plausible… Mais Berte, je la connais depuis le caddie.</p>",
-              [
-                ["Tu as vu quelque chose ?", reply],
-                [
-                  "Le caddie ?",
-                  () =>
-                    say(
-                      "Albert",
-                      "Chez Zeeman, Timéo m’a posé tout au bord. Je glissais entre les barreaux. Devine qui m’a retenu par la ceinture ?",
-                      () =>
-                        say(
-                          "Albert",
-                          "Ta sœur. Elle était grande comme une poche et elle m’a repêché, moi, un pantalon entier !",
-                          reply,
-                          "Qui peut nous aider ?",
-                        ),
-                      "Berte ?",
-                    ),
-                ],
-              ],
-              interact,
-              "talk",
-            ),
-        ],
-      ],
-      play,
-      "talk",
-    );
-  if (s.step === 3)
-    return panel(
-      "Bernadette",
-      "<p>Je suis présumée innocente jusqu’à preuve du linge contraire !</p>",
-      [
-        ["Montrer le fil rose", reply],
-        [
-          "Et Timi le tee-shirt ?",
-          () =>
-            panel(
-              "Bernadette",
-              "<p>Il a rétréci il y a trois ans et on en parle encore ! Personne ne m’a demandé ce que j’ai vu, moi.</p>",
-              [
-                ["Montrer le fil rose", reply],
-                [
-                  s.timi ? "Il habille Nounours…" : "Qu’as-tu vu ?",
-                  () =>
-                    say(
-                      "Bernadette",
-                      s.apology === "delivered"
-                        ? "On a fait la paix. Timi m’a même confié le bonnet de Nounours. Lavage à froid !"
-                        : s.timi
-                          ? "Alors il a trouvé quelqu’un à sa taille… J’avais peur qu’on le jette. Tu lui diras que je suis désolée ?"
-                          : "Timi, tout petit, qui frappait à mon hublot. Depuis, je vérifie chaque étiquette. Même celles qui grattent !",
-                      () => {
-                        if (s.timi && !s.apology) {
-                          s.apology = "message";
-                          saveCheckpoint();
-                        }
-                        reply();
-                      },
-                      s.timi && !s.apology ? "Je lui dirai." : "Et ma sœur ?",
-                    ),
-                ],
-              ],
-              interact,
-              "talk",
-            ),
-        ],
-        ["Inspecter le hublot", () => inspectPorthole()],
-      ],
-      play,
-      "talk",
-    );
   if (s.step === 1) return witness();
-  if (s.step === 2)
-    return panel(
-      who,
-      "<p>" + line + "</p>",
-      [
-        ["Voir Bernadette", next],
-        [
-          "Comparer le fil",
-          () => say(
-            "Micheline",
-            "Deux mailles roses, une blanche… Maman nous a recousues ensemble.",
-            () => say(
-              "Micheline",
-              "J’ai toutes mes mailles. Ce fil est à toi, Berte, tu es passée par ici !",
-              next,
-              "Voir Bernadette",
-            ),
-            "Et mon élastique ?",
-          ),
-        ],
-      ],
-      play,
-      "talk",
-    );
   if (s.step === 5) return puzzle();
   if (s.step === 6) return broadcast();
   if (s.step === 7) return inspectTag("code");

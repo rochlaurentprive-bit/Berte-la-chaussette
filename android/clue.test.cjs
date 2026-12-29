@@ -81,15 +81,22 @@ const { chromium } = require("playwright"),
           quality: 95,
         });
     }
+    assert.equal(before.enquiry,"thread");
     await tap("Comparer le fil");
+    const detail=await read();
+    assert.equal(detail.enquiry,"stitches");
+    await page.reload();
+    await page.tap("#start");
+    assert.deepEqual(await read(),detail);
     await layout();
     assert.match(await page.innerText("#panel"), /mailles roses/);
     if (process.argv.includes("--galerie"))
       await page.screenshot({ path: "/tmp/mailles.jpg", quality: 95 });
     await key(0);
     assert.match(await page.innerText("#panel"), /Berte, tu es passée/);
-    assert.deepEqual(await read(), before);
+    assert.deepEqual(await read(), {...before,enquiry:"deduction"});
     await tap("Voir Bernadette");
+    assert.equal((await read()).enquiry,undefined);
     assert.equal((await read()).step, 3);
     await page.reload();
     await page.tap("#start");

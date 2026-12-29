@@ -622,3 +622,21 @@ for (const [mission,x,z,count] of [[0,-3.8,14,6],[1,-18,-17,2],[3,-18,1,4],[6,0,
     assert.equal(read({...base,visit}).visit.draft,mission===1&&["choice","chaton","fleur"].includes(draft)?draft:undefined);
   }
 }
+
+// La pince est sur trois serviettes, Albert et Bernadette au sol.
+for (const [step,pos,parts] of [
+  [0,[0,.05,15.6],["albert","suspicion","cart","belt","witness"]],
+  [2,[-4,1.59,4],["thread","stitches","deduction"]],
+  [3,[-18,.05,2.6],["washer","timi","explanation","kraken"]],
+]) {
+  for (const enquiry of parts) {
+    const base = {step,pos,enquiry};
+    assert.equal(read(base).enquiry,enquiry);
+    for (const patch of [{step:step+1},{pos:[0,.05,20]},{pos:[pos[0],4,pos[2]]},
+                         {enquiry:[]},{enquiry:"unknown"},{pos:null}])
+      assert.equal(read({...base,...patch}).enquiry,undefined);
+  }
+}
+assert.equal(read({step:2,pos:[-4,.05,4],enquiry:"stitches"}).enquiry,undefined);
+for (const other of [{pocket:0},{stitchDraft:"R"}])
+  assert.equal(read({step:3,pos:[-18,.05,2],enquiry:"washer",...other}).enquiry,undefined);

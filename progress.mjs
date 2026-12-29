@@ -18,6 +18,8 @@ export const timiSpot = [-13.6, 2.8];
 export function nearTimi(x, y, z) {
   return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
 }
+export const albertSpot = [0,14];
+export const threadSpot = [-4,4];
 export const albertAtHome = [-3.8, 14];
 export const washerSpot = [-18, 1];
 export const witnessSpot = [-18, -17];
@@ -26,10 +28,10 @@ export const tagSpot = [18, -16];
 export const phoneSpot = [18, 18];
 export const boardingSpot = [0, 15];
 export const reunionSpot = [0, 14];
-function canResumeDialogue(state, [x,z]) {
+function canResumeDialogue(state, [x,z], height = .05) {
   const p = state.pos;
   return p && !state.fight && !state.ride &&
-    Math.hypot(p[0]-x,p[2]-z) < 2.55 && Math.abs(p[1]-0.05) < 1.15;
+    Math.hypot(p[0]-x,p[2]-z) < 2.55 && Math.abs(p[1]-height) < 1.15;
 }
 // Entretiens facultatifs après le retour de Berte. Les quatre répliques
 // du sprint de Téléplacard n’existent que pour un parcours parfait.
@@ -265,7 +267,7 @@ export function restoreProgress(raw) {
     step === 1 && canResumeDialogue(state, witnessSpot) &&
     ["intro", "tease", "albert", "reply", "thread", "again", "match", "clue"].includes(data.witness)
   ) state.witness = data.witness;
-  if (step === 3 && canResumeDialogue(state, [-18,1]) && bounded(data.pocket,2)) {
+  if (step === 3 && canResumeDialogue(state, washerSpot) && bounded(data.pocket,2)) {
     state.pocket = data.pocket;
     if (data.examinedPocket === true && (data.pocket !== 2 || state.coldWash))
       state.examinedPocket = true;
@@ -313,6 +315,16 @@ export function restoreProgress(raw) {
       !state.teddyPart && state.pocket == null && !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
       !state.boarding && !state.reunion && !state.pairs)
     state.stitchDraft = draft;
+  if (!state.stitchDraft && !state.teddyPart && state.pocket == null) {
+    const q = data.enquiry;
+    if ((step === 0 && canResumeDialogue(state,albertSpot) &&
+          ["albert","suspicion","cart","belt","witness"].includes(q)) ||
+        (step === 2 && canResumeDialogue(state,threadSpot,3*.53) &&
+          ["thread","stitches","deduction"].includes(q)) ||
+        (step === 3 && canResumeDialogue(state,washerSpot) &&
+          ["washer","timi","explanation","kraken"].includes(q)))
+      state.enquiry = q;
+  }
   const route = data.detour;
   if (
     state.pos &&
