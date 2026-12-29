@@ -1255,3 +1255,7 @@ Le relâchement du doigt annulait le pas de cinq minutes demandé à la manette.
 ## 29 décembre · Deux manettes en veille
 
 Après deux veilles successives, un ancien stick encore incliné pouvait reprendre le contrôle. Chaque manette attend maintenant son propre recentrage. Défaut reproduit puis corrigé dans le pont Android. Tests du pont, des ressources, des 285 configurations tactiles et des menus sur treize écrans réussis.
+
+## 29 décembre · Toucher à travers un accessoire rangé
+
+Un maillage masqué pouvait encore intercepter le toucher. Le test du lagon reproduit désormais ce cas et vérifie aussi qu’un accessoire visible bloque bien le geste. Correction appliquée aux cibles et aux jumelles. Parcours de Tahiti à quatre fréquences, caméra et commandes réussis.

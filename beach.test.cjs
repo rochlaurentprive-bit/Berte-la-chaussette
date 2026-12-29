@@ -81,7 +81,29 @@ window.walkBeach=()=>{
        aim.project(cam);
        const rect=$("view").getBoundingClientRect();
        const e={clientX:rect.x+rect.width*(1+aim.x)/2,clientY:rect.y+rect.height*(1-aim.y)/2};
-       check(tapNearbyActor(e),"Toucher le coquillage "+id);
+       // Placer un accessoire entre le doigt et la cible. Quand il est
+       // rangé, sa géométrie existe encore mais ne doit plus capter le geste.
+       const accessory = new T.Group();
+       const blocker = new T.Mesh(new T.BoxGeometry(.5,.5,.5),new T.MeshBasicMaterial());
+       accessory.add(blocker);
+       hero.add(accessory);
+       accessory.position.copy(hero.worldToLocal(aim.clone().unproject(cam).lerp(cam.position,.5)));
+       accessory.updateMatrixWorld(true);
+       check(!tapNearbyActor(e),"Accessoire visible traversé");
+       const contact={object:blocker};
+       blocker.material.visible=false;
+       check(!visibleContact(contact),"Matériau masqué");
+       blocker.material.visible=true;
+       blocker.material.transparent=true;
+       blocker.material.opacity=0;
+       check(!visibleContact(contact),"Matériau transparent");
+       blocker.material.opacity=1;
+       check(visibleContact(contact),"Matériau opaque");
+       accessory.visible=false;
+       check(tapNearbyActor(e),"Accessoire caché bloque le coquillage "+id);
+       hero.remove(accessory);
+       blocker.geometry.dispose();
+       blocker.material.dispose();
      } else act("use");
      if(id===-1)break;
      check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);

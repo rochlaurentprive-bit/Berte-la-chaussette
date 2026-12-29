@@ -8796,6 +8796,16 @@ $("view").onpointerup = (e) => {
   act(button === 2 ? "spell" : "hit");
 };
 window.oncontextmenu = (e) => e.preventDefault();
+// Le raycaster de Three.js inclut les enfants de groupes masqués.
+// Appliquer la même visibilité à la cible et aux obstacles devant elle.
+function visibleContact({object, face}) {
+  for (let node = object; node; node = node.parent)
+    if (!node.visible) return false;
+  const material = Array.isArray(object.material)
+    ? object.material[face?.materialIndex ?? 0]
+    : object.material;
+  return material?.visible !== false && !(material?.transparent && material.opacity === 0);
+}
 // Uniquement au relâchement, sur le modèle désigné par l’invite.
 function tapNearbyActor(e) {
   if (!focus || stageBoss || riding || duel || focus === "rail") return false;
@@ -8810,11 +8820,11 @@ function tapNearbyActor(e) {
     x: 2 * (e.clientX - bounds.left) / bounds.width - 1,
     y: 1 - 2 * (e.clientY - bounds.top) / bounds.height,
   }, cam);
-  const [hit] = ray.intersectObject(actor);
+  const hit = ray.intersectObject(actor).find(visibleContact);
   if (!hit) return false;
   ray.far = hit.distance;
-  if ((hero.visible && ray.intersectObject(hero).length) ||
-      (buddy.visible && ray.intersectObject(buddy).length)) return false;
+  if ((hero.visible && ray.intersectObject(hero).some(visibleContact)) ||
+      (buddy.visible && ray.intersectObject(buddy).some(visibleContact))) return false;
   act("use");
   return true;
 }
