@@ -1159,3 +1159,7 @@ Tests hors ligne sous Chromium avec déplacement au stick depuis le hublot, croi
 Le point de reprise de Timi utilise la même distance et la même hauteur que l’invite à l’écran. Régression testée à 1,29 et 1,30 de hauteur. Contrôles Android simulés, routage, mixage et intégrité des douze ressources embarquées vérifiés.
 
 Quarante cas de récupération supplémentaires dans storage.test.mjs. Pour chacune des cinq répliques et des huit étapes compatibles, corruption simulée de la sauvegarde principale, relecture de secours puis réparation. La commission de Bernadette reste active. Les six suites de tests .mjs passent.
+
+## 29 décembre · Écriture concurrente pendant la récupération
+
+Une autre fenêtre pouvait faire avancer la partie pendant la lecture de la copie de secours. La réparation ou l’effacement pouvait alors toucher cette partie plus récente. Reproduction avant correction, puis vérification de la principale après lecture du secours. Cinq scénarios de concurrence sans écriture ni suppression après détection du conflit. Tests storage et progress réussis.

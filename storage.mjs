@@ -102,10 +102,13 @@ export function currentSave(
     delete report.backup;
   }
   delete report.unverified;
+  // En mode récupération, les deux lectures ne sont pas atomiques.
+  // Vérifier la principale une dernière fois après lecture du secours.
   report.conflict =
     (previous ?? null) !== report.primary ||
     ("backup" in report &&
-      (storage.getItem("berteBackup") ?? null) !== report.backup);
+      ((storage.getItem("berteBackup") ?? null) !== report.backup ||
+       (storage.getItem("berteSave") ?? null) !== report.primary));
   return !report.conflict;
 }
 
@@ -198,8 +201,10 @@ export function eraseGame(storage, report) {
     : ["berteSave", "berteBackup"];
   for (const key of keys) {
     if (!currentSave(storage, report)) return false;
-    if (key === "berteBackup" && !("backup" in report))
+    if (key === "berteBackup" && !("backup" in report)) {
       report.backup = storage.getItem(key) ?? null;
+      if (!currentSave(storage, report)) return false;
+    }
     storage.removeItem(key);
     report.removal = key;
     if (storage.getItem(key) != null)

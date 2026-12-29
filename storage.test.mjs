@@ -621,3 +621,32 @@ for (const step of [3, 4, 5, 6, 7, 8, 11, 12]) {
     assert.equal(tracking.source, "primary");
   }
 }
+
+// Une autre fenêtre termine son écriture pendant la consultation du secours.
+// La copie encore en mémoire ne doit permettre ni réparation ni effacement.
+for (const op of ["save", "erase"]) {
+  for (const primary of [null, "{", '{"step":6}']) {
+    if (op === "save" && primary?.includes("step")) continue;
+    entries.clear();
+    if (primary) entries.set("berteSave", primary);
+    entries.set("berteBackup", '{"step":5}');
+    const snapshot = {};
+    const player = loadGame(storage, snapshot);
+    const changes = [];
+    const race = {
+      getItem(key) {
+        const result = storage.getItem(key);
+        if (key === "berteBackup") entries.set("berteSave", '{"step":12}');
+        return result;
+      },
+      removeItem(key) { changes.push(key); entries.delete(key); },
+      setItem(key, value) { changes.push(key); storage.setItem(key, value); },
+    };
+    if (op === "save")
+      assert.equal(storeGame(race, player, undefined, snapshot).progress, false);
+    else assert.equal(eraseGame(race, snapshot), false);
+    assert.equal(snapshot.conflict, true);
+    assert.deepEqual(changes, []);
+    assert.equal(loadGame(storage).step, 12);
+  }
+}
