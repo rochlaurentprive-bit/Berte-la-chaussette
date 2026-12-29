@@ -267,6 +267,7 @@ export function restoreProgress(raw) {
   if (step === 12) {
     const shells = ids(data.shells, 2);
     if (shells.length) state.shells = shells;
+    if (shells.length === 3 && data.shellHeard === true) state.shellHeard = true;
     const point = data.beachTrip?.pos;
     if (state.pos && !state.fight && !state.ride && !state.pairs && !state.stitchDraft &&
         Array.isArray(point) && point.length === 3 && point.every(Number.isFinite) &&
@@ -276,6 +277,9 @@ export function restoreProgress(raw) {
       if (bounded(pin, 2) && !shells.includes(pin)) state.beachTrip.pin = pin;
       restoreMotion(data.beachTrip, state.beachTrip);
     }
+    if (shells.length === 3 && state.pos && !state.shellHeard && !state.beachTrip &&
+        !state.fight && !state.ride && !state.pairs && !state.stitchDraft &&
+        bounded(data.shellLine, 3)) state.shellLine = data.shellLine;
   }
   return state;
 }

@@ -1123,3 +1123,7 @@ Pause signale un risque de perte en rouge et un échec de copie ou de réglages 
 Après l’épilogue, Berte peut repartir à Tahiti, choisir un coquillage sur le plan et rentrer quand elle veut. La sauvegarde distingue les deux lieux, leurs caméras et leurs repères. Trois coquillages débloquent un dialogue rejouable avec Micheline. Le ressac suit le passage du coquillage entre les sœurs.
 
 Tests réussis sous Chromium hors ligne et en simulation à 20, 30, 60 et 90 Hz. Deux ordres de collecte, retour anticipé, rechargements, choix tactile et manette, dialogue et relecture vérifiés. Contrôles du stockage, du mixage, des 12 ressources et des 255 configurations d’affichage réussis. Le parcours principal atteint l’étape 12 aux quatre fréquences. Repère et détour en tyrolienne validés sur le plan de la maison. Les nouveaux tests figurent dans verify.cjs. Aucun essai sur appareil physique.
+
+## 29 décembre · Reprendre l’écoute
+
+La première écoute de la mer reprend à la bonne réplique après fermeture. Une fois terminée, elle se rejoue sur demande. Contrôles réussis des quatre reprises, des données incohérentes, du retour libre et de la relecture sans écriture. Tests progress, storage, beach et android/beach sur page embarquée hors ligne.

@@ -495,3 +495,12 @@ assert.equal(read({...visit,fight:{id:2,hp:2,hearts:3}}).beachTrip,undefined);
 
 for (const pin of [0,1,2,3,-1,"0",.5])
   assert.equal(read({...visit,beachTrip:{...visit.beachTrip,pin}}).beachTrip.pin, pin===0 ? 0 : undefined);
+
+const listened = {step:12,pos:[0,.05,20],shells:[0,1,2],shellLine:0};
+for (const shellLine of [0,1,2,3,4,-1,.1,"1",null])
+  assert.equal(read({...listened,shellLine}).shellLine,
+    [0,1,2,3].includes(shellLine) ? shellLine : undefined);
+for (const invalid of [{shells:[1,1,2]}, {pos:null}, {shellHeard:true},
+  {step:11}, {beachTrip:{pos:[2,.05,4]}}])
+  assert.equal(read({...listened,...invalid}).shellLine,undefined);
+assert.equal(read({...listened,shellHeard:true}).shellHeard,true);

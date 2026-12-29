@@ -94,10 +94,17 @@ window.walkBeach=()=>{
    check(loadGame(storage).shells.length===3&&s.signature==="chaton","Souvenirs");
    for(let line=0;line<4;line++){
      check(reunionPart==="shell" && reunionScene.line===line,"Dialogue "+line);
+     s=loadGame(storage,loadReport);
+     check(s.shellLine===line,"Réplique enregistrée");
+     play();place();start();
+     check(reunionPart==="shell"&&reunionScene.line===line&&Number.isFinite(reunionScene.t),"Réplique restaurée");
      drawShellScene(.05);
      menuBack();
    }
-   check(mode==="play"&&!reunionPart,"Fin du dialogue");
+   check(mode==="play"&&!reunionPart&&loadGame(storage).shellHeard,"Fin du dialogue");
+   book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
+   book();click("Rentrer à la maison");
+   check(mode==="play"&&!reunionPart,"Ne pas imposer la relecture");
  }
  return shellModels.length;
 

@@ -78,11 +78,18 @@ const { chromium } = require("playwright"),
     await key(0);
     assert.match(await page.innerText("#panel"),/tours par minute/);
     assert.equal(await page.innerText("#panel h2"),"Micheline");
+    await page.evaluate(()=>berteSleep());
+    await page.reload();
+    assert.match(await page.innerText("body"), /Écouter la mer · 2\/4/);
+    await page.tap("#start");
+    assert.match(await page.innerText("#panel"),/tours par minute/);
     await picture("mer");
     await key(0);await key(0);await key(0);
     const after=await read();
     for(const k of ["step","pin","signature","gift","pos","coins","view"]) assert.deepEqual(after[k],home[k]);
     assert.equal(after.beachTrip,undefined);
+    assert.equal(after.shellHeard,true);
+    assert.equal(after.shellLine,undefined);
     await page.tap("#book");
     await tap("Épilogue");
     await tap("Tahiti");

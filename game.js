@@ -2820,6 +2820,7 @@ function resumeInfo() {
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
+  if (s.shellLine != null) return "Écouter la mer · " + (s.shellLine + 1) + "/4";
   if (s.witness) return "Le témoin";
   if (s.broadcast) return "En direct · Téléplacard";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
@@ -3069,6 +3070,7 @@ function start() {
     return playPairs();
   }
   if (s.stitchDraft) return openWorkshop(() => readNotes(2));
+  if (s.shellLine != null) return listenToShell(s.shellLine);
   if (s.step || s.pos) return play();
   opening();
 }
@@ -5139,7 +5141,7 @@ function makeReunion() {
   });
   return {room, eye, twins, shades, gifts};
 }
-function listenToShell(index = 0, done = play) {
+function listenToShell(index = 0, reviewDone = null) {
   const lines = [
     ["Berte", "Micheline, approche ton oreille. J’ai réussi à faire entrer Tahiti dans ma valise !"],
     ["Micheline", "J’entends la mer… Attends. Elle tourne à combien de tours par minute ?"],
@@ -5147,7 +5149,22 @@ function listenToShell(index = 0, done = play) {
     ["Micheline", "Ah, là oui. Dis, on reste encore un peu toutes les deux ?"],
   ];
   const [speaker, line] = lines[index];
-  const next = index === lines.length - 1 ? done : () => listenToShell(index + 1, done);
+  // Seule la première écoute fait avancer le point de reprise.
+  const next = () => {
+    if (index + 1 < lines.length) {
+      if (!reviewDone) {
+        s.shellLine = index + 1;
+        save();
+      }
+      return listenToShell(index + 1, reviewDone);
+    }
+    if (reviewDone) return reviewDone();
+    delete s.shellLine;
+    s.shellHeard = true;
+    save();
+    play();
+  };
+  const continued = reunionPart === "shell";
   say(speaker, line, next, index === lines.length - 1 ? "Retour" : "Suite  ›");
   $("panel").className = "studio interview";
   reunionPart = "shell";
@@ -5155,7 +5172,7 @@ function listenToShell(index = 0, done = play) {
   prepareTwins(shot);
   shot.width = 0;
   shot.line = index;
-  if (!index) shot.t = 0;
+  if (!continued || !index) shot.t = index ? 1.6 : 0;
   shot.shells ??= shellSpots.map(([,,,color]) => {
     const model = makeShell(color);
     shot.room.add(model);
@@ -5586,14 +5603,17 @@ function switchBeach(enter) {
   if (enter) {
     rememberPosition();
     s.beachTrip = {pos:[0,.05,18]};
-  } else delete s.beachTrip;
+  } else {
+    delete s.beachTrip;
+    if (s.shells?.length === 3 && !s.shellHeard) s.shellLine = 0;
+  }
   resetActions();
   place();
   saveCheckpoint();
   play();
   hud();
   if (enter) centerCamera();
-  else if (s.shells?.length === 3) listenToShell();
+  else if (s.shellLine != null) listenToShell();
 }
 function beachBook() {
   const visiting = !!s.beachTrip;
