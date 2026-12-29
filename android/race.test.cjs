@@ -74,8 +74,18 @@ window.verifyRace=()=>{
  };
  act("jump");move(.033);
  const start=P.clone(),jump=vy;
+ storage=null;
  enter();
+ pause();
+ check($("panel").querySelector("[role=alert]"),"alerte manquante au départ");
+ storage=localStorage;
+ choose("Réessayer la sauvegarde");
+ check(!$("panel").querySelector("[role=alert]")&&drum.race,"réparation du sprint");
  const snapshot=saved();
+ check(snapshot.flight.vy===jump && snapshot.pos.join()===start.toArray().join()&&!snapshot.spin,"saut de départ perdu");
+ const countdown=drum.ready;
+ choose("Reprendre");
+ check(drum.ready===countdown,"compte à rebours modifié");
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
  act("jump");act("jump");
  check(jumps===0&&vy===0,"double saut consommé avant le départ");

@@ -1307,3 +1307,7 @@ Autres vérifications sous Chromium réussies pendant cette reprise. Récupérat
 ## 29 décembre · Caméra de retour
 
 Le repli volontaire et la défaite replacent Micheline face au parcours avec la même caméra. Test sur les cinq gardiens avec une caméra inclinée et décalée avant la perte du dernier cœur. Le décalage de combat disparaît et l’angle de retour est enregistré. Tests de caméra et de commandes réussis. Les douze ressources de la page Android sont embarquées une seule fois.
+
+## 29 décembre · Sauvegarder le départ des défis
+
+En duel et en sprint, la pause signale les erreurs de sauvegarde et permet de réessayer sans quitter le défi. Si la page se ferme en pleine épreuve, le jeu réessaie aussi d’enregistrer le point de départ. Les tests de duel et de sprint confirment la conservation de la caméra et du saut initial après indisponibilité du stockage, sans enregistrer un combat temporaire. Tests de stockage et de la passerelle manette réussis.

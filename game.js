@@ -140,7 +140,9 @@ function writeCheckpoint(state) {
   else refreshSaveBadge();
 }
 function retryPendingSave() {
-  if (mode === "play") return;
+  // Les défis temporaires ne remplacent jamais le point de départ.
+  // En cas de fermeture, celui-ci peut encore attendre une écriture.
+  if (mode === "play" && !duel && !drum?.race) return;
   // La croix ne doit pas écrire à chaque déplacement. À la suspension,
   // conserver la carte visée sans retourner de carte ni ajouter de coup.
   if (!saveStatus.conflict && alarmChanged()) {
@@ -153,6 +155,7 @@ function retryPendingSave() {
   } else if (!saveStatus.settings) {
     persistSettings();
   } else return;
+  if (mode === "play") return;
   voiceNotice?.();
   pairRound?.status();
   stitchStatus?.();
@@ -8144,14 +8147,19 @@ function confirmRetreat() {
 }
 function pause() {
   if (drum) drum.jumpQueued = false;
+  if (duel || drum?.race) retryPendingSave();
+  const recovery = saveWarning() && !saveStatus.conflict
+    ? [["Réessayer la sauvegarde", retryPendingSave]]
+    : [];
   if (duel)
     return panel(
       "Pause",
-      "<p>Défi · " + foes[duel.id].name + "</p>",
+      "<p>Défi · " + foes[duel.id].name + "</p>" + saveWarning(),
       [
         ["Reprendre", play],
         ["Quitter le défi", () => endDuel("quit")],
         guardianHelp(foes[duel.id]),
+        ...recovery,
       ],
       play,
     );
@@ -8162,7 +8170,7 @@ function pause() {
     };
     return panel(
       "Pause",
-      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>",
+      "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>" + saveWarning(),
       [
         ["Reprendre", resume],
         [
@@ -8173,6 +8181,7 @@ function pause() {
             hud();
           },
         ],
+        ...recovery,
       ],
       resume,
     );
