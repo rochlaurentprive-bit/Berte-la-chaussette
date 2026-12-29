@@ -272,6 +272,9 @@ article.fourChoices button{padding:5px 2px;margin:0;min-height:48px;font-size:cl
 #panel.lessonCard button{min-height:48px;margin:2px;padding:5px 10px}
 #panel.lessonCard button:nth-of-type(2){background:#ad2054;color:white}
 #overlay.lesson::after,#panel.lessonCard .demoButton{position:fixed;left:var(--board-x);transform:translateX(-50%);white-space:nowrap;font-size:clamp(14px,2vw,22px)}
+#overlay.lesson::before{content:"";position:fixed;left:calc(var(--board-x)*.25);width:calc(var(--board-x)*1.5);top:calc(var(--board-h) - 6px);height:3px;border-radius:3px;background:#83efff;transform-origin:left;transform:scaleX(var(--demo-time));pointer-events:none}
+#panel.lessonCard .scrubTip{font-size:.88em;color:#744365}
+@media(max-height:399px){#panel.lessonCard .scrubTip{display:none}}
 #overlay.lesson::after{content:attr(data-cue);top:calc(var(--board-h) - 42px);color:#241a3d;background:#ffe492;padding:6px 12px;border-radius:22px;pointer-events:none}
 #panel.lessonCard .demoButton{top:2px;margin:0;padding:0 12px;color:#fff6de;background:#493967}
 @media(max-width:640px){#panel.lessonCard{width:49vw}}

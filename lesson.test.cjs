@@ -39,6 +39,31 @@ window.lessonState=(rotate=false)=>{
  if(rotate)resize();
  return {still:lesson?.still,width:lesson?.w,resumed:!lesson&&mode==="play"&&snapshot()===before};
 };
+window.scrubLesson=()=>{
+ const l=lesson;
+ const finger=(type,x,id=2)=>$("overlay").dispatchEvent(new PointerEvent("pointer"+type,{
+  pointerId:id,button:0,pointerType:"touch",clientX:l.span*x,clientY:l.depth*.5,isPrimary:true
+ }));
+ const origin=l.t;
+ finger("down",.2);finger("move",.4,8);
+ if(l.t!==origin)throw Error("Deuxième doigt");
+ finger("move",.32);finger("up",.35);drawLesson(0);
+ if(!l.still||Math.abs(l.t-origin-.15*l.duration)>1e-6||studioPress)throw Error("Lecture tactile");
+ const paused=l.t;
+ finger("down",.2);finger("cancel",.2);finger("move",.5);
+ if(l.t!==paused)throw Error("Glissement annulé");
+ const device={index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>[device]});
+ for(const index of [4,5]){
+   device.buttons[index].pressed=true;gamepad();gamepad();
+   device.buttons[index].pressed=false;gamepad();
+   drawLesson(0);
+   if(Math.abs(l.t-(index===4?paused-.1:paused))>1e-6)throw Error("Tranche "+index);
+ }
+ delete navigator.getGamepads;
+ takeTouch();
+ if(snapshot()!==before)throw Error("Le retour arrière a modifié la partie");
+};
 window.teach=id=>{
  if(!r)init();
  const f=active=foes[id];
@@ -122,12 +147,15 @@ window.leaveLesson=()=>{
     await page.setViewportSize({ width: 640, height: 360 });
     const rotated = await page.evaluate(() => lessonState(true));
     assert.ok(rotated.still && rotated.width === 640);
-    const tap = async name => {
-      const b = await page.getByRole("button", {name,exact:true}).boundingBox();
-      await page.touchscreen.tap(b.x+b.width/2, b.y+b.height/2);
+    const tap = async (name) => {
+      const b = await page
+        .getByRole("button", { name, exact: true })
+        .boundingBox();
+      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     };
     await tap("Lire la démonstration");
     assert.equal(await page.evaluate(() => lessonState().still), false);
+    await page.evaluate(() => scrubLesson());
     await tap("Reprendre");
     assert.ok(await page.evaluate(() => lessonState().resumed));
     assert.deepEqual(errors, []);

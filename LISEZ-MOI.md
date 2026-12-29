@@ -116,7 +116,7 @@ Pour revoir la révélation de Gérard, ouvre **Carnet → Mes indices**, retrou
 
 Au tactile, pousse le joystick jusqu’au bord pour courir. L’anneau devient doré et indique « Course ». Ramène le pouce vers le centre pour marcher. Maintiens Frappe, RT ou la touche de frappe pour enchaîner les coups à portée du gardien. Pour doser chaque coup, appuie dès que le contour du bouton se rallume. Le jeu accepte un appui dans les 120 dernières millisecondes de recharge. Une pause ou une sortie de portée annule cette frappe en attente.
 
-Pendant un combat, choisis « Conseil de Timi » dans Pause. Une maquette animée montre le geste à faire au ralenti. « Figer la démo » permet de l’observer sans perdre de cœur ni de temps de protection. Si le système demande moins d’animations, utilise « Lire la démo » pour la lancer.
+Pendant un combat, choisis « Conseil de Timi » dans Pause. Une maquette animée montre le geste à faire au ralenti. Glisse horizontalement sur le plateau ou utilise L1 et R1 pour avancer ou reculer par dixième de seconde. « Figer la démo » permet de l’observer sans perdre de cœur ni de temps de protection. Si le système demande moins d’animations, utilise « Lire la démo » pour la lancer.
 
 ## Vérifier la reprise depuis la version 1.0
 

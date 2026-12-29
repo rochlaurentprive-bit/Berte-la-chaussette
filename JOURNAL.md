@@ -1217,3 +1217,7 @@ Page Android hors ligne vérifiée sur le Kraken avec recharge initiale de 460 m
 Les cinq conseils de pause montrent les trajectoires au ralenti sur un tambour à broder 3D. Le bouton de lecture fonctionne au doigt et à la manette. Avec la réduction des animations, la leçon attend sur une image fixe. Le plateau et les géométries sont réutilisés.
 
 Sous Chromium, les cinq leçons sont vérifiées de 320 × 200 à 900 × 506, dont une rotation depuis le portrait. De 13 à 17 appels de rendu sur les images contrôlées. Positions, tirs en vol, cœurs, délais, caméra et stockage restent identiques à la reprise. Tests de menus Android sur treize écrans, quatre gardiens facultatifs, duels et ressources embarquées réussis.
+
+### Revoir un geste
+
+Glisser sur la maquette ou utiliser L1 et R1 pour revoir un passage. Une jauge suit la lecture, sans écrire dans la sauvegarde. Tests de glissement annulé, de second doigt et de pas de 100 ms réussis. La page Android hors ligne conserve son curseur en veille et après rotation. Le bouton Retour ramène au Kraken. Tests de progression, stockage, commandes, rendu, combats et Tahiti réussis.

@@ -1,0 +1,110 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant la reprise du combat.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(
+      () =>
+        (localStorage.berteSave = JSON.stringify({
+          step: 4,
+          pos: [-18, 0.05, 19],
+          coins: [0, 1],
+          timi: true,
+        })),
+    );
+    const start = async () => {
+      await page.reload();
+      await page.tap("#start");
+    };
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    await start();
+    await page.waitForFunction(() =>
+      document.querySelector("#boss").textContent.includes("portée"),
+    );
+    const press = (index) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 14);
+        berteKey(i, false, 14);
+      }, index);
+    await press(9);
+    await tap("Conseil de Timi");
+    const save = await read();
+    assert.equal(save.fight.id, 0);
+    const cursor = () =>
+      page.evaluate(() =>
+        Number(
+          document
+            .querySelector("#overlay")
+            .style.getPropertyValue("--demo-time"),
+        ),
+      );
+    await tap("Suspendre la démonstration");
+    const initial = await cursor();
+    const side = initial > 0.5 ? 4 : 5;
+    await press(side);
+    await page.waitForFunction(
+      (start) =>
+        Number(
+          document
+            .querySelector("#overlay")
+            .style.getPropertyValue("--demo-time"),
+        ) !== start,
+      initial,
+    );
+    const moved = await cursor();
+    assert.equal(Math.sign(moved - initial), side === 4 ? -1 : 1);
+    await page.evaluate(() => {
+      berteSleep();
+      berteKey(4, true, 14);
+      berteWake();
+    });
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("#overlay")
+          .style.getPropertyValue("--board-h") === "360px",
+    );
+    assert.equal(await cursor(), moved);
+    assert.deepEqual(await read(), save);
+    await page.evaluate(() => berteBack());
+    await page.getByRole("button", { name: "Conseil de Timi" }).waitFor();
+    await page.evaluate(() => berteBack());
+    await page.locator("#hud").waitFor({ state: "visible" });
+    assert.match(await page.innerText("#boss"), /Kraken/);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Démo Android hors ligne, tranche, veille, redimensionnement et retour au Kraken validés",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

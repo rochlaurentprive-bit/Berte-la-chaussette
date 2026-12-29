@@ -439,6 +439,7 @@ function mix() {
   }
 }
 function invalidateStillScenes() {
+  if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
   if (teddyPart) teddyStudio.width = 0;
@@ -2899,6 +2900,7 @@ function resize() {
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   if (lesson) {
+    studioPress = null;
     lesson.w = 0;
     drawLesson(0);
   }
@@ -3045,6 +3047,7 @@ function resumeInfo() {
 function ui() {
   if (lesson) {
     delete $("overlay").dataset.cue;
+    for (const key of ["--demo-time","--board-x","--board-h"]) $("overlay").style.removeProperty(key);
     lesson = null;
     r.render(scene,cam);
   }
@@ -4951,6 +4954,12 @@ function motifAt(e) {
 }
 $("overlay").addEventListener("pointerdown", e => {
   if (e.button !== 0 || !e.isPrimary) return;
+  if (lesson && e.target === $("overlay") && !sleeping && !document.hidden) {
+    if (e.clientX > lesson.span || e.clientY > lesson.depth) return;
+    studioPress = { id:e.pointerId, x:e.clientX, start:lesson.t, preview:true };
+    if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
+    return;
+  }
   if (fitting && e.target === $("overlay") && !sleeping && !document.hidden) {
     studioPress = { id:e.pointerId, x:e.clientX, yaw:fittingRoom.yaw, turn:true };
     if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
@@ -4994,6 +5003,11 @@ function dragWasher(press,e) {
 $("overlay").addEventListener("pointermove", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
+  if (press.preview) {
+    if (lesson && Math.abs(e.clientX-press.x)>4) press.scrub = true;
+    if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
+    return;
+  }
   if (press.turn) {
     if(Math.abs(e.clientX-press.x)>5) fittingRoom.yaw = dragOutfit(press,e);
     return;
@@ -5012,6 +5026,10 @@ $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
+  if (press.preview) {
+    if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
+    return;
+  }
   if (press.turn) {
     if (Math.abs(e.clientX-press.x)>5) {
       fittingRoom.target=dragOutfit(press,e)%tau;
@@ -7075,18 +7093,17 @@ function book() {
 function lessonMotion(id) {
   const specs = volley(id, id === 2 || id === 4 ? 1 : 0);
   const first = specs[0];
-  const loop = id === 4 ? -2 * first.angle / first.curve : 0;
-  const distance = id === 4
-    ? trajectoryDistance(first, loop)
-    : 4;
-  const contact = id === 4 ? loop : (distance - (id === 0 ? waveStart : 0)) / first.speed;
+  const loop = id === 4 ? (-2 * first.angle) / first.curve : 0;
+  const distance = id === 4 ? trajectoryDistance(first, loop) : 4;
+  const contact =
+    id === 4 ? loop : (distance - (id === 0 ? waveStart : 0)) / first.speed;
   const block = id === 1 || id === 4;
-  const arrival = block ? contact - .68 / first.speed : contact;
+  const arrival = block ? contact - 0.68 / first.speed : contact;
   return { specs, distance, contact, arrival, block };
 }
 function trajectoryDistance(spec, t) {
   const point = new V();
-  trajectory(point, {x:0,z:0}, spec.angle, spec, t);
+  trajectory(point, { x: 0, z: 0 }, spec.angle, spec, t);
   return Math.hypot(point.x, point.z);
 }
 let lesson, lessonSet;
@@ -7094,10 +7111,19 @@ function guardianHelp(f) {
   return ["Conseil de Timi", () => showLesson(f)];
 }
 function showLesson(f) {
-  panel(f.name,
-    "<p>" + guardians[f.id].tip + "</p>" +
-    "<p>À portée, maintiens Frappe ou RT pour riposter.</p>",
-    [["Retour à la pause", pause], ["Reprendre", play]], pause);
+  panel(
+    f.name,
+    "<p>" +
+      guardians[f.id].tip +
+      "</p>" +
+      "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
+      "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
+    [
+      ["Retour à la pause", pause],
+      ["Reprendre", play],
+    ],
+    pause,
+  );
   $("overlay").classList.add("lesson");
   const card = $("panel");
   card.className = "lessonCard";
@@ -7111,7 +7137,7 @@ function showLesson(f) {
   card.append(toggle);
   const { players, targets, room } = lessonSet;
   if (lessonSet.demo) room.remove(lessonSet.demo);
-  const demo = players[f.id] ??= f.a.clone();
+  const demo = (players[f.id] ??= f.a.clone());
   demo.visible = true;
   room.add(demo);
   lessonSet.demo = demo;
@@ -7120,136 +7146,234 @@ function showLesson(f) {
   let shots = targets[f.id];
   if (!shots) {
     shots = targets[f.id] = group(room);
-    if (!f.id) ring(shots, 0x77ffff, 0, .18, 0, 1, .023).rotation.x = pi/2;
-    else for (const spec of motion.specs) shots.add(projectileShape(f.id).clone());
+    if (!f.id) ring(shots, 0x77ffff, 0, 0.18, 0, 1, 0.023).rotation.x = pi / 2;
+    else
+      for (const spec of motion.specs) shots.add(projectileShape(f.id).clone());
   }
   shots.visible = true;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const result = ["Frappe +1", "Tuyau bouché", "Bouclier prêt",
-    duel ? "Esquivé !" : "Soin +1", "Double renvoi"][f.id];
-  lesson = { id:f.id, a:demo, result, t:still ? .88+motion.arrival-.15 : 0,
-    ...motion, shots, card, toggle, still };
+  const result = [
+    "Frappe +1",
+    "Tuyau bouché",
+    "Bouclier prêt",
+    duel ? "Esquivé !" : "Soin +1",
+    "Double renvoi",
+  ][f.id];
+  cycleRoom = (delta) => {
+    studioPress = null;
+    seekLesson(lesson.t + delta * 0.1);
+  };
+  lesson = {
+    id: f.id,
+    a: demo,
+    result,
+    duration: motion.contact + 1.95,
+    t: still ? 0.88 + motion.arrival - 0.15 : 0,
+    ...motion,
+    shots,
+    card,
+    toggle,
+    still,
+  };
   lessonButton();
   drawLesson(0);
+}
+function seekLesson(t) {
+  lesson.t = clamp(t, 0, lesson.duration - 0.001);
+  lesson.dirty = true;
+  if (!lesson.still) {
+    lesson.still = true;
+    lessonButton();
+  }
 }
 function lessonButton() {
   const { toggle, still } = lesson;
   toggle.textContent = still ? "Lire la démo" : "Figer la démo";
-  toggle.setAttribute("aria-label", still ? "Lire la démonstration" : "Suspendre la démonstration");
+  toggle.setAttribute(
+    "aria-label",
+    still ? "Lire la démonstration" : "Suspendre la démonstration",
+  );
 }
 function makeLessonSet() {
   const room = new T.Scene();
   room.background = new T.Color(0x272040);
   room.add(new T.HemisphereLight(0xffefd5, 0xceb0fa, 1.9));
-  const key = new T.DirectionalLight(0xffeed9,2);
-  key.position.set(-4,8,5);
-  const rim = new T.DirectionalLight(0xffba91,3);
-  rim.position.set(1,4,-5);
-  room.add(key,rim);
+  const key = new T.DirectionalLight(0xffeed9, 2);
+  key.position.set(-4, 8, 5);
+  const rim = new T.DirectionalLight(0xffba91, 3);
+  rim.position.set(1, 4, -5);
+  room.add(key, rim);
   // Métier à broder, toile et points de bâti.
   const board = group(room);
-  mesh(board, new T.CylinderGeometry(4.25,4.25,.34,64), "#257079",0,-.17,0);
-  for(const y of [-.34,0]) ring(board,0xcf8059,0,y,0,4.28,.12).rotation.x=pi/2;
-  ring(board,gold,0,-.16,0,4.32,.06).rotation.x=pi/2;
-  for (let i=0;i<48;i++) {
-    const a=tau*i/48;
-    box(board,cream,3.96*Math.sin(a),.02,3.96*Math.cos(a),.24,.035,.057,.015).rotation.y=a;
+  mesh(
+    board,
+    new T.CylinderGeometry(4.25, 4.25, 0.34, 64),
+    "#257079",
+    0,
+    -0.17,
+    0,
+  );
+  for (const y of [-0.34, 0])
+    ring(board, 0xcf8059, 0, y, 0, 4.28, 0.12).rotation.x = pi / 2;
+  ring(board, gold, 0, -0.16, 0, 4.32, 0.06).rotation.x = pi / 2;
+  for (let i = 0; i < 48; i++) {
+    const a = (tau * i) / 48;
+    box(
+      board,
+      cream,
+      3.96 * Math.sin(a),
+      0.02,
+      3.96 * Math.cos(a),
+      0.24,
+      0.035,
+      0.057,
+      0.015,
+    ).rotation.y = a;
   }
-  for(const x of [-.34,.34])box(board,gold,x,.06,-4.3,.3,.5,.45);
-  box(board,cream,0,.14,-4.3,1.4,.13,.16);
+  for (const x of [-0.34, 0.34])
+    box(board, gold, x, 0.06, -4.3, 0.3, 0.5, 0.45);
+  box(board, cream, 0, 0.14, -4.3, 1.4, 0.13, 0.16);
   batch(board);
-  const eye=new T.OrthographicCamera(-5,5,5,-5,.1,70);
-  eye.position.set(0,10,14);
-  eye.lookAt(0,.42,0);
-  const player=sock(room,"#ff5287",true);
-  const barrier=shield.clone();
-  const marker=ring(room,0x8effff,0,.06,0,.75,.06);
-  marker.rotation.x=pi/2;
-  const spool=makeSilk(room);
-  const shades=[shadow.clone(),shadow.clone()];
-  for(const shade of shades) shade.visible=true;
-  shades[0].scale.set(3.2,1,2.7);
-  shades[1].scale.set(1.65,1,1.65);
-  room.add(...shades,barrier);
-  return {room,eye,player,marker,barrier,shades,spool,players:[],targets:[]};
+  const eye = new T.OrthographicCamera(-5, 5, 5, -5, 0.1, 70);
+  eye.position.set(0, 10, 14);
+  eye.lookAt(0, 0.42, 0);
+  const player = sock(room, "#ff5287", true);
+  const barrier = shield.clone();
+  const marker = ring(room, 0x8effff, 0, 0.06, 0, 0.75, 0.06);
+  marker.rotation.x = pi / 2;
+  const spool = makeSilk(room);
+  const shades = [shadow.clone(), shadow.clone()];
+  for (const shade of shades) shade.visible = true;
+  shades[0].scale.set(3.2, 1, 2.7);
+  shades[1].scale.set(1.65, 1, 1.65);
+  room.add(...shades, barrier);
+  return {
+    room,
+    eye,
+    player,
+    marker,
+    barrier,
+    shades,
+    spool,
+    players: [],
+    targets: [],
+  };
 }
 function drawLesson(dt) {
-  const l=lesson, {id,a,specs,shots,arrival,contact,block,distance}=l;
-  const {room,eye,player,marker,barrier,shades,spool}=lessonSet;
-  if(l.still && l.w===innerWidth && l.h===innerHeight) return;
-  if(l.w!==innerWidth||l.h!==innerHeight){
-    l.w=innerWidth;l.h=innerHeight;
-    const rect=l.card.getBoundingClientRect();
-    const stacked=innerHeight>=innerWidth;
-    const w=stacked?innerWidth:rect.left;
-    const h=stacked?rect.top:innerHeight;
-    const scale=Math.max(9.65/w,7.65/Math.max(80,h-86));
-    $("overlay").style.setProperty("--board-x",w/2+"px");
-    $("overlay").style.setProperty("--board-h",h+"px");
-    eye.left=-w*scale/2;eye.right=eye.left+innerWidth*scale;
-    eye.top=h*scale/2;eye.bottom=eye.top-innerHeight*scale;
+  const l = lesson,
+    { id, a, specs, shots, arrival, contact, block, distance } = l;
+  const { room, eye, player, marker, barrier, shades, spool } = lessonSet;
+  if (
+    l.still &&
+    !l.dirty &&
+    l.w === innerWidth &&
+    l.h === innerHeight &&
+    l.pad === lastPad
+  )
+    return;
+  l.dirty = false;
+  l.pad = lastPad;
+  if (l.w !== innerWidth || l.h !== innerHeight) {
+    l.w = innerWidth;
+    l.h = innerHeight;
+    const rect = l.card.getBoundingClientRect();
+    const stacked = innerHeight >= innerWidth;
+    const w = stacked ? innerWidth : rect.left;
+    const h = stacked ? rect.top : innerHeight;
+    l.span = w;
+    l.depth = h;
+    const scale = Math.max(9.65 / w, 7.65 / Math.max(80, h - 86));
+    $("overlay").style.setProperty("--board-x", w / 2 + "px");
+    $("overlay").style.setProperty("--board-h", h + "px");
+    eye.left = (-w * scale) / 2;
+    eye.right = eye.left + innerWidth * scale;
+    eye.top = (h * scale) / 2;
+    eye.bottom = eye.top - innerHeight * scale;
     eye.updateProjectionMatrix();
   }
-  if(!l.still)l.t=(l.t+dt*.53)%(contact+1.95);
-  const t=l.t-.88;
-  const cue = t < (id===2 ? 0 : arrival-.45) ? "Observe…" :
-    t > arrival+.18 ? l.result :
-    id===2 ? "Au centre !" :
-    id===0 ? (lastPad ? "A · Saute !" : "Saute !") :
-    id===3 ? (lastPad ? "B · Élan !" : "Élan !") :
-    lastPad ? "LT · Bouclier !" : "Bouclier !";
-  if(l.cue!==cue){
-    l.cue=cue;
-    $("overlay").dataset.cue=cue;
+  if (!l.still) l.t = (l.t + dt * 0.53) % l.duration;
+  $("overlay").style.setProperty("--demo-time", String(l.t / l.duration));
+  const t = l.t - 0.88;
+  const cue =
+    t < (id === 2 ? 0 : arrival - 0.45)
+      ? "Observe…"
+      : t > arrival + 0.18
+        ? l.result
+        : id === 2
+          ? "Au centre !"
+          : id === 0
+            ? lastPad
+              ? "A · Saute !"
+              : "Saute !"
+            : id === 3
+              ? lastPad
+                ? "B · Élan !"
+                : "Élan !"
+              : lastPad
+                ? "LT · Bouclier !"
+                : "Bouclier !";
+  if (l.cue !== cue) {
+    l.cue = cue;
+    $("overlay").dataset.cue = cue;
   }
-  const heading=1.04,dx=Math.sin(heading),dz=Math.cos(heading);
-  const x=-distance*.5*dx,z=-distance*.5*dz;
-  a.position.set(x,0,z);
-  a.rotation.set(0,.58,0);
-  const charge=clamp(1+t/.75,0,1);
-  guardianPose(l,t<0?charge:0,t<0?Infinity:t);
-  const squash=t<0?charge:Math.max(0,1-t/.18);
-  a.scale.set(1+squash*.09,1-squash*.2,1+squash*.09);
-  const jump=clamp(t-contact+.4,0,.8);
+  const heading = 1.04,
+    dx = Math.sin(heading),
+    dz = Math.cos(heading);
+  const x = -distance * 0.5 * dx,
+    z = -distance * 0.5 * dz;
+  a.position.set(x, 0, z);
+  a.rotation.set(0, 0.58, 0);
+  const charge = clamp(1 + t / 0.75, 0, 1);
+  guardianPose(l, t < 0 ? charge : 0, t < 0 ? Infinity : t);
+  const squash = t < 0 ? charge : Math.max(0, 1 - t / 0.18);
+  a.scale.set(1 + squash * 0.09, 1 - squash * 0.2, 1 + squash * 0.09);
+  const jump = clamp(t - contact + 0.4, 0, 0.8);
   // Traverser le rayon pendant les 210 ms de poussée, puis rester
   // hors de son axe quand la protection s’arrête.
-  const dodge=id===3?clamp((t-contact)*16,-1.68,1.68):0;
-  const retreat=id===2?1.2*(1-T.MathUtils.smoothstep(t,0,.52)):0;
-  player.position.set(-x-dodge*dz-retreat*dx,id===0?10.5*jump*(.8-jump):0,-z+dodge*dx-retreat*dz);
-  player.rotation.y=-1.1;
-  player.rotation.z=id===3&&Math.abs(dodge)<1.68?.34:.04*Math.cos(l.t*7);
-  player.userData.arms[0].rotation.z=-.22-.13*Math.sin(l.t*5);
-  shades[0].position.set(x,.035,z);
-  shades[1].position.set(player.position.x,.035,player.position.z);
-  marker.position.set(-x,.055,-z);
-  marker.visible=(id===4&&t<arrival)||(id===0&&t>arrival+.18);
-  barrier.visible=block&&t>arrival-.34&&t<arrival+.59;
-  barrier.position.set(-x,.94,-z);
+  const dodge = id === 3 ? clamp((t - contact) * 16, -1.68, 1.68) : 0;
+  const retreat = id === 2 ? 1.2 * (1 - T.MathUtils.smoothstep(t, 0, 0.52)) : 0;
+  player.position.set(
+    -x - dodge * dz - retreat * dx,
+    id === 0 ? 10.5 * jump * (0.8 - jump) : 0,
+    -z + dodge * dx - retreat * dz,
+  );
+  player.rotation.y = -1.1;
+  player.rotation.z =
+    id === 3 && Math.abs(dodge) < 1.68 ? 0.34 : 0.04 * Math.cos(l.t * 7);
+  player.userData.arms[0].rotation.z = -0.22 - 0.13 * Math.sin(l.t * 5);
+  shades[0].position.set(x, 0.035, z);
+  shades[1].position.set(player.position.x, 0.035, player.position.z);
+  marker.position.set(-x, 0.055, -z);
+  marker.visible =
+    (id === 4 && t < arrival) || (id === 0 && t > arrival + 0.18);
+  barrier.visible = block && t > arrival - 0.34 && t < arrival + 0.59;
+  barrier.position.set(-x, 0.94, -z);
   barrier.scale.setScalar(1.25);
-  const elapsed=block&&t>arrival?arrival-(t-arrival)*1.6:t;
-  shots.visible=elapsed>=0&&elapsed<=contact+.48;
-  if(id===0) {
-    shots.position.set(x,0,z);
-    const size=waveStart+Math.max(t,0)*specs[0].speed;
-    shots.scale.set(size,1,size);
-  } else if(shots.visible){
-    for(let i=0;i<specs.length;i++){
-      const p=shots.children[i],spec=specs[i];
-      trajectory(p.position,a.position,heading+spec.angle,spec,elapsed);
-      p.position.y=.84;
+  const elapsed = block && t > arrival ? arrival - (t - arrival) * 1.6 : t;
+  shots.visible = elapsed >= 0 && elapsed <= contact + 0.48;
+  if (id === 0) {
+    shots.position.set(x, 0, z);
+    const size = waveStart + Math.max(t, 0) * specs[0].speed;
+    shots.scale.set(size, 1, size);
+  } else if (shots.visible) {
+    for (let i = 0; i < specs.length; i++) {
+      const p = shots.children[i],
+        spec = specs[i];
+      trajectory(p.position, a.position, heading + spec.angle, spec, elapsed);
+      p.position.y = 0.84;
       p.quaternion.copy(eye.quaternion);
-      p.rotateZ(elapsed*6);
-      p.visible=Math.hypot(p.position.x,p.position.z)<4.5;
+      p.rotateZ(elapsed * 6);
+      p.visible = Math.hypot(p.position.x, p.position.z) < 4.5;
     }
   }
-  spool.visible=id===2&&t>0&&t<contact;
-  if(spool.visible){
-    trajectory(spool.position,a.position,heading,specs[0],t);
-    spool.position.y=.84;
+  spool.visible = id === 2 && t > 0 && t < contact;
+  if (spool.visible) {
+    trajectory(spool.position, a.position, heading, specs[0], t);
+    spool.position.y = 0.84;
     spool.quaternion.copy(eye.quaternion);
-    spool.rotateZ(4*t);
+    spool.rotateZ(4 * t);
   }
-  r.render(room,eye);
+  r.render(room, eye);
 }
 // Réafficher uniquement le bilan, sans rejouer la victoire ni modifier la position.
 function challengeResult(title, body, actions, back = play) {
@@ -8488,13 +8612,21 @@ function endWarning() {
 // Entre les deux mites centrales, la bobine suit la bissectrice de la salve.
 let silk;
 function makeSilk(parent) {
-    const model = group(parent);
-    for (const y of [-0.23, 0.23])
-      ball(model, cream, 0, y, 0, 0.24, 0.055, 0.24);
-    for (let i = -3; i <= 3; i++)
-      ball(model, i % 2 ? 0x00bfdf : 0x66fafa, 0, i * 0.058, 0, 0.193, 0.065, 0.193);
-    ring(model, 0x6cffff, 0, 0, 0, 0.42, 0.031);
-    return batch(model);
+  const model = group(parent);
+  for (const y of [-0.23, 0.23]) ball(model, cream, 0, y, 0, 0.24, 0.055, 0.24);
+  for (let i = -3; i <= 3; i++)
+    ball(
+      model,
+      i % 2 ? 0x00bfdf : 0x66fafa,
+      0,
+      i * 0.058,
+      0,
+      0.193,
+      0.065,
+      0.193,
+    );
+  ring(model, 0x6cffff, 0, 0, 0, 0.42, 0.031);
+  return batch(model);
 }
 function launchSilk(volley) {
   silk ??= makeSilk(scene);
