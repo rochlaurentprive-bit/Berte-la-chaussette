@@ -394,6 +394,29 @@ window.checkInputs=()=>{
  options();
  $("fx").value=19;$("fx").oninput();
  if(readOptions(storage).theme!==64||readOptions(storage).fx!==19)throw Error("La musique a changé avec les effets");
+ // Une réplique sauvegardée pendant une panne ne doit pas être perdue
+ // si Android ferme ensuite la WebView pendant la conversation.
+ play();s.step=6;P.set(0,.05,-15.5);hud();
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ interact();
+ if(mode!=="talk"||saveStatus.progress)throw Error("Panne de dialogue non reproduite");
+ storage.setItem=write;
+ window.berteSleep();
+ if(!saveStatus.progress||loadGame(storage).broadcast!=="question")throw Error("Direct perdu en veille");
+ window.berteWake();
+ storage.setItem=(k,v)=>{if(k==="berteBackup")throw Error("Quota");write(k,v)};
+ broadcast("kitten");
+ if(!loadReport.pendingBackup)throw Error("Copie en attente absente");
+ storage.setItem=write;
+ window.dispatchEvent(new Event("pagehide"));
+ if(loadReport.pendingBackup||JSON.parse(entries.get("berteBackup")).broadcast!=="question")
+   throw Error("Copie du direct non réparée");
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ broadcast("suitcase");
+ storage.setItem=write;
+ entries.set("berteSave",JSON.stringify({step:10,gift:"chemise"}));
+ window.berteSleep();window.berteWake();
+ if(loadGame(storage).step!==10||!saveStatus.conflict)throw Error("Autre partie remplacée en veille");
  return true;
 
 }`,

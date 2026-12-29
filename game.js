@@ -76,6 +76,7 @@ let loadReport = {};
 let s = loadGame(storage, loadReport),
   cfg = readOptions(storage);
 let saveStatus = { progress: true, settings: true };
+let pendingCheckpoint = null;
 const pendingSettings = new Set();
 function persistSettings(field) {
   if (field) pendingSettings.add(field);
@@ -97,10 +98,27 @@ function save() {
   }
   // Les réglages sont écrits dès leur modification. Seul un échec demande
   // un nouvel essai, sinon une pause écraserait les réglages d’une autre fenêtre.
+  writeCheckpoint(s);
+}
+function writeCheckpoint(state) {
   connectStorage();
   const settings = saveStatus.settings;
-  saveStatus = storeGame(storage, s, undefined, loadReport);
+  saveStatus = storeGame(storage, state, undefined, loadReport);
+  // Conserver uniquement l’état demandé. Une animation, un défi ou la lecture
+  // du carnet peuvent déjà avoir modifié la scène au moment de la veille.
+  pendingCheckpoint = null;
+  if (!saveStatus.conflict && (!saveStatus.progress || loadReport.pendingBackup)) {
+    try {
+      pendingCheckpoint = { report: loadReport, state: JSON.parse(JSON.stringify(state)) };
+    } catch {
+      // Un état non sérialisable reste signalé comme non enregistré.
+    }
+  }
   if (!settings) persistSettings();
+}
+function retryDialogueSave() {
+  if (mode !== "talk" || saveStatus.conflict || pendingCheckpoint?.report !== loadReport) return;
+  writeCheckpoint(pendingCheckpoint.state);
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
@@ -355,7 +373,10 @@ function mix() {
   }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) narrator.sleep();
+  if (document.hidden) {
+    retryDialogueSave();
+    narrator.sleep();
+  }
   else if (!sleeping) narrator.wake();
   if (document.hidden && mode === "play") pause();
   mix();
@@ -7446,6 +7467,7 @@ function draw(dt) {
   }
 }
 window.addEventListener("pagehide", () => {
+  retryDialogueSave();
   if (mode === "play" && P) {
     saveCheckpoint();
   }
