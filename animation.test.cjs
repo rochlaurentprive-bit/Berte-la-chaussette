@@ -463,10 +463,29 @@ window.checkAnimation=()=>{
    s.joseLine=6;joseTalk(6,false);
    for(let i=0;i<hz*2;i++)drawJoseVisit(1/hz);
    check(cues.filter(k=>k==="wings").length===1,"battements "+hz);
+   const matrix=new T.Matrix4();
+   let wings=0;
+   for(const {instances,meshes} of joseScene.swarms){
+     check(instances.parent===joseScene.room && instances.count===meshes.length,"lot de José");
+     meshes.forEach((part,i)=>{
+       instances.getMatrixAt(i,matrix);
+       check(matrix.elements.every((x,j)=>Math.abs(x-part.matrixWorld.elements[j])<1e-5),
+         "pose des mouches sur le GPU "+hz);
+       if(joseScene.flies.includes(part.parent.parent))wings++;
+     });
+   }
+   check(wings===12,"deux ailes par mouche");
    const flies=joseScene.flies.map(f=>f.position.x).sort((a,b)=>a-b);
    for(let i=0;i<3;i++){
      const mid=(flies[2*i]+flies[2*i+1])/2;
-     check(Math.abs(mid-1.35*(i-1))<.01,"paires au-dessus du trio");
+     check(Math.abs(mid-1.92*(i-1))<.01,"paires au-dessus du trio");
+   }
+   for(const sign of [-1,1]){
+     const twin=joseScene.twins[sign<0?0:1];
+     const hand=twin.userData.arms[sign<0?1:0].localToWorld(new V(-sign*.246,-.525,.01));
+     const glove=joseScene.host.userData.arms[sign<0?0:1].localToWorld(new V(sign*.246,-.525,.01));
+     const gap=hand.distanceTo(glove);
+     check(gap>.19 && gap<=.216,"mains du trio "+[hz,sign,gap]);
    }
    joseTalk(6,true);drawJoseVisit(.05);
    check(cues.filter(k=>k==="wings").length===1,"répétition des ailes");

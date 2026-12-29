@@ -278,7 +278,10 @@ window.sample=()=>{
    throw Error("Tenue étoilée ou nœud absent");
  menuBack();cartMemory("cart",play);draw(.05);
  const cart=frame();
- return {calm,action,trailCalls,lagoon,battle,cart}
+ menuBack();
+ s.joseLine=6;s.gift="lunettes";joseTalk(6,true);draw(.05);
+ const trio=frame();
+ return {calm,action,trailCalls,lagoon,battle,cart,trio}
 }`,
         resolveDir: process.cwd(),
       },
@@ -298,6 +301,7 @@ window.sample=()=>{
       ["lagoon", 52, 155000],
       ["battle", 45, 265000],
       ["cart", 16, 55000],
+      ["trio", 35, 95000],
     ]) {
       assert.ok(result[scene].calls <= draws, scene + " trop de lots");
       assert.ok(result[scene].triangles <= faces, scene + " trop de triangles");

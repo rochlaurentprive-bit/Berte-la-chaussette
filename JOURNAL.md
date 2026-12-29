@@ -1553,3 +1553,9 @@ Pause → Explorer la maison garde la position dans le tambour indépendamment d
 ## 29 décembre · Les six mouches de José
 
 « Faire la paire ? » réunit les jumelles et José sur un plateau 3D. Les costumes et le cadeau de Tahiti sont conservés. Deux répliques facultatives réunissent les six mouches en trois paires. Les sept positions de dialogue sont validées au chargement. Reprise après fermeture, navigation tactile et L1/R1, mode réduit, cadeau, ailes et absence de son répété vérifiés. Parcours à quatre fréquences, 570 dispositions et douze ressources hors ligne validés.
+
+## 29 décembre · Se donner la main
+
+Micheline garde sa loupe. Berte et José ont les mains libres pour la pose finale. Le rendu groupé des mouches ramène la scène de 48 à 32 appels pour 88 238 triangles. Le test contrôle le contact des mains, les douze ailes et les matrices envoyées au rendu à 20, 30, 60 et 90 Hz.
+
+Sous Chromium, la scène hors ligne, la caméra, les transitions audio et Tahiti passent. Modules, pont Android, commandes simulées et compilation DEX API 35 validés. Deux assemblages hors ligne identiques avec douze ressources. Empreinte de l’APK 1.0 inchangée. Aucun essai sur téléphone physique.

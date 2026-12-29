@@ -723,7 +723,7 @@ function embroiderFly(a) {
     ball(a, cream, k * 0.049 - 0.01, 0.448, 0.996, 0.011);
   }
 }
-function sock(p, color = "#ff5287", animated = false, motif = "chaton") {
+function sock(p, color = "#ff5287", animated = false, motif = "chaton", magnifier = true) {
   let a = group(p);
   ball(a, color, 0, 0.33, 0.23, 0.439, 0.33, 0.72);
   box(a, color, 0, 0.92, 0, 0.82, 1.58, 0.78, 0.34);
@@ -797,8 +797,10 @@ function sock(p, color = "#ff5287", animated = false, motif = "chaton") {
         Math.cos(i * 1.25) * 0.46,
         0.062,
       );
-  ring(arms[0], gold, -0.64, 0.87, 0.13, 0.177, 0.034);
-  box(arms[0], wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
+  if(magnifier){
+    ring(arms[0], gold, -0.64, 0.87, 0.13, 0.177, 0.034);
+    box(arms[0], wood, -0.64, 0.59, 0.13, 0.062, 0.27, 0.065);
+  }
   if (animated) {
     // Les pivots sont placés au centre des yeux et aux épaules.
     const joints = [eyes, ...arms];
@@ -1687,12 +1689,12 @@ function scenery() {
   }
 }
 const transform = new T.Object3D();
-function effectBatch(count, geometry, material) {
+function effectBatch(count, geometry, material, parent=scene) {
   const instances = new T.InstancedMesh(geometry, material, count);
   instances.instanceMatrix.setUsage(T.DynamicDrawUsage);
   // Les particules changent de zone à chaque salve.
   instances.frustumCulled = false;
-  scene.add(instances);
+  parent.add(instances);
   return instances;
 }
 function drawBubbles() {
@@ -2553,8 +2555,8 @@ function contactShadows() {
     patches.children.forEach((a) => (a.castShadow = a.receiveShadow = false));
   }
 }
-function jose(parent = world, animated = false) {
-  const a = sock(parent, "#8ad6a1", animated, "mouche");
+function jose(parent = world, animated = false, magnifier = true) {
+  const a = sock(parent, "#8ad6a1", animated, "mouche",magnifier);
   const cuff = animated ? group(a) : a;
   // Les mouches sur le revers distinguent José des jumelles.
   for (let i = 0; i < 6; i++) {
@@ -6212,9 +6214,9 @@ const joseLines=[
 let joseScene, joseSpeaking=false;
 function buildJoseVisit(){
   const shot=morningRoom(), {room}=shot;
-  shot.host=jose(room,true);
+  shot.host=jose(room,true,false);
   shot.gifts=shot.host.userData.gifts;
-  shot.twins=[null,sock(room,"#ff88bb",true)];
+  shot.twins=[null,sock(room,"#ff88bb",true,"chaton",false)];
   shot.shadows=[-1,0,1].map(side=>{
     const shade=shadow.clone();
     shade.visible=true;
@@ -6234,11 +6236,21 @@ function buildJoseVisit(){
     const wing=group(model,side*.071,.052,0);
     ball(wing,0xb9f4ff,side*.084,.04,0,.123,.066,.028).rotation.z=side*.47;
   }
-  shot.flies=Array.from({length:6},(_,i)=>{
-    const fly=i ? model.clone() : model;
-    if(i)room.add(fly);
-    return fly;
-  });
+  // Les pivots restent indépendants. Les corps et les ailes transmettent
+  // seulement leurs matrices au GPU, sans dupliquer les appels de rendu.
+  room.remove(model);
+  shot.flies=Array.from({length:6},(_,i)=>i ? model.clone() : model);
+  const parts=new Map();
+  for(const fly of shot.flies){
+    fly.traverse(part=>{
+      if(!part.isMesh)return;
+      if(!parts.has(part.geometry))parts.set(part.geometry,[]);
+      parts.get(part.geometry).push(part);
+    });
+  }
+  shot.swarms=Array.from(parts,([geo,meshes])=>({
+    instances:effectBatch(meshes.length,geo,meshes[0].material,room),meshes
+  }));
   return shot;
 }
 function joseTalk(index=0,restored=false){
@@ -6278,7 +6290,7 @@ function joseTalk(index=0,restored=false){
 function drawJoseVisit(dt){
   const shot=joseScene;
   if(holdStudioPose(shot))return;
-  frameSet(shot,3.35,5.86,1.49);
+  frameSet(shot,3.35,6.14,1.49);
   const line=s.joseLine, speaker=[0,1,0,2,1,0,1][line];
   const t=shot.t+=dt, still=shot.still;
   const ease=still?1:T.MathUtils.smootherstep(t,0,.86);
@@ -6294,32 +6306,40 @@ function drawJoseVisit(dt){
   for(const [i,body] of cast.entries()){
     const side=i-1, active=i===speaker;
     const hop=active?bounce*(line===4?.26:.095):0;
-    const x=side*(1.76-.41*close);
-    body.position.set(x,.026+hop,side?0:.32);
+    // Les sœurs libèrent la place pour les deux bras de José.
+    // Il recule jusqu’au plan des mains, légèrement derrière les épaules.
+    const x=side*T.MathUtils.lerp(2.02-.27*close,1.92,paired);
+    body.position.set(x,.026+hop,side?0:.32-.52*paired);
     body.rotation.y=-side*(.45-.23*close)+(side?0:(line===3?.29:-.23)*(1-welcome));
-    body.rotation.z=(i===0 && line===2?.19:0)+side*.1*close;
+    body.rotation.z=(i===0 && line===2 ? .19 : 0)+side*.1*close*(1-paired);
     const {eyes,arms}=body.userData;
     eyes.scale.y=still?1:1-.92*Math.max(0,1-Math.abs((t%3.7)-.9-i*.4)/.088);
     for(const [j,arm] of arms.entries()){
       const sign=j?1:-1;
-      arm.rotation.z=sign*(.22+(active?.52*bounce:0)+
-        (i===1?welcome*.97:sign===-side?close*.86:0));
+      const wave=.22+(active ? .52*bounce : 0)+(i===1 ? welcome*.68 : sign===-side ? close*.45 : 0);
+      const joined=i===1 ? .93 : sign===-side ? .72 : .28;
+      arm.rotation.z=sign*T.MathUtils.lerp(wave,joined,paired);
     }
-    shot.shadows[i].position.x=x;
+    shot.shadows[i].position.set(x,.021,body.position.z+.18);
     shot.shadows[i].scale.set(1.66-hop,1,1.21-hop);
   }
   shot.flies.forEach((fly,i)=>{
     const side=i%2?1:-1, rank=Math.floor(i/2);
     const phase=still?0:t*3.4+i;
     // Les mouches les plus proches du centre restent ensemble au-dessus de José.
-    const x=side*(rank===0?.25:rank===1?1.1:1.6);
+    const x=side*(rank===0 ? .25 : rank===1 ? 1.67 : 2.17);
     fly.position.set(T.MathUtils.lerp(side*(.38+rank*.53),x,paired),
       T.MathUtils.lerp(2.6-rank*.13,2.49,paired)+welcome*.13+
       (still?0:.084*Math.sin(phase)+.29*Math.sin(pi*paired)),.08);
     fly.rotation.z=side*.18;
     for(let j=0;j<2;j++)
       fly.children[fly.children.length-2+j].rotation.y=(j?1:-1)*(still?.35:.6+.55*Math.sin(phase*6));
+    fly.updateMatrixWorld();
   });
+  for(const {instances,meshes} of shot.swarms){
+    for(let i=0;i<meshes.length;i++)instances.setMatrixAt(i,meshes[i].matrixWorld);
+    instances.instanceMatrix.needsUpdate=true;
+  }
   r.render(shot.room,shot.eye);
 }
 function visitJose() {
