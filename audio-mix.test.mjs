@@ -210,3 +210,18 @@ for (let i=1;i<=100;i++) {
   assert.equal(mix({...taxi,airborne:0,talk:false}).targets.wave,mix({...taxi,airborne,talk:false}).targets.wave);
   surf=t.wave;
 }
+
+import { stitchCue } from "./audio-mix.mjs";
+for(const motif of ["RRB","BRBRR","RBBRRBR"]){
+  let lastPan=-1;
+  for(let i=0;i<motif.length;i++){
+    const [name,pan,volume,end]=stitchCue(motif,i,motif[i]);
+    assert.equal(name,motif[i]==="R"?"loop":"petal");
+    assert.ok(pan>lastPan && pan===end && volume<=.4);
+    assert.equal(pan,-stitchCue(motif,motif.length-1-i,"R")[1]||0);
+    const wrong=stitchCue(motif,i,motif[i]==="R"?"B":"R");
+    assert.equal(wrong[0],"unravel");
+    assert.equal(wrong[3],0);
+    lastPan=pan;
+  }
+}

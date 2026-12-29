@@ -189,7 +189,7 @@ function returnHome() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -2602,12 +2602,12 @@ function panel(title, body, buttons, back, type = "menu") {
     comparingThread = s.step === 2 && buttons.length === 1;
   }
   p.innerHTML = "<h2>" + title + "</h2>" + body;
-  for (let [label, cb] of buttons) {
+  for (let [label, cb, clickSound = true] of buttons) {
     let b = document.createElement("button");
     b.innerText = label;
     b.onclick = () => {
       audioStart();
-      sound("pop");
+      if (clickSound) sound("pop");
       cb();
     };
     p.append(b);
@@ -3372,12 +3372,13 @@ function stitchRound(level, back) {
   }
   function start() {
     screen("Boucle rose ou fleur blanche ?", [
-      ["Rose", () => placeStitch("R")],
-      ["Blanc", () => placeStitch("B")],
+      ["Rose", () => placeStitch("R"), false],
+      ["Blanc", () => placeStitch("B"), false],
       ["Revoir", preview],
     ]);
   }
   function placeStitch(choice) {
+    sound(...stitchCue(pattern, count, choice));
     if (choice !== pattern[count]) {
       screen(
         "Recommence à gauche. Observe la maille " + (count + 1) + ".",
@@ -3390,7 +3391,6 @@ function stitchRound(level, back) {
       return;
     }
     count++;
-    sound("swish", (count - (pattern.length + 1) / 2) * 0.18, 0.28);
     if (count < pattern.length) {
       display(false);
       $("panel").querySelector("p").textContent =

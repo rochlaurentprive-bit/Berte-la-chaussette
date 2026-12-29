@@ -945,3 +945,7 @@ Le tee-shirt, Micheline et Albert rejouent ensemble la dispute du manuscrit, ave
 ## 29 décembre · Atelier de Berte
 
 Le troisième indice ouvre un défi de mémoire facultatif. Reproduire les motifs de trois, cinq et sept mailles sur un cadre 3D, sans limite de temps. Boucles et fleurs distinguent aussi les deux couleurs. Chaque modèle terminé est conservé. Une validation manette après un toucher pouvait perdre le focus, désormais conservé. Échec, nouvel essai, trois modèles, reprise, navigation mixte, cinq formats du carnet et campagne à quatre fréquences validés.
+
+## 29 décembre · Broderie en stéréo
+
+Les deux formes et l’erreur emploient trois bruitages existants distincts. Leur position stéréo suit la maille. Le clic générique est désactivé pour ces deux boutons. Neuf fichiers décodés, niveaux et panoramique contrôlés dans Chromium. Vérification 3D des motifs, des réponses cachées, du curseur et de l’abandon. Trois modèles réussis au toucher et à la manette simulée. Migration 1.0, 225 dispositions et compilation DEX du pont validées.

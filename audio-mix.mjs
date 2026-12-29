@@ -148,10 +148,19 @@ export const cues = {
   button: ["foley", 0.492, 0.28, 1.18],
   clog: ["foley", 0.492, 0.45, 0.62],
   turnTag: ["swish", 0.024, 0.18, 1.24],
+  loop: ["swish", 0.024, 0.2, 1.16],
+  petal: ["pop", 0, 0.22, 1.36],
+  unravel: ["foley", 0.492, 0.34, 0.78],
   wings: ["swish", 0.024, 0.28, 1.32],
   spokes: ["magic", 0, 0.34, 0.8],
   curl: ["swish", 0.024, 0.32, 0.68],
 };
+// Suivre la broderie à l’écran, indépendamment de la caméra du placard.
+export function stitchCue(pattern, index, choice) {
+  const pan = (index - (pattern.length - 1) / 2) * 0.18;
+  if (pattern[index] !== choice) return ["unravel", pan, 0.33, 0];
+  return [choice === "R" ? "loop" : "petal", pan, 0.32, pan];
+}
 export function stereoPan(from, to, yaw) {
   const dx = to.x - from.x,
     dz = to.z - from.z;

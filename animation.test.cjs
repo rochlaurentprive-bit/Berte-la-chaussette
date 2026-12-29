@@ -255,6 +255,40 @@ window.checkAnimation=()=>{
  r.render=renderTag;
  menuBack();draw(.02);
  check(!reviewingTag && !flipNote && actors[7].position.equals(tagPos) && actors[7].rotation.y===tagYaw && JSON.stringify(s)===stored,"retour du dessin");
+ // Un indice caché ne laisse ni couleur ni silhouette de la réponse.
+ const renderLoom=r.render;
+ r.render=()=>{sewingRoom.room.updateMatrixWorld();sewingRoom.eye.updateMatrixWorld()};
+ const loomAction=n=>$("panel").querySelectorAll("button")[n].click();
+ for(let level=0;level<3;level++){
+   stitchRound(level,play);
+   const model=stitchPatterns[level];
+   draw(.02);
+   const {slots,eye}=sewingRoom;
+   const top=$("panel").getBoundingClientRect().top;
+   for(const [i,slot] of slots.entries()){
+     check(slot.pivot.visible===(i<model.length),"nombre de mailles");
+     if(!slot.pivot.visible)continue;
+     check(slot.rose.visible===(model[i]==="R")&&slot.white.visible===(model[i]==="B"),"motif");
+     for(const side of [-1,1]){
+       const point=slot.pivot.localToWorld(new V(side*.45,side*.6,0)).project(eye);
+       const screenY=innerHeight*(1-point.y)/2;
+       check(Math.abs(point.x)<.99&&screenY>0&&screenY<top,"maille hors champ");
+     }
+   }
+   loomAction(0);
+   check(slots.every(a=>!a.rose.visible&&!a.white.visible&&a.blank.visible),"réponses cachées");
+   for(let n=0;n<model.length-1;n++){
+     loomAction(model[n]==="R"?0:1);
+     draw(.04);
+     check(slots[n].pivot.scale.x>1&&slots[n+1].cursor.visible,"pose et repère");
+     check(slots.filter(a=>a.cursor.visible).length===1,"repère unique");
+   }
+   loomAction(2);
+   check(sewingRoom.slots===slots&&slots.every(a=>!a.cursor.visible),"réutilisation du cadre");
+   menuBack();
+   check(!sewing&&mode==="play"&&JSON.stringify(s)===stored,"sortie sans gain indu");
+ }
+ r.render=renderLoom;
  const gifts=companion.userData.gifts
  check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
  s.gift="chemise";showGift()
