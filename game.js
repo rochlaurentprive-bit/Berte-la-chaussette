@@ -155,6 +155,7 @@ function retryPendingSave() {
     if (viewingCard) postcardSet.width = 0;
     if (insideWasher) portholeScene.width = 0;
     if (reunionPart === "shell") reunionScene.width = 0;
+    if (teddyPart) teddyStudio.width = 0;
   } else if (notice && saveStatus.conflict) {
     notice.textContent = "Partie modifiée ailleurs.";
   }
@@ -350,7 +351,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound || !!teddyPart,
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
     drumPan: insideWasher ? Math.sin(s.pocket*tau/3 - portholeScene.wheel.rotation.z)*.54 : null,
@@ -430,6 +431,7 @@ function mix() {
 function invalidateStillScenes() {
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
+  if (teddyPart) teddyStudio.width = 0;
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
   if (pairRound) pairRound.still = false;
@@ -1634,7 +1636,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { threadNames, stitchPatterns, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1747,32 +1749,185 @@ function luggageCode(parent, x, y, z, scale) {
   }
 }
 // Le tee-shirt rétréci témoigne sans faire avancer l’enquête obligatoire.
-const timi = { label: "Timi", at: [-13.6, 2.8] };
+const timi = { label: "Timi", at: timiSpot };
 function littleShirt() {
   const a = group(world, timi.at[0], 0, timi.at[1]);
   box(a, 0x45b5b6, 0, 0.16, 0, 1.42, 0.32, 1.1, 0.14);
   box(a, cream, 0, 0.168, 0, 1.44, 0.06, 1.115);
   const shirt = group(a, 0, 0.31, 0);
   shirt.scale.setScalar(0.54);
-  box(shirt, 0xe45366, 0, 1, 0, 1.56, 2, 0.76, 0.2);
+  makeTimi(shirt);
+  timi.actor = batch(a);
+  timi.badge = timiBadge(a,.54,.31);
+}
+function timiBadge(parent, size=1, base=0) {
+  const badge=group(parent,-.49*size,base+.64*size,.414*size);
+  badge.scale.setScalar(size);
+  box(badge,cream,0,0,0,.45,.445,.068,.04);
+  snowflake(badge,0,0,.045,.66);
+  return batch(badge);
+}
+function makeTimi(shirt, eyes = shirt) {
+  box(shirt, "#e45366", 0, 1, 0, 1.56, 2, 0.76, 0.2);
   for (const side of [-1, 1]) {
-    box(shirt, 0xe45366, side, 1.61, 0, 0.8, 0.83, 0.69).rotation.z =
+    box(shirt, "#e45366", side, 1.61, 0, 0.8, 0.83, 0.69).rotation.z =
       -side * 0.54;
     box(shirt, cream, side * 1.27, 1.45, 0, 0.14, 0.84, 0.704).rotation.z =
       -side * 0.54;
   }
-  face(shirt, 1.2, 0.38, 1.56);
+  face(shirt, 1.2, 0.38, 1.56, eyes);
   box(shirt, cream, 0, 0.31, 0, 1.57, 0.12, 0.776);
   const collar = ring(shirt, cream, 0, 2, 0, 0.35, 0.09);
   collar.rotation.x = pi / 2;
   collar.scale.y = 0.8;
-  timi.actor = batch(a);
 }
+// Nounours reste dans le souvenir de Timi. Son décor n’alourdit pas la maison.
+let teddyStudio, teddyPart = null;
+function buildTeddy() {
+  const {room,eye} = morningRoom();
+  const bear = group(room,1.05,.015,0);
+  const body = group(bear), head = group(bear,0,1.73,.015);
+  const honey="#bc6a38", biscuit="#ffc482", cocoa=0x452238;
+  ball(body,honey,0,.74,0,.79,.82,.65);
+  ball(body,biscuit,0,.65,.47,.61,.51,.26);
+  const arms=[];
+  for(const side of [-1,1]){
+    const paw=group(body,side*.59,.42,.48);
+    paw.rotation.z=-side*.33;
+    ball(paw,honey,0,0,0,.4,.47,.41);
+    ball(paw,biscuit,0,-.04,.34,.285,.33,.091);
+    ball(paw,0xb06140,0,-.095,.408,.15,.14,.04);
+    for(let j=-1;j<=1;j++)ball(paw,0xca7955,j*.13,.11-.04*j*j,.425,.055);
+    const arm=group(bear,side*.58,1.18,0);
+    ball(arm,honey,side*.17,-.28,.11,.275,.55,.31);
+    ball(arm,biscuit,side*.22,-.56,.29,.19,.22,.12);
+    arms.push(batch(arm));
+    ball(head,honey,side*.67,.57,0,.355,.35,.223);
+    ball(head,0xe9996d,side*.67,.57,.143,.236,.236,.107);
+  }
+  ball(head,honey,0,0,0,.93,.82,.72);
+  const eyes=group(head,0,.07,.64);
+  for(const side of [-1,1]){
+    const x=side*.37;
+    ball(eyes,cocoa,x,0,0,.119,.143,.078);
+    ball(eyes,cream,x-.033,.039,.068,.033);
+    ball(head,0xfb8c79,side*.565,-.123,.546,.13,.064,.048);
+    cord(head,cocoa,[[side*.31,.308,.633],[side*.39,.33,.595],[side*.45,.313,.56]],.023);
+  }
+  // Couture centrale et museau brodé.
+  for(let i=0;i<5;i++){
+    const a=.57+i*.16;
+    box(head,0x804323,0,.82*Math.sin(a),.72*Math.cos(a),.028,.074,.03,.012).rotation.x=-a;
+  }
+  ball(head,biscuit,0,-.233,.626,.42,.305,.17);
+  ball(head,cocoa,0,-.142,.792,.151,.092,.064);
+  ball(head,0xffd7b6,-.05,-.12,.85,.024);
+  cord(head,cocoa,[[0,-.19,.802],[0,-.277,.8],[.014,-.318,.794]],.018);
+  cord(head,cocoa,[[-.14,-.297,.78],[0,-.353,.79],[.14,-.297,.78]],.018);
+  // Les yeux ont leur propre pivot pour le clignement.
+  head.remove(eyes);
+  batch(head);batch(eyes);head.add(eyes);
+  batch(body);
+  const shirt=group(room,-1.18,.015,0);
+  const cloth=group(shirt);
+  const timiEyes=group(shirt);
+  makeTimi(cloth,timiEyes);
+  batch(timiEyes);
+  batch(cloth);
+  const badge=timiBadge(shirt);
+  const shades = [shirt,bear].map(model=>{
+    const shade=shadow.clone();
+    shade.visible=true;
+    shade.position.set(model.position.x,.021,.2);
+    shade.scale.set(2.12,1,1.48);
+    room.add(shade);
+    return shade;
+  });
+  return {room,eye,bear,head,eyes,arms,shirt,timiEyes,badge,shades};
+}
+function drawTeddy(dt) {
+  const shot=teddyStudio;
+  // Quand les deux amis dorment, garder la pose jusqu’au prochain réveil.
+  if (shot.t>=1.4 && teddyPart==="thanks" && shot.width===innerWidth && shot.height===innerHeight) return;
+  frameSet(shot,3.04,5.38,1.32);
+  if(teddyPart!=="thanks" || shot.t<1.4) shot.t+=dt;
+  const t=shot.t;
+  const close=teddyPart==="thanks" ? T.MathUtils.smootherstep(t,0,.8) : 0;
+  const shaking=teddyPart==="hot" || teddyPart==="dry";
+  const tilt=shaking ? .16*Math.sin(t*17)*Math.max(0,1-t/1.25) : 0;
+  shot.head.rotation.set(.025*Math.cos(2*t),-.25+tilt,.065+.19*close);
+  const blink=Math.max(0,1-Math.abs((t%3.4)-1.59)/.102);
+  shot.eyes.scale.y=1-.94*Math.max(blink,close);
+  const sleepy=teddyPart==="thanks" ? T.MathUtils.smootherstep(t,.55,1.2) : 0;
+  const squint=Math.max(sleepy,1-Math.abs((t%4.1)-2.75)/.12);
+  shot.timiEyes.scale.y=1-.946*squint;
+  shot.timiEyes.position.y=1.2*(1-shot.timiEyes.scale.y);
+  shot.bear.position.x=1.05-.32*close;
+  shot.bear.scale.y=1+.013*Math.sin(t*3.5);
+  shot.arms[0].rotation.z=-.23-.98*close;
+  shot.arms[0].rotation.x=-.37-.76*close;
+  shot.arms[1].rotation.z=.24+.07*Math.cos(t*3);
+  const bounce=.095*Math.abs(Math.sin(7*t))*(1-close);
+  shot.shirt.position.set(-1.18+.46*close,.018+bounce,.31*close);
+  shot.shirt.rotation.set(0,.18-.14*close,-.04-.14*close+.035*Math.sin(4*t));
+  shot.badge.visible=teddyPart==="cold"||teddyPart==="thanks";
+  shot.badge.scale.setScalar(teddyPart==="cold"?1+.36*Math.exp(-4*t)*Math.sin(15*t):1);
+  shot.shades[0].position.x=shot.shirt.position.x;
+  shot.shades[1].position.x=shot.bear.position.x;
+  r.render(shot.room,shot.eye);
+}
+function teddyVisit(part="question",reviewDone=null) {
+  const lines={
+    question:["Timi","J’ai déjà perdu deux tailles. Pour le pyjama de Nounours, quel programme indique mon étiquette ?"],
+    hot:["Timi","À chaud ? Je vais finir en nœud papillon pour sa souris ! Regarde le flocon."],
+    dry:["Nounours","Le sèche-linge ? Je suis déjà assez ébouriffé, merci. Et si on suivait le flocon ?"],
+    cold:["Timi","À froid, bien vu ! Avec cette étiquette recousue, même Bernadette ne pourra plus se tromper."],
+    thanks:["Nounours","Bonne nuit, Timi. Tu me tiens chaud, même lavé à froid."],
+  };
+  if(!reviewDone && s.teddyPart!==part){
+    s.teddyPart=part;
+    saveCheckpoint();
+  }
+  const leave=()=>{
+    if(reviewDone)return reviewDone();
+    delete s.teddyPart;
+    if(part==="thanks"){
+      s.teddy=true;
+      timi.badge.visible=true;
+      s.timi=true;
+      if(s.apology!=="message")delete s.followTimi;
+    }
+    saveCheckpoint();
+    play();
+  };
+  const next=p=>()=>{
+    if(p==="cold")sound("ring",-.32,.45);
+    if(p==="thanks")sound("swish",.35,.23,-.15);
+    teddyVisit(p,reviewDone);
+  };
+  const [who,text]=lines[part];
+  const choice=part==="question";
+  const actions=choice ? [
+    ["À chaud",next("hot")],["À froid",next("cold")],["Sèche-linge",next("dry")],
+    ["Plus tard",leave],
+  ] : part==="thanks" ? [[reviewDone?"Retour":"Ajouter au carnet",leave]]
+    : part==="cold" ? [["Bonne nuit",next("thanks"),false]]
+    : [["Réessayer",next("question")],["Plus tard",leave]];
+  panel(who,"<p>"+text+"</p>"+(reviewDone?"":pendingNotice("Dialogue non enregistré")),
+    actions,choice?leave:actions[0][1],"talk");
+  $("panel").className=choice?"studio interview teddy":"studio interview";
+  teddyPart=part;
+  const shot=teddyStudio??=buildTeddy();
+  shot.width=shot.t=0;
+}
+
+const labelRoute = [...timi.at, "Rapporte l’étiquette à Timi", "Timi"];
 const timiRoute = [...timi.at, "Transmets les excuses à Timi", "Timi"];
 function timiNote() {
-  const pending = s.apology === "message";
+  const pending = s.apology === "message" || (s.coldWash && !s.teddy);
   const buttons = [["Retour au carnet", book]];
-  if (pending && world.visible && !stageBoss)
+  if(s.teddy) buttons.push(["Bonne nuit, Nounours",()=>teddyVisit("cold",timiNote)]);
+  if (pending && world.visible && !stageBoss && !riding)
     buttons.push([
       s.followTimi ? "Reprendre l’enquête" : "Me guider vers Timi",
       () => {
@@ -1784,8 +1939,9 @@ function timiNote() {
       },
     ]);
   panel(
-    "Le petit mot de Timi",
-    "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>" +
+    s.timi ? "Le petit mot de Timi" : "L’étiquette de Timi",
+    (s.coldWash && !s.teddy ? "<p>Un flocon brodé ! Rapporte l’étiquette à Timi, près de la machine.</p>" : "") +
+    (s.timi ? "<p>« Il y a trois ans, j’ai perdu deux tailles en un seul lavage. Depuis, je sers de pyjama au nounours de Timéo. Il ronfle, mais il ne me met jamais au sèche-linge. »</p>" : "<p>Le tee-shirt rouge se tient sur une serviette turquoise.</p>") +
       (s.apology === "message"
         ? world.visible
           ? "<p>Transmets les excuses de Bernadette à Timi, près de la machine.</p>"
@@ -1797,7 +1953,10 @@ function timiNote() {
     book,
   );
 }
-function askTimi() {
+function askTimi(showTag=true) {
+  if(showTag && s.coldWash && !s.teddy)
+    return panel("Timi le tee-shirt","<p>Mon étiquette ! Juste à temps pour la lessive de Nounours.</p>",
+      [["Montrer le flocon",()=>teddyVisit()],["Autre chose…",()=>askTimi(false)],["À bientôt",play]],play,"talk");
   if (s.apology === "message")
     return panel(
       "Timi le tee-shirt",
@@ -1811,7 +1970,7 @@ function askTimi() {
               "Trois ans que j’attendais ces mots… Bon, je lui pardonne. Mais si elle veut laver Nounours, je surveille le bouton !",
               () => {
                 s.apology = "delivered";
-                delete s.followTimi;
+                if (!s.coldWash || s.teddy) delete s.followTimi;
                 saveCheckpoint();
                 play();
               },
@@ -2708,6 +2867,7 @@ function resize() {
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
   if (portholeScene) portholeScene.width = 0;
+  if (teddyStudio) teddyStudio.width = 0;
   if (insideWasher) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
@@ -2731,6 +2891,7 @@ function place() {
   world.visible = !island;
   ocean.visible = island;
   placeAlbert();
+  timi.badge.visible=!!s.teddy;
   showSignature(actors[1], s.signature);
   showGift();
   actors[11].visible = s.step === 11;
@@ -2829,6 +2990,7 @@ function resumeInfo() {
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
   if (s.shellLine != null) return "Écouter la mer · " + (s.shellLine + 1) + "/4";
+  if (s.teddyPart) return "Le pyjama de Nounours";
   if (s.pocket != null) return "Le hublot · " + (s.pocket+1) + "/3";
   if (s.witness) return "Le témoin";
   if (s.broadcast) return "En direct · Téléplacard";
@@ -2860,6 +3022,7 @@ function ui() {
   voicemail = false;
   comparingThread = false;
   insideWasher = false;
+  teddyPart = null;
   tagBack = false;
   watchingProof = false;
   watchingFlight = false;
@@ -3027,6 +3190,13 @@ function start() {
     if (f.a.visible && world.visible && dist(f.x, f.z) <= 5.8)
       return resumeEncounter(f);
     delete s.fight;
+  }
+  if(s.teddyPart) {
+    if (world.visible && nearTimi(P.x, P.y, P.z)) {
+      focus=timi;
+      return teddyVisit(s.teddyPart);
+    }
+    delete s.teddyPart;
   }
   if (s.pocket != null) {
     focus = "main";
@@ -4466,7 +4636,8 @@ const neighbours = [
       ],
       [
         "Bernadette",
-        s.coldWash ? "Excuses acceptées. J’ai recousu l’étiquette que tu as retrouvée dans mon hublot !"
+        s.teddy ? "Excuses acceptées. J’ai bien vu le flocon que tu as recousu sur Timi !"
+          : s.coldWash ? "Excuses acceptées. Garde bien l’étiquette que tu as retrouvée dans mon hublot !"
           : "Excuses acceptées. Et pour Timi le tee-shirt, j’ai enfin retrouvé l’étiquette.",
       ],
       ["Berte", "Lavage à froid ?"],
@@ -4778,6 +4949,7 @@ $("overlay").addEventListener("pointerup", e => {
     }
   }
   if (press.index < 0 || motifAt(e) !== press.index) return;
+  if (insideWasher && s.examinedPocket && press.index === s.pocket) return;
   if (insideWasher && press.index !== s.pocket)
     return flipNote((press.index-s.pocket+3)%3===1 ? 1 : -1);
   $("panel").querySelectorAll("button")[insideWasher ? 1 : press.index].click();
@@ -4937,6 +5109,17 @@ function visitJose() {
 // Le tambour est construit à la première inspection. Les trois objets
 // tournent avec lui et restent lisibles quand ils arrivent en haut.
 let portholeScene, insideWasher = false;
+function snowflake(parent,x,y,z,scale) {
+  const star=group(parent,x,y,z);
+  star.scale.setScalar(scale);
+  for(let j=0;j<6;j++){
+    const arm=group(star);
+    arm.rotation.z=j*pi/3;
+    box(arm,0x146a9b,0,.125,0,.042,.28,.032);
+    for(const d of [-1,1])
+      box(arm,0x146a9b,d*.043,.174,0,.035,.12,.03).rotation.z=-d*.84;
+  }
+}
 function buildPorthole() {
   const room = new T.Scene(), eye = new T.PerspectiveCamera(36, 1, .1, 100);
   room.background = new T.Color(0x68c9bd);
@@ -4986,13 +5169,7 @@ function buildPorthole() {
       box(item,cream,0,0,.12,1, .85,.095,.045);
       for(let j=-3;j<=3;j++)
         box(item,0xc9656a,j*.12,.33,.18,.066,.028,.02);
-      for(let j=0;j<6;j++){
-        const arm=group(item,0,-.045,.19);
-        arm.rotation.z=j*pi/3;
-        box(arm,0x146a9b,0,.125,0,.042,.28,.032);
-        for (const d of [-1,1])
-          box(arm,0x146a9b,d*.043,.174,0,.035,.12,.03).rotation.z=-d*.84;
-      }
+      snowflake(item,0,-.045,.19,1);
     }
   }
   ball(wheel,0x7ea2c3,0,0,.1,.22,.22,.17);
@@ -5048,12 +5225,18 @@ function inspectPorthole(index=0, turning=false, examined=false) {
     saveCheckpoint();
     interact();
   };
+  const guide = () => {
+    delete s.pocket;
+    delete s.examinedPocket;
+    s.followTimi=true;
+    chooseRoute(null);
+  };
   const [name,reply]=clues[index];
   panel(examined ? name : "Le hublot · " + (index+1) + "/3",
     "<p>"+(examined ? reply : "Tourne le tambour au doigt ou avec L1/R1. Trouve l’étiquette de Timi.")+"</p>"+
       pendingNotice("Inspection non enregistrée"),
     [["Tourner",()=>turn(1),false],
-     [examined ? "Revoir" : "Examiner",()=>{
+     examined && index===2 && !s.teddy ? ["Vers Timi",guide] : [examined ? "Revoir" : "Examiner",()=>{
        if (!examined && index===2) sound("ring",0,.55);
        inspectPorthole(index,false,!examined);
      }],
@@ -5962,7 +6145,7 @@ function pinTarget(id) {
 }
 function objective() {
   if (s.beachTrip) return beachGoal;
-  if (s.followTimi && world.visible) return timiRoute;
+  if (s.followTimi && world.visible) return s.coldWash && !s.teddy ? labelRoute : timiRoute;
   if (s.step !== 12) return missions[s.step];
   if (s.pin != null) {
     if (optionalTarget?.pin !== s.pin)
@@ -6661,7 +6844,7 @@ function book() {
             ],
           ]
         : []),
-      ...(s.timi ? [["Le petit mot de Timi", timiNote]] : []),
+      ...((s.timi || s.coldWash) ? [[s.timi ? "Le petit mot de Timi" : "L’étiquette de Timi", timiNote]] : []),
       ...(s.side || s.medals?.length === 5
         ? [
             [
@@ -7210,6 +7393,10 @@ function menuKey(i) {
   }
   if (portraitPart === "portrait" && (i === 14 || i === 15)) {
     list[i - 14].focus();
+    return;
+  }
+  if (teddyPart==="question" && i>=12 && i<=15 && innerWidth<480) {
+    list[j<0 ? 0 : (j ^ (i>=14 ? 1 : 2))].focus();
     return;
   }
   if (pairRound && i >= 12 && i <= 15) {
@@ -8702,7 +8889,7 @@ function hud() {
   // Le guidage secondaire ne doit pas déplacer une interaction principale.
   const main = missions[s.step];
   const nearMain =
-    target === timiRoute || shortcut
+    (target === timiRoute || target === labelRoute) || shortcut
       ? dist(main[0], main[1]) < 2.55 &&
         Math.abs(P.y - ground(main[0], main[1])) < 1.15
       : d < 2.55 && Math.abs(P.y - h) < 1.15;
@@ -8713,11 +8900,10 @@ function hud() {
         ? "main"
         : null;
   if (
-    (!focus || target === timiRoute) &&
+    (!focus || (target === timiRoute || target === labelRoute)) &&
     world.visible &&
     !stageBoss &&
-    dist(...timi.at) < 2.2 &&
-    P.y < 1.3
+    nearTimi(P.x, P.y, P.z)
   )
     focus = timi;
   if (!focus && s.step === 12 && world.visible && !stageBoss)
@@ -8758,7 +8944,7 @@ function hud() {
                   ? "Carte postale"
                   : s.step === 10
                     ? "Embarquer"
-                    : target === timiRoute || shortcut
+                    : (target === timiRoute || target === labelRoute) || shortcut
                       ? missions[s.step][3]
                       : who)),
   );
@@ -9116,6 +9302,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (teddyPart) return drawTeddy(dt);
   if (insideWasher) return drawPorthole(dt);
   if (pairRound) return drawPairs(dt);
   if (showingBow) return drawBow(dt);

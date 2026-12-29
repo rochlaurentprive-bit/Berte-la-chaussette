@@ -4,6 +4,10 @@ import { validRide, rails, boardingEnd } from "./cables.mjs";
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
 export const threadNames = ["Rose", "Lagon", "Lavande", "Soleil"];
 export const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
+export const timiSpot = [-13.6, 2.8];
+export function nearTimi(x, y, z) {
+  return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
+}
 export const witnessSpot = [-18, -17];
 export const broadcastSpot = [0, -17];
 export const tagSpot = [18, -16];
@@ -119,6 +123,7 @@ export function restoreProgress(raw) {
       data.bowThread !== threadNames[0]) state.bowThread = data.bowThread;
   if (step >= 3 && data.coldWash === true) state.coldWash = true;
   if (data.timi === true) state.timi = true;
+  if (state.timi && state.coldWash && data.teddy === true) state.teddy = true;
   if (
     step >= 3 &&
     state.timi &&
@@ -126,7 +131,7 @@ export function restoreProgress(raw) {
   )
     state.apology = data.apology;
   if (
-    state.apology === "message" &&
+    (state.apology === "message" || (state.coldWash && !state.teddy)) &&
     data.followTimi === true &&
     step !== 9 &&
     step !== 10
@@ -248,13 +253,19 @@ export function restoreProgress(raw) {
     const pairs = restorePairs(data.pairs);
     if (pairs) state.pairs = pairs;
   }
+  // Accepter également une conversation ouverte pendant la descente d’un saut.
+  if (state.coldWash && !state.teddy && step !== 9 && step !== 10 &&
+      state.pos && nearTimi(...state.pos) && !state.fight && !state.ride &&
+      !state.spin && !state.program && state.pocket == null &&
+      ["question","hot","dry","cold","thanks"].includes(data.teddyPart))
+    state.teddyPart = data.teddyPart;
   // Une maille en cours ne doit pas remplacer un autre point de reprise.
   const model = stitchPatterns[state.stitches || 0];
   const draft = data.stitchDraft;
   if (step >= 3 && model && typeof draft === "string" && draft.length > 0 &&
       draft.length < model.length && model.startsWith(draft) &&
       !state.fight && !state.spin && !state.program && !state.ride &&
-      state.pocket == null && !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
+      !state.teddyPart && state.pocket == null && !state.broadcast && !state.tag && !state.call && !state.pendingGift &&
       !state.boarding && !state.reunion && !state.pairs)
     state.stitchDraft = draft;
   const route = data.detour;
@@ -275,7 +286,7 @@ export function restoreProgress(raw) {
     if (shells.length) state.shells = shells;
     if (shells.length === 3 && data.shellHeard === true) state.shellHeard = true;
     const point = data.beachTrip?.pos;
-    if (state.pos && !state.fight && !state.ride && !state.pairs && !state.stitchDraft &&
+    if (state.pos && !state.fight && !state.ride && !state.pairs && !state.stitchDraft && !state.teddyPart &&
         Array.isArray(point) && point.length === 3 && point.every(Number.isFinite) &&
         Math.max(Math.abs(point[0]),Math.abs(point[2])) <= 23 && point[1] >= 0 && point[1] <= 8) {
       state.beachTrip = {pos:point};
@@ -284,7 +295,7 @@ export function restoreProgress(raw) {
       restoreMotion(data.beachTrip, state.beachTrip);
     }
     if (shells.length === 3 && state.pos && !state.shellHeard && !state.beachTrip &&
-        !state.fight && !state.ride && !state.pairs && !state.stitchDraft &&
+        !state.fight && !state.ride && !state.pairs && !state.stitchDraft && !state.teddyPart &&
         bounded(data.shellLine, 3)) state.shellLine = data.shellLine;
   }
   return state;

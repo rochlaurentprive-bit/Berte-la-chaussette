@@ -517,3 +517,20 @@ for(const invalid of [{pocket:-1},{pocket:3},{pocket:"1"},{step:4},{pos:[-11,.05
   assert.equal(state.pocket,undefined);
   assert.equal(state.examinedPocket,undefined);
 }
+
+const bearVisit = {step:3, coldWash:true, followTimi:true, pos:[-14,.05,4], teddyPart:"question"};
+for(const teddyPart of ["question","hot","cold","dry","thanks"]) {
+  const resumed=read({...bearVisit,teddyPart,stitchDraft:"R"});
+  assert.equal(resumed.teddyPart,teddyPart);
+  assert.equal(resumed.followTimi,true);
+  assert.equal(resumed.stitchDraft,undefined);
+}
+for(const invalid of [{step:2},{step:9},{step:10},{coldWash:false},{pos:null},
+    {pos:[-18,.05,1]},{teddyPart:"finish"},{teddy:true,timi:true}])
+  assert.equal(read({...bearVisit,...invalid}).teddyPart,undefined);
+const thanked=read({...bearVisit,timi:true,teddy:true});
+assert.ok(thanked.teddy&&!thanked.followTimi);
+assert.ok(read({...thanked,apology:"message",followTimi:true}).followTimi);
+// Même zone que l’invite du jeu, y compris juste avant l’atterrissage.
+assert.equal(read({...bearVisit,pos:[-14,1.29,4]}).teddyPart,"question");
+assert.equal(read({...bearVisit,pos:[-14,1.3,4]}).teddyPart,undefined);

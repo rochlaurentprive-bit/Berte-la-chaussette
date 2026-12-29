@@ -132,4 +132,8 @@ Quand une invite apparaît, tu peux aussi toucher directement le personnage ou l
 
 Avant de montrer le fil rose à Bernadette, tu peux choisir « Inspecter le hublot ». Tourne le tambour au doigt ou touche un objet pour le placer dans le cercle doré, puis touche-le à nouveau pour l’examiner. Tu peux aussi utiliser « Tourner », glisser sur le texte ou utiliser L1/R1 puis A. « Retour » ramène à l’interrogatoire. La découverte se retrouve dans la conversation avec Bernadette après les retrouvailles.
 
+Quand tu trouves le flocon, choisis « Vers Timi » et suis le fil jusqu’au tee-shirt rouge. « Montrer le flocon » lance une scène facultative avec Nounours. Choisis le programme au toucher ou avec la croix et A. Tu peux réessayer ou reporter la lessive. Le carnet permet de réactiver le guidage et, après la réussite, de revoir « Bonne nuit, Nounours ».
+
+### Le bouclier
+
 Face à Aspirator 3000, active le bouclier quand « Renvoie ! » apparaît ou que tu entends le signal. À la manette, presse LT/L2. Si ton bouclier recharge, sors de la trajectoire du bouton. Le tuyau se bouche quand tu réussis le renvoi.

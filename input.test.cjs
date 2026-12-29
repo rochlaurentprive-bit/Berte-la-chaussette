@@ -512,6 +512,21 @@ window.checkInputs=()=>{
      menuBack();menuBack();menuBack();
    }
  }
+ // Les deux commissions de Timi restent indépendantes, même en cas de panne.
+ play();s.step=4;s.timi=s.coldWash=s.followTimi=true;s.apology="message";
+ P.set(-13.6,.05,4.3);hud();
+ askTimi(false);$("panel").querySelector("button").click();menuBack();
+ if(!s.followTimi||s.apology!=="delivered")throw Error("Guidage de l’étiquette perdu");
+ storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+ teddyVisit("cold");menuBack();
+ const notice=$("panel").querySelector("[data-pending-progress]");
+ if(!notice||saveStatus.progress)throw Error("Alerte de Nounours absente");
+ storage.setItem=write;teddyStudio.width=innerWidth;
+ window.berteSleep();window.berteWake();
+ if(loadGame(storage).teddyPart!=="thanks"||notice.isConnected||teddyStudio.width!==0)
+   throw Error("Dernière réplique de Nounours perdue");
+ menuBack();
+ if(!loadGame(storage).teddy||!timi.badge.visible||s.followTimi)throw Error("Flocon perdu");
  // Une réplique sauvegardée pendant une panne ne doit pas être perdue
  // si Android ferme ensuite la WebView pendant la conversation.
  play();s.step=6;P.set(0,.05,-15.5);hud();

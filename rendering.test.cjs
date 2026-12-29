@@ -132,11 +132,11 @@ window.sample=()=>{
    }
    emit("pointerup");
  };
- const stableFrame=()=>{
+ const stableFrame=(drawShot=drawPorthole)=>{
    const render=r.render;
    let draws=0;
    r.render=()=>draws++;
-   for(let n=0;n<120;n++)drawPorthole(1/60);
+   for(let n=0;n<120;n++)drawShot(1/60);
    r.render=render;
    return draws;
  };
@@ -194,6 +194,17 @@ window.sample=()=>{
  if(!s.coldWash)throw Error("Étiquette perdue");
  menuBack();
  if(insideWasher||s.pocket!=null||s.step!==3)throw Error("Quitter le hublot");
+ teddyVisit("thanks",play);
+ const frames=stableFrame(drawTeddy);
+ if(frames<84||frames>85||stableFrame(drawTeddy)!==0)throw Error("Repos de Nounours");
+ if(teddyStudio.timiEyes.scale.y>.1||teddyStudio.eyes.scale.y>.1)throw Error("Yeux ouverts");
+ invalidateStillScenes();
+ if(stableFrame(drawTeddy)!==1)throw Error("Réveil de Nounours");
+ resize();
+ if(stableFrame(drawTeddy)!==1)throw Error("Recadrage de Nounours");
+ teddyVisit("question",play);
+ draw(.02);
+ if(teddyStudio.timiEyes.scale.y<.99||teddyStudio.badge.visible)throw Error("Nouvelle visite");
  return {calm,action,trailCalls,lagoon,battle}
 }`,
         resolveDir: process.cwd(),

@@ -1149,3 +1149,11 @@ Migration vérifiée sous Chromium avec la page extraite de l’APK 1.0. La page
 ## 29 décembre · Rotation tactile du hublot
 
 Le tambour suit le doigt sur le verre et change d’objet au relâchement à partir de 36°. Annulation, perte de capture et veille conservent la sélection. Une fois stabilisé, aucun rendu 3D supplémentaire sur 120 images simulées. Une seule actualisation après réveil ou redimensionnement. Tests rendering, input et android/porthole réussis, dont les gestes tactiles sur la page hors ligne à 533 × 300.
+
+## 29 décembre · Le pyjama de Nounours
+
+Après la découverte du flocon, le fil guide Micheline jusqu’à Timi. Le joueur choisit un programme de lavage, peut se tromper deux fois avec des réactions différentes ou reporter la visite. Le flocon reste sur le tee-shirt et le carnet permet de revoir la scène 3D. Les excuses de Bernadette restent accessibles indépendamment. Ce détour facultatif ne change ni la progression principale ni Tahiti.
+
+Tests hors ligne sous Chromium avec déplacement au stick depuis le hublot, croix en portrait, toucher en paysage, rechargement sur deux répliques, récompense et relecture sans modification de la sauvegarde. Stockage plein puis récupéré en veille, cinq états de reprise et données invalides vérifiés. Aucun dessin supplémentaire sur 120 images après l’endormissement, un seul après réveil ou redimensionnement. Les 285 dispositions et le parcours jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz passent en simulation. APK 1.0 inchangé. Essai sur appareil physique à faire.
+
+Le point de reprise de Timi utilise la même distance et la même hauteur que l’invite à l’écran. Régression testée à 1,29 et 1,30 de hauteur. Contrôles Android simulés, routage, mixage et intégrité des douze ressources embarquées vérifiés.
