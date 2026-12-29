@@ -37,6 +37,7 @@ const { chromium } = require("playwright"),
           timi: true,
         })),
     );
+    const initial = await page.evaluate(() => localStorage.berteSave);
     const start = async () => {
       await page.reload();
       await page.tap("#start");
@@ -83,6 +84,15 @@ const { chromium } = require("playwright"),
       berteKey(2, false, 4);
     });
     await page.waitForFunction(() => document.getElementById("book").hidden);
+    // Au format 533 × 300, toucher le médaillon du mât sans utiliser
+    // le bouton d’embarquement ni la manette.
+    await page.evaluate(raw => localStorage.berteSave = raw, initial);
+    await start();
+    await prompt.waitFor({state:"visible"});
+    await page.touchscreen.tap(213,112);
+    await page.waitForFunction(() => document.getElementById("guide").textContent.includes("%"));
+    await page.evaluate(() => berteSleep());
+    assert.equal((await read()).ride.id,2);
     assert.deepEqual(errors, []);
     console.log(
       "Tyrolienne aller-retour, veille et reprise du trajet des jumelles validées",

@@ -10587,9 +10587,9 @@ function visibleContact({object, face}) {
 }
 // Uniquement au relâchement, sur le modèle désigné par l’invite.
 function tapNearbyActor(e) {
-  if (!focus || stageBoss || riding || duel || focus === "rail") return false;
+  if (!focus || stageBoss || riding || duel) return false;
   const mission = focus.mission ?? s.step;
-  const actor = focus === "jose" ? companion : focus === timi ? timi.actor :
+  const actor = focus === "rail" ? railBadge : focus === "jose" ? companion : focus === timi ? timi.actor :
     focus.shell != null ? (focus.shell < 0 ? actors[10] : shellModels[focus.shell]) :
     mission === 3 || mission === 5 ? washerModel : actors[mission];
   if (!actor?.visible) return false;
@@ -12638,6 +12638,7 @@ function draw(dt) {
   positionCamera(aim, a, distance + combatView * 0.9, elevation);
   cam.lookAt(aim);
   if (frameTrio) fitConversation(speaker[0],speaker[1]);
+  faceRailBadge();
   clearView();
   for (let i in actors) {
     let ob = actors[i];
@@ -12757,7 +12758,34 @@ function cableDistances(rail) {
   }
   return distances;
 }
-let trolley, twinTrolley;
+let trolley, twinTrolley, railBadge;
+const dockPoints = new Map();
+function createRailBadge() {
+  const badge = group(world);
+  ball(badge, 0x145367, 0, 0, 0, .54, .54, .085);
+  ring(badge, gold, 0, 0, .025, .5, .05);
+  // Deux chevrons brodés sur le bouton du départ actif.
+  for (const x of [-.16, .09])
+    for (const sign of [-1, 1])
+      box(badge, cream, x, sign * .092, .09, .26, .086, .045, .02)
+        .rotation.z = -sign * .83;
+  batch(badge);
+  badge.visible = false;
+  return badge;
+}
+function faceRailBadge() {
+  railBadge.visible = false;
+  if (mode !== "play" || focus !== "rail" || riding || stageBoss || duel) return;
+  const dock = dockPoints.get(rails.find(a => dist(a.x, a.z) < 1.9));
+  if (!dock) return;
+  // Dégager le bouton du bois même quand la caméra contourne le mât.
+  railBadge.quaternion.copy(cam.quaternion);
+  railBadge.position.copy(dock);
+  railBadge.translateZ(.23);
+  const distance = cam.position.distanceTo(dock);
+  railBadge.scale.setScalar(clamp(40 * distance / innerHeight, 1, 1.28));
+  railBadge.visible = true;
+}
 function createTrolley(scale) {
   const rig = group(world);
   const height = 1.46 * scale;
@@ -12805,6 +12833,7 @@ function mountTrolley(trolley, rider, t) {
   trolley.visible = true;
 }
 function extras() {
+  railBadge = createRailBadge();
   trolley = createTrolley(1);
   twinTrolley = createTrolley(0.85);
   let decor = group(world);
@@ -12827,6 +12856,8 @@ function extras() {
       const dock = group(decor, a, ground(a, b), b);
       dock.rotation.y =
         Math.atan2(u - x, v - z) + (a === x && b === z ? 0 : pi);
+      const departure = rails.find(r => r.x === a && r.z === b);
+      dockPoints.set(departure, dock.localToWorld(new V(-1.33, 2.16, 0)));
       box(dock, wood, -1.33, 1.56, 0, 0.18, 3.12, 0.18);
       box(dock, teal, -0.66, 3.09, 0, 1.62, 0.16, 0.23);
       ball(dock, gold, -1.33, 3.24, 0, 0.18);

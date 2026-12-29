@@ -119,7 +119,28 @@ window.checkTwins=()=>{
      s.pos=[rail.x+.75,.05,rail.z];place();hud();
      check(focus==="rail","Départ inaccessible");
      check($("prompt").textContent.includes("Vers "+zones[zoneIndex(rail.u,rail.v)]),"Destination manquante");
-     act("use");
+     if(hz===30){
+       angle=0;pitch=.38;draw(dt);
+       check(railBadge.visible && railBadge.children.length===1,"Médaillon de départ");
+       const view=$("view"), bounds=view.getBoundingClientRect();
+       const ndc=railBadge.position.clone().project(cam);
+       check(Math.abs(ndc.x)<1 && Math.abs(ndc.y)<1,"Départ hors cadre");
+       const point={pointerType:"touch",pointerId:17,button:0,
+         clientX:bounds.left+(ndc.x+1)*bounds.width/2,
+         clientY:bounds.top+(1-ndc.y)*bounds.height/2};
+       const capture=view.setPointerCapture;
+       view.setPointerCapture=()=>{};
+       view.onpointerdown(point);
+       view.onpointerup({...point,clientX:point.clientX+12});
+       check(!riding,"Départ en tournant la caméra");
+       view.onpointerdown(point);view.onpointercancel(point);
+       check(!riding,"Départ après annulation");
+       view.onpointerdown(point);view.onpointerup(point);
+       view.setPointerCapture=capture;
+       check(riding?.id===rails.indexOf(rail),"Départ tactile "+rails.indexOf(rail));
+       hud();draw(dt);
+       check(!railBadge.visible,"Médaillon en vol");
+     } else act("use");
      const saved=s.pos.slice();
      let peak=0,steps=0;
      while(riding && steps++<4*hz){

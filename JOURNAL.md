@@ -1763,3 +1763,9 @@ Masquage reproduit puis corrigé. Balayage autour des piles, 1 944 vues aux murs
 Après un clic sur la flèche ou le gardien, Espace recentrait encore la caméra. La commande libère maintenant la sélection après un clic physique et la garde après une activation au clavier ou assistée.
 
 Échec reproduit puis corrigé sur la page Android hors ligne. Deux montées tactiles avec veille, saut après clic, touche V, entrées, six suites de modules et quatre parcours à 20, 30, 60 et 90 Hz jusqu’au retour de Tahiti validés. Deux pages identiques, douze ressources embarquées et empreinte de la 1.0 vérifiée. Tests sur ordinateur.
+
+## 29 décembre · Départ depuis le mât
+
+Un médaillon 3D à deux chevrons permet de toucher directement le départ actif. Un seul maillage suit la caméra. Le bouton de destination et la commande manette restent disponibles. Un glissement ou un contact annulé ne lance pas le trajet.
+
+Quatre départs tactiles, 12 traversées et 52 départs décalés simulés dans Chromium. Sur la page Android hors ligne en 533 × 300, contrôle visuel, toucher du médaillon, trajet retour à la manette, veille et reprise réussis.
