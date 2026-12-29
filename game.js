@@ -381,7 +381,8 @@ function mix() {
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
     proofZoom: watchingProof ? proofFocus(proofScene) : null,
-    sunsetPhoto: inspectingShell || photoSession?.index === 3,
+    sunsetPhoto: photoSession?.index === 3,
+    shellYaw: inspectingShell ? shellGallery.yaw : null,
     shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
     step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
     position: watchingFlight ? boardingSound : viewingCard ? null : P,

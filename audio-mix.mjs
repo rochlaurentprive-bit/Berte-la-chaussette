@@ -19,6 +19,7 @@ export function levels({
   voicemail = false,
   reunion = null,
   shellPan = null,
+  shellYaw = null,
   drumPan = null,
   talk,
   menu,
@@ -33,7 +34,8 @@ export function levels({
   }
   // Le décor du lagon rappelle la musique et les vagues de la carte
   // postale. Ignorer la position réelle du joueur dans la buanderie.
-  const sunset = sunsetPhoto && studio && talk;
+  const inspecting = studio && talk && Number.isFinite(shellYaw);
+  const sunset = inspecting || (sunsetPhoto && studio && talk);
   if (sunset) {
     step = 9;
     position = null;
@@ -86,7 +88,7 @@ export function levels({
     : 0;
   // Le ressac reste large et se rapproche du côté de la plage le
   // plus proche. La projection continue évite les sauts dans les coins.
-  const wavePan =
+  let wavePan =
     beach && position && !talk
       ? (0.42 *
           shore *
@@ -117,6 +119,12 @@ export function levels({
   // Le ressac accompagne le coquillage quand Berte le tend à sa sœur.
   const listening = twins && reunion === "shell" && Number.isFinite(shellPan);
   if (listening) targets.wave = volume / 84;
+  // Quand on tourne la coquille, le ressac suit son ouverture. Le dos
+  // l’atténue sans couper la boucle ni déplacer la musique du lagon.
+  if (inspecting) {
+    wavePan = .32 * Math.sin(shellYaw);
+    targets.wave *= .8 + .2 * Math.cos(shellYaw);
+  }
   if (detail) targets.wash *= 0.32;
   if (proof) targets.wash = (volume / 145) * (1 - 0.65 * focus);
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);

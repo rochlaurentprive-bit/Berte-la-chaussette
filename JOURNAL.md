@@ -1463,3 +1463,7 @@ Défaut reproduit sur l’essayage avec R1 avant de lever le doigt. Un changemen
 ## 29 décembre · Derniers pas sur le sable
 
 À 2,1 m, la flèche disparaissait et la caméra pivotait avant que Berte puisse agir. Le guidage reste frontal jusqu’à portée de chaque coquillage et de la valise. Le cadrage du socle se recalcule quand l’avertissement de sauvegarde disparaît. Parcours du lagon validé à quatre fréquences, avec trois pannes d’écriture simulées à 60 Hz et reprise sans double son. Tests caméra et modules passés.
+
+## 29 décembre · Écouter la coquille en la tournant
+
+Le ressac suit la rotation du modèle sur le socle et baisse de 40 % quand on voit son dos. Le thème garde son niveau. Vérification des gains, du silence, de la priorité à la voix et des deux côtés du panoramique dans Web Audio. Neuf fichiers décodés et transitions testées dans Chromium.

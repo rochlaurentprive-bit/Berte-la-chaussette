@@ -113,6 +113,11 @@ window.audioCheck=()=>{
  window.treble=()=>washerFilter.gain.value;
  window.faceWasher=front=>{angle=front?Math.PI/2:-Math.PI/2;mix()};
  window.lookAtBeach=yaw=>{angle=yaw;P.set(23,0,0);mix()};
+ window.turnShell=yaw=>{
+   inspectingShell=yaw!=null;
+   shellGallery=inspectingShell?{yaw}:null;
+   mix();
+ };
  window.shorePosition=()=>shorePan.pan.value;
  window.announceLane=active=>{mode="play";stageBoss=null;drum={t:1,quietFor:active?0.38:0};mix()};
  window.warn=active=>{mode="play";pendingVolley=active?{}:null;mix()};
@@ -300,6 +305,12 @@ window.audioCheck=()=>{
         t.wash.running
       );
     });
+    await p.evaluate(()=>{setScene(12,false,false,true);turnShell(Math.PI/2)});
+    await p.waitForFunction(()=>shorePosition()>.29 && inspectAudio().wave.level>.1);
+    await p.evaluate(()=>turnShell(-Math.PI/2));
+    await p.waitForFunction(()=>shorePosition()<-.29);
+    await p.evaluate(()=>turnShell(null));
+    await p.waitForFunction(()=>!inspectAudio().wave.running && inspectAudio().theme.running);
     assert.deepEqual(errors, []);
     console.log("9 fichiers décodés, transitions et reprise audio validées");
   } finally {

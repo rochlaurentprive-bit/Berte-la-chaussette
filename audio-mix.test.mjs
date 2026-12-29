@@ -275,6 +275,20 @@ for (const step of [3, 11, 12]) {
 
 const sunset = {step:12,studio:true,talk:true,sunsetPhoto:true};
 const coast = mix(sunset);
+const shellView = {step:12,studio:true,talk:true};
+for (const yaw of [-Math.PI, -Math.PI/2, 0, Math.PI/2, Math.PI, 4*Math.PI]) {
+  const scene = {...shellView,shellYaw:yaw};
+  const turned = mix(scene);
+  assert.equal(turned.targets.island,coast.targets.island);
+  assert.equal(turned.targets.wash,0);
+  assert.ok(Math.abs(turned.wavePan + mix({...scene,shellYaw:-yaw}).wavePan)<1e-10);
+  assert.ok(Math.abs(turned.wavePan)<=.32);
+  assert.ok(turned.targets.wave>=.60*coast.targets.wave && turned.targets.wave<=coast.targets.wave);
+  assert.ok(mix({...scene,speaking:true}).targets.wave<turned.targets.wave);
+  assert.equal(mix({...scene,hidden:true}).targets.wave,0);
+}
+assert.ok(mix({...shellView,shellYaw:Math.PI}).targets.wave<coast.targets.wave);
+assert.deepEqual(mix({...shellView,shellYaw:NaN}),mix(shellView));
 assert.ok(coast.targets.wave > 0 && coast.targets.island > 0);
 assert.equal(coast.targets.wash,0);
 assert.equal(coast.targets.theme,0);
