@@ -1705,3 +1705,7 @@ Conflit reproduit sur le réglage des effets pendant une modification du volume 
 ## 29 décembre · Lecture des manettes
 
 Le jeu lit la manette Android directement, sans remplacer du code au moment de l’assemblage. Deux tableaux alternent pour mémoriser les boutons. Au repos sans manette, le tableau reste en place. Identité des tableaux contrôlée sur 120 et 240 lectures. Tests des entrées, adaptateurs Java et JavaScript, gardiens, sprint et essorage validés. Le gain de fréquence sur téléphone reste à mesurer.
+
+## 29 décembre · Commandes sans contact direct
+
+Les boutons d’action et de piste reconnaissent les clics sans contact. Le clic physique qui suit un toucher ne déclenche pas un deuxième saut. Tab, Maj + Tab et Entrée donnent accès au plan, au carnet, à la pause et au recentrage. Tests hors ligne du parcours clavier, touche V, reprise en vol, essorage et 864 configurations réussis. Aucun essai avec un lecteur d’écran physique.

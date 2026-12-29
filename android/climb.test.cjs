@@ -83,6 +83,18 @@ const fs = require("node:fs");
     await keyboard.goto(url);
     await keyboard.click("#start");
     await keyboard.locator("#quest").filter({hasText:"V · Saute !"}).waitFor();
+    const focusId=()=>keyboard.evaluate(()=>document.activeElement.id);
+    for (const id of ["quest","book","pause","guide"]) {
+      await keyboard.keyboard.press("Tab");
+      assert.equal(await focusId(),id);
+    }
+    await keyboard.keyboard.press("Enter");
+    await keyboard.keyboard.press("Shift+Tab");
+    assert.equal(await focusId(),"pause");
+    await keyboard.keyboard.press("Enter");
+    await keyboard.locator("#panel").waitFor({state:"visible"});
+    await keyboard.keyboard.press("Escape");
+    await keyboard.locator("#hud").waitFor({state:"visible"});
     await keyboard.keyboard.press("v");
     await keyboard.locator("#quest").filter({hasText:"V · Encore !"}).waitFor();
     assert.deepEqual(errors,[]);

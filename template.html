@@ -370,6 +370,7 @@ article.proofCard button:is(:focus-visible,:hover),.padFocus article.proofCard b
  article.proofCard p,article.proofCard button{font-size:13px;line-height:1.12}
  article.proofCard h2{font-size:16px}
 }
+#hud [role=button]:focus-visible,#mobile button:focus-visible{outline:3px solid #ffdc84;outline-offset:2px;box-shadow:0 0 0 6px #301a49}
 #quest[role=button]{pointer-events:auto;cursor:pointer;min-height:48px;touch-action:none}
 .mapIcon{display:inline-block;width:1.14em;height:1em;vertical-align:-.1em;background:currentColor;clip-path:polygon(0 17%,30% 0,30% 82%,0 100%,0 17%,35% 0,65% 18%,65% 100%,35% 82%,35% 0,70% 17%,100% 0,100% 82%,70% 100%,70% 17%,35% 0)}
 #quest:not([role=button]) .mapIcon{display:none}
@@ -503,6 +504,6 @@ article.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8p
 <svg viewBox="0 0 36 30" width="25" height="20" aria-hidden="true">
 <path fill="#ffbd83" d="M12 25 2 14Q-1 7 7 7Q7 1 13 4Q18 -2 23 4Q29 1 29 7Q37 7 34 14L24 25 26 29H10Z"/>
 <path stroke="#b94463" stroke-width="2" stroke-linecap="round" fill="none" d="M7 10 14 21M13 7 17 21M23 7 20 21M29 10 23 21M13 25H23"/>
-</svg><span></span></button><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>
+</svg><span></span></button><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" role="button" tabindex="0" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>
 <div id="mobile" hidden><div id="stick"><div id="nub"></div></div><button style="--edge:var(--outer,4%);bottom:6%" data-a="jump">Saut</button><button style="--edge:var(--inner,22%);bottom:7%" data-a="hit">Frappe</button><button style="--edge:var(--outer,4%);bottom:20%" data-a="spell">Bouclier</button><button style="--edge:var(--inner,22%);bottom:21%" data-a="dash">Élan</button><div id="lanes" role="group" aria-label="Choisir une piste" hidden><button data-lane="-1" aria-label="Gauche">←</button><button data-lane="0" aria-label="Centre">•</button><button data-lane="1" aria-label="Droite">→</button></div></div>
 <div id="overlay" hidden><article id="panel"></article></div><script>/*JS*/</script></body></html>

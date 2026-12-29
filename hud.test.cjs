@@ -40,6 +40,29 @@ window.checkHud=()=>{
    menuBack();
    if(mode!=="play" || jumps || document.activeElement===quest)throw Error("Retour du plan "+code);
  }
+ const tab = new KeyboardEvent("keydown",{code:"Tab",bubbles:true,cancelable:true});
+ quest.dispatchEvent(tab);
+ if(tab.defaultPrevented)throw Error("Tabulation interceptée");
+ const guide=$("guide");
+ if(guide.tabIndex!==0 || guide.getAttribute("role")!=="button")throw Error("Flèche inaccessible");
+ for(const code of ["Space","Enter"]){
+   guide.dispatchEvent(new KeyboardEvent("keydown",{code,bubbles:true,cancelable:true}));
+   if(!cameraTurn || jumps)throw Error("Recentrage "+code);
+   cameraTurn=null;
+ }
+ const action=touchActions.jump;
+ action.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerType:"touch"}));
+ action.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true}));
+ if(jumps!==1)throw Error("Saut tactile doublé");
+ action.click();
+ if(jumps!==2)throw Error("Activation sans contact");
+ jumps=vy=0;
+ action.dispatchEvent(new KeyboardEvent("keydown",{code:"Enter",bubbles:true,cancelable:true}));
+ if(jumps!==1)throw Error("Saut par Entrée");
+ jumps=vy=0;
+ touchActions.hit.click();
+ if(!attack || held.finger!=null)throw Error("Frappe maintenue sans doigt");
+ attack=0;
  const pointer={pointerId:7,clientX:20,clientY:25,pointerType:"touch",button:0};
  const capture=quest.setPointerCapture;
  quest.setPointerCapture=()=>{};

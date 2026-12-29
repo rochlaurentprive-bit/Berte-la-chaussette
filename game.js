@@ -10194,9 +10194,19 @@ window.onkeydown = (e) => {
     }
     return;
   }
-  if (e.target === $("quest") && (c === "Enter" || c === "Space")) {
+  // Les touches réattribuées restent prioritaires. Un clic au clavier
+  // ne doit pas propager la même pression au panneau qu’il vient d’ouvrir.
+  if ((c === "Tab" || c === "Enter") && !Object.values(cfg.keys).includes(c)) {
+    if (c === "Tab") return;
+    if (e.target?.matches?.("button,[role=button]")) {
+      e.preventDefault();
+      if (!e.repeat) e.target.click();
+      return;
+    }
+  }
+  if (c === "Space" && e.target?.matches?.("[role=button]")) {
     e.preventDefault();
-    if (!e.repeat) $("quest").click();
+    if (!e.repeat) e.target.click();
     return;
   }
   keys[c] = true;
@@ -10668,7 +10678,17 @@ function centerStick() {
   axis = [0, 0];
   $("nub").style.transform = "";
 }
+// Les services d’accessibilité peuvent activer le bouton sans pointerdown.
+// Un clic physique, déjà traité au contact, ne doit pas doubler l’action.
+function directActivation(button, activate) {
+  button.onclick = e => {
+    if (e.detail || sleeping || document.hidden || mode !== "play" ||
+        button.closest("[hidden]")) return;
+    activate();
+  };
+}
 document.querySelectorAll("[data-a]").forEach((b) => {
+  directActivation(b, () => act(b.dataset.a));
   b.onpointerdown = (e) => {
     if (b === touchActions.hit && mode === "play" && !s.beachTrip) {
       if (held.finger != null) return;
@@ -11757,7 +11777,19 @@ function waveJumpCue() {
 }
 // Le panneau de mission donne accès au plan sans passer par le carnet.
 function mapAccess(enabled) {
-  const quest = $("quest");
+  const quest = $("quest"), guide = $("guide");
+  const canCenter = !drum;
+  if (guide.hasAttribute("role") !== canCenter) {
+    if (drum) {
+      guide.removeAttribute("role");
+      guide.removeAttribute("tabindex");
+      guide.removeAttribute("title");
+    } else {
+      guide.setAttribute("role","button");
+      guide.tabIndex = 0;
+      guide.title = "Recentrer la caméra sur le trajet";
+    }
+  }
   if (quest.hasAttribute("role") === enabled) return;
   if (enabled) {
     quest.setAttribute("role", "button");
@@ -13051,10 +13083,13 @@ function radar(target) {
 let drum = null;
 let spinSet = null;
 const laneButtons = [...document.querySelectorAll("[data-lane]")];
-for (const b of laneButtons)
-  b.onpointerdown = () => {
+for (const b of laneButtons) {
+  const choose = () => {
     if (mode === "play" && drum) selectLane(Number(b.dataset.lane));
   };
+  b.onpointerdown = choose;
+  directActivation(b, choose);
+}
 function showLanes(current, next) {
   const aim = drum.target;
   if (drum.lane === current && drum.next === next && drum.aim === aim) return;
@@ -13615,7 +13650,6 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     s.spin = { ...state };
     saveCheckpoint();
   }
-  mapAccess(false);
   drum = {
     ...spinSet,
     body,
@@ -13628,6 +13662,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     target: motion?.target ?? null,
     ready: motion || race ? 1.5 : 0,
   };
+  mapAccess(false);
   hideControl("lanes", false);
   showLanes(Math.round(drum.x / 2), drum.obstacles[state.passed]?.safe);
   vy = motion?.vy ?? 0;

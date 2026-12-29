@@ -125,6 +125,16 @@ window.stillDrum=active=>{
  return drum.halo.visible && !drum.spray.visible && drum.halo.material.color.getHex();
 };
 window.checkFraming=(stable=false)=>{
+ if($("guide").hasAttribute("role"))throw Error("Recentrage proposé en essorage");
+ const previous=drum.target, ignore=drum.ignoreStick;
+ const hidden=$("mobile").hidden;
+ $("mobile").hidden=false;
+ for(const button of laneButtons){
+   button.click();
+   if(drum.target!==Number(button.dataset.lane))throw Error("Piste inaccessible sans contact");
+ }
+ $("mobile").hidden=hidden;
+ drum.target=previous;drum.ignoreStick=ignore;
  cfg.reduceMotion=stable;
  const d=drum;
  const draw=r.render;
