@@ -103,16 +103,17 @@ window.berteAxes = (values, id = 0) => {
   )
     return;
   const device = controller(id);
-  device.axes = values.slice(0, 4);
-  const [x, y, l, r, gas, brake] = values.slice(4);
+  for (let i = 0; i < 4; i++) device.axes[i] = values[i];
+  const x = values[4], y = values[5];
   // Comme pour les gâchettes, conserver la direction pendant les petites oscillations.
-  [-y, y, -x, x].forEach((value, i) => {
+  for (let i = 0; i < 4; i++) {
+    const value = i === 0 ? -y : i === 1 ? y : i === 2 ? -x : x;
     const button = device.buttons[i + 12];
     updateButton(button, "analog", value > (button.analog ? 0.3 : 0.5));
-  });
+  }
   // Deux seuils évitent les doubles pressions lorsque la gâchette tremble.
-  trigger(device.buttons[6], Math.max(l, brake));
-  trigger(device.buttons[7], Math.max(r, gas));
+  trigger(device.buttons[6], Math.max(values[6], values[9]));
+  trigger(device.buttons[7], Math.max(values[7], values[8]));
   gamepad();
 };
 window.berteReset = (id) => {

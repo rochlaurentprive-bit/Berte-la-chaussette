@@ -2,7 +2,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const changes = [], tilts = [];
+const changes = [], tilts = [], directions = [];
+let previous = null;
 const context = vm.createContext({
   window: {},
   nativePad: null,
@@ -13,19 +14,27 @@ const context = vm.createContext({
     const pad = vm.runInContext("nativePad", context);
     assert.equal(pad.id, 7);
     tilts.push(pad.axes[1]);
+    const next = context.stickDirection(...pad.axes);
+    if (next != null && next !== previous) directions.push(next);
+    previous = context.menuDirection = next;
     changes.push(Array.from(pad.buttons, (b, i) => b.pressed ? i : -1).filter(i => i >= 0));
   },
 });
 vm.runInContext(fs.readFileSync(__dirname + "/../bridge.js", "utf8"), context);
+const game=fs.readFileSync(__dirname + "/../../game.js","utf8");
+context.menuDirection=null;
+vm.runInContext(game.slice(game.indexOf("function stickDirection("),game.indexOf("let waitForRelease")),context);
 const script=fs.readFileSync(0, "utf8");
 vm.runInContext(script, context);
-assert.deepEqual(changes, [[13, 14], [7], [7], [], [7], [], []]);
+assert.deepEqual(changes, [[13, 14], [7], [7], [], [7], [], [], []]);
 assert.ok(tilts.every(x=>x===0));
 for(const mode of ["home","menu","talk"]){
   context.mode=mode;
+  directions.length=0;
   tilts.length=0;
   vm.runInContext(script,context);
-  assert.deepEqual(tilts.slice(6),[0,.8,.45,0,-.9,0]);
+  assert.deepEqual(tilts.slice(6,12),[0,.8,.45,0,-.9,0]);
+  assert.deepEqual(directions,[13,12,15,13]);
 }
-console.log("Deux impulsions du stick en menu, aucune marche parasite");
+console.log("Impulsions et virage du stick en menu, aucune marche parasite");
 console.log("Diagonale et deux pressions de gâchette conservées dans un seul événement");

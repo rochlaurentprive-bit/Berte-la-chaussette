@@ -96,6 +96,17 @@ public final class PadMappingTest {
    String flicks = batch.command(7,6);
    check(flicks.endsWith(rest));
    System.out.print(flicks);
+   // Le pouce passe de la droite au bas sans quitter la même plage
+   // sur aucun des deux axes. La position intermédiaire reste neutre
+   // pour le changement de direction grâce à la marge de 0,18.
+   for(float[] sample : samples) Arrays.fill(sample,0);
+   samples[1][0] = .9f; samples[1][1] = .65f;
+   samples[2][0] = .77f; samples[2][1] = .71f;
+   samples[3][0] = .65f; samples[3][1] = .9f;
+   samples[4][0] = .71f; samples[4][1] = .77f;
+   String turn = batch.command(7,6);
+   check(turn.endsWith(rest));
+   System.out.print(turn);
    return;
   }
   System.out.println("16 boutons, 4 diagonales, croix dédiée, 2 dispositions, bornes et zones mortes validés");

@@ -139,12 +139,19 @@ public final class GameActivity extends Activity implements InputManager.InputDe
    int band = Math.abs(v) > .6f ? 2 : Math.abs(v) > .35f ? 1 : 0;
    return v < 0 ? -band : band;
   }
+  private boolean sameMenuDirection(int h) {
+   int x = menuBand(0,h), y = menuBand(1,h);
+   if (x != menuBand(0,h+1) || y != menuBand(1,h+1)) return false;
+   // En diagonale, seul stickDirection connaît le sens précédent et
+   // sa marge de bascule. Lui transmettre les variations des deux axes.
+   return x == 0 || y == 0 ||
+       (read(0,h) == read(0,h+1) && read(1,h) == read(1,h+1));
+  }
   final String command(int id, int count) {
    StringBuilder b = new StringBuilder();
    for (int h = 0; h <= count; h++) {
     boolean menuOnly = h < count && !changed(h);
-    if (menuOnly && menuBand(0,h) == menuBand(0,h+1)
-        && menuBand(1,h) == menuBand(1,h+1)) continue;
+    if (menuOnly && sameMenuDirection(h)) continue;
     b.append(menuOnly ? "window.berteMenuAxes?.([" : "window.berteAxes?.([");
     for (int i = 0; i < PadMapping.STANDARD.length; i++)
      b.append(PadMapping.value(read(i,h))).append(",");

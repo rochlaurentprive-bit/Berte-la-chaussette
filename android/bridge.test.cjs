@@ -257,3 +257,16 @@ for (const [i, strength] of [[0,.79],[1,-.84],[2,.53],[3,-.91],[4,-1],[5,1],[6,.
   assert.equal(state.pad.id,34,"Groupe recentré sur l’axe " + i);
 }
 console.log("Commandes simultanées, relais entre manettes, déconnexion et recentrage validés");
+
+reset();
+axes(neutral,88);
+const buffer = state.pad.axes;
+for (let i=0; i<512; i++) {
+  const x=i%2 ? 1 : -1, y=i%4 < 2 ? 1 : -1;
+  const sample=Object.freeze([x,y,-y,-x,x,y,0,0,+!!(i&4),+!!(i&8)]);
+  axes(sample,88);
+  assert.equal(state.pad.axes,buffer);
+  assert.deepEqual(Array.from(buffer),sample.slice(0,4));
+  assert.deepEqual([12,13,14,15,6,7].map(pressed),[y<0,y>0,x<0,x>0,!!(i&8),!!(i&4)]);
+}
+console.log("512 changements sans remplacement du tableau des sticks");

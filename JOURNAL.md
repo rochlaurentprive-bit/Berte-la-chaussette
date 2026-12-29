@@ -1719,3 +1719,9 @@ Le bruit du tambour reste continu entre l’interrogatoire et le flash. Il recul
 Deux coutures turquoise délimitent le passage de la bobine. Les 34 points au maximum partagent un seul lot, raccourci sans réécrire les matrices. La consigne aide à reculer ou à revenir au centre. Un contact très bref au bord était manqué entre deux images. Le jeu teste désormais le mouvement relatif en tenant compte de la hauteur du saut.
 
 Tests réussis sur 40 situations de collecte de 20 à 120 Hz, deux traversées avec et sans réception tardive, cinq gardiens, 936 configurations et quatre parcours jusqu’aux retrouvailles. Deux pages Android identiques et empreinte de la 1.0 vérifiée. Capture de combat sur ordinateur.
+
+## 29 décembre · Virages du stick
+
+Un glissement droite-bas dans un seul événement Android perdait la première direction. Les menus reçoivent maintenant les variations en diagonale. La marche garde la dernière position. Le pont réutilise le tableau des sticks et évite trois tableaux temporaires par mouvement courant.
+
+Échec reproduit puis corrigé dans le flux Java vers JavaScript. Accueil, pause, dialogues, DEX, 512 changements de commandes simulés, entrées et deux montées tactiles avec veille validés.
