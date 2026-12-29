@@ -1559,3 +1559,7 @@ Pause → Explorer la maison garde la position dans le tambour indépendamment d
 Micheline garde sa loupe. Berte et José ont les mains libres pour la pose finale. Le rendu groupé des mouches ramène la scène de 48 à 32 appels pour 88 238 triangles. Le test contrôle le contact des mains, les douze ailes et les matrices envoyées au rendu à 20, 30, 60 et 90 Hz.
 
 Sous Chromium, la scène hors ligne, la caméra, les transitions audio et Tahiti passent. Modules, pont Android, commandes simulées et compilation DEX API 35 validés. Deux assemblages hors ligne identiques avec douze ressources. Empreinte de l’APK 1.0 inchangée. Aucun essai sur téléphone physique.
+
+## 29 décembre · Préserver la course suspendue
+
+Une entrée active corrompue ne masque plus la course suspendue. La priorité reste à la course active valide. Les tests de progression couvrent cinq types de données endommagées, les seuils de passage à huit fréquences et le rechargement d’un saut.

@@ -103,6 +103,16 @@ function spinMotion(spin) {
     return;
   return { t, x, y, vy, jumps, target };
 }
+function restoreSpin(spin) {
+  if (!bounded(spin?.passed, 12) ||
+      !bounded(spin.miss, Math.min(5, spin.passed)) ||
+      !Number.isFinite(spin.x) || Math.abs(spin.x) > 2.36) return;
+  const result = { passed: spin.passed, miss: spin.miss, x: spin.x };
+  const motion = spinMotion(spin);
+  if (motion) result.motion = motion;
+  if (spin.miss === 5 && spin.story === true) result.story = true;
+  return result;
+}
 export function restoreProgress(raw) {
   const data = JSON.parse(raw);
   if (!bounded(data?.step, 12)) throw new Error("Étape invalide");
@@ -125,25 +135,15 @@ export function restoreProgress(raw) {
       bounded(data.power, 3) && data.power * 2 <= coins.length ? data.power : 0,
   };
   // Un passage est validé une seule fois, même après fermeture de la WebView.
-  const resting = !data.spin && data.pausedSpin != null;
-  const spin = resting ? data.pausedSpin : data.spin;
-  if (
-    step === 5 &&
-    bounded(spin?.passed, 12) &&
-    bounded(spin.miss, Math.min(5, spin.passed)) &&
-    Number.isFinite(spin.x) &&
-    Math.abs(spin.x) <= 2.36
-  )
-    state.spin = { passed: spin.passed, miss: spin.miss, x: spin.x };
-  if (state.spin) {
-    const motion = spinMotion(spin);
-    if (motion) state.spin.motion = motion;
+  if (step === 5) {
+    const active = restoreSpin(data.spin);
+    if (active) state.spin = active;
+    else {
+      // Une entrée active illisible ne doit pas masquer une course suspendue.
+      const parked = restoreSpin(data.pausedSpin);
+      if (parked && parked.miss < 5 && parked.passed < 12) state.pausedSpin = parked;
+    }
   }
-  if (resting && state.spin) {
-    if(state.spin.miss<5 && state.spin.passed<12) state.pausedSpin=state.spin;
-    delete state.spin;
-  }
-  if (state.spin?.miss === 5 && spin.story === true) state.spin.story = true;
   if (step === 5 && !state.spin && !state.pausedSpin && bounded(data.program, 3) && data.program > 0)
     state.program = data.program;
   if(state.program===3 && [-1,0,1].includes(data.startLane))state.startLane=data.startLane;

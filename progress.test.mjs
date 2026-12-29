@@ -687,6 +687,9 @@ assert.deepEqual(read(parked).pausedSpin,parked.pausedSpin);
 assert.deepEqual(read(read(parked)),read(parked));
 assert.equal(read({...parked,program:3}).program,undefined);
 assert.equal(read({...parked,spin}).pausedSpin,undefined);
+for(const invalid of [true, {}, {...spin,x:999}, {...spin,passed:-1}, {...spin,miss:9}]){
+  assert.deepEqual(read({...parked,spin:invalid}),read(parked));
+}
 assert.equal(read({...parked,step:6}).pausedSpin,undefined);
 assert.equal(read({...parked,stitchDraft:"R"}).stitchDraft,"R");
 for(const patch of [{passed:12},{passed:5,miss:5},{passed:-1},{x:88}]){
