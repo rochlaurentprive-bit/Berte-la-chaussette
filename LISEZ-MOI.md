@@ -116,6 +116,8 @@ Si « Copie de secours retrouvée » apparaît, choisis « Reprendre la copie »
 
 Après les retrouvailles, ouvre **Carnet → Défis de Téléplacard → Le sprint de Berte**. Le tambour accélère. Touche la piste dorée, glisse horizontalement ou donne une impulsion sur la croix ou L1/R1 par piste à franchir. La barre jaune sous la consigne se vide à mesure que l’anneau approche. Si tu joues au casque, le signal vient du côté à viser.
 
+Trois coups marquent le décompte. Le son plus aigu donne le départ. Le rappel de direction se fait entendre entre deux coups si un anneau est proche.
+
 En pause ou à la reprise de l’essorage, la barre rose indique ta position et le cercle doré la piste à viser.
 
 Pour stabiliser les pistes et arrêter la rotation du décor, active **Animations réduites** dans **Réglages → Confort**. Un cercle doré indique un anneau réussi et un cercle rose signale un choc.

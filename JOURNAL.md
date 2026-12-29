@@ -1401,3 +1401,7 @@ En pause et à la reprise, une barre rose marque la position du personnage et un
 ## 29 décembre · Sauvegarde au franchissement
 
 À 1,68 s, la course pouvait compter zéro anneau et la relecture en attendre un, ce qui effaçait la position précise. Le franchissement et la validation utilisent désormais le même seuil. Le signal de l’essorage précède le passage de 900 ms comme dans le sprint. Échec reproduit puis onze seuils de reprise vérifiés dans le moteur. Progression, stockage, essorage et sprint validés.
+
+## 29 décembre · Départ sonore
+
+Trois coups centrés accompagnent les chiffres, puis un son plus aigu marque le départ. Le signal de piste reste plus fort et tombe entre deux coups à la reprise. Tests à sept cadences de 20 à 120 Hz, rappel gauche, pause et départ anticipé. Mixage et rendu Web Audio validés avec les neuf fichiers existants.

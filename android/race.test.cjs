@@ -32,6 +32,12 @@ const fs = require("node:fs"),
 window.sounds={};
 
 window.verifyRace=()=>{
+ const beats=[];
+ const playSound=sound;
+ sound=(name,pan,level,...rest)=>{
+   if(["tock","tick","beacon"].includes(name))beats.push({name,pan,level});
+   playSound(name,pan,level,...rest);
+ };
  const check=(ok,label)=>{if(!ok)throw Error(label)};
  const choose=label=>{
    const b=[...$("panel").querySelectorAll("button")].find(n=>n.textContent.trim()===label || (label!=="Réessayer" && n.textContent.includes(label)));
@@ -93,10 +99,15 @@ window.verifyRace=()=>{
    cfg.reduceMotion=hz%2===1;
    drum.ready=1.5;drum.t=drum.x=drum.y=0;vy=jumps=0;
    drum.target=1;drum.jumpQueued=true;
+   beats.length=0;
+   spinFrame(0);
+   check(!beats.length,"son sans progression");
    const frames=Math.floor(1.5*hz);
    for(let i=0;i<frames;i++)spinFrame(1/hz);
    check(drum.t===0&&drum.x===0,"départ anticipé "+hz);
    spinFrame(1/hz);
+   check(beats.map(b=>b.name).join()==="tock,tock,tock,tick" &&
+     beats.every(b=>b.pan===0) && beats[3].level>beats[0].level,"décompte "+hz);
    const elapsed=(frames+1)/hz-1.5;
    check(jumps===1 && Math.abs(drum.y-elapsed*(8.6-10.5*elapsed))<1e-8,
      "saut au premier pas "+[hz,jumps,drum.y]);
@@ -120,11 +131,14 @@ window.verifyRace=()=>{
  for(let n=0;n<20;n++)spinFrame(1/20);
  check(drum.quietFor>0,"signal sans atténuation");
  pause();choose("Reprendre");
+ beats.length=0;
  const before=drum.t;
  for(let n=0;n<16;n++)spinFrame(1/20);
  check(drum.quietFor>0&&drum.t===before,"rappel absent");
  for(let n=0;n<10;n++)spinFrame(1/20);
  check(drum.quietFor===0&&drum.t===before,"atténuation prolongée");
+ check(beats.map(b=>b.name).join()==="tock,tock,beacon,tock" &&
+   beats[2].pan<0 && beats[2].level>beats[1].level,"priorité au rappel latéral");
  for(let n=0;n<5;n++)spinFrame(1/20);
  swipe(12,5);swipe(0,90);swipe(-75,-74);
  check(drum.target===null&&jumps===0,"geste ambigu");

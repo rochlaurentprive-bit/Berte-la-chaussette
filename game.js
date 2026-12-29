@@ -12296,6 +12296,8 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     .querySelectorAll("[data-a]:not([data-a=jump])")
     .forEach((b) => (b.hidden = true));
 }
+// Un seul changement de chiffre par demi-seconde, même à 1,000000000000001 s.
+const startBeat = seconds => Math.ceil(seconds * 2 - 1e-9);
 function spinFrame(dt) {
   hideControl("mobile", !touch || lastPad);
   let d = drum;
@@ -12305,8 +12307,14 @@ function spinFrame(dt) {
   const reminder = d.ready > 0.75 && d.ready - dt <= 0.75;
   if (d.ready > 0) {
     // L’image qui traverse zéro contient déjà un morceau de course.
-    const balance = dt - d.ready;
+    const previous = d.ready;
+    const balance = dt - previous;
     d.ready = balance < -1e-9 ? -balance : 0;
+    // Le rappel latéral tombe entre deux coups centraux, à 0,75 s.
+    if (dt > 0 && (previous === 1.5 || startBeat(previous) !== startBeat(d.ready))) {
+      if (d.ready) sound("tock", 0, 0.24);
+      else sound("tick", 0, 0.36);
+    }
     dt = balance > 1e-9 ? balance : 0;
     if (!d.ready && d.jumpQueued) {
       d.jumpQueued = false;
@@ -12429,7 +12437,7 @@ function spinFrame(dt) {
   label(
     "guide",
     waiting
-      ? "Prêt · " + Math.max(1, Math.ceil(d.ready * 2))
+      ? "Prêt · " + Math.max(1, startBeat(d.ready))
       : Math.round(clamp(distance / 126, 0, 1) * 100) + " %",
   );
   label("life", "♥".repeat(Math.max(0, 5 - d.miss)) || "Oups !");
