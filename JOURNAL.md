@@ -1331,3 +1331,5 @@ Le test initial au Kraken reproduisait un pas tangent bloqué à 20 Hz. Le dépl
 Un seul maillage de flèches apparaît à proximité du bord et disparaît quand Micheline s’en éloigne. Un élan freiné par la limite produit un seul choc, plus discret quand il reste de la vitesse. Le panoramique tient compte de la caméra.
 
 Tests des cinq duels, du déplacement à la manette simulée et de la reprise hors arène. Rendu audio hors ligne à 48 kHz des effets d’élan et de choc superposés au volume maximal, crête inférieure à 0,684 pour les deux directions testées. Neuf fichiers décodés, transitions et reprise audio vérifiées sous Chromium. Écoute sur appareil Android à faire.
+
+Vérifications complémentaires sur la page Android reconstruite après le réglage du choc. Migration réussie depuis la page extraite de l’APK 1.0, 285 configurations de commandes sans chevauchement, douze ressources intégrées et collection de médailles utilisable hors ligne. Parcours des gardiens et retour après interruption du duel vérifiés avec la passerelle Android simulée. L’APK 1.0 conserve son empreinte.
