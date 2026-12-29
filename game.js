@@ -5028,7 +5028,8 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  const phoneTouch = onAir && s.visit?.mission === 8 && studio.guest === studio.phone;
+  if (!panelTouch && !phoneTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -5665,8 +5666,15 @@ function finishVisit() {
   play();
 }
 function visitNotice() {
-  if (s.visit && !saveStatus.progress)
-    $("panel").insertAdjacentHTML("beforeend",pendingNotice("Dialogue non enregistré"));
+  if (!s.visit || saveStatus.progress) return;
+  const panel = $("panel");
+  panel.insertAdjacentHTML("beforeend",pendingNotice("Dialogue non enregistré"));
+  if (s.visit.mission === 8) {
+    const header = document.createElement("div");
+    header.className = "messageHeader";
+    header.append(panel.querySelector("h2"), panel.querySelector("[data-pending-progress]"));
+    panel.prepend(header);
+  }
 }
 function signShirt(motif, restoring = false) {
   if (s.visit && !restoring) {

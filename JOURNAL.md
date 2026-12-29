@@ -1816,3 +1816,8 @@ Les six suites MJS, le pont manette, la collection et le parcours José passent.
 
 ## 29 décembre · Des pas vers le combiné
 Les trois pas de Timéo se rapprochent de la gauche vers le centre. Leur amplitude est divisée par deux pendant la narration. Rendu Web Audio à 48 kHz vérifié sur les deux canaux réunis (énergie croissante, crêtes sous 0,18). Neuf fichiers décodés, transitions et reprise audio, collection et 12 ressources embarquées validés. Avant le réglage stéréo, parcours complet jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz dans Chromium. Écoute sur téléphone à confirmer.
+
+## 29 décembre · Balayage du téléphone
+Le répondeur accepte le balayage sur la scène 3D. En cas de quota dépassé, le nom et l’alerte partagent la même ligne. À 360 × 203, la scène passait à 47 pixels de haut. Elle conserve désormais au moins 32 % de l’écran et les boutons gardent 48 pixels.
+
+Test Android hors ligne dans Chromium avec mouvement réduit, gestes annulés ou trop courts, limites du message, manette, stockage plein puis rétabli au réveil et rechargement de la réplique. Stockage, progression et pont manette validés.

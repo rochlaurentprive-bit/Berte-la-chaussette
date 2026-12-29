@@ -440,6 +440,11 @@ article.lagoonBook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));wi
  article.telecast p{font-size:13px;line-height:1.15}
  article.telecast button{grid-row:3;min-height:48px;font-size:13px;margin:0;padding:4px;line-height:1.12}
 }
+.messageHeader{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.messageHeader h2{margin:0}
+@media(orientation:landscape) and (max-height:270px){
+ article.studio.interview:has(.messageHeader){padding-block:8px;row-gap:2px}
+}
 article.telecast p,article.conversation p{text-wrap:balance}
 @media (orientation:landscape) and (max-height:380px){
  article.conversation{width:min(97vw,650px);display:grid;grid-template-columns:1fr 94px;align-items:center;padding:10px 12px;gap:4px 8px}

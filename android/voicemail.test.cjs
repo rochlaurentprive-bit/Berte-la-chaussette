@@ -1,0 +1,123 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant la consultation du répondeur.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 6);
+        berteKey(i, false, 6);
+      }, i);
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const layout = async () => {
+      const box = await page.locator("#panel").boundingBox();
+      const { width, height } = page.viewportSize();
+      assert.ok(box.y >= Math.min(100, height * 0.32), JSON.stringify(box));
+      assert.ok(
+        await page
+          .locator("#panel")
+          .evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1,
+          ),
+      );
+      for (const button of await page.locator("#panel button").all()) {
+        const b = await button.boundingBox();
+        assert.ok(
+          b.height >= 48 &&
+            b.x >= 0 &&
+            b.x + b.width <= width &&
+            b.y + b.height <= height,
+          JSON.stringify(b),
+        );
+      }
+    };
+    await page.setViewportSize({width:360,height:203});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.evaluate(()=>{
+      localStorage.berteSave=JSON.stringify({step:12,coins:[],costume:0,power:0,side:false,won:[0],pos:[18,.05,19.65],gift:"lunettes",
+        visit:{mission:8,line:0}});
+    });
+    await page.reload();
+    await page.tap("#start");
+    const session=await page.context().newCDPSession(page);
+    const touch=(type,x)=>session.send("Input.dispatchTouchEvent",{
+      type,touchPoints:x==null?[]:[{x,y:32}]
+    });
+    const swipe=async (dx,abort=false)=>{
+      await touch("touchStart",180);
+      await touch("touchMove",180+dx);
+      await touch(abort?"touchCancel":"touchEnd");
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+    };
+    const original=await read();
+    await swipe(-90,true);
+    await swipe(-30);
+    await swipe(90);
+    assert.deepEqual(await read(),original);
+    await swipe(-90);
+    assert.equal((await read()).visit.line,1);
+    await swipe(90);
+    assert.deepEqual(await read(),original);
+    await page.evaluate(()=>{
+      const write=Storage.prototype.setItem;
+      window.releaseQuota=()=>Storage.prototype.setItem=write;
+      Storage.prototype.setItem=function(k,v){
+        if(k==="berteSave")throw new DOMException("quota","QuotaExceededError");
+        return write.call(this,k,v);
+      };
+    });
+    await tap("Écouter Timéo");
+    await page.locator("[data-pending-progress]").waitFor();
+    await layout();
+    await swipe(-90);
+    assert.match(await page.innerText("#panel"),/cloche-pied/);
+    assert.deepEqual(await read(),original);
+    await layout();
+    await page.evaluate(()=>{berteSleep(); releaseQuota(); berteWake()});
+    assert.equal(await page.locator("[data-pending-progress]").count(),0);
+    const saved=await read();
+    assert.deepEqual(saved.visit,{mission:8,line:1,timeo:true});
+    await page.reload();
+    await page.tap("#start");
+    assert.match(await page.innerText("#panel"),/cloche-pied/);
+    await key(5);
+    await swipe(-90);
+    await swipe(-90);
+    assert.equal((await read()).visit.line,3);
+    await swipe(90);
+    assert.equal((await read()).visit.line,2);
+    await key(4);
+    assert.deepEqual(await read(),saved);
+    assert.deepEqual(errors,[]);
+    console.log("Répondeur, balayage 3D, quota et reprise en mouvement réduit validés");
+  } finally {
+    await browser.close();
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});
