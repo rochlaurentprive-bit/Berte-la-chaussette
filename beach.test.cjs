@@ -1,0 +1,124 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const js = require("esbuild").buildSync({
+      stdin: {
+        contents:
+          fs.readFileSync("game.js", "utf8") +
+          `
+import {restoreProgress} from "./progress.mjs";
+window.walkBeach=()=>{
+ const entries=new Map();
+ storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
+ loadGame(storage,loadReport);
+ init();
+ const check=(ok,message)=>{if(!ok)throw Error(message)};
+ const click=label=>{
+   const button=[...$("panel").querySelectorAll("button")].find(b=>b.textContent===label);
+   check(button,"Absent "+label);
+   button.click();
+ };
+ for(const hz of [20,30,60,90]){
+   s=restoreProgress(JSON.stringify({step:12,coins:[2],won:[0,1,2,3,4],pin:23,
+      gift:"chemise",signature:"chaton",pos:[0,.05,20],view:{yaw:.52,pitch:.46}}));
+   place();play();hud();
+   const dest=objective(), option=cableOption(dest,pathLength(directions(...dest)));
+   check(option,"Tyrolienne du retour");
+   chooseRoute(option);
+   const home=P.clone(), detour=JSON.stringify(s.detour);
+   book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
+   check(!buddy.visible&&ocean.visible&&!world.visible,"Berte seule sur la plage");
+   book();click("Voir le plan");
+   cycleRoom(1);
+   click("Retour");click("Continuer");
+   check(objective()[2].startsWith("Corail"),"Aperçu modifié sans validation");
+   book();click("Voir le plan");
+   const alternate = hz >= 60;
+   if (alternate) {
+     const box=$("trip").getBoundingClientRect();
+     $("trip").onclick({clientX:box.left+box.width*(.5+12*12/640),clientY:box.top+box.height*(.5-15*12/640)});
+   }
+   click("Me guider");
+   s=loadGame(storage,loadReport);
+   check(s.beachTrip.pin===(alternate ? 2 : undefined)&&s.pin===23,"Repères indépendants");
+   place();start();hud();
+   let count=0;
+   for(const id of (alternate ? [2,0,1,-1] : [0,1,2,-1])){
+     const goal=objective();
+     for(let n=0;n<16*hz;n++){
+       const node=directions(goal[0],goal[1])[0];
+       const x=node.x-P.x,z=node.z-P.z, length=Math.max(.1,Math.hypot(x,z));
+       axis=[(x*Math.cos(angle)-z*Math.sin(angle))/length,(z*Math.cos(angle)+x*Math.sin(angle))/length];
+       time+=1/hz;move(1/hz);hud();
+       check(!blocked(P.x,P.z)&&!stageBoss,"Obstacle ou combat");
+       if(focus?.shell===id)break;
+     }
+     axis=[0,0];
+     check(focus?.shell===id,JSON.stringify({hz,id,goal,P,focus}));
+     act("use");
+     if(id===-1)break;
+     check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);
+     const point=P.clone();
+     s=loadGame(storage,loadReport);
+     check(s.beachTrip&&s.beachTrip.pin===undefined&&s.pos[2]===20&&s.pin===23&&s.gift==="chemise","Sauvegarde distincte");
+     place();start();hud();
+     check(P.distanceTo(point)<.001&&!shellModels[id].visible,"Reprise "+id);
+     if(count===1 && hz===30){
+       book();click("Rentrer à la maison");
+       check(mode==="play"&&!s.beachTrip&&home.distanceTo(P)<.001,"Retour anticipé");
+       s=loadGame(storage,loadReport);
+       check(s.shells.length===1&&!s.beachTrip&&s.pin===23,"Collecte partielle conservée");
+       place();start();hud();
+       book();click("Épilogue");click("Tahiti");click("Partir avec Berte");
+       check(!shellModels[id].visible,"Coquillage déjà trouvé au premier voyage");
+     }
+   }
+   check(world.visible&&buddy.visible&&!s.beachTrip&&home.distanceTo(P)<.001,"Retour à la maison");
+   check(Math.abs(angle-.52)<.001&&pitch===.46,"Caméra du retour");
+   check(JSON.stringify(s.detour)===detour && shortcut && s.pin===23,"Trajet perdu");
+   check(loadGame(storage).shells.length===3&&s.signature==="chaton","Souvenirs");
+   for(let line=0;line<4;line++){
+     check(reunionPart==="shell" && reunionScene.line===line,"Dialogue "+line);
+     drawShellScene(.05);
+     menuBack();
+   }
+   check(mode==="play"&&!reunionPart,"Fin du dialogue");
+ }
+ return shellModels.length;
+
+}`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      write: false,
+      minify: true,
+    }).outputFiles[0].text;
+    await p.setContent(
+      fs.readFileSync("template.html", "utf8").replace(/FILE\(.*?\)/g, ""),
+    );
+    await p.addScriptTag({ content: js });
+    const result = await p.evaluate(() => window.walkBeach());
+    console.log("Tahiti à 20, 30, 60 et 90 Hz, deux ordres de collecte, retour anticipé et reprise validés");
+    assert.equal(result, 3);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

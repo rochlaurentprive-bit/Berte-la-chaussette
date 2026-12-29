@@ -15,6 +15,7 @@ export function levels({
   closeUp = false,
   voicemail = false,
   reunion = null,
+  shellPan = null,
   talk,
   menu,
   hidden,
@@ -93,6 +94,9 @@ export function levels({
     targets.wave = volume / 135;
   // Le souvenir de Tahiti revient doucement avec la voix de Berte.
   if (twins && reunion === "berte") targets.wave = volume / 160;
+  // Le ressac accompagne le coquillage quand Berte le tend à sa sœur.
+  const listening = twins && reunion === "shell" && Number.isFinite(shellPan);
+  if (listening) targets.wave = volume / 84;
   if (detail) targets.wash *= 0.32;
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;
@@ -101,7 +105,7 @@ export function levels({
     targets,
     washPan,
     washTreble: detail ? -14 : shade ? -shade : 0,
-    wavePan,
+    wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
     wet: studio ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };
 }

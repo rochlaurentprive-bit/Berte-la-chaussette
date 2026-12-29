@@ -241,3 +241,12 @@ for (const a of deck.keys()) {
     else assert.deepEqual(pair, ["ring", single[1], .55, other[1]]);
   }
 }
+
+for (const shellPan of [-.34,0,.33]) {
+  const scene = {step:12,talk:true,reunion:"shell",shellPan};
+  const shot = mix(scene);
+  assert.equal(shot.wavePan,shellPan);
+  assert.ok(shot.targets.wave>0 && shot.targets.wash===0);
+  assert.equal(mix({...scene,hidden:true}).targets.wave,0);
+  assert.ok(mix({...scene,speaking:true}).targets.wave < shot.targets.wave);
+}

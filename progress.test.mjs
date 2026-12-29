@@ -482,3 +482,16 @@ for (const [id, {period}] of guardians.entries()) {
   }
 }
 assert.equal(read({...fighting, fight:{...fighting.fight,id:1,jammed:2.4,cooldown:1.5}}).fight.cooldown,undefined);
+
+const visit = {step:12, pos:[26,.05,20], shells:[1,1,-1,3,2], pin:0,
+  beachTrip:{pos:[3,2,4],view:{yaw:.3,pitch:.45},flight:{vy:3,jumps:1}}};
+assert.deepEqual(read(visit).beachTrip,visit.beachTrip);
+assert.deepEqual(read(visit).shells,[1,2]);
+for (const pos of [null,[24,0,0],[0,9,0],[0,0,"0"]])
+  assert.equal(read({...visit,beachTrip:{pos}}).beachTrip,undefined);
+assert.equal(read({...visit,step:9}).shells,undefined);
+assert.equal(read({...visit,step:10}).beachTrip,undefined);
+assert.equal(read({...visit,fight:{id:2,hp:2,hearts:3}}).beachTrip,undefined);
+
+for (const pin of [0,1,2,3,-1,"0",.5])
+  assert.equal(read({...visit,beachTrip:{...visit.beachTrip,pin}}).beachTrip.pin, pin===0 ? 0 : undefined);

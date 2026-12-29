@@ -170,7 +170,8 @@ function retryPendingSave() {
 }
 // Enregistrer la position avec la récompense, même si un dialogue suit aussitôt.
 function rememberPosition() {
-  s.pos = P.toArray();
+  const location = s.beachTrip ?? s;
+  location.pos = P.toArray();
   if (
     !duel &&
     stageBoss &&
@@ -190,9 +191,9 @@ function rememberPosition() {
       s.fight.cooldown = stageBoss.timer;
     if (stageBoss.id >= 2 && stageBoss.turn % 2) s.fight.phase = 1;
   } else delete s.fight;
-  s.view = { yaw: angle % tau, pitch };
-  if (P.y > ground(P.x, P.z) || vy > 0) s.flight = { vy, jumps };
-  else delete s.flight;
+  location.view = { yaw: angle % tau, pitch };
+  if (P.y > ground(P.x, P.z) || vy > 0) location.flight = { vy, jumps };
+  else delete location.flight;
 }
 function saveCheckpoint() {
   if (duel || drum?.race) return;
@@ -336,7 +337,8 @@ function mix() {
   } = levels({
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
-    step: watchingFlight ? 10 : viewingCard ? 9 : s.step,
+    shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
+    step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
     combat: !!stageBoss,
@@ -2534,7 +2536,7 @@ let stride = 0,
   gait = 0,
   landing = 0;
 function costume() {
-  const color = [9, 10].includes(s.step)
+  const color = s.beachTrip || [9, 10].includes(s.step)
     ? "#ff88bb"
     : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35", "#313268"][s.costume];
   if (hero.userData.color === color) {
@@ -2715,33 +2717,36 @@ function place() {
   riding = null;
   trolley.visible = twinTrolley.visible = false;
   twinPath = null;
-  let island = [9, 10].includes(s.step);
+  guidance = null;
+  const location = s.beachTrip ?? s;
+  const island = !!s.beachTrip || [9, 10].includes(s.step);
   world.visible = !island;
   ocean.visible = island;
   placeAlbert();
   showSignature(actors[1], s.signature);
   showGift();
   actors[11].visible = s.step === 11;
-  buddy.visible = s.step >= 12;
+  buddy.visible = s.step >= 12 && !island;
+  refreshShells();
   dressBerte(buddy);
 
   gait = landing = stride = 0;
-  P.set(...(s.pos || [0, 0.05, 20]));
+  P.set(...(location.pos || [0, 0.05, 20]));
   const relocated = blocked(P.x, P.z);
   safeSpawn();
   const surface = ground(P.x, P.z);
   P.y = Math.max(surface, P.y);
   const flight =
-    !relocated && (P.y > surface || s.flight?.vy > 0) ? s.flight : null;
+    !relocated && (P.y > surface || location.flight?.vy > 0) ? location.flight : null;
 
   hero.position.copy(P);
   shadow.position.set(P.x, ground(P.x, P.z) + 0.019, P.z);
-  angle = s.view?.yaw ?? 0;
-  pitch = s.view?.pitch ?? 0.38;
+  angle = location.view?.yaw ?? 0;
+  pitch = location.view?.pitch ?? 0.38;
   if (buddy.visible) positionTwin();
   vy = flight?.vy ?? 0;
   jumps = flight?.jumps ?? 0;
-  if (s.detour) {
+  if (!s.beachTrip && s.detour) {
     const { id, x, z, step } = s.detour;
     const target = objective();
     if (
@@ -2826,6 +2831,7 @@ function resumeInfo() {
   if (s.stitchDraft) return "Atelier · Maille " + (s.stitchDraft.length + 1) +
     "/" + stitchPatterns[s.stitches || 0].length;
   if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
+  if (s.beachTrip) return "Tahiti · Coquillages " + (s.shells?.length || 0) + "/3";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
   if (s.step || s.pos) return "Enquête · " + (s.step + 1) + "/12";
@@ -4863,6 +4869,7 @@ function visitJose() {
   $("panel").classList.add("four");
 }
 function interact() {
+  if (s.beachTrip) return focus?.shell != null ? collectShell() : undefined;
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
   if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && [1, 6, 7, 10].includes(s.step))) saveCheckpoint();
@@ -5093,6 +5100,10 @@ function reunite(part, reviewDone = null) {
   const shot = reunionScene;
   shot.width = 0;
   if (!continued) shot.t = part === "berte" ? 1.3 : 0;
+  if (shot.shells) for (const model of shot.shells) model.visible = false;
+  prepareTwins(shot);
+}
+function prepareTwins(shot) {
   if (shot.color !== hero.userData.color) {
     if (shot.twins[0]) {
       shot.room.remove(shot.twins[0]);
@@ -5128,7 +5139,62 @@ function makeReunion() {
   });
   return {room, eye, twins, shades, gifts};
 }
+function listenToShell(index = 0, done = play) {
+  const lines = [
+    ["Berte", "Micheline, approche ton oreille. J’ai réussi à faire entrer Tahiti dans ma valise !"],
+    ["Micheline", "J’entends la mer… Attends. Elle tourne à combien de tours par minute ?"],
+    ["Berte", "Bernadette ! Tu peux couper l’essorage deux secondes ?"],
+    ["Micheline", "Ah, là oui. Dis, on reste encore un peu toutes les deux ?"],
+  ];
+  const [speaker, line] = lines[index];
+  const next = index === lines.length - 1 ? done : () => listenToShell(index + 1, done);
+  say(speaker, line, next, index === lines.length - 1 ? "Retour" : "Suite  ›");
+  $("panel").className = "studio interview";
+  reunionPart = "shell";
+  const shot = reunionScene ??= makeReunion();
+  prepareTwins(shot);
+  shot.width = 0;
+  shot.line = index;
+  if (!index) shot.t = 0;
+  shot.shells ??= shellSpots.map(([,,,color]) => {
+    const model = makeShell(color);
+    shot.room.add(model);
+    model.scale.setScalar(.72);
+    return model;
+  });
+  shot.shells.forEach((model,i) => {
+    model.visible = true;
+    if (i) {
+      model.position.set(i === 1 ? -.3 : .39, .07, .62);
+      model.rotation.set(-.31, i === 1 ? .3 : -.3, i === 1 ? .23 : -.23);
+    }
+  });
+}
+function drawShellScene(dt) {
+  const shot = reunionScene;
+  const t = shot.t += dt;
+  frameSet(shot, 2.8, 6.5, 1.14);
+  const pass = T.MathUtils.smootherstep(t, .25, 1.58);
+  const arch = Math.sin(pi * pass);
+  const shell = shot.shells[0];
+  shell.position.set(.63 - 1.27 * pass, 1.02 + .28 * pass + .31 * arch, .51);
+  shell.rotation.set(-.12, -.34 + .68 * pass, .34 - .76 * pass);
+  shot.twins.forEach((body,i) => {
+    const side = i ? 1 : -1;
+    const {eyes,arms} = body.userData;
+    const speaking = i !== shot.line % 2;
+    body.position.set(side * 1.36, .025, 0);
+    body.rotation.set(0, -side * .41, side * (.025 + (i ? 0 : .096 * pass)));
+    eyes.scale.y = !i && shot.line === 1 ? .07 :
+      1 - .94 * Math.max(0, 1 - Math.abs((t+i)%3.1 - .86)/.09);
+    arms[1-i].rotation.z = -side * (.47 + (i ? 1-pass : pass) * 1.08 + .72 * arch);
+    arms[i].rotation.z = side * (.18 + (speaking ? .24*(1+Math.cos(6*t)) : 0));
+    shot.shades[i].position.set(body.position.x,.018,.22);
+  });
+  r.render(shot.room, shot.eye);
+}
 function drawReunion(dt) {
+  if (reunionPart === "shell") return drawShellScene(dt);
   const shot = reunionScene;
   const t = shot.t += dt;
   frameSet(shot, 2.78, 7.9, 1.12);
@@ -5474,6 +5540,92 @@ function livePanel(speaker, title, line, buttons, back) {
   studio.speaker = speaker;
   onAir = true;
 }
+const shellSpots = [
+  [7, 9, "Corail", 0xf55573],
+  [-12, 0, "Lavande", 0x9665ec],
+  [12, -15, "Soleil", 0xff9b27],
+];
+const shellModels = [];
+const pickups = shellSpots.map((_,shell) => ({shell, label:"Ramasser"}));
+const beachReturn = {shell:-1, label:"Rentrer"};
+let beachGoal;
+function makeShell(color) {
+  const shell = new T.Group();
+  for (let i = -5; i <= 5; i++) {
+    const a = i * .188, length = .48 - .0045 * i * i;
+    const rib = pebble(shell, i % 2 ? color : cream,
+      Math.sin(a) * length, Math.cos(a) * length, .105 - .004 * i * i,
+      .117, length, .104);
+    rib.rotation.z = -a;
+  }
+  pebble(shell, gold, 0, .1, .13, .32, .15, .1);
+  pebble(shell, cream, 0, .16, .245, .137, .137, .137);
+  return batch(shell);
+}
+function refreshShells() {
+  if (s.beachTrip && !shellModels.length) {
+    for (const [x,z,,color] of shellSpots) {
+      const model = makeShell(color);
+      model.position.set(x,.28,z);
+      shellModels.push(model);
+      ocean.add(model);
+    }
+  }
+  shellModels.forEach((model,i) => {
+    model.visible = !!s.beachTrip && !s.shells?.includes(i);
+  });
+  if (s.beachTrip && !shellModels[s.beachTrip.pin]?.visible) delete s.beachTrip.pin;
+  beachGoal = shellDestination(s.beachTrip?.pin);
+}
+function shellDestination(pin) {
+  const spot = shellSpots[pin] ?? shellSpots.find((_,i) => shellModels[i]?.visible);
+  return spot ? [spot[0],spot[1],spot[2] + " · " + (s.shells?.length || 0) + "/3","Ramasser"]
+    : [0,15,"Les trois coquillages !","Rentrer"];
+}
+function switchBeach(enter) {
+  if (enter) {
+    rememberPosition();
+    s.beachTrip = {pos:[0,.05,18]};
+  } else delete s.beachTrip;
+  resetActions();
+  place();
+  saveCheckpoint();
+  play();
+  hud();
+  if (enter) centerCamera();
+  else if (s.shells?.length === 3) listenToShell();
+}
+function beachBook() {
+  const visiting = !!s.beachTrip;
+  const back = visiting ? play : ending;
+  panel("Les trésors du lagon",
+    "<p>Berte · « Micheline voulait entendre la mer. Trois coquillages, ça devrait suffire pour une petite marée ! »</p><p>" +
+    (s.shells?.length || 0) + " / 3 coquillages · " +
+    (visiting ? "Suis le fil rose ou rentre à tout moment." : "Ta place dans la maison est gardée.") + "</p>",
+    visiting ? [["Continuer",play],["Voir le plan",()=>tripMap()],["Rentrer à la maison",()=>switchBeach(false)]]
+      : [["Partir avec Berte",()=>switchBeach(true)],
+         ...(s.shells?.length === 3 ? [["Écouter la mer",()=>listenToShell(0, beachBook)]] : []),
+         ["Retour",back]], back);
+}
+function collectShell() {
+  const i = focus.shell;
+  if (i === -1) return switchBeach(false);
+  if (s.shells?.includes(i)) return;
+  (s.shells ??= []).push(i);
+  refreshShells();
+  burst(shellModels[i].position);
+  sound("ring",0,.62);
+  saveCheckpoint();
+  focus = null;
+  const done = s.shells.length === 3;
+  panel("Berte · " + shellSpots[i][2],
+    "<p>" + (done ? "Trois ! Micheline, prépare tes oreilles. J’ai mis tout le Pacifique dans ma poche !"
+      : ["J’entends les vagues… et un peu la fermeture de la valise.",
+         "Celui-là sent la lavande. Bernadette, tu es venue à la nage ?",
+         "Il est chaud comme le sable. Je vais le garder au bout du pied."][i]) +
+    "</p>" + pendingNotice("Coquillage non enregistré"),
+    [["Continuer",play],...(done ? [["Rentrer à la maison",()=>switchBeach(false)]] : [])], play);
+}
 function ending() {
   panel(
     "Affaire classée !",
@@ -5490,6 +5642,7 @@ function ending() {
       ["Explorer librement", play],
       ["En direct sur Téléplacard", () => teleplacard(ending)],
       ["Carnet", book],
+      ...(!riding && !stageBoss && s.step === 12 ? [["Tahiti", beachBook]] : []),
     ],
     play,
   );
@@ -5589,6 +5742,7 @@ function pinTarget(id) {
   return [x, z, "Bouton choisi · " + (id + 1), "bouton"];
 }
 function objective() {
+  if (s.beachTrip) return beachGoal;
   if (s.followTimi && world.visible) return timiRoute;
   if (s.step !== 12) return missions[s.step];
   if (s.pin != null) {
@@ -5770,6 +5924,12 @@ function railGuide(rail, target) {
   };
 }
 function chooseRoute(option) {
+  if (s.beachTrip) {
+    saveCheckpoint();
+    play();
+    centerCamera();
+    return;
+  }
   shortcut = option;
   if (option) {
     const [x, z] = option.target;
@@ -5815,11 +5975,24 @@ function cableOption(target, length) {
   }
   return option;
 }
+function planScale(home) {
+  return home ? 10 : 12;
+}
+function planPoint(plan, event, home) {
+  const bounds = plan.getBoundingClientRect();
+  const span = plan.width / planScale(home);
+  return [
+    span * ((event.clientX - bounds.left) / bounds.width - .5),
+    span * ((event.clientY - bounds.top) / bounds.height - .5),
+  ];
+}
 function tripMap(inspected = -1, pin = null) {
   const home = world.visible;
   const canPin = home && s.step === 12 && !s.followTimi && !stageBoss && !riding &&
     s.coins.length < stars.length;
-  const target = pin != null ? pinTarget(pin) : stageBoss
+  const shells = s.beachTrip ? pickups.filter(p => shellModels[p.shell].visible) : [];
+  const target = s.beachTrip ? shellDestination(pin ?? s.beachTrip.pin)
+    : pin != null ? pinTarget(pin) : stageBoss
     ? [stageBoss.x, stageBoss.z, stageBoss.name]
     : objective();
   const path = target ? directions(target[0], target[1]) : [];
@@ -5827,7 +6000,11 @@ function tripMap(inspected = -1, pin = null) {
   const option = cableOption(target, length);
   // Une prévisualisation ne modifie ni le trajet en cours ni la sauvegarde.
   function confirmRoute(route) {
-    if (pin != null) {
+    if (s.beachTrip && pin != null) {
+      s.beachTrip.pin = pin;
+      refreshShells();
+      guidance = null;
+    } else if (pin != null) {
       s.pin = pin;
       optionalTarget = {pin, target};
     }
@@ -5858,7 +6035,7 @@ function tripMap(inspected = -1, pin = null) {
         ? target
           ? "● Bouton　◆ Gardien"
           : "Collection complète"
-        : "Palmiers et valises") +
+        : s.beachTrip ? "● Coquillage" + (shells.length > 1 ? " · L1/R1" : "") : "Palmiers et valises") +
       "</small></div>",
     [
       ["Retour", book],
@@ -5871,6 +6048,23 @@ function tripMap(inspected = -1, pin = null) {
   );
   const mapPanel = $("panel");
   mapPanel.className = "tripMap";
+  if (shells.length > 1) {
+    const plan = $("trip");
+    const current = Math.max(0, shells.findIndex(p => p.shell === (pin ?? s.beachTrip.pin)));
+    cycleRoom = cyclePin = delta => {
+      tripMap(-1, shells[(current + delta + shells.length) % shells.length].shell);
+    };
+    plan.onclick = e => {
+      const [x,z] = planPoint(plan,e,home);
+      let best = 8, selected = null;
+      for (const {shell} of shells) {
+        const [sx,sz] = shellSpots[shell];
+        const d = Math.hypot(sx-x,sz-z);
+        if (d < best) { best = d; selected = shell; }
+      }
+      if (selected != null) tripMap(-1, selected);
+    };
+  }
   if (home) {
     const plan = $("trip");
     function describeRoom(index) {
@@ -5916,9 +6110,7 @@ function tripMap(inspected = -1, pin = null) {
       drawPlan(home, target, path, option, mapPanel.dataset.preview === "cable", index);
     }
     plan.onclick = e => {
-      const bounds = plan.getBoundingClientRect();
-      const x = 64 * ((e.clientX - bounds.left) / bounds.width - .5);
-      const z = 64 * ((e.clientY - bounds.top) / bounds.height - .5);
+      const [x,z] = planPoint(plan,e,home);
       if (Math.abs(x) <= 27 && Math.abs(z) <= 27) inspectRoom(zoneIndex(x, z), x, z);
     };
     cycleRoom = delta => {
@@ -5972,7 +6164,7 @@ function tripMap(inspected = -1, pin = null) {
     const next = document.createElement("button");
     next.id = "nextPin";
     next.textContent = "Suivant ›";
-    next.setAttribute("aria-label", "Bouton suivant dans la pièce");
+    next.setAttribute("aria-label", home ? "Bouton suivant dans la pièce" : "Coquillage suivant");
     next.onclick = () => {
       audioStart();
       sound("pop");
@@ -5988,7 +6180,7 @@ function drawPlan(home, target, path, option, via, inspected = -1) {
   ctx.resetTransform();
   ctx.clearRect(0, 0, 640, 640);
   ctx.translate(320, 320);
-  const scale = home ? 10 : 12;
+  const scale = planScale(home);
   ctx.scale(scale, scale);
   function rect(x, z, w, h, c, r = 0.6) {
     ctx.fillStyle = c;
@@ -6064,6 +6256,11 @@ function drawPlan(home, target, path, option, via, inspected = -1) {
         );
       disk(x, z, 0.51, "#96d980");
     }
+    if (s.beachTrip) shellSpots.forEach(([x,z],i) => {
+      if (s.shells?.includes(i)) return;
+      disk(x,z,1.35,"#872455");
+      disk(x,z,.77,"#fff7ea");
+    });
     for (const id of [9, 10]) {
       const { x, z } = actors[id].position;
       rect(x - 1.45, z - 1.1, 2.9, 2.2, "#9e492d");
@@ -6158,6 +6355,7 @@ function book() {
   notebookColumn = 0;
   if (duel) return pause();
   if (mode === "play") saveCheckpoint();
+  if (s.beachTrip) return beachBook();
   const target = objective();
   const destination = target ? zoneIndex(target[0], target[1]) : -1;
   const current = zoneIndex(P.x, P.z);
@@ -8226,6 +8424,11 @@ function hud() {
     !focus && world.visible && rails.find((a) => dist(a.x, a.z) < 1.9);
   if (station) focus = "rail";
 
+  if (s.beachTrip) {
+    const i = shellSpots.findIndex(([x,z],id) => !s.shells?.includes(id) && dist(x,z)<1.75);
+    focus = P.y > 1.2 ? null : i >= 0 ? pickups[i]
+      : dist(0,15)<2 ? beachReturn : null;
+  }
   if (duel) focus = null;
   if (!radarHidden.matches) radar(target);
   hideControl("prompt", !focus || !!stageBoss);
@@ -8663,6 +8866,10 @@ function draw(dt) {
     twinShadow.scale.set(size, 1, size);
   }
   if (ocean.visible) animateLagoon();
+  if (s.beachTrip) shellModels.forEach((model,i) => {
+    model.rotation.set(-.22, angle + .24*Math.sin(time*1.6+i), .09*Math.sin(time*2+i),"YXZ");
+    model.position.y = .28 + .09*Math.sin(time*2.7+i);
+  });
   let elevation = updateCombatView(dt, aim);
   if (riding && !riding.manual)
     elevation = T.MathUtils.lerp(elevation, 0.17, railBlend());

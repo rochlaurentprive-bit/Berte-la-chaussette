@@ -1117,3 +1117,9 @@ Les sticks, la croix analogique et les gâchettes maintenus avant la veille atte
 ## 29 décembre · Alerte discrète en jeu
 
 Pause signale un risque de perte en rouge et un échec de copie ou de réglages en jaune. Une annonce accessible précise la cause. L’alerte disparaît après confirmation. Tests de reprise hors ligne après corruption et refus de quota, des commandes et des 255 configurations d’affichage réussis.
+
+## 29 décembre · Les trésors du lagon
+
+Après l’épilogue, Berte peut repartir à Tahiti, choisir un coquillage sur le plan et rentrer quand elle veut. La sauvegarde distingue les deux lieux, leurs caméras et leurs repères. Trois coquillages débloquent un dialogue rejouable avec Micheline. Le ressac suit le passage du coquillage entre les sœurs.
+
+Tests réussis sous Chromium hors ligne et en simulation à 20, 30, 60 et 90 Hz. Deux ordres de collecte, retour anticipé, rechargements, choix tactile et manette, dialogue et relecture vérifiés. Contrôles du stockage, du mixage, des 12 ressources et des 255 configurations d’affichage réussis. Le parcours principal atteint l’étape 12 aux quatre fréquences. Repère et détour en tyrolienne validés sur le plan de la maison. Les nouveaux tests figurent dans verify.cjs. Aucun essai sur appareil physique.

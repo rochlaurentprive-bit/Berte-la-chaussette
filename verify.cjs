@@ -47,6 +47,7 @@ for (const test of [
   "hud.test.cjs",
   "input.test.cjs",
   "collection.test.cjs",
+  "beach.test.cjs",
   "twins.test.cjs",
   "rendering.test.cjs",
   "path-test.cjs",
@@ -64,6 +65,7 @@ run("android/notes.test.cjs", html);
 run("android/broadcast.test.cjs", html);
 run("android/clue.test.cjs", html);
 run("android/reunion.test.cjs", html);
+run("android/beach.test.cjs", html);
 run("android/witness.test.cjs", html);
 run("android/signature.test.cjs", html);
 run("android/stitches.test.cjs", html);

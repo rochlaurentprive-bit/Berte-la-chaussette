@@ -195,25 +195,7 @@ export function restoreProgress(raw) {
       state.fight.dash = dash;
     if (Number.isFinite(inv) && inv > 0 && inv <= 1) state.fight.inv = inv;
   }
-  const { view, flight } = data;
-  if (
-    state.pos &&
-    Number.isFinite(view?.yaw) &&
-    Math.abs(view.yaw) <= 2 * Math.PI &&
-    Number.isFinite(view.pitch) &&
-    view.pitch >= 0.12 &&
-    view.pitch <= 1.15
-  )
-    state.view = { yaw: view.yaw, pitch: view.pitch };
-  if (
-    state.pos &&
-    Number.isFinite(flight?.vy) &&
-    flight.vy >= -21 &&
-    flight.vy <= 10 &&
-    bounded(flight.jumps, 2) &&
-    (flight.vy <= 0 || flight.jumps > 0)
-  )
-    state.flight = { vy: flight.vy, jumps: flight.jumps };
+  restoreMotion(data, state);
   if (validRide(data.ride, state)) {
     state.ride = { id: data.ride.id, t: data.ride.t };
     if (data.ride.manual === true) state.ride.manual = true;
@@ -281,5 +263,40 @@ export function restoreProgress(raw) {
     [route.x, route.z].every((n) => Number.isFinite(n) && Math.abs(n) <= 28)
   )
     state.detour = { id: route.id, step, x: route.x, z: route.z };
+  // La promenade garde le point de retour dans la maison intact.
+  if (step === 12) {
+    const shells = ids(data.shells, 2);
+    if (shells.length) state.shells = shells;
+    const point = data.beachTrip?.pos;
+    if (state.pos && !state.fight && !state.ride && !state.pairs && !state.stitchDraft &&
+        Array.isArray(point) && point.length === 3 && point.every(Number.isFinite) &&
+        Math.max(Math.abs(point[0]),Math.abs(point[2])) <= 23 && point[1] >= 0 && point[1] <= 8) {
+      state.beachTrip = {pos:point};
+      const pin = data.beachTrip.pin;
+      if (bounded(pin, 2) && !shells.includes(pin)) state.beachTrip.pin = pin;
+      restoreMotion(data.beachTrip, state.beachTrip);
+    }
+  }
   return state;
+}
+function restoreMotion(data, state) {
+  const { view, flight } = data;
+  if (
+    state.pos &&
+    Number.isFinite(view?.yaw) &&
+    Math.abs(view.yaw) <= 2 * Math.PI &&
+    Number.isFinite(view.pitch) &&
+    view.pitch >= 0.12 &&
+    view.pitch <= 1.15
+  )
+    state.view = { yaw: view.yaw, pitch: view.pitch };
+  if (
+    state.pos &&
+    Number.isFinite(flight?.vy) &&
+    flight.vy >= -21 &&
+    flight.vy <= 10 &&
+    bounded(flight.jumps, 2) &&
+    (flight.vy <= 0 || flight.jumps > 0)
+  )
+    state.flight = { vy: flight.vy, jumps: flight.jumps };
 }

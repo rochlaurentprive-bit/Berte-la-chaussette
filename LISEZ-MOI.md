@@ -34,6 +34,7 @@ Appuyer sur un bouton après connexion de la manette. Dans les longues listes, m
 - Le carnet permet de choisir un pouvoir après deux, quatre et six boutons. Une visite à José au centre de la maison débloque des couleurs après six boutons.
 - Dans le tambour, glisse horizontalement pour changer de piste ou vers le haut pour sauter. Touche la piste dorée pour viser le prochain anneau. Le contour turquoise indique ta destination et le trait blanc ta piste actuelle. La croix et L1/R1 déplacent aussi Micheline d’une piste. Tu peux aussi diriger Micheline au joystick ou sauter. Chaque passage est enregistré. Après fermeture, continuer au dernier passage ou repartir du début. Après cinq chocs, le mode histoire permet de poursuivre.
 - Après les retrouvailles, l’exploration continue avec les deux sœurs.
+- Dans **Carnet → Épilogue → Tahiti**, choisis « Partir avec Berte ». Sur le plan, touche un coquillage ou utilise « Suivant » ou L1/R1, puis « Me guider ». Suis le fil rose ou explore librement. Approche un coquillage et touche « Ramasser » ou appuie sur X / □. Tu peux rentrer par le carnet ou la valise et reprendre la collecte plus tard. Micheline retrouvera sa place et son repère dans la maison. Rapporte les trois coquillages pour écouter la mer avec elle. La scène se rejoue depuis « Tahiti ».
 
 ## Nouveautés de la branche Android 1.1
 
