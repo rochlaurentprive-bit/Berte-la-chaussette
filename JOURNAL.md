@@ -1824,3 +1824,8 @@ Test Android hors ligne dans Chromium avec mouvement réduit, gestes annulés ou
 
 ## 29 décembre · Revoir les entretiens du placard
 Chez Albert, Bernadette et Téléplacard, ajout du bouton Précédent, de la progression et du balayage sur les personnages. Terminer clôt la visite. Les 17 répliques, dont les quatre bonus de Téléplacard, passent en WebView simulée à 360 × 203 avec passage du tactile à la croix et aux gâchettes de navigation. Le test de collection vérifie le cadrage sur cinq formats. Six suites MJS réussies, paquet reproductible, 12 ressources embarquées et APK 1.0 intact.
+
+## 29 décembre · Le micro de Timi
+Le reportage de Timi reprend à la réplique interrompue, avec accès à Précédent. La reprise vérifie les retrouvailles, la rencontre avec Timi, les excuses éventuelles et la portée exacte du bouton d’interaction. Le test de cadrage clôt désormais la visite d’Albert avant de déplacer les jumelles.
+
+Tests réussis des cinq répliques, veille puis reprise à 3/5, trajet au stick et excuses, collection, six suites MJS et pont Android. Après harmonisation de la portée en fin de saut, nouvelle vérification du micro sur le paquet final de cette reprise, reproductible avec ses 12 ressources hors ligne.

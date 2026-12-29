@@ -166,13 +166,30 @@ const { chromium } = require("playwright"),
     await page.tap("#prompt");
     const before = await read();
     await tap("Le micro de Timi");
-    for (const name of ["Timi", "Berte", "Micheline", "Berte", "Timi"]) {
+    const {visit,...checkpoint}=await read();
+    assert.deepEqual(visit,{mission:"timi",line:0});
+    for (const [line,name] of ["Timi", "Berte", "Micheline", "Berte", "Timi"].entries()) {
+      const saved=await read();
+      assert.deepEqual(saved.visit,{mission:"timi",line});
+      if (line===2) {
+        await page.evaluate(()=>berteSleep());
+        await page.reload();
+        assert.match(await page.innerText("#start"),/Micro de Timi · 3\/5/);
+        await page.tap("#start");
+        assert.deepEqual(await read(),saved);
+        await tap("Précédent");
+        assert.equal(await page.innerText("h2"),"Berte");
+        await key(5);
+        assert.deepEqual(await read(),saved);
+      }
       assert.equal(await page.innerText("h2"), name);
       if (name === "Micheline" && process.argv.includes("--galerie"))
         await page.screenshot({ path: "/tmp/Timi-micro.jpg", quality: 95 });
       await key(0);
     }
-    assert.deepEqual(await read(), before);
+    assert.deepEqual(await read(),checkpoint);
+    for(const key of ["won","step","apology","coins","timi","gift"])
+      assert.deepEqual(checkpoint[key],before[key]);
     assert.deepEqual(errors, []);
     console.log(
       "Excuses transmises à Timi, trajet au stick et relecture validés",

@@ -759,3 +759,17 @@ for (let mask=1; mask<(1<<ringLanes.length)-1; mask++) for (const side of [-1,1]
   assert.deepEqual(record.bestMisses,bestMisses);
   assert.equal(record.bestRings,bestRings);
 }
+
+for (let line=0;line<5;line++) {
+  const visit={mission:"timi",line};
+  const base={step:12,timi:true,pos:[-13.6,.05,4.3],visit};
+  assert.deepEqual(read(base).visit,visit);
+  for (const patch of [{timi:false},{step:11},{pos:[-13.6,.05,5.1]},
+      {apology:"message"},{visit:{...visit,line:5}},{visit:{...visit,line:"2"}}])
+    assert.equal(read({...base,...patch}).visit,undefined);
+}
+for (const y of [1.25,1.3]) {
+  const visit={mission:"timi",line:2};
+  const state=read({step:12,timi:true,pos:[-13.6,y,4.3],visit});
+  assert.deepEqual(state.visit,y<1.3?visit:undefined);
+}

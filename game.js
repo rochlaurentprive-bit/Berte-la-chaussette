@@ -167,7 +167,7 @@ function retryPendingSave() {
   pairRound?.status();
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
-  if (notice && focus?.lines) dialogueSpace = 0;
+  if (notice && (focus?.lines || s.visit)) dialogueSpace = 0;
   if (notice && joseSpeaking) joseScene.width = 0;
   if (notice && cartPart) cartScene.width = 0;
   if (notice && onAir) studio.width = 0;
@@ -2074,6 +2074,28 @@ function timiNote() {
     book,
   );
 }
+const timiMicro = {
+  mission: "timi", label: "Micro de Timi", at: timiSpot,
+  lines: () => [
+    [
+      "Timi",
+      "Ici Téléplacard ! Berte, quand tu as vu le hublot, tu as eu peur de rétrécir comme moi ?",
+    ],
+    ["Berte", "Terriblement. Puis j’ai vu un nuage passer devant."],
+    [
+      "Micheline",
+      "Un nuage ? Bernadette avait encore mis trop de lessive ?",
+    ],
+    ["Berte", "C’était le hublot de l’avion !"],
+    [
+      "Timi",
+      "Note pour le prochain reportage… demander de quel hublot on parle.",
+    ],
+  ],
+};
+function savedVisitor(mission) {
+  return mission === "timi" ? timiMicro : neighbours.find(n => n.mission === mission);
+}
 function askTimi(showTag=true) {
   const deliver = ["Elle est désolée.", () => teddyVisit("forgive")];
   if (showTag && s.coldWash && !s.teddy) {
@@ -2098,26 +2120,7 @@ function askTimi(showTag=true) {
   if (s.step === 12 && s.timi) {
     const guardian = foes.find((f) => !s.won.includes(f.id));
     const buttons = [
-      [
-        "Le micro de Timi",
-        () =>
-          interview([
-            [
-              "Timi",
-              "Ici Téléplacard ! Berte, quand tu as vu le hublot, tu as eu peur de rétrécir comme moi ?",
-            ],
-            ["Berte", "Terriblement. Puis j’ai vu un nuage passer devant."],
-            [
-              "Micheline",
-              "Un nuage ? Bernadette avait encore mis trop de lessive ?",
-            ],
-            ["Berte", "C’était le hublot de l’avion !"],
-            [
-              "Timi",
-              "Note pour le prochain reportage… demander de quel hublot on parle.",
-            ],
-          ]),
-      ],
+      ["Le micro de Timi", () => interview(timiMicro.lines(), 0, timiMicro)],
     ];
     if (guardian)
       buttons.push([
@@ -3124,7 +3127,7 @@ function resumeInfo() {
   if (s.visit) {
     if (s.visit.draft) return "Écusson du témoin";
     if (s.visit.timeo) return "Timéo · " + (s.visit.line + 1) + "/" + timeoMessage.length;
-    const visitor = neighbours.find(n => n.mission === s.visit.mission);
+    const visitor = savedVisitor(s.visit.mission);
     if (visitor) return visitor.label + " · " + (s.visit.line + 1) + "/" + visitLength(s.visit.mission, s.bestRings);
   }
   if (s.boarding) return "Vol de retour";
@@ -3439,9 +3442,9 @@ function start() {
   }
   if (s.stitchDraft) return openWorkshop(() => readNotes(2));
   if (s.visit) {
-    const visitor = neighbours.find(n => n.mission === s.visit.mission);
+    const visitor = savedVisitor(s.visit.mission);
     if (visitor && world.visible && nearbyVisitor(visitor)) {
-      focus = visitor;
+      focus = visitor === timiMicro ? timi : visitor;
       if (s.visit.draft) return signShirt(s.visit.draft === "choice" ? undefined : s.visit.draft, true);
       return interview(s.visit.timeo ? timeoMessage : visitor.lines(), s.visit.line, visitor, true);
     }
@@ -5655,6 +5658,7 @@ function shirtPanel(speaker, name, line, actions, back) {
   studioGuest(2, actors[1], .83);
 }
 function nearbyVisitor({mission, at}) {
+  if (mission === "timi") return nearTimi(P.x, P.y, P.z);
   const [x,z] = at ?? missions[mission];
   return dist(x,z) < 2.55 && Math.abs(P.y - ground(x,z)) < 1.15;
 }
@@ -5705,10 +5709,10 @@ function signShirt(motif, restoring = false) {
   showSignature(studio.guest, motif);
   visitNotice();
 }
-function interview(lines, index = 0, visitor = null, restoring = false) {
+function interview(lines, index, visitor, restoring = false) {
   const [speaker, line] = lines[index];
-  const mission = visitor?.mission;
-  if (visitor && !restoring) {
+  const mission = visitor.mission;
+  if (!restoring) {
     const entering = !s.visit;
     s.visit = {mission, line:index};
     if (lines === timeoMessage) s.visit.timeo = true;
@@ -5717,14 +5721,14 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
   }
   const last = index + 1 === lines.length;
   const show = n => interview(lines, n, visitor);
-  const advance = last ? (visitor ? finishVisit : play) : () => show(index + 1);
+  const advance = last ? finishVisit : () => show(index + 1);
   const navigate = () => {
     // Un balayage ne doit ni quitter la conversation ni valider un écusson.
     flipNote = delta => {
       const n = index + delta;
       if (n >= 0 && n < lines.length) show(n);
     };
-    if (visitor) visitNotice();
+    visitNotice();
   };
   if (mission === 1) {
     shirtPanel(index, speaker, line, index === 0
@@ -5733,17 +5737,14 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
     return navigate();
   }
   if (mission !== 8) {
-    if (!visitor) say(speaker, line, advance);
-    else {
-      const actions = [[last ? "Terminer" : `Suite · ${index+1}/${lines.length} ›`, advance]];
-      if (index > 0) actions.push(["Précédent", () => show(index-1), false]);
-      panel(speaker, "<p>" + line + "</p>", actions, advance, "talk");
-      const controls = document.createElement("div");
-      controls.className = "visitControls";
-      controls.append(...$("panel").querySelectorAll("button"));
-      $("panel").append(controls);
-      if (lastPad) controls.firstElementChild.focus();
-    }
+    const actions = [[last ? "Terminer" : `Suite · ${index+1}/${lines.length} ›`, advance]];
+    if (index > 0) actions.push(["Précédent", () => show(index-1), false]);
+    panel(speaker, "<p>" + line + "</p>", actions, advance, "talk");
+    const controls = document.createElement("div");
+    controls.className = "visitControls";
+    controls.append(...$("panel").querySelectorAll("button"));
+    $("panel").append(controls);
+    if (lastPad) controls.firstElementChild.focus();
     $("panel").className="conversation";
     return navigate();
   }

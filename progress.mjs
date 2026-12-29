@@ -38,6 +38,7 @@ function canResumeDialogue(state, [x,z], height = .05) {
 // Entretiens facultatifs après le retour de Berte. Les quatre répliques
 // du sprint de Téléplacard n’existent que pour un parcours parfait.
 const visits = new Map([
+  ["timi", [timiSpot, 5]],
   [0, [albertAtHome, 6]], [1, [witnessSpot, 2]], [3, [washerSpot, 4]],
   [6, [broadcastSpot, 3]], [8, [phoneSpot, 4]],
 ]);
@@ -47,8 +48,13 @@ export function visitLength(mission, bestRings) {
 }
 function restoreVisit(state, visit) {
   const info = visits.get(visit?.mission);
-  if (!info || !canResumeDialogue(state, info[0])) return;
+  if (!info) return;
   const {mission, line, draft} = visit;
+  if (mission === "timi") {
+    // Même portée que le bouton d’interaction, y compris en fin de saut.
+    if (!state.timi || state.apology === "message" || state.fight || state.ride ||
+        !state.pos || !nearTimi(...state.pos)) return;
+  } else if (!canResumeDialogue(state, info[0])) return;
   if (!bounded(line, visitLength(mission,state.bestRings) - 1)) return;
   state.visit = {mission, line};
   if (mission === 8 && visit.timeo === true) state.visit.timeo = true;

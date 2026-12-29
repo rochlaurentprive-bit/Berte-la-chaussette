@@ -223,7 +223,8 @@ window.checkCollection=()=>{
    if(screen[0]<-.92 || screen[2]>.92 || screen[1]-screen[0]<.10 || screen[2]-screen[1]<.10)throw Error("Silhouettes "+i+" "+screen);
    const view=cam.position.clone();menuBack();draw(dt);
    if(Math.abs(Math.atan2(cam.position.x-(x+P.x)/2,cam.position.z-(z+P.z)/2)-Math.atan2(view.x-(x+P.x)/2,view.z-(z+P.z)/2))>.001)throw Error("Changement de côté");
-   play();
+   finishVisit();
+   if(s.visit || loadGame(storage).visit)throw Error("Entretien d’Albert non clôturé");
  }
  r.render=drawScene;
  if(!albert.lines()[0][1].includes("caddie"))throw Error("Souvenir du caddie");
@@ -281,7 +282,9 @@ window.checkCollection=()=>{
  act("use");chooseTimi("Un conseil ?");
  if(!$("panel").textContent.includes(guardians[3].tip))throw Error("Conseil du dernier gardien");
  menuBack();act("use");chooseTimi("Le micro de Timi");
- for(const name of ["Timi","Berte","Micheline","Berte","Timi"]){
+ for(const [line,name] of ["Timi","Berte","Micheline","Berte","Timi"].entries()){
+   const saved=loadGame(storage);
+   if(saved.visit?.mission!=="timi"||saved.visit.line!==line)throw Error("Micro perdu "+line);
    if(mode!=="talk"||$("panel").firstElementChild.textContent!==name)throw Error("Micro "+name);
    menuBack();
  }
