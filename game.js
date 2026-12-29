@@ -468,6 +468,8 @@ function invalidateStillScenes() {
   if(photoSession)photoSet.width=0;
   if (alarmRound) alarmRound.dirty = true;
   if (advising) adviceRoom.width = 0;
+  if (fitting) fittingRoom.width = 0;
+  if (viewingCard) postcardSet.width = 0;
   if (lesson) lesson.dirty = true;
   noteGesture = null;
   if (insideWasher) portholeScene.width = 0;
@@ -2923,6 +2925,8 @@ function resize() {
     : Math.min(devicePixelRatio, 1.6);
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
+  if (fitting) fittingRoom.width = 0;
+  if (viewingCard) postcardSet.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
   if (advising) {
@@ -4984,8 +4988,11 @@ function showCard(gift) {
 }
 function drawCard(dt) {
   const { room, eye, guest, gifts, boat, gift } = postcardSet;
+  const still = reducedMotion.matches;
+  if (still && postcardSet.still && postcardSet.width === innerWidth && postcardSet.height === innerHeight) return;
+  postcardSet.still = still;
   frameSet(postcardSet, 2.64, 6.3, 1.09);
-  const t = (postcardSet.t += dt);
+  const t = still ? 0 : (postcardSet.t += dt);
   boat.position.x = -0.48 + 1.1 * Math.sin(0.23 * t);
   boat.rotation.z = 0.086 * Math.sin(t * 1.45);
   guest.userData.eyes.scale.y =
@@ -5830,17 +5837,22 @@ function dragOutfit(press,e) {
 }
 function drawFitting(dt){
   const shot=fittingRoom;
-  frameSet(shot,2.56,4.12,1.1);
-  const t=shot.t+=dt;
+  const still = reducedMotion.matches;
+  const t = still ? 0 : (shot.t += dt);
   const body=shot.model;
   if (!studioPress?.turn) {
     const stick = padAxis(2);
     if (stick) {
       shot.target = shot.yaw = (shot.yaw + stick * dt * 3) % tau;
     } else {
-      shot.yaw = T.MathUtils.damp(shot.yaw, shot.target, 8, dt);
+      shot.yaw = still ? shot.target : T.MathUtils.damp(shot.yaw, shot.target, 8, dt);
     }
   }
+  if (still && shot.still && shot.lastYaw === shot.yaw &&
+      shot.width === innerWidth && shot.height === innerHeight) return;
+  shot.lastYaw = shot.yaw;
+  shot.still = still;
+  frameSet(shot,2.56,4.12,1.1);
   body.rotation.y=shot.yaw+.09*Math.sin(2.1*t);
   body.position.y=.22+.14*Math.max(0,1-t/.55)*Math.abs(Math.sin(t*11));
   body.userData.eyes.scale.y=1-.94*Math.max(0,1-Math.abs((t%3.1)-1.85)/.11);
@@ -5978,7 +5990,7 @@ function drawPorthole(dt) {
   }
   const delta=s.pocket*tau/3-shot.wheel.rotation.z;
   const arc=Math.atan2(Math.sin(delta),Math.cos(delta));
-  shot.still = Math.abs(arc)<.001;
+  shot.still = reducedMotion.matches || Math.abs(arc)<.001;
   shot.wheel.rotation.z=shot.still ? s.pocket*tau/3 :
     shot.wheel.rotation.z+arc*(1-Math.exp(-12*dt));
   r.render(shot.room,shot.eye);
@@ -10991,7 +11003,7 @@ function drawFlight() {
   }
   const aim = frameAim;
   // Suivre l’avion dans l’espace disponible au-dessus du texte.
-  const azimuth = floatplane.rotation.y - 0.55 + 0.065 * Math.sin(time * 0.37);
+  const azimuth = floatplane.rotation.y - 0.55 + (reducedMotion.matches ? 0 : 0.065 * Math.sin(time * 0.37));
   const range = Math.max(10, 5.15 * innerHeight / dialogueSpace);
   aim.copy(floatplane.position);
   aim.y += 1.53;
@@ -11020,7 +11032,7 @@ function drawFlight() {
 let tagStudio;
 function tagAngle(dt) {
   // Inverser le mouvement en cours sans sauter à la face opposée.
-  tagTurn = clamp(tagTurn + (tagBack ? 1 : -1) * dt / 0.36, 0, 1);
+  tagTurn = reducedMotion.matches ? Number(tagBack) : clamp(tagTurn + (tagBack ? 1 : -1) * dt / 0.36, 0, 1);
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
@@ -11046,7 +11058,7 @@ function draw(dt) {
   if (reunionPart) return drawReunion(dt);
   if (watchingProof) return drawProof(dt);
   let talk = mode === "talk",
-    a = angle + (talk ? Math.sin(time * 0.4) * 0.21 : 0),
+    a = angle + (talk && !reducedMotion.matches ? Math.sin(time * 0.4) * 0.21 : 0),
     distance = (talk ? 5.3 : 8.1) * (cam.aspect < 0.86 ? 1.27 : 1);
   const speaker =
     focus === "jose"

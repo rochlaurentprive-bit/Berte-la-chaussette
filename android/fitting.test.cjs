@@ -71,6 +71,7 @@ const { chromium } = require("playwright"),
           pos: [0, 0.05, 1.65],
         })),
     );
+    await page.evaluate(() => localStorage.berteOptions = JSON.stringify({reduceMotion:true}));
     await page.reload();
     await page.tap("#start");
     await page.tap("#prompt");
@@ -92,7 +93,15 @@ const { chromium } = require("playwright"),
     if (process.argv.includes("--galerie"))
       await page.screenshot({ path: "/tmp/Berte-noeud.jpg", quality: 95 });
     assert.deepEqual(await read(), before);
+    const pose = () => page.screenshot({clip:{x:185,y:10,width:120,height:108}});
+    const side = await pose();
     await tap("Tourner");
+    const other = await pose();
+    assert.ok(!side.equals(other),"La rotation reste disponible");
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    assert.ok(other.equals(await pose()),"Pose perdue après veille");
+    await tap("Tourner");
+    assert.ok(side.equals(await pose()),"Le modèle doit revenir à sa pose initiale");
     await key(1);
     assert.deepEqual(await read(), before);
     await tap("Essayage");

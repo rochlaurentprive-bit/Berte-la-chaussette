@@ -1341,3 +1341,7 @@ Le retour à l’accueil signale aussi une copie de secours en attente quand la 
 ## 29 décembre · Confort tactile et manette
 
 Réglages → Confort mémorise indépendamment les axes Y du tactile et du stick droit, ainsi que la réduction des animations. Navigation à la croix avec retour au bouton Confort. Test des quatre combinaisons à cinq sensibilités et quatre cadences manette. Menus testés jusqu’à 360 × 203 et préférences relues après rechargement. Tests de stockage, commandes, caméra, animations et sortie vers l’accueil réussis sous Chromium. Le message dédié aux réglages perdus a retrouvé sa formulation initiale.
+
+## 29 décembre · Réduire les mouvements
+
+En mode réduit, l’essayage et la carte de Tahiti gardent une image fixe entre deux actions. La rotation demandée reste disponible. L’étiquette et le tambour changent de face directement, et les oscillations de caméra cessent pendant les dialogues et le vol. Test de l’essayage par comparaison des poses après deux demi-tours et une veille. Inspection du hublot, reprise et retour au parcours vérifiés.
