@@ -100,6 +100,8 @@ La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde l
 
 Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.
 
+Près de la limite dorée, des flèches indiquent le centre de l’arène. Longe la bordure pour éviter une salve. Si ton élan bute contre le bord, tu entendras un choc du côté de l’impact.
+
 Après une défaite en duel, « Conseil de Timi » montre la parade au ralenti. Choisis « Réessayer » dans la démonstration pour relancer le même défi à un cœur.
 
 Dans « Mes étoiles », touche « Retourner », balaie horizontalement ou utilise L1 et R1 pour voir le portrait au dos de la médaille. « Étoile suivante » garde le même côté visible.

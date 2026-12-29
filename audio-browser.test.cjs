@@ -43,6 +43,17 @@ window.renderDeflection=async(side)=>{
  return Math.max(...[0,1].map(channel=>audio.getChannelData(channel)
    .reduce((peak,x)=>Math.max(peak,Math.abs(x)),0)));
 };
+// Choc au bord de l’arène pendant le souffle de l’élan, volume maximal.
+window.renderDash=async(side)=>{
+ const ctx=new OfflineAudioContext(2,48000,48000);
+ const [name,pan,gain]=arenaImpact(0,1,-side*Math.PI/2,0);
+ playCue(ctx,buf,ctx.destination,null,"swish",0,100/65);
+ playCue(ctx,buf,ctx.destination,null,name,pan,gain*100/65);
+ const audio=await ctx.startRendering();
+ const peaks=[0,1].map(c=>audio.getChannelData(c).reduce((v,x)=>Math.max(v,Math.abs(x)),0));
+ const energy=[0,1].map(c=>audio.getChannelData(c).slice(16000).reduce((v,x)=>v+x*x,0));
+ return [Math.max(...peaks),energy[1]-energy[0]];
+};
 window.renderCues=async()=>{
  const stats={};
  for(const [name,[track,start,length,rate]] of Object.entries(cues)){
@@ -120,6 +131,9 @@ window.audioCheck=()=>{
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
     for (const direction of [-1, 1]) {
+      const [impact,balance]=await p.evaluate(d=>window.renderDash(d),direction);
+      console.log("Élan et impact à 48 kHz",impact,balance);
+      assert.ok(impact>.01 && impact<1 && balance*direction>0,"Impact saturé ou inversé");
       const peak = await p.evaluate(d => window.renderDeflection(d), direction);
       console.log("Crête de la parade à 48 kHz", peak);
       assert.ok(peak > .01 && peak < 1, "Saturation de la parade " + peak);

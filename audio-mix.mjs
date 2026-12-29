@@ -192,6 +192,13 @@ export function pairCue(deck, open) {
   const id = deck[last];
   return [["petal", "wings", "beacon"][id], pan(last), 0.44, pan(last)];
 }
+// Un frottement contre le bord est plus discret qu’un arrêt net.
+// La direction est celle de la poussée à l’écran, après rotation de caméra.
+export function arenaImpact(dx, dz, yaw, fraction) {
+  const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+  const stopped = 1 - Math.min(1, Math.max(0, fraction));
+  return ["bump", 0.68 * side, 0.14 + 0.18 * stopped];
+}
 export function stereoPan(from, to, yaw) {
   const dx = to.x - from.x,
     dz = to.z - from.z;

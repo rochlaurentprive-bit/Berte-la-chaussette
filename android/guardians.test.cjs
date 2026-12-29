@@ -37,6 +37,12 @@ const assert = require("node:assert/strict");
    if(!challenges)throw Error("Défis absents");
    challenges.focus();press(0);press(13);press(0);
    if(!duel||health!==1||!arena.visible)throw Error("Défi à la manette");
+   berteAxes([0,1,0,0,0,0,0,0,0,0],3);
+   for(let i=0;i<12;i++){time+=1/30;move(1/30)}
+   if(!edgeMarks.visible||dist(stageBoss.x,stageBoss.z)>arenaRadius)throw Error("Bord du duel");
+   hud();draw(1/30);
+ };
+ window.pauseDuel=()=>{
    berteSleep();
    if(mode!=="menu"||!$("panel").textContent.includes("Quitter le défi"))throw Error("Veille en défi");
    return JSON.parse(localStorage.berteSave);
@@ -123,7 +129,10 @@ const assert = require("node:assert/strict");
       assert.deepEqual(result.checkpoint, result.position);
       previous = result.position;
     }
-    const paused = await page.evaluate(() => window.interruptDuel());
+    await page.evaluate(() => window.interruptDuel());
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-arene.jpg",quality:94});
+    const paused = await page.evaluate(() => window.pauseDuel());
     assert.deepEqual(paused.pos, previous);
     assert.equal(paused.won.length, 5);
     assert.equal(paused.medals, undefined);

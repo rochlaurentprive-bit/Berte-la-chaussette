@@ -93,6 +93,7 @@ window.checkDuel=()=>{
      angle=0;axis=[-z*sign,x*sign];P.set(a,.05,b);
      f.timer=10;
      move(1/hz);
+     check(edgeMarks.visible,"repères absents au bord");
      const progress=((P.z-b)*x-(P.x-a)*z)*sign;
      check(Math.max(Math.abs(P.x),Math.abs(P.z))<=28&&dist(f.x,f.z)<=arenaRadius+1e-8&&!blocked(P.x,P.z),"sortie de piste "+f.id);
      if(clipped)continue;
@@ -100,7 +101,20 @@ window.checkDuel=()=>{
      trials++;
    }
    check(trials>=12,"secteurs libres "+f.id);
-   angle=yaw;P.copy(start);axis=[0,0];
+   angle=yaw;P.copy(start);axis=[0,0];move(0);
+   check(!edgeMarks.visible,"repères encore visibles");
+   if(!f.id){
+     const cues=[], original=sound;
+     sound=(id,pan)=>{if(id==="bump")cues.push(pan)};
+     for(const sign of [-1,1]){
+       P.set(f.x,.05,f.z+5);angle=-sign*pi/2;axis=[sign,0];dash=0;
+       act("dash");
+       for(let n=0;n<16;n++)move(1/60);
+       check(edgeMarks.visible&&Math.abs(dist(f.x,f.z)-arenaRadius)<.001,"limite d’élan "+[P.x,P.z,sign,dash,edgeMarks.visible,dist(f.x,f.z),blocked(P.x,P.z),mode]);
+     }
+     check(cues.length===2&&cues[0]<-.6&&cues[1]>.6,"impact stéréo "+cues);
+     sound=original;axis=[0,0];angle=yaw;P.copy(start);
+   }
    act("pause");click("Conseil de Timi");
    if(f.id===3)check(lesson.result==="Esquivé !"&&!$("panel").textContent.includes("regagner"),"soin proposé en duel");
    menuBack();menuBack();

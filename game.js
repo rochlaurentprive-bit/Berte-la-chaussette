@@ -259,7 +259,7 @@ function returnHome() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, arenaImpact } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -6951,26 +6951,96 @@ function objective() {
 const completeTitle = "Tout trouvé ! Balade avec Berte";
 // Les revanches sont des essais temporaires. Seules les étoiles entrent dans la sauvegarde.
 let duel = null,
-  arena = null;
-const arenaRadius = 5.65, arenaSegments = 96, houseLimit = 28;
+  arena = null,
+  edgeMarks = null;
+const arenaRadius = 5.65,
+  arenaSegments = 96,
+  houseLimit = 28;
+// Petits repères dirigés vers le centre. Un seul maillage, invisible loin
+// du bord. Les triangles suivent aussi les trois côtés coupés par les murs.
+function makeEdgeMarks() {
+  const geometry = new T.BufferGeometry();
+  const points = new T.BufferAttribute(
+    new Float32Array((arenaSegments / 4) * 9),
+    3,
+  );
+  geometry.setAttribute("position", points);
+  const marks = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({
+      color: 0xfff1a0,
+      side: T.DoubleSide,
+    }),
+  );
+  marks.visible = false;
+  return marks;
+}
+function placeEdgeMarks(vertices) {
+  const points = edgeMarks.geometry.attributes.position;
+  for (let i = 0; i < arenaSegments; i += 4) {
+    const index = i + arenaSegments + 1,
+      k = (i / 4) * 3;
+    const x = vertices.getX(index),
+      y = vertices.getY(index);
+    const size = Math.hypot(x, y),
+      dx = x / size,
+      dy = y / size;
+    points.setXYZ(k, x - 0.55 * dx, y - 0.55 * dy, 0.012);
+    points.setXYZ(
+      k + 1,
+      x - 0.21 * dx + 0.18 * dy,
+      y - 0.21 * dy - 0.18 * dx,
+      0.012,
+    );
+    points.setXYZ(
+      k + 2,
+      x - 0.21 * dx - 0.18 * dy,
+      y - 0.21 * dy + 0.18 * dx,
+      0.012,
+    );
+  }
+  points.needsUpdate = true;
+  edgeMarks.geometry.computeBoundingSphere();
+}
+function arenaFeedback(evading, dx, dz, distance, moved) {
+  const clearance = Math.min(
+    arenaRadius - dist(arena.position.x, arena.position.z),
+    houseLimit - Math.abs(P.x),
+    houseLimit - Math.abs(P.z),
+  );
+  edgeMarks.visible = clearance < (edgeMarks.visible ? 0.57 : 0.42);
+  if (
+    edgeMarks.visible &&
+    clearance < 0.02 &&
+    evading &&
+    moved < distance * 0.82 &&
+    !duel.bump
+  ) {
+    duel.bump = true;
+    sound(...arenaImpact(dx, dz, angle, moved / distance));
+  }
+}
 // Limiter le tracé aux murs de la maison, comme le déplacement. Le plan
 // de l'anneau est tourné de -π/2, donc son axe Y pointe vers -Z.
 function fitArena(f) {
   const vertices = arena.geometry.attributes.position;
   for (let i = 0; i <= arenaSegments; i++) {
-    const t = (i % arenaSegments) * tau / arenaSegments;
-    const x = Math.cos(t), z = -Math.sin(t);
+    const t = ((i % arenaSegments) * tau) / arenaSegments;
+    const x = Math.cos(t),
+      z = -Math.sin(t);
     const distance = Math.min(
       arenaRadius,
       x ? (Math.sign(x) * houseLimit - f.x) / x : Infinity,
       z ? (Math.sign(z) * houseLimit - f.z) / z : Infinity,
     );
-    vertices.setXYZ(i, x * (distance - .09), -z * (distance - .09), 0);
+    vertices.setXYZ(i, x * (distance - 0.09), -z * (distance - 0.09), 0);
     vertices.setXYZ(i + arenaSegments + 1, x * distance, -z * distance, 0);
   }
   vertices.needsUpdate = true;
   arena.geometry.computeBoundingSphere();
-  arena.position.set(f.x, .075, f.z);
+  placeEdgeMarks(vertices);
+  edgeMarks.visible = false;
+  arena.position.set(f.x, 0.075, f.z);
 }
 function rematches() {
   const count = s.medals?.length || 0;
@@ -7327,6 +7397,8 @@ function startDuel(f) {
       0,
     );
     arena.rotation.x = -pi / 2;
+    edgeMarks = makeEdgeMarks();
+    arena.add(edgeMarks);
   }
   fitArena(f);
   arena.visible = true;
@@ -8647,6 +8719,7 @@ function act(k, hitOffset = 0) {
   }
   if (k === "dash" && dash <= 0) {
     dashStopped = false;
+    if (duel) duel.bump = false;
     dash = 0.9;
     inv = Math.max(inv, 0.32);
     if (stageBoss && !duel) saveCheckpoint();
@@ -10139,6 +10212,7 @@ function move(dt) {
   const h = ground(P.x, P.z);
   P.y = advanceJump(P.y, h, dt);
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
+  if (duel) arenaFeedback(evading, dx, dz, travelDistance, walked);
   // Une distance fixe par image faisait glisser les petits pas à 120 Hz.
   // La vitesse réelle tient aussi compte des glissades contre les meubles.
   const pace = dt > 0 ? walked / dt : 0;

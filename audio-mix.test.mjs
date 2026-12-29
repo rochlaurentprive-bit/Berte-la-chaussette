@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { levels, blendSeam } from "./audio-mix.mjs";
+import { levels, blendSeam, arenaImpact } from "./audio-mix.mjs";
 const mix = (opts = {}) =>
   levels({
     step: 1,
@@ -284,3 +284,13 @@ assert.equal(mix({...sunset,settings:{ambient:0,theme:60,fx:80}}).targets.wave,0
 assert.equal(mix({...sunset,hidden:true}).targets.island,0);
 assert.equal(mix({...sunset,hidden:true}).targets.wave,0);
 assert.equal(mix({...sunset,studio:false}).targets.island,0);
+
+// Un choc frontal ne favorise aucune oreille. Un effleurement garde le
+// même côté et réduit seulement le gain.
+for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 3]) {
+  const dx = Math.cos(yaw), dz = -Math.sin(yaw);
+  const [, side, stop] = arenaImpact(dx, dz, yaw, 0);
+  const [, same, brush] = arenaImpact(dx, dz, yaw, 0.8);
+  assert.ok(side > 0.6 && same === side && stop > brush && brush > 0);
+  assert.ok(Math.abs(arenaImpact(-dz, dx, yaw, 0)[1]) < 1e-8);
+}

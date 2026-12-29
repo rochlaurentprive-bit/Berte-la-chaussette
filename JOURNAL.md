@@ -1325,3 +1325,9 @@ Tests réussis sur les cinq duels et 75 bilans et vues de collection. Sur la pag
 ## 29 décembre · Au bord du cercle
 
 Le test initial au Kraken reproduisait un pas tangent bloqué à 20 Hz. Le déplacement se projette maintenant sur le cercle avant le contrôle des meubles. Le contour des trois arènes proches des murs suit la limite jouable. Les tests contrôlent les sommets des cinq tracés et le glissement dans les deux sens à 20, 60 et 120 Hz. Combats, caméra et parcours jusqu’à l’étape 12 à quatre cadences validés.
+
+## 29 décembre · Repères de duel et impact stéréo
+
+Un seul maillage de flèches apparaît à proximité du bord et disparaît quand Micheline s’en éloigne. Un élan freiné par la limite produit un seul choc, plus discret quand il reste de la vitesse. Le panoramique tient compte de la caméra.
+
+Tests des cinq duels, du déplacement à la manette simulée et de la reprise hors arène. Rendu audio hors ligne à 48 kHz des effets d’élan et de choc superposés au volume maximal, crête inférieure à 0,684 pour les deux directions testées. Neuf fichiers décodés, transitions et reprise audio vérifiées sous Chromium. Écoute sur appareil Android à faire.
