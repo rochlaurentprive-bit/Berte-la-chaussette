@@ -325,6 +325,20 @@ window.checkAnimation=()=>{
  check(showingBow && !sewing && !stitchButtons,"présentation du nœud");
  r.render=(room,eye)=>{room.updateMatrixWorld();eye.updateMatrixWorld()};
  const model=bowStudio.model;
+ const bows=[model,hero.children[0],buddy].map(body=>body.userData.bow.children[0]);
+ const original=bows.map(mesh=>mesh.geometry);
+ const originalColors=original.map(g=>g.attributes.color.array.slice());
+ for(const n of [1,2,3,0]){
+   flipNote(1);
+   for(const [i,mesh] of bows.entries()){
+     check(mesh.geometry===original[i],"maillage recréé");
+     const colors=mesh.geometry.attributes.color;
+     const hex=new Set();
+     for(let k=0;k<colors.count;k++)hex.add(new T.Color().fromBufferAttribute(colors,k).getHex());
+     check(bowTones[n].every(c=>hex.has(c)) && hex.has(cream)&&hex.has(gold),"couleurs du nœud "+n);
+     if(!n)check(colors.array.every((v,k)=>v===originalColors[i][k]),"retour à la teinte d’origine");
+   }
+ }
  for(let i=0;i<120;i++){
    draw(1/30);
    const point=model.userData.bow.getWorldPosition(new V()).project(bowStudio.eye);

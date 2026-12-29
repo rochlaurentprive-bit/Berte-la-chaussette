@@ -161,6 +161,13 @@ const { chromium } = require("playwright"),
     await tap("Voir le nœud");
     await check();
     assert.match(await page.innerText("#panel"), /on fait la paire/);
+    await tap("Changer de fil");
+    assert.equal((await read()).bowThread, "Lagon");
+    await check();
+    await key(5);
+    assert.equal((await read()).bowThread, "Lavande");
+    await key(4);
+    assert.equal((await read()).bowThread, "Lagon");
     await page.setViewportSize({ width: 800, height: 420 });
     await check();
     if (process.argv.includes("--galerie"))
@@ -179,6 +186,13 @@ const { chromium } = require("playwright"),
     await tap("Atelier · 3/3");
     await tap("Voir le nœud");
     await check();
+    assert.match(await page.innerText("#panel"), /Fil · Lagon/);
+    await key(4);
+    assert.equal((await read()).bowThread, undefined);
+    await key(4);
+    assert.equal((await read()).bowThread, "Soleil");
+    await tap("Changer de fil");
+    await tap("Changer de fil");
     await key(1);
     assert.deepEqual(await read(), completed);
     assert.deepEqual(errors, []);

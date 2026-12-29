@@ -1047,3 +1047,7 @@ Chaque maille correcte du modèle en cours est conservée. Le chargement vérifi
 ## 29 décembre · Cartes tactiles et atelier au repos
 
 Le toucher sélectionne directement les cartes 3D de José. Un glissement ou une pression hors plateau ne retourne rien. Dans l’atelier, le curseur se stabilise en 720 ms et la scène cesse de se redessiner. Les tests d’animation, de commandes et des paires sur la page Android ont réussi, dont les deux cartes extrêmes et un glissement annulé.
+
+## 29 décembre · Couleurs des sacoches
+
+Après les trois modèles, le présentoir propose quatre fils au toucher ou avec L1/R1. Les deux jumelles et le mannequin partagent le choix sauvegardé. Contrôles des sommets colorés sans remplacement du maillage, des fleurs inchangées et du retour à la teinte originale. Tests de progression, stockage, animation, commandes et atelier Android hors ligne réussis, y compris après rechargement.

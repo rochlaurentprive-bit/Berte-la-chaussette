@@ -2,6 +2,7 @@ import { guardians, jamPeriod } from "./guardians.mjs";
 import { validRide, rails, boardingEnd } from "./cables.mjs";
 // Coordonnées au sol partagées par les objectifs et la validation avant
 // chargement de la 3D. Une réplique périmée ne doit pas masquer la progression.
+export const threadNames = ["Rose", "Lagon", "Lavande", "Soleil"];
 export const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
 export const witnessSpot = [-18, -17];
 export const broadcastSpot = [0, -17];
@@ -110,6 +111,8 @@ export function restoreProgress(raw) {
   if (step === 12 && bounded(data.bestRings, 12))
     state.bestRings = data.bestRings;
   if (step >= 3 && bounded(data.stitches, 3) && data.stitches > 0) state.stitches = data.stitches;
+  if (state.stitches === 3 && threadNames.includes(data.bowThread) &&
+      data.bowThread !== threadNames[0]) state.bowThread = data.bowThread;
   if (data.timi === true) state.timi = true;
   if (
     step >= 3 &&

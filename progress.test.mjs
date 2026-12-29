@@ -428,3 +428,14 @@ for (const [stitches, pattern] of ["RRB","BRBRR","RBBRRBR"].entries()) {
 }
 for (const data of [{step:2}, {step:3,stitches:3}, {step:5,program:2}])
   assert.equal(read({...data,stitchDraft:"R"}).stitchDraft, undefined);
+
+for (const bowThread of ["Lavande", "Lagon", "Soleil"]) {
+  for (const step of [3, 9, 10, 12]) {
+    const loaded = read({step, stitches:3, bowThread});
+    assert.equal(loaded.bowThread, bowThread);
+    assert.deepEqual(read(loaded), loaded);
+    assert.equal(read({step, stitches:2, bowThread}).bowThread, undefined);
+  }
+}
+for (const bowThread of [null, true, ["Lagon"], 1, "Rose", "Inconnu"])
+  assert.equal(read({step:12, stitches:3, bowThread}).bowThread, undefined);

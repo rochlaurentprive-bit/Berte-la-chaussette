@@ -1586,7 +1586,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { stitchPatterns, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { threadNames, stitchPatterns, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -2453,6 +2453,12 @@ function costume() {
 }
 // Le nœud du dernier modèle reprend les boucles et la fleur de l’atelier.
 // Chaque costume possède sa géométrie, libérée avec lui au changement de tenue.
+const bowTones = [
+  [0xc52b63, 0xff91bc, pink],
+  [0x006c83, 0x97ffec, 0x19c6be],
+  [0x622195, 0xefd6ff, 0xaa69ef],
+  [0xbe5409, 0xfff493, 0xffb627],
+];
 function dressSatchel(body) {
   const enabled = s.stitches === 3;
   let bow = body.userData.bow;
@@ -2472,7 +2478,23 @@ function dressSatchel(body) {
     flower(bow, 0, 0, 0.048, 0.062);
     body.userData.bow = batch(bow);
   }
-  if (bow) bow.visible = enabled;
+  if (!bow) return;
+  bow.visible = enabled;
+  if (!enabled) return;
+  const index = Math.max(0, threadNames.indexOf(s.bowThread));
+  const previous = bow.userData.tone || 0;
+  if (previous === index) return;
+  // Teindre les boucles et les rubans sans recréer le maillage ni toucher à la fleur.
+  const attr = bow.children[0].geometry.attributes.color;
+  const color = new T.Color();
+  const tones = bowTones[index].map(hex => new T.Color(hex));
+  for (let i = 0; i < attr.count; i++) {
+    const hex = color.fromBufferAttribute(attr, i).getHex();
+    const part = bowTones[previous].indexOf(hex);
+    if (part >= 0) tones[part].toArray(attr.array, i * 3);
+  }
+  attr.needsUpdate = true;
+  bow.userData.tone = index;
 }
 // Un seul maillage partagé par les deux représentations de Berte.
 let tiareModel;
@@ -3508,7 +3530,7 @@ let bowStudio;
 function showBow(back) {
   panel("Le nœud des jumelles",
     "<p>Un pour moi, un pour Berte. Comme ça, même de dos, on fait la paire !</p>",
-    [["Retour aux indices", back]], back, "talk");
+    [["Changer de fil", () => changeThread(1)], ["Retour aux indices", back]], back, "talk");
   $("panel").className = "studio interview sewing";
   showingBow = true;
   if (!bowStudio) {
@@ -3528,8 +3550,30 @@ function showBow(back) {
     }
     shot.color = hero.userData.color;
     shot.model = sock(shot.room, shot.color, true);
-    dressSatchel(shot.model);
   }
+  dressSatchel(shot.model);
+  const button = $("panel").querySelector("button");
+  button.setAttribute("aria-label", "Changer de fil");
+  const title = $("panel").querySelector("h2");
+  title.setAttribute("aria-live", "polite");
+  function describe() {
+    title.textContent = saveStatus.progress ? "Le nœud des jumelles" : "Fil non enregistré";
+    button.textContent = "Fil · " + (s.bowThread || threadNames[0]);
+    button.setAttribute("aria-description", button.textContent);
+  }
+  function changeThread(delta) {
+    const current = threadNames.indexOf(s.bowThread || threadNames[0]);
+    const index = (current + delta + threadNames.length) % threadNames.length;
+    if (index) s.bowThread = threadNames[index];
+    else delete s.bowThread;
+    for (const body of [shot.model, hero.children[0], buddy]) dressSatchel(body);
+    save();
+    describe();
+    sound("ring", 0, .42);
+  }
+  flipNote = changeThread;
+  stitchStatus = describe;
+  describe();
 }
 function drawBow(dt) {
   const shot = bowStudio;
