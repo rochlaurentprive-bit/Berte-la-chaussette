@@ -4,6 +4,9 @@ cd "$(dirname "$0")/../.."
 # Contrôles en lecture seule. Aucun APK construit ou signé.
 source android/update-check.sh
 check_signing
+check_offline "$BASE"
+if (unzip(){ printf '%s\n' AndroidManifest.xml resources.arsc assets/index.html classes.dex notes.txt; }; check_offline "$BASE") 2>/dev/null; then exit 1; fi
+if (unzip(){ printf '%s\n' AndroidManifest.xml resources.arsc assets/index.html; }; check_offline "$BASE") 2>/dev/null; then exit 1; fi
 if (KEY=/dev/null; check_signing) 2>/dev/null; then exit 1; fi
 if (PASS=/dev/null; check_signing) 2>/dev/null; then exit 1; fi
 if (BASE=/dev/null; check_signing) 2>/dev/null; then exit 1; fi

@@ -33,6 +33,7 @@ trap 'rm -rf -- "$OUT"' EXIT
 mkdir -p "$OUT/assets" "$OUT/classes"
 node build.cjs
 node android/package.cjs "$OUT/assets/index.html"
+node android/assets.test.cjs "$OUT/assets/index.html"
 "$TOOLS/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest android/AndroidManifest.xml -A "$OUT/assets" -0 html -o "$OUT/app.apk" "$OUT/res.zip"
 if [ -n "${ECJ:-}" ]; then
@@ -55,5 +56,6 @@ if [[ "$TARGET" == Berte-1.1.apk ]]; then
   check_update "$OUT/signed.apk"
 fi
 unzip -p "$OUT/signed.apk" assets/index.html | cmp - "$OUT/assets/index.html"
+unzip -p "$OUT/signed.apk" classes.dex | cmp - "$OUT/classes.dex"
 ln -T "$OUT/signed.apk" "$TARGET"
 echo "$TARGET vérifié."

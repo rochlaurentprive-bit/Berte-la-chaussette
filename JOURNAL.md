@@ -1944,3 +1944,6 @@ Balayage et L1/R1 déplacent la caméra autour de l’hydravion. L’ombre suit 
 
 ## 29 décembre · Sillage et parcours complet
 Le sillage se centre en vue de face et perd ses aigus avec l’altitude. Tests Web Audio dans Chromium et du mixage réussis, neuf fichiers décodés, musique et ressac continus. Le parcours à 30 Hz a révélé un blocage de la manette sur l’étiquette. B replace désormais la sélection sur « Au téléphone ! », tandis que A retourne toujours le dessin. Test étendu et parcours jusqu’à l’étape 12 réussis à 20, 30, 60 et 90 Hz simulés. Contrôles caméra, entrées, pont, Java et DEX réussis.
+
+## 29 décembre · Préparation du contrôle final
+Le script vérifie le contenu de l’archive, l’absence de permission Internet et la présence unique de la page, du DEX, du manifeste et des ressources. Contrôle réussi sur la 1.0, tests de refus sur listes incomplètes et inattendues. Compilation isolée des ressources, de GameActivity et du DEX de production réussie sans APK. Deux pages Android identiques octet pour octet, 12 ressources, 1 008 configurations, pause et reprise, migration et réparation depuis la page 1.0 validées dans Chromium. Aucun test physique ni publication. À la dernière reprise, vérifier le manifeste puis utiliser le mode `--update` après validation.
