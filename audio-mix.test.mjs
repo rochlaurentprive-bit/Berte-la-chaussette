@@ -225,3 +225,19 @@ for(const motif of ["RRB","BRBRR","RBBRRBR"]){
     lastPan=pan;
   }
 }
+
+import { pairCue } from "./audio-mix.mjs";
+const deck = [0, 1, 2, 2, 1, 0];
+for (const a of deck.keys()) {
+  const single = pairCue(deck, [a]);
+  assert.equal(single[0], ["petal", "wings", "beacon"][deck[a]]);
+  assert.equal(single[1], single[3]);
+  assert.ok(Math.abs(single[1]) < .75);
+  for (const b of deck.keys()) {
+    if (a === b) continue;
+    const pair = pairCue(deck, [a,b]);
+    const other = pairCue(deck, [b]);
+    if (deck[a] !== deck[b]) assert.deepEqual(pair, other);
+    else assert.deepEqual(pair, ["ring", single[1], .55, other[1]]);
+  }
+}

@@ -1051,3 +1051,7 @@ Le toucher sélectionne directement les cartes 3D de José. Un glissement ou une
 ## 29 décembre · Couleurs des sacoches
 
 Après les trois modèles, le présentoir propose quatre fils au toucher ou avec L1/R1. Les deux jumelles et le mannequin partagent le choix sauvegardé. Contrôles des sommets colorés sans remplacement du maillage, des fleurs inchangées et du retour à la teinte originale. Tests de progression, stockage, animation, commandes et atelier Android hors ligne réussis, y compris après rechargement.
+
+## 29 décembre · Écouter les paires
+
+Fleur, mouche et étoile ont des bruitages distincts parmi les effets existants. Sur une paire, le tintement relie les cartes. Le premier rendu présentait une dominante gauche, corrigée en centrant cette source avant son déplacement. Mesure des énergies gauche et droite dans les deux sens sous Web Audio, neuf fichiers décodés, transitions et reprise validées. Le présentoir des nœuds conserve désormais l’acoustique de l’atelier.

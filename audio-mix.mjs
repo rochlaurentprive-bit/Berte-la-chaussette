@@ -161,6 +161,15 @@ export function stitchCue(pattern, index, choice) {
   if (pattern[index] !== choice) return ["unravel", pan, 0.33, 0];
   return [choice === "R" ? "loop" : "petal", pan, 0.32, pan];
 }
+// Une signature par motif, puis le tintement relie les deux cartes trouvées.
+export function pairCue(deck, open) {
+  const first = open[0], last = open[open.length - 1];
+  const pan = i => (i - 2.5) * 0.29;
+  if (open.length === 2 && deck[first] === deck[last])
+    return ["ring", pan(first), 0.55, pan(last)];
+  const id = deck[last];
+  return [["petal", "wings", "beacon"][id], pan(last), 0.44, pan(last)];
+}
 export function stereoPan(from, to, yaw) {
   const dx = to.x - from.x,
     dz = to.z - from.z;
@@ -192,6 +201,12 @@ export function playCue(
   const end = now + span / rate;
   source.buffer = buffer;
   source.playbackRate.value = rate;
+  // Le tintement est déjà asymétrique dans le fichier stéréo. Pour un trajet
+  // entre cartes, le centrer avant de le déplacer dans le champ sonore.
+  if (name === "ring" && endPan !== pan) {
+    stereo.channelCountMode = "explicit";
+    stereo.channelCount = 1;
+  }
   stereo.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
   if (endPan !== pan)
     stereo.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, endPan)), end);

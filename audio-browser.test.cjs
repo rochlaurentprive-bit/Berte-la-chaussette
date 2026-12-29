@@ -17,6 +17,14 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 import {cues} from "./audio-mix.mjs";
+window.matchedCards=async(cards)=>{
+ const ctx=new OfflineAudioContext(2,24000,48000);
+ const [name,pan,volume,endPan]=pairCue([0,1,2,2,1,0],cards);
+ playCue(ctx,buf,ctx.destination,null,name,pan,volume,1,endPan);
+ const audio=await ctx.startRendering();
+ const energy=(c,a,b)=>audio.getChannelData(c).slice(a,b).reduce((n,x)=>n+x*x,0);
+ return [energy(0,0,8400)-energy(1,0,8400),energy(0,13000,21400)-energy(1,13000,21400)];
+};
 window.crossing=async(direction)=>{
  const ctx=new OfflineAudioContext(2,12000,48000);
  playCue(ctx,buf,ctx.destination,null,"flyby",-direction,1,1,direction);
@@ -101,6 +109,9 @@ window.audioCheck=()=>{
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
     for (const direction of [-1, 1]) {
+      const [first,last] = await p.evaluate(
+        d=>window.matchedCards(d>0?[0,5]:[5,0]),direction);
+      assert.ok(first*direction>0 && last*direction<0,"Paire stéréo "+[direction,first,last]);
       const [entry, exit] = await p.evaluate(d => window.crossing(d), direction);
       assert.ok(entry * direction > 0 && exit * direction < 0, "Trajet stéréo " + [direction, entry, exit]);
     }

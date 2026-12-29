@@ -208,7 +208,7 @@ function returnHome() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan, stitchCue } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -315,7 +315,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || !!pairRound,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound,
     speaking: narrator.speaking,
     closeUp: comparingThread,
     voicemail,
@@ -4488,13 +4488,13 @@ function playPairs() {
     open.push(i);
     pairRound.column = i;
     pairRound.still = false;
+    sound(...pairCue(deck, open));
     const match = open.length === 2 && deck[open[0]] === deck[i];
     if (open.length === 2) turns++;
     if (match) {
       open.forEach((index) => found.add(index));
       open.length = 0;
     }
-    sound(match ? "ring" : "pop", (i - 2.5) * 0.29, 0.58);
     refresh();
     if (found.size < 6) {
       s.pairs = { deck, found: [...found], open: [...open], turns, column: i };
