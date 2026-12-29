@@ -1497,3 +1497,5 @@ Les aigus du ressac s’atténuent dans le message de Gérard et au dos des coqu
 À 360 × 640, une tête sortait du cadre pendant la visite à Albert. La caméra mesure l’espace occupé par les trois personnages à l’ouverture du plan et recentre le groupe si nécessaire. Cinq formats vérifiés de 320 × 200 à 320 × 720 avec contrôle des visages, du retour au zoom normal et du balayage dans les deux sens. Collecte des 24 boutons, caméra et déplacements des jumelles validés.
 
 Contrôles de cette reprise. Trajet principal jusqu’à l’étape 12 à quatre fréquences, 570 dispositions tactiles et manette, modules et commandes Android compilées en DEX API 35. Douze ressources dans la page hors ligne. APK 1.0 inchangé et aucune publication stable. Tests locaux sans téléphone physique.
+
+Vérifications du dernier assemblage. Budgets de rendu respectés dans la maison, au lagon et en combat. Attaques des cinq gardiens, double renvoi, soin royal et reprise sans répétition validés. Deux assemblages de la page Android identiques octet par octet.
