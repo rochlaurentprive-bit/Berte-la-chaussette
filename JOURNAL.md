@@ -1665,3 +1665,7 @@ Conflit reproduit lorsque la copie seule change pendant le contrôle de la princ
 ## 29 décembre · Détour par Lavande
 
 La commande nomme le coquillage à portée. Vingt points de couture réunis en un seul maillage le signalent au sol. « Cadrer », RT, R3 ou C oriente la caméra sans déplacer le repère. La flèche garde la direction choisie. Collecte de Lavande en route vers Soleil vérifiée hors ligne avec les deux repères conservés. Deux parcours, quatre fréquences, caméra, commandes et 792 configurations validés.
+
+## 29 décembre · Le double saut guidé
+
+Sur les deux piles de serviettes, « Saute ! » puis « Encore ! » suivent la hauteur et la vitesse de Micheline. Le bouton tactile change de couleur et le bandeau indique la commande manette ou clavier. Parcours jusqu’aux retrouvailles à 20, 30, 60 et 90 Hz, 20 reprises en vol, cinq gardiens et 864 configurations validés. Sur la page hors ligne dans Chromium, fermeture et rechargement entre les deux impulsions réussis dans la maison et à Tahiti.

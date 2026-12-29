@@ -104,6 +104,35 @@ window.checkHud=()=>{
  if(focus!==timi || !$("prompt").textContent.includes("Timi"))throw Error("Guidage vers Timi");
  timiNote();$("panel").querySelectorAll("button")[1].click();hud();
  if(s.followTimi || marker.position.x!==-18 || mode!=="play")throw Error("Retour à l’enquête");
+ for(const step of [2,9])for(const power of [0,2])for(const hz of [20,30,60,90,120]){
+   const [x,z]=missions[step];
+   s={step,power,coins:[0,1,2,3],won:step===9?[0]:[],pos:[x,.05,z+5]};
+   place();play();hud();
+   const checkCue=expected=>{
+     if(jump.textContent!==(expected||"Saut") || jump.hasAttribute("data-climb")!==!!expected ||
+       (expected && !quest.textContent.includes(expected)))throw Error("Indication de saut "+[step,power,hz,expected,jump.textContent,P.y,vy]);
+   };
+   checkCue("");
+   P.z=z+3;hud();checkCue("Saute !");
+   act("jump");hud();checkCue("");
+   for(let n=0;n<hz*.35;n++){
+     move(1/hz);hud();
+     if(jump.dataset.climb!=null) break;
+   }
+   checkCue("Encore !");
+   rememberPosition();
+   const raw=JSON.stringify(s);
+   s=loadGame({getItem:key=>key==="berteSave"?raw:null});
+   place();play();hud();
+   checkCue("Encore !");
+   if(jumps!==1 || jump.dataset.jumps!=="1")throw Error("Saut perdu après reprise");
+   act("jump");hud();checkCue("");
+   if(jump.dataset.jumps!=="0")throw Error("Troisième saut proposé");
+   P.z=z+1.15;
+   for(let n=0;n<2*hz;n++)move(1/hz);
+   hud();checkCue("");
+   if(P.y!==ground(x,z)||jumps)throw Error("Réception");
+ }
  return {writes,draws:idleDraws,near,far}
 }`,
         resolveDir: process.cwd(),

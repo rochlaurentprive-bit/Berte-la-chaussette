@@ -1,0 +1,77 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = fs.readFileSync(process.argv[2]);
+    await p.route("**/*", (r) => {
+      if (r.request().url() === url)
+        return r.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe");
+      return r.abort();
+    });
+    await p.goto(url);
+    const jump = p.locator('[data-a="jump"]');
+    for (const [step, x, z] of [[2,-4,7],[9,-3,-9]]) {
+      await p.evaluate(([step,x,z]) => {
+        berteSleep();
+        localStorage.berteSave = JSON.stringify({
+          step, pos:[x,.05,z],view:{yaw:0,pitch:.38},
+        });
+      },[step,x,z]);
+      await p.reload();
+      await p.tap("#start");
+      await p.getByRole("button",{name:"Saute !",exact:true}).waitFor();
+      assert.equal(await jump.evaluate(b=>getComputedStyle(b).backgroundColor),"rgb(153, 245, 223)");
+      assert.match(await p.innerText("#quest"),/Saute !/);
+      if(process.argv.includes("--galerie"))
+        await p.screenshot({path:"/tmp/berte-saut-"+step+".jpg",quality:96});
+      await jump.tap();
+      // Fermer dès la deuxième indication, pendant la montée.
+      await p.waitForFunction(()=>{
+        if(document.querySelector('[data-a="jump"]').textContent!=="Encore !")return false;
+        berteSleep();
+        return true;
+      });
+      const checkpoint = await p.evaluate(()=>JSON.parse(localStorage.berteSave));
+      assert.equal(checkpoint.flight.jumps,1);
+      assert.ok(checkpoint.flight.vy>0);
+      await p.reload();
+      await p.tap("#start");
+      await p.waitForFunction(()=>{
+        const b=document.querySelector('[data-a="jump"]');
+        if(b.textContent!=="Encore !")return false;
+        b.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",bubbles:true}));
+        return true;
+      });
+      await p.waitForFunction(()=>{
+        const b=document.querySelector('[data-a="jump"]');
+        if(b.dataset.jumps!=="0")return false;
+        if(b.hasAttribute("data-climb")||b.textContent!=="Saut")throw Error("Troisième saut");
+        berteSleep();
+        return true;
+      });
+      assert.equal(await p.evaluate(()=>JSON.parse(localStorage.berteSave).flight.jumps),2);
+    }
+    assert.deepEqual(errors,[]);
+    console.log("Saut tactile, veille, rechargement et deuxième impulsion sur les deux piles");
+  } finally {
+    await browser.close();
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});

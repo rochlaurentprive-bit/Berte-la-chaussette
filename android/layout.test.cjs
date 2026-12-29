@@ -40,6 +40,8 @@ const { readFileSync } = require("node:fs");
       await p.setViewportSize({ width, height });
       for (const right of [false,true]) for (const mode of [
         "guide",
+        "climb",
+        "padClimb",
         "lagoon",
         "padLagoon",
         "padLagoonTravel",
@@ -73,7 +75,10 @@ const { readFileSync } = require("node:fs");
           document.documentElement.classList.toggle("padFocus", pad);
           const wave = mode === "wave" || mode === "padWave";
           const jump = document.querySelector("[data-a=jump]");
-          jump.dataset.jumps = "2";
+          const climb = mode === "climb" || mode === "padClimb";
+          jump.dataset.jumps = climb ? "1" : "2";
+          jump.toggleAttribute("data-climb", climb);
+          jump.textContent = climb ? "Encore !" : "Saut";
           jump.toggleAttribute("data-wave", wave);
           if (mode === "wave" && (getComputedStyle(jump).backgroundColor !== "rgb(255, 221, 126)" ||
               getComputedStyle(jump,"::before").backgroundColor !== "rgb(52, 35, 68)"))
@@ -116,6 +121,14 @@ const { readFileSync } = require("node:fs");
           el("quest").innerHTML =
             '<b><span class="mapIcon"></span> Royaume de la mousse</b><br>Défie Seigneur des orphelines';
           el("guide").textContent = mode === "guide" ? "➤ 65 m" : "";
+          if (climb) {
+            el("quest").innerHTML = '<b><span class="mapIcon"></span> Place des bobines</b><br>' +
+              (pad ? "A / ✕ · Encore !" : "Encore !");
+            el("guide").textContent = "➤ 3 m";
+            if (!pad && (getComputedStyle(jump).backgroundColor !== "rgb(153, 245, 223)" ||
+                getComputedStyle(jump,"::before").backgroundColor !== "rgb(52, 35, 68)"))
+              throw Error("Contraste du double saut");
+          }
           const lagoon=mode==="lagoon" || mode.startsWith("padLagoon");
           el("shellBag").hidden=!lagoon;
           el("life").hidden=lagoon;
@@ -146,7 +159,7 @@ const { readFileSync } = require("node:fs");
             el("prompt").textContent = "X / □　Vers Valise mystérieuse";
           }
           if (mode === "padLagoonTravel") el("tip").textContent="LT • Plan　 RT • Viser";
-          if (mode === "padTravel") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
+          if (mode === "padTravel" || mode === "padClimb") el("tip").textContent = "A / ✕ • Saut　 X / □ • Parler　 Y / △ • Carnet";
           if (mode === "padBoss" || mode === "padWave") el("tip").textContent = "RT • Frappe　 LT • Bouclier actif 2 s";
           if (mode === "padSpin") el("tip").textContent = "Stick ou croix • Bouger　 A / ✕ • Saut";
           const boxes = Array.from(

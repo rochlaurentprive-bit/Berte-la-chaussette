@@ -38,12 +38,17 @@ window.testRun=(hz)=>{
  ]
  let travelled=0,leaps=0
  function walk(x,z,climb){
-   if(climb){press(0);leaps++}
+   let jumpsHere=0;
    for(let frame=0;frame<12*hz;frame++){
      check(mode==='play','walk interrupted')
      const dx=x-P.x,dz=z-P.z,length=Math.hypot(dx,dz)
      if(length<.16 && !jumps)break
-     if(climb&&frame===Math.round(hz*.25)){press(0);leaps++}
+     if(climb && jumpsHere<2){
+       hud();
+       if($("quest").textContent.includes(jumpsHere?"Encore !":"Saute !")){
+         press(0);leaps++;jumpsHere++;
+       }
+     }
      fake.axes[0]=length<.16?0:dx/length
      fake.axes[1]=length<.16?0:dz/length
      const prevX=P.x,prevZ=P.z
@@ -51,6 +56,7 @@ window.testRun=(hz)=>{
      travelled+=Math.hypot(P.x-prevX,P.z-prevZ)
    }
    fake.axes[0]=fake.axes[1]=0;hud()
+   if(climb)check(jumpsHere===2,"signaux de saut "+jumpsHere+" à "+hz);
    check(dist(x,z)<.2,'blocked at '+P.toArray()+' towards '+[x,z])
  }
  for(let j=1;j<=11;j++){

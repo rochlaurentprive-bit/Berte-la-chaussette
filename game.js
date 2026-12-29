@@ -9775,8 +9775,11 @@ function actionMeter(key, remaining, duration, active = false) {
   if (button.style.getPropertyValue("--level") !== progress)
     button.style.setProperty("--level", progress);
 }
-function jumpFeedback() {
+function jumpFeedback(climb = "") {
   const button = touchActions.jump;
+  if (button.hasAttribute("data-climb") !== !!climb)
+    button.toggleAttribute("data-climb", !!climb);
+  if (button.textContent !== (climb || "Saut")) button.textContent = climb || "Saut";
   const remaining = String(2 - jumps);
   if (button.dataset.jumps === remaining) return;
   button.dataset.jumps = remaining;
@@ -9785,8 +9788,8 @@ function jumpFeedback() {
     ["Deux sauts disponibles", "Un saut disponible", "Attends l’atterrissage"][jumps],
   );
 }
-function touchFeedback() {
-  jumpFeedback();
+function touchFeedback(climb = "") {
+  jumpFeedback(climb);
   const beach = !!s.beachTrip;
   const protection = shieldTime();
   const text = beach ? "Plan" : parryCueActive ? "Renvoie !" :
@@ -11724,6 +11727,14 @@ function openQuickMap() {
   sound("pop");
   act("map");
 }
+// La vitesse verticale est enregistrée avec le saut. Elle donne le même
+// signal après reprise et à toutes les fréquences, sans minuterie de plus.
+function climbHint(target, distance, height) {
+  if (stageBoss || (target !== missions[2] && target !== missions[9]) ||
+      distance > 4.2 || jumps >= 2 || ground(P.x,P.z) >= height - .12) return "";
+  if (!jumps) return P.y < height - .12 ? "Saute !" : "";
+  return vy <= 5 && vy >= -4 ? "Encore !" : "";
+}
 function hud() {
   mapAccess(!riding && !drum && !duel && !stageBoss);
   $("guide").classList.toggle("rail", !!riding);
@@ -11750,8 +11761,10 @@ function hud() {
   const [x, z, caption, who] = target ?? [P.x, P.z, completeTitle, ""];
   const d = dist(x, z),
     h = ground(x, z);
+  const climb = climbHint(target,d,h);
   const title =
-    s.step === 9 && d < 4.5 && P.y < h - 0.12
+    climb ? (lastPad ? "A / ✕ · " : touch ? "" : (cfg.keys.jump || "Espace").replace("Key","") + " · ") + climb
+    : s.step === 9 && d < 4.5 && P.y < h - 0.12
       ? "Double saut sur les serviettes"
       : who === "bouton" && d < 3 && P.y < h - 0.12
         ? "Saute sur la pile · " + s.coins.length + "/24"
@@ -11893,7 +11906,7 @@ function hud() {
     if (hint.textContent !== instruction) hint.textContent = instruction;
   } else label("boss", "");
   hideControl("mobile", !touch || lastPad);
-  if (touch && !lastPad) touchFeedback();
+  if (touch && !lastPad) touchFeedback(climb);
   label(
     "tip",
     (touch && !lastPad) || (focus && !stageBoss)
