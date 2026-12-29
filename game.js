@@ -5696,9 +5696,35 @@ function takeController() {
   document.documentElement.classList.add("padFocus");
   lastPad = true;
 }
+// Une manette au repos ne doit pas bloquer une autre manette Web.
+// À activité égale garder celle du joueur, même si les indices ont des trous.
+function choosePad(selected, candidate) {
+  if (!candidate || candidate.connected === false) return selected;
+  if (!selected) return candidate;
+  const active = activePad(candidate);
+  if (active !== activePad(selected)) return active ? candidate : selected;
+  return pad && candidate.index === pad.index ? candidate : selected;
+}
+window.addEventListener("gamepaddisconnected", (event) => {
+  // Les manettes natives Android ont un id et passent par berteReset.
+  if (pad?.index == null || pad.index !== event.gamepad.index) return;
+  const interrupted = lastPad && mode === "play";
+  pad = heldMenu = menuDirection = null;
+  held.trigger = lastPad = false;
+  waitForRelease = true;
+  old = [];
+  document.documentElement.classList.remove("padFocus");
+  if (interrupted) pause();
+});
 function gamepad() {
   if (sleeping || document.hidden) return;
-  pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  const previous = pad;
+  pad = Array.from(navigator.getGamepads?.() || []).reduce(choosePad, null);
+  if (pad && previous && pad.index !== previous.index) {
+    old = [];
+    heldMenu = menuDirection = null;
+    held.trigger = false;
+  }
   if (waitForRelease) {
     waitForRelease = !!pad && activePad(pad);
     if (waitForRelease) pad = null;

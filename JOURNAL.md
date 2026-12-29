@@ -919,3 +919,7 @@ Le onzième indice permet de relancer le vol depuis le placard. La scène réuti
 ## 29 décembre · L’étiquette dans le carnet
 
 Au huitième indice, Micheline peut ressortir la valise et relire le dessin de Timéo. Nouvelle réplique autour du code PPT. Retour à la même page sans modifier la sauvegarde ni l’objet du jardin. Les deux faces, la navigation à la manette et au toucher et cinq formats du carnet sont vérifiés. Parcours de campagne jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz réussi.
+
+## 29 décembre · Deux manettes Web
+
+Le test a reproduit le blocage de la seconde manette par la première au repos. La manette active garde la priorité, le relais nettoie les touches maintenues et seul le débranchement de la manette utilisée interrompt la partie. Reprise au toucher, commandes simultanées et DEX du pont Android validés avec des entrées simulées.

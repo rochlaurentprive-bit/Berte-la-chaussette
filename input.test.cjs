@@ -322,6 +322,29 @@ window.checkInputs=()=>{
    if(mode!=="play")throw Error("Nouvel appui perdu au réveil "+index);
    fallback.buttons[index].pressed=false;gamepad();
  }
+ fallback.index=0;
+ const second={index:2,axes:[.8,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+ const devices=[fallback,null,second];
+ Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>devices});
+ gamepad();
+ if(pad!==second||padAxis(0)<.74)throw Error("Manette Web active ignorée");
+ fallback.axes[0]=-1;gamepad();
+ if(pad!==second)throw Error("Conflit entre deux sticks");
+ second.axes[0]=0;gamepad();
+ if(pad!==fallback||padAxis(0)!==-1)throw Error("Relais ignoré");
+ fallback.axes[0]=0;gamepad();
+ function unplug(device){
+   devices[device.index]=null;
+   const event=new Event("gamepaddisconnected");
+   Object.defineProperty(event,"gamepad",{value:device});
+   window.dispatchEvent(event);
+ }
+ unplug(second);
+ if(mode!=="play")throw Error("Pause sur débranchement secondaire");
+ unplug(fallback);
+ if(mode!=="menu"||lastPad||pad)throw Error("Débranchement actif sans pause");
+ menuBack();gamepad();hud();
+ if(mode!=="play"||$("mobile").hidden)throw Error("Tactile indisponible après déconnexion");
  delete navigator.getGamepads;
  window.berteReset();
  storage=null;
