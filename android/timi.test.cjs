@@ -73,7 +73,32 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).enquiry,"kraken");
     await start();
     assert.equal((await read()).apology, "message");
+    await tap("Pourquoi la mer à boire ?");
+    assert.equal((await read()).enquiry,"defence");
+    await tap("Revoir le fil");
+    assert.equal((await read()).enquiry,"kraken");
+    // Après un toucher, la première direction donne le focus à la première action.
+    await key(13);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Affronter le Kraken");
+    await key(13);
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Pourquoi la mer à boire ?");
     await key(0);
+    assert.match(await page.innerText("#panel"),/tout le placard/);
+    await tap("Tendre le micro");
+    assert.equal((await read()).enquiry,"signoff");
+    await tap("Bonne journée ?!");
+    const retort=await read();
+    assert.equal(retort.enquiry,"retort");
+    await start();
+    assert.deepEqual(await read(),retort);
+    assert.equal(await page.innerText("h2"),"Micheline");
+    if(process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-flash.jpg",quality:95});
+    await key(1);
+    assert.match(await page.innerText("#panel"),/Téléplacard/);
+    await key(0);await key(0);
+    assert.equal((await read()).enquiry,undefined);
+    assert.equal((await read()).apology,"message");
     assert.equal((await read()).step, 4);
     await start();
     await page.tap("#book");

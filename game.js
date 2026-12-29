@@ -3909,6 +3909,13 @@ function drawInterview(dt) {
     : 0.13;
   guest.userData.arms[0].rotation.z = -0.16;
   guest.position.y = 0.025;
+  if (s.enquiry === "retort") {
+    // Micheline se retourne vers le journaliste qui vient de rendre l’antenne.
+    const turn = T.MathUtils.smootherstep(t, .08, .48);
+    guest.rotation.y -= .48 * turn;
+    guest.userData.arms[0].rotation.z -= .94 * turn;
+    reporter.rotation.z += .14 * turn;
+  }
   if (albert.visible) {
     // Albert se penche vers Micheline, qui baisse doucement les bras.
     const calm = T.MathUtils.smootherstep(t, 0, 1.35);
@@ -6796,8 +6803,28 @@ function enquiry(part, restoring = false) {
           enquiry("kraken");
         },s.timi && !s.apology ? "Je lui dirai." : "Et ma sœur ?");
     case "witness":
-    case "kraken":
       return single(line,next);
+    case "kraken":
+      return show(line,[
+        ["Affronter le Kraken",next],
+        ["Pourquoi la mer à boire ?",go("defence")],
+      ],next);
+    case "defence":
+      return show("La maman de Timéo n’était pas bien réveillée… J’ai fait mon travail et maintenant, tout le placard a peur de moi !",[
+        ["Tendre le micro",go("signoff")],
+        ["Revoir le fil",go("kraken")],
+      ],go("kraken"));
+    case "signoff":
+      show("Merci, Bernadette. C’était Téléplacard, en direct de la buanderie. Bonne journée à vous !",[
+        ["Bonne journée ?!",go("retort")],
+      ],go("defence"),"Monsieur le Bac à linge");
+      return frameInterview(false);
+    case "retort":
+      show("Il est gonflé ! Comment passer une bonne journée sans savoir si ma sœur va bien ?",[
+        ["Affronter le Kraken",next],
+        ["Réécouter le flash",go("signoff")],
+      ],go("signoff"),"Micheline");
+      return frameInterview(true);
   }
 }
 function interact() {

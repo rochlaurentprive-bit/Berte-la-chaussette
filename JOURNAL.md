@@ -1693,3 +1693,7 @@ Les 55 points du fil épousent maintenant la montée vers les objets en hauteur.
 ## 29 décembre · Pince dégagée
 
 Deux rayons supplémentaires près des piles repèrent les serviettes suspendues devant l’indice et la flèche. Le test vérifie le dégagement, la stabilité à caméra fixe et le retour du linge après rotation. Contrôle visuel à 800 × 400 sur la page hors ligne et quatre parcours jusqu’aux retrouvailles réussis.
+
+## 29 décembre · Bonne journée ?!
+
+Après la présentation du fil rose, « Pourquoi la mer à boire ? » donne la parole à Bernadette. Le Bac rend l’antenne et Micheline se retourne pour protester. Trois nouvelles étapes sauvegardées. Le raccourci vers le Kraken reste disponible. Parcours avec et sans le flash, reprise hors ligne sur la réplique, réécoute, passage du tactile à la manette et livraison des excuses à Timi validés. Le test à 360 × 203 contrôle les boutons et la place du plateau en mouvement réduit. Deux assemblages identiques, 864 configurations, commandes Java et empreinte de l’APK 1.0 vérifiés. Tests sur ordinateur.

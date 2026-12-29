@@ -627,7 +627,7 @@ for (const [mission,x,z,count] of [[0,-3.8,14,6],[1,-18,-17,2],[3,-18,1,4],[6,0,
 for (const [step,pos,parts] of [
   [0,[0,.05,15.6],["albert","suspicion","cart","belt","witness"]],
   [2,[-4,1.59,4],["thread","stitches","deduction"]],
-  [3,[-18,.05,2.6],["washer","timi","explanation","kraken"]],
+  [3,[-18,.05,2.6],["washer","timi","explanation","kraken","defence","signoff","retort"]],
 ]) {
   for (const enquiry of parts) {
     const base = {step,pos,enquiry};

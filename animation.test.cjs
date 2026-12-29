@@ -507,6 +507,15 @@ window.checkAnimation=()=>{
  sound=savedSound;
  menuBack();
  check(JSON.stringify(s)===storedTwins,"relecture du caddie");
+ s={...s,step:3,enquiry:"retort"};
+ enquiry("retort",true);
+ quietLine();
+ check(interviewing && morning.reporter.visible && morning.guest.userData.arms[0].rotation.z < -1,"Réplique de Micheline");
+ s={...s,enquiry:"signoff"};
+ enquiry("signoff",true);
+ quietLine();
+ check(interviewing && !morning.answer && morning.guest.userData.arms[0].rotation.z > -.2,"Retour au journaliste");
+ s=originalState;
  for(const [answer,call,albert] of [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[false,false,true]]){
    say("Micheline","Essai");
    frameInterview(answer,call,albert);

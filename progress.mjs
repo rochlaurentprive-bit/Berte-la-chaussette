@@ -366,7 +366,7 @@ export function restoreProgress(raw) {
         (step === 2 && canResumeDialogue(state,threadSpot,3*.53) &&
           ["thread","stitches","deduction"].includes(q)) ||
         (step === 3 && canResumeDialogue(state,washerSpot) &&
-          ["washer","timi","explanation","kraken"].includes(q)))
+          ["washer","timi","explanation","kraken","defence","signoff","retort"].includes(q)))
       state.enquiry = q;
   }
   const route = data.detour;

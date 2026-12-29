@@ -93,6 +93,7 @@ run("android/jose.test.cjs", html);
 run("android/pairs.test.cjs", html);
 run("android/fitting.test.cjs", html);
 run("android/timi.test.cjs", html);
+run("android/flash.test.cjs", html);
 run("android/porthole.test.cjs", html);
 run("android/teddy.test.cjs", html);
 run("android/encounter.test.cjs", html);

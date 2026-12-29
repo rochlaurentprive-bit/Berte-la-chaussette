@@ -89,6 +89,15 @@ window.testRun=(hz)=>{
    press(13);press(0);press(1);check(s.step===3 && $('panel').textContent.includes('innocente'),'retour interrogatoire')
    press(13);press(0);press(13);press(0);check($('panel').textContent.includes('hublot'),'Timi')
  }
+ if(j===3 && (hz===20 || hz===60)){
+   press(0);check(s.enquiry==="kraken","présenter le fil");
+   press(13);press(0);check(s.enquiry==="defence","défense de Bernadette");
+   press(0);check(interviewing && s.enquiry==="signoff","flash de la buanderie");
+   press(0);check(interviewing && s.enquiry==="retort","réplique de Micheline");
+   press(13);press(0);check(s.enquiry==="signoff","réécoute du flash");
+   press(0);press(0);
+   check(!s.enquiry && s.step===4,"reprise de la piste du Kraken");
+ }
  if(j===6){
    press(0);check($('panel').textContent.includes('lavande'),'wrong answer');press(0)
    press(13);press(13);press(0);check($('panel').textContent.includes('La preuve'),'review notes')
