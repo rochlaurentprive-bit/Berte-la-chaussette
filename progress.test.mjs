@@ -513,6 +513,13 @@ for (const invalid of [{shells:[1,1,2]}, {pos:null}, {shellHeard:true},
   {step:11}, {beachTrip:{pos:[2,.05,4]}}])
   assert.equal(read({...listened,...invalid}).shellLine,undefined);
 assert.equal(read({...listened,shellHeard:true}).shellHeard,true);
+for (const shellGift of [0,1,2,-1,3,"1",false,.5]) {
+  const expected = [0,1,2].includes(shellGift) ? shellGift : undefined;
+  assert.equal(read({...listened,shellGift}).shellGift,expected);
+  assert.equal(read({...listened,shellHeard:true,shellGift}).shellGift,expected);
+  assert.equal(read({...listened,shells:[1,2],shellGift}).shellGift,undefined);
+  assert.equal(read({...listened,shellLine:null,shellGift}).shellGift,undefined);
+}
 
 const windowClue = {step:3,pos:[-18,.05,2.6],examinedPocket:true,stitchDraft:"R"};
 for(const pocket of [0,1,2]) {

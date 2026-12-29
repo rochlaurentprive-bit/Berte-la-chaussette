@@ -162,13 +162,23 @@ window.walkBeach=()=>{
    check(Math.abs(angle-.52)<.001&&pitch===.46,"Caméra du retour");
    check(JSON.stringify(s.detour)===detour && shortcut && s.pin===23,"Trajet perdu");
    check(loadGame(storage).shells.length===3&&s.signature==="chaton","Souvenirs");
+   const choice=hz===20 ? 0 : hz===30 ? 1 : 2;
+   if(choice) flipNote(choice===1 ? 1 : -1);
+   drawShellScene(3);
+   check(reunionScene.inHand.position.x>0,"Passage avant confirmation");
    for(let line=0;line<4;line++){
      check(reunionPart==="shell" && reunionScene.line===line,"Dialogue "+line);
      s=loadGame(storage,loadReport);
-     check(s.shellLine===line,"Réplique enregistrée");
+     check(s.shellLine===line && (s.shellGift??0)===choice,"Réplique et modèle enregistrés");
+     if(line===1){
+       drawShellScene(.6);
+       check(Math.abs(reunionScene.inHand.position.x)<.12,"Trajectoire après confirmation");
+     }
      play();place();start();
      check(reunionPart==="shell"&&reunionScene.line===line&&Number.isFinite(reunionScene.t),"Réplique restaurée");
      drawShellScene(.05);
+     check(reunionScene.inHand===reunionScene.shells[choice]&&
+       (reunionScene.inHand.position.x<0)===(line>0),"Reprise du modèle offert "+choice);
      menuBack();
    }
    check(mode==="play"&&!reunionPart&&loadGame(storage).shellHeard,"Fin du dialogue");

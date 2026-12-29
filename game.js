@@ -383,7 +383,7 @@ function mix() {
     proofZoom: watchingProof ? proofFocus(proofScene) : null,
     sunsetPhoto: photoSession?.index === 3,
     shellYaw: inspectingShell ? shellGallery.yaw : null,
-    shellPan: reunionPart === "shell" ? reunionScene.shells[0].position.x * .52 : null,
+    shellPan: reunionPart === "shell" ? reunionScene.inHand.position.x * .52 : null,
     step: watchingFlight || s.beachTrip ? 10 : viewingCard ? 9 : s.step,
     position: watchingFlight ? boardingSound : viewingCard ? null : P,
     yaw: railYaw(),
@@ -4924,7 +4924,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -6528,11 +6528,20 @@ function makeReunion() {
   });
   return {room, eye, twins, shades, gifts};
 }
-function listenToShell(index = 0, reviewDone = null) {
+function listenToShell(index = 0, reviewDone = null, id = s.shellGift ?? 0) {
+  const offer = [
+    "Corail ! Approche ton oreille. J’ai fait entrer Tahiti dans ma valise !",
+    "Lavande ! Approche ton oreille. Promis, je l’ai bien rincé.",
+    "Soleil ! Approche ton oreille. J’ai gardé le sable chaud pour toi.",
+  ];
   const lines = [
-    ["Berte", "Micheline, approche ton oreille. J’ai réussi à faire entrer Tahiti dans ma valise !"],
+    ["Berte", offer[id]],
     ["Micheline", "J’entends la mer… Attends. Elle tourne à combien de tours par minute ?"],
-    ["Berte", "Bernadette ! Tu peux couper l’essorage deux secondes ?"],
+    ["Berte", [
+      "Bernadette ! Tu peux couper l’essorage deux secondes ?",
+      "Bernadette ! Même à Tahiti, je reconnaîtrais ton parfum !",
+      "Zéro. C’est le maillot de Gérard qui fait des bulles !",
+    ][id]],
     ["Micheline", "Ah, là oui. Dis, on reste encore un peu toutes les deux ?"],
   ];
   const [speaker, line] = lines[index];
@@ -6543,7 +6552,7 @@ function listenToShell(index = 0, reviewDone = null) {
         s.shellLine = index + 1;
         save();
       }
-      return listenToShell(index + 1, reviewDone);
+      return listenToShell(index + 1, reviewDone, id);
     }
     if (!reviewDone) {
       delete s.shellLine;
@@ -6555,25 +6564,42 @@ function listenToShell(index = 0, reviewDone = null) {
   };
   const last = index === lines.length - 1;
   const actions = [[last ? "Retour" : "Suite  ›", () => next()]];
+  function change(delta) {
+    const choice = (id + delta + shellSpots.length) % shellSpots.length;
+    if (!reviewDone) {
+      s.shellGift = choice;
+      save();
+    }
+    sound("turnTag",delta*.26,.32);
+    listenToShell(0,reviewDone,choice);
+  }
+  if (!index) actions.push(["Autre coquillage", () => change(1), false]);
   if (last && s.peg) actions.push(["Photo à Tahiti", () => next(true)]);
   const continued = reunionPart === "shell";
+  const wasChoosing = continued && reunionScene.line === 0;
   panel(speaker, "<p>" + line + "</p>" +
     (reviewDone ? "" : pendingNotice("Écoute non enregistrée")),
     actions, () => next(), "talk");
   $("panel").className = "studio interview";
+  if (!index) flipNote = change;
   reunionPart = "shell";
   const shot = reunionScene ??= makeReunion();
   prepareTwins(shot);
   shot.width = 0;
   shot.line = index;
-  if (!continued || !index) shot.t = index ? 1.6 : 0;
+  // Berte garde le coquillage tant que le joueur peut le changer.
+  // Après rechargement, Micheline tient déjà le modèle choisi.
+  if (!index || wasChoosing) shot.t = 0;
+  else if (!continued) shot.t = 1.6;
   shot.shells ??= shellSpots.map(([,,,color]) => {
     const model = makeShell(color);
     shot.room.add(model);
     model.scale.setScalar(.72);
     return model;
   });
-  shot.shells.forEach((model,i) => {
+  shot.inHand = shot.shells[id];
+  shot.shells.forEach((model,slot) => {
+    const i = (slot - id + shot.shells.length) % shot.shells.length;
     model.visible = true;
     if (i) {
       model.position.set(i === 1 ? -.3 : .39, .07, .62);
@@ -6594,9 +6620,9 @@ function drawShellScene(dt) {
   if (holdTwinPose(shot)) return;
   const t = shot.t = shot.still ? (shot.line ? 1.8 : 0) : shot.t + dt;
   frameSet(shot, 2.8, 6.5, 1.14);
-  const pass = T.MathUtils.smootherstep(t, .25, 1.58);
+  const pass = shot.line ? T.MathUtils.smootherstep(t, .12, 1.12) : 0;
   const arch = Math.sin(pi * pass);
-  const shell = shot.shells[0];
+  const shell = shot.inHand;
   shell.position.set(.63 - 1.27 * pass, 1.02 + .28 * pass + .31 * arch, .51);
   shell.rotation.set(-.12, -.34 + .68 * pass, .34 - .76 * pass);
   shot.twins.forEach((body,i) => {

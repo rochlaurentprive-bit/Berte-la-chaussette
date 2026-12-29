@@ -815,3 +815,33 @@ for (const value of [undefined, 1, "true", false, true]) {
 assert.ok(storeOptions(storage,{stickRight:false},new Set(["stickRight"])));
 assert.equal(readOptions(storage).stickRight,false);
 assert.equal(readOptions(storage).speed,27);
+
+// Après une fermeture en plein dialogue, la copie précédente doit rouvrir
+// le bon modèle avec son texte, y compris le premier identifiant (zéro).
+for (const hasBackup of [true,false]) for (const scene of [
+  {shells:[1,0], beachTrip:{pos:[7,.05,9],found:0,pin:2}},
+  {shells:[0,1,2], shellGift:2, shellLine:0},
+  {shells:[2,0,1], shellGift:0, shellLine:2},
+]) {
+  entries.clear();
+  const tracking = {};
+  const previous = {step:12, pos:[0,.05,14], gift:"lunettes", ...scene};
+  entries.set("berteSave", JSON.stringify(previous));
+  if (hasBackup) entries.set("berteBackup",JSON.stringify({step:10}));
+  loadGame(storage, tracking);
+  const next = scene.beachTrip
+    ? {...previous, beachTrip:{pos:[7,.05,9],pin:2}}
+    : {...previous, shellLine:scene.shellLine+1};
+  blocked.add("berteBackup");
+  assert.ok(storeGame(storage,next,undefined,tracking).progress);
+  blocked.clear();
+  assert.ok(tracking.pendingBackup);
+  assert.ok(storeGame(storage,next,undefined,tracking).progress);
+  assert.equal(tracking.pendingBackup,undefined);
+  entries.set("berteSave",'{"step":12,"shells":[');
+  const restored = loadGame(storage, tracking);
+  assert.equal(tracking.source,"backup");
+  // Sans copie valide, la réparation duplique directement la dernière partie.
+  for (const [field, value] of Object.entries(hasBackup ? previous : next))
+    assert.deepEqual(restored[field],value);
+}

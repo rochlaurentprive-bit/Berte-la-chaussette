@@ -101,21 +101,31 @@ const { chromium } = require("playwright"),
     await page.tap("#start");
     assert.match(await page.innerText("#panel"),/Pacifique/);
     assert.deepEqual(await read(),found);
-    for(const [width,height] of [[320,200],[360,203],[360,640],[533,300]]){
-      await page.setViewportSize({width,height});
-      const layout=await page.locator("#panel").evaluate(el=>({
-        top:el.getBoundingClientRect().top,
-        overflow:Math.max(el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight),
-        buttons:[...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48&&b.scrollWidth<=b.clientWidth+1)
-      }));
-      assert.ok(layout.top>=Math.min(100,height*.30)&&layout.overflow<=1&&layout.buttons,
-        JSON.stringify({width,height,layout}));
-      if(width===320&&process.argv.includes("--galerie"))
-        await page.screenshot({path:"/tmp/berte-trouvaille-mini.jpg",quality:95});
-    }
+    const checkLayout=async name=>{
+      for(const [width,height] of [[320,200],[360,203],[360,640],[533,300]]){
+        await page.setViewportSize({width,height});
+        const layout=await page.locator("#panel").evaluate(el=>({
+          top:el.getBoundingClientRect().top,
+          overflow:Math.max(el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight),
+          buttons:[...el.querySelectorAll("button")].every(b=>b.offsetHeight>=48&&b.scrollWidth<=b.clientWidth+1)
+        }));
+        assert.ok(layout.top>=Math.min(100,height*.30)&&layout.overflow<=1&&layout.buttons,
+          JSON.stringify({width,height,layout}));
+        if(width===320&&process.argv.includes("--galerie"))
+          await page.screenshot({path:"/tmp/berte-"+name+"-mini.jpg",quality:95});
+      }
+    };
+    await checkLayout("trouvaille");
     await picture("trouvaille");
     await tap("Rentrer à la maison");
     assert.match(await page.innerText("#panel"),/oreille/);
+    await checkLayout("offre");
+    await tap("Autre coquillage");
+    assert.match(await page.innerText("#panel"),/Lavande/);
+    await key(5);
+    assert.match(await page.innerText("#panel"),/Soleil/);
+    assert.equal((await read()).shellGift,2);
+    await picture("choix-du-coquillage");
     await key(0);
     assert.match(await page.innerText("#panel"),/tours par minute/);
     assert.equal(await page.innerText("#panel h2"),"Micheline");
@@ -125,7 +135,9 @@ const { chromium } = require("playwright"),
     await page.tap("#start");
     assert.match(await page.innerText("#panel"),/tours par minute/);
     await picture("mer");
-    await key(0);await key(0);await key(0);
+    await key(0);
+    assert.match(await page.innerText("#panel"),/maillot de Gérard/);
+    await key(0);await key(0);
     const after=await read();
     for(const k of ["step","pin","signature","gift","pos","coins","view"]) assert.deepEqual(after[k],home[k]);
     assert.equal(after.beachTrip,undefined);
@@ -135,6 +147,13 @@ const { chromium } = require("playwright"),
     await tap("Épilogue");
     await tap("Tahiti");
     await tap("Écouter la mer");
+    assert.match(await page.innerText("#panel"),/Soleil/);
+    await key(4);
+    assert.match(await page.innerText("#panel"),/Lavande/);
+    const screen=await page.context().newCDPSession(page);
+    for(const [type,touchPoints] of [["touchStart",[{x:230,y:32}]],["touchMove",[{x:110,y:32}]],["touchEnd",[]]])
+      await screen.send("Input.dispatchTouchEvent",{type,touchPoints});
+    assert.match(await page.innerText("#panel"),/Soleil/);
     await key(0);await key(0);await key(0);await key(0);
     assert.match(await page.innerText("#panel"),/trésors du lagon/);
     assert.deepEqual(await read(),after);

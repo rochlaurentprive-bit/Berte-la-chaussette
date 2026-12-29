@@ -326,6 +326,8 @@ export function restoreProgress(raw) {
     if (shells.length === 3 && state.pos && !state.shellHeard && !state.beachTrip &&
         !state.fight && !state.ride && !state.pairs && !state.stitchDraft && !state.teddyPart &&
         bounded(data.shellLine, 3)) state.shellLine = data.shellLine;
+    if ((state.shellLine != null || state.shellHeard) && bounded(data.shellGift, 2))
+      state.shellGift = data.shellGift;
   }
   return state;
 }

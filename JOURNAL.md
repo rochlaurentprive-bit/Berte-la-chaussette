@@ -1467,3 +1467,9 @@ Défaut reproduit sur l’essayage avec R1 avant de lever le doigt. Un changemen
 ## 29 décembre · Écouter la coquille en la tournant
 
 Le ressac suit la rotation du modèle sur le socle et baisse de 40 % quand on voit son dos. Le thème garde son niveau. Vérification des gains, du silence, de la priorité à la voix et des deux côtés du panoramique dans Web Audio. Neuf fichiers décodés et transitions testées dans Chromium.
+
+## 29 décembre · Un cadeau pour Micheline
+
+Le joueur choisit Corail, Lavande ou Soleil au bouton, par balayage ou avec L1/R1. La réplique de Berte et le modèle tendu à Micheline suivent ce choix. Le geste ne démarre qu’après validation. Reprendre restitue la bonne scène et la relecture laisse le premier choix intact.
+
+Tests du lagon et du trajet principal jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Animations, commandes, interface, six modules et page Android hors ligne validés dans les tests locaux. Six cas de copie de secours couvrent la panne de stockage suivie d’une sauvegarde tronquée. DEX des commandes vérifié avec l’API 35, douze ressources embarquées, empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
