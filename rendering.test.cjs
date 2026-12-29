@@ -132,8 +132,53 @@ window.sample=()=>{
    }
    emit("pointerup");
  };
+ const stableFrame=()=>{
+   const render=r.render;
+   let draws=0;
+   r.render=()=>draws++;
+   for(let n=0;n<120;n++)drawPorthole(1/60);
+   r.render=render;
+   return draws;
+ };
+ draw(.05);
+ if(stableFrame()!==0)throw Error("Hublot redessiné à l’arrêt");
+ invalidateStillScenes();
+ if(stableFrame()!==1)throw Error("Reprise du hublot");
+ resize();
+ if(stableFrame()!==1)throw Error("Format du hublot");
+ invalidateStillScenes();draw(.05);
  tapPocket(1,true);
  if(s.pocket!==0)throw Error("Accrochage pendant un glissement");
+ const wheelGesture=(angle,end="pointerup",coalesced=false)=>{
+   const shot=portholeScene;
+   const send=(type,a)=>{
+     const point=new V(-2.25*Math.sin(a),2.25*Math.cos(a),.24).project(shot.eye);
+     $("overlay").dispatchEvent(new PointerEvent(type,{
+       isPrimary:true,pointerType:"touch",pointerId:6,button:0,
+       clientX:(point.x+1)*innerWidth/2,clientY:(1-point.y)*innerHeight/2
+     }));
+   };
+   const before=s.pocket, initial=shot.wheel.rotation.z;
+   send("pointerdown",0);
+   if(!coalesced) {
+     send("pointermove",angle);
+     if(Math.abs(shot.wheel.rotation.z-initial-angle)>.002||s.pocket!==before)
+       throw Error("La rotation ne suit pas le doigt ou enregistre trop tôt");
+   }
+   if(end==="sleep")invalidateStillScenes();
+   send(end==="sleep"?"pointerup":end,angle);
+   stableFrame();
+ };
+ for(const end of ["pointercancel","lostpointercapture","sleep"]){
+   wheelGesture(1,end);
+   if(s.pocket!==0||studioPress)throw Error("Annulation du tambour "+end);
+ }
+ wheelGesture(.35);
+ if(s.pocket!==0)throw Error("Petit mouvement validé");
+ wheelGesture(-1.1);
+ if(s.pocket!==2)throw Error("Rotation horaire");
+ wheelGesture(1.1,"pointerup",true);
+ if(s.pocket!==0)throw Error("Rotation inverse sans mouvement intermédiaire");
  for(const i of [2,0,1]){
    tapPocket(i);
    if(s.pocket!==i)throw Error("Choix du logement "+i);
@@ -141,6 +186,7 @@ window.sample=()=>{
    const render=r.render;r.render=()=>{};
    for(let n=0;n<65;n++)drawPorthole(1/60);
    r.render=render;
+   if(stableFrame()!==0)throw Error("Rotation non terminée");
    if(Math.abs(Math.sin(shot.wheel.rotation.z-i*tau/3))>.002)throw Error("Arrêt du tambour");
    tapPocket(i);
    if(!s.examinedPocket)throw Error("Inspection directe "+i);

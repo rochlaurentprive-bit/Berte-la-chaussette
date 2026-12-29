@@ -1145,3 +1145,7 @@ Le signal de parade suit l’aspiration et le trajet réel du bouton. Un seul so
 L’écoute indique si la réplique n’a pas pu être enregistrée. Après récupération, les deux gros plans se recadrent quand l’alerte disparaît. Test de quota simulé sur le hublot et les jumelles, mise en veille, sauvegarde réparée et sélection conservée. Tests des commandes, du rendu, du parcours de plage et des 285 dispositions réussis. Les quatre combats facultatifs, les rechargements et la sortie du duel interrompu passent également en simulation.
 
 Migration vérifiée sous Chromium avec la page extraite de l’APK 1.0. La page de développement conserve la position, les boutons et les victoires, puis crée une copie de secours. Empreinte de l’APK inchangée.
+
+## 29 décembre · Rotation tactile du hublot
+
+Le tambour suit le doigt sur le verre et change d’objet au relâchement à partir de 36°. Annulation, perte de capture et veille conservent la sélection. Une fois stabilisé, aucun rendu 3D supplémentaire sur 120 images simulées. Une seule actualisation après réveil ou redimensionnement. Tests rendering, input et android/porthole réussis, dont les gestes tactiles sur la page hors ligne à 533 × 300.

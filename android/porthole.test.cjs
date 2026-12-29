@@ -66,6 +66,22 @@ const { chromium } = require("playwright"),
     };
     await tap("Inspecter le hublot");
     await check(0);
+    const screen = await page.context().newCDPSession(page);
+    const swipe = async (direction,cancel=false)=>{
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const h=(await page.locator("#panel").boundingBox()).y;
+      const cx=page.viewportSize().width/2;
+      const send=(type,touchPoints)=>screen.send("Input.dispatchTouchEvent",{type,touchPoints});
+      await send("touchStart",[{x:cx,y:h*.2}]);
+      await send("touchMove",[{x:cx+direction*h*.3,y:h*.43}]);
+      await send(cancel?"touchCancel":"touchEnd",[]);
+    };
+    await swipe(-1,true);
+    await check(0);
+    await swipe(-1);
+    await check(1);
+    await swipe(1);
+    await check(0);
     await tap("Examiner");
     assert.match(await page.innerText("#panel"),/pince/i);
     await page.evaluate(()=>berteSleep());

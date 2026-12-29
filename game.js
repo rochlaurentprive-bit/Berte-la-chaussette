@@ -429,6 +429,7 @@ function mix() {
 }
 function invalidateStillScenes() {
   noteGesture = null;
+  if (insideWasher) portholeScene.width = 0;
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
   if (pairRound) pairRound.still = false;
@@ -2706,6 +2707,8 @@ function resize() {
     : Math.min(devicePixelRatio, 1.6);
   r.setDrawingBufferSize(innerWidth, innerHeight, ratio);
   if (sewingRoom) sewingRoom.width = 0;
+  if (portholeScene) portholeScene.width = 0;
+  if (insideWasher) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   dialogueSpace = 0;
@@ -4718,23 +4721,63 @@ function motifAt(e) {
 $("overlay").addEventListener("pointerdown", e => {
   if (e.button !== 0 || !e.isPrimary) return;
   const index = motifAt(e);
+  if (insideWasher && e.target === $("overlay") && !sleeping && !document.hidden &&
+      portholeScene.width === innerWidth && portholeScene.height === innerHeight) {
+    // Le centre projeté tient compte du cadre au-dessus du dialogue.
+    const center = new V(0,0,.24).project(portholeScene.eye);
+    const cx = (1+center.x)*innerWidth/2, cy = (1-center.y)*innerHeight/2;
+    const radius = Math.abs(new V(2.9,0,.24).project(portholeScene.eye).x-center.x)*innerWidth/2;
+    const start = Math.hypot(e.clientX-cx,e.clientY-cy);
+    if (start >= radius*.14 && start <= radius*1.06) {
+      studioPress = {index, id:e.pointerId, x:e.clientX, y:e.clientY, cx, cy, radius,
+        origin:Math.atan2(cy-e.clientY,e.clientX-cx), rotation:portholeScene.wheel.rotation.z, offset:0};
+      if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
+      return;
+    }
+  }
   studioPress = index < 0 ? null : {
     index, id: e.pointerId, x: e.clientX, y: e.clientY,
   };
 });
+function dragWasher(press,e) {
+  const x=e.clientX-press.cx, y=press.cy-e.clientY;
+  if (Math.hypot(x,y)<press.radius*.12) {
+    press.cancelled = true;
+    return;
+  }
+  const delta=Math.atan2(y,x)-press.origin;
+  const offset=Math.atan2(Math.sin(delta),Math.cos(delta));
+  if (!press.moving && Math.hypot(e.clientX-press.x,e.clientY-press.y)<9) return;
+  press.moving=true;
+  if (Math.abs(offset)>pi*.92) press.cancelled=true;
+  if (press.cancelled) return;
+  press.offset=clamp(offset,-tau/3,tau/3);
+  portholeScene.wheel.rotation.z=press.rotation+press.offset;
+  portholeScene.still=false;
+}
 $("overlay").addEventListener("pointermove", e => {
   const press = studioPress;
-  if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14)
-    studioPress = null;
+  if (press?.id !== e.pointerId) return;
+  if (press.radius) return dragWasher(press,e);
+  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) studioPress = null;
 });
-$("overlay").addEventListener("pointercancel", e => {
-  if (studioPress?.id === e.pointerId) studioPress = null;
-});
+for (const type of ["pointercancel","lostpointercapture"])
+  $("overlay").addEventListener(type, e => {
+    if (studioPress?.id === e.pointerId) studioPress = null;
+  });
 $("overlay").addEventListener("pointerup", e => {
   const press = studioPress;
   if (press?.id !== e.pointerId) return;
   studioPress = null;
-  if (motifAt(e) !== press.index) return;
+  if (press.radius) {
+    dragWasher(press,e);
+    if (press.cancelled) return;
+    if (press.moving) {
+      if (Math.abs(press.offset) >= pi/5) flipNote(Math.sign(press.offset));
+      return;
+    }
+  }
+  if (press.index < 0 || motifAt(e) !== press.index) return;
   if (insideWasher && press.index !== s.pocket)
     return flipNote((press.index-s.pocket+3)%3===1 ? 1 : -1);
   $("panel").querySelectorAll("button")[insideWasher ? 1 : press.index].click();
@@ -4967,10 +5010,18 @@ function buildPorthole() {
 }
 function drawPorthole(dt) {
   const shot=portholeScene;
+  // Une fois le tambour à l’arrêt, conserver la dernière image jusqu’au
+  // prochain choix, changement de taille ou réveil de la WebView.
+  if (shot.still && shot.width === innerWidth && shot.height === innerHeight) return;
   frameSet(shot,5.86,6,0);
+  if (studioPress?.moving && !studioPress.cancelled) {
+    r.render(shot.room,shot.eye);
+    return;
+  }
   const delta=s.pocket*tau/3-shot.wheel.rotation.z;
   const arc=Math.atan2(Math.sin(delta),Math.cos(delta));
-  shot.wheel.rotation.z=Math.abs(arc)<.001 ? s.pocket*tau/3 :
+  shot.still = Math.abs(arc)<.001;
+  shot.wheel.rotation.z=shot.still ? s.pocket*tau/3 :
     shot.wheel.rotation.z+arc*(1-Math.exp(-12*dt));
   r.render(shot.room,shot.eye);
 }
@@ -4999,7 +5050,7 @@ function inspectPorthole(index=0, turning=false, examined=false) {
   };
   const [name,reply]=clues[index];
   panel(examined ? name : "Le hublot · " + (index+1) + "/3",
-    "<p>"+(examined ? reply : "Touche un objet ou tourne avec L1/R1. Trouve l’étiquette de Timi.")+"</p>"+
+    "<p>"+(examined ? reply : "Tourne le tambour au doigt ou avec L1/R1. Trouve l’étiquette de Timi.")+"</p>"+
       pendingNotice("Inspection non enregistrée"),
     [["Tourner",()=>turn(1),false],
      [examined ? "Revoir" : "Examiner",()=>{
