@@ -1677,3 +1677,7 @@ Un signal discret accompagne « Encore ! » une seule fois par saut, y compris �
 ## 29 décembre · Touches personnalisées
 
 La touche de saut choisie apparaît dans les commandes, le guidage, le tambour et le sprint. Contrôles de quatre libellés et du retour à la manette réussis. Sur deux assemblages hors ligne identiques, un exemplaire testé dans Chromium confirme le saut avec V enregistré et la reprise tactile sur chaque pile. Tests des entrées et des 864 configurations réussis. Aucun essai sur téléphone physique.
+
+## 29 décembre · Guidage au bord des meubles
+
+Défaut reproduit puis corrigé. Entrer dans la marge de guidage ne retire plus le meuble entier du calcul. Douze trajets de bord, trois départs contre l’étagère, caméra, parcours des jumelles et collecte à Tahiti validés. Le test de collecte dans la maison arrive chez José puis signale un geste absent, à vérifier sur le plateau du dialogue.

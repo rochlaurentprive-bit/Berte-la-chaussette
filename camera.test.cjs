@@ -90,6 +90,16 @@ window.checkCamera=()=>{
  for(let i=0;i<30;i++)move(1/60)
  check(P.x>5 && P.x<=5.1,"shelf collision "+P.x)
  const shelf=twinWalls.find(w=>w.left>4&&w.left<6&&w.top<24&&w.bottom>24);
+ for(const offset of [0,.025,.11]){
+   P.set(shelf.left-offset,.05,24);
+   guidance=null;
+   const path=directions(shelf.right+1,24);
+   let previous=P;
+   for(const next of path){
+     check(!crosses(previous,next,shelf),"fil à travers l’étagère "+offset);
+     previous=next;
+   }
+ }
  for(const hz of [20,30,60,120]){
    P.set(shelf.left-.31,.05,24);dash=1;keys={KeyD:true};
    for(let i=0;i<hz/10;i++)move(1/hz);

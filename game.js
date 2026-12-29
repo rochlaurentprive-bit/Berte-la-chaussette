@@ -11583,24 +11583,21 @@ function hideControl(id, hidden) {
 }
 const radarHidden = matchMedia("(pointer: coarse), (max-width: 740px)");
 import { crosses, planRoute } from "./route.mjs";
+function routeMargin(core) {
+  return {
+    core,
+    left: core.left - .12, right: core.right + .12,
+    top: core.top - .12, bottom: core.bottom + .12,
+  };
+}
 function routeObstacles() {
-  const obstacles = world.visible
-    ? twinWalls.map((w) => ({
-        left: w.left - 0.12,
-        right: w.right + 0.12,
-        top: w.top - 0.12,
-        bottom: w.bottom + 0.12,
-      }))
-    : [...beachWalls];
+  const obstacles = world.visible ? twinWalls.map(routeMargin) : [...beachWalls];
   for (const f of floor)
     if (f.p.visible)
-      obstacles.push({
-        left: f.x - f.w - 0.12,
-        right: f.x + f.w + 0.12,
-        top: f.z - f.d - 0.12,
-        bottom: f.z + f.d + 0.12,
-      });
-
+      obstacles.push(routeMargin({
+        left: f.x - f.w, right: f.x + f.w,
+        top: f.z - f.d, bottom: f.z + f.d,
+      }));
   return obstacles;
 }
 let guidance;

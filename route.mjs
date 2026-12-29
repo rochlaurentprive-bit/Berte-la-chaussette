@@ -34,7 +34,14 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function planRoute(from, to, obstacles, limit) {
   const start = { x: from.x, z: from.z };
   // Une pile portant le personnage ou l'indice peut être franchie par un saut.
-  const boxes = obstacles.filter((b) => !inside(start, b) && !inside(to, b));
+  const boxes = [];
+  for (const box of obstacles) {
+    if (!inside(start, box) && !inside(to, box)) boxes.push(box);
+    // Au bord, retirer seulement la marge de guidage. Le volume de collision
+    // reste infranchissable, y compris juste après un repositionnement.
+    else if (box.core && !inside(start, box.core) && !inside(to, box.core))
+      boxes.push(box.core);
+  }
   const clear = (a, b) => !boxes.some((r) => crosses(a, b, r));
   if (clear(start, to)) return [to];
   const nodes = [start, to];

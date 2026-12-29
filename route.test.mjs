@@ -47,3 +47,24 @@ for (const [x, z, u, v, hit] of [
   assert.equal(crosses(a, b, obstacles[0]), hit);
   assert.equal(crosses(b, a, obstacles[0]), hit);
 }
+
+// Au contact d'un meuble, la marge de confort ne doit pas le rendre traversable.
+const core = {left:-2,right:2,top:-1,bottom:1};
+const padded = {left:-2.12,right:2.12,top:-1.12,bottom:1.12,core};
+for (const offset of [0,.025,.06,.119]) {
+  for (const [a,b] of [
+    [{x:-2-offset,z:0},{x:2+offset,z:0}],
+    [{x:0,z:-1-offset},{x:0,z:3}],
+    [{x:-3,z:0},{x:2+offset,z:0}],
+  ]) {
+    let previous = a;
+    const path = planRoute(a,b,[padded],5);
+    assert.equal(path.at(-1),b);
+    for (const point of path) {
+      assert.ok(!crosses(previous,point,core),"Passage au travers du meuble");
+      previous = point;
+    }
+  }
+}
+const top = {x:0,z:0};
+assert.deepEqual(planRoute({x:0,z:-3},top,[padded],5),[top]);
