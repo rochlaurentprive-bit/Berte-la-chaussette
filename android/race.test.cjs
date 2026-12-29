@@ -91,6 +91,11 @@ window.verifyRace=()=>{
  check(snapshot.flight.vy===jump && snapshot.pos.join()===start.toArray().join()&&!snapshot.spin,"saut de départ perdu");
  check($("panel").querySelector(".goldLane")?.textContent==="Gauche","piste inversée du sprint");
  const countdown=drum.ready;
+ $("panel").querySelector(".goldLane").click();
+ check(drum.target===-1 && drum.t===0,"viser le premier anneau en pause");
+ menuKey(15);
+ check(drum.target===0 && drum.ready===countdown,"croix pendant la pause du sprint");
+ check(JSON.stringify(snapshot)===JSON.stringify(saved()),"la pause du sprint a écrasé la maison");
  choose("Reprendre");
  check(drum.ready===countdown,"compte à rebours modifié");
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");

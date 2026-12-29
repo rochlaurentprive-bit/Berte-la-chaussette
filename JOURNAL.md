@@ -1563,3 +1563,9 @@ Sous Chromium, la scène hors ligne, la caméra, les transitions audio et Tahiti
 ## 29 décembre · Préserver la course suspendue
 
 Une entrée active corrompue ne masque plus la course suspendue. La priorité reste à la course active valide. Les tests de progression couvrent cinq types de données endommagées, les seuils de passage à huit fréquences et le rechargement d’un saut.
+
+## 29 décembre · Viser une piste en pause
+
+Les trois pistes sont sélectionnables au toucher, à la croix et avec L1/R1 sans faire avancer le temps. L’essorage conserve ce choix après fermeture. Le sprint laisse la sauvegarde de la maison intacte. En cas de conflit, continuer sans enregistrer conserve la course et le décompte.
+
+Tests sous Chromium sur cinq formats dès 360 × 203, stockage plein puis rétabli, ancienne sauvegarde, seconde fenêtre et reprise. Sprint à cinq fréquences, essorage à 30 et 60 Hz, commandes et caméra validés. DEX API 35 compilé, douze ressources hors ligne et deux assemblages identiques. Empreinte de l’APK 1.0 inchangée. Aucun appareil physique testé.

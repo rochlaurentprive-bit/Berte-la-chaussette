@@ -70,7 +70,35 @@ const fs = require("node:fs");
         });
       assert.ok(fits, "Reprise " + width);
     }
-    await p.tap("#panel button");
+    const steer = i => p.evaluate(i => {
+      berteKey(i,true,8);
+      berteKey(i,false,8);
+    },i);
+    const motion = () => p.evaluate(()=>JSON.parse(localStorage.berteSave).spin.motion);
+    const before = await motion();
+    await p.evaluate(()=>{
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(k==="berteSave" && window.full) throw new DOMException("Plein","QuotaExceededError");
+        return write.call(this,k,v);
+      };
+      window.full=true;
+    });
+    await p.tap(".ringPreview .goldLane");
+    assert.deepEqual(await motion(),before);
+    assert.match(await p.innerText("[data-save-warning]"),/non enregistrée/);
+    await p.evaluate(()=>window.full=false);
+    await p.tap(".ringPreview .goldLane");
+    assert.equal(await p.locator("[data-save-warning]").count(),0);
+    assert.deepEqual(await motion(),{...before,target:0});
+    await steer(14);
+    assert.deepEqual(await motion(),{...before,target:-1});
+    await steer(5);
+    assert.deepEqual(await motion(),{...before,target:0});
+    await p.reload();
+    await p.tap("#start");
+    assert.equal(await p.innerText(".chosen.goldLane"), "Centre");
+    await p.getByText("Continuer l’essorage",{exact:true}).tap();
     await p.tap("#lanes .next");
     await p.tap("#pause");
     assert.equal(await p.innerText(".chosen.goldLane"), "Centre");
@@ -102,6 +130,24 @@ const fs = require("node:fs");
     await tap("Recommencer");
     assert.equal((await read()).spin.passed,0);
     assert.equal((await read()).pausedSpin,undefined);
+    // Ancienne partie sans mouvement, puis modification dans une autre fenêtre.
+    await p.evaluate(()=>localStorage.berteSave=JSON.stringify({
+      step:5,spin:{passed:7,miss:2,x:2},
+    }));
+    await p.reload();
+    await p.tap("#start");
+    await p.tap(".ringPreview .here");
+    assert.deepEqual(await motion(),{t:72/7,x:2,y:0,vy:0,jumps:0,target:1});
+    const other = JSON.stringify({step:9});
+    await p.evaluate(raw=>localStorage.berteSave=raw,other);
+    await p.tap(".ringPreview [data-resume-lane='-1']");
+    await tap("Continuer sans enregistrer");
+    assert.equal(await p.innerText(".chosen"),"Gauche");
+    await tap("Continuer l’essorage");
+    await p.tap("#pause");
+    await tap("Continuer sans enregistrer");
+    assert.match(await p.innerText("#guide"),/Prêt/);
+    assert.equal(await p.evaluate(()=>localStorage.berteSave),other);
     assert.deepEqual(errors, []);
     console.log(
       "Piste de reprise, position en cours et pause vérifiées sur la page hors ligne",

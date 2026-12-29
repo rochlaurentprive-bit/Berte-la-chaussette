@@ -244,15 +244,15 @@ function saveCheckpoint() {
   }
   save();
 }
-function saveConflict() {
+function saveConflict(proceed = play) {
   panel(
     "Partie modifiée",
     "<p>Une autre fenêtre a modifié ou effacé la partie. Tes progrès dans cette fenêtre ne seront pas enregistrés. Recharger abandonne ces progrès.</p>",
     [
-      ["Continuer sans enregistrer", play],
+      ["Continuer sans enregistrer", proceed],
       ["Recharger la partie", () => location.reload()],
     ],
-    play,
+    proceed,
   );
 }
 function returnHome() {
@@ -3238,7 +3238,8 @@ function panel(title, body, buttons, back, type = "menu") {
     p.append(b);
   }
   p.scrollTop = 0;
-  if (lastPad) p.querySelector("input,button")?.focus();
+  if (p.classList.contains("spinPause")) bindPausedLanes(p);
+  if (lastPad) p.querySelector("input,button:not([data-resume-lane])")?.focus();
   if (type === "talk" && !document.hidden)
     narrator.read(title, p.querySelector("p")?.textContent, cfg.voice);
 }
@@ -5011,7 +5012,7 @@ $("overlay").addEventListener("pointerup", (e) => {
     dy = e.clientY - noteGesture.y;
   noteGesture = null;
   if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * Math.abs(dy))
-    flipNote?.(dx < 0 ? 1 : -1);
+    flipNote?.($("panel").matches(".spinPause,.launch") ? Math.sign(dx) : -Math.sign(dx));
 });
 for (const type of ["pointercancel", "lostpointercapture"])
   $("overlay").addEventListener(type, (e) => {
@@ -9307,6 +9308,10 @@ function confirmRetreat() {
     pause,
   );
 }
+function resumeDrum() {
+  drum.ready = 1.5;
+  play();
+}
 function pause() {
   if (drum) drum.jumpQueued = false;
   if (duel || drum?.race) retryPendingSave();
@@ -9326,10 +9331,7 @@ function pause() {
       play,
     );
   if (drum?.race) {
-    const resume = () => {
-      drum.ready = 1.5;
-      play();
-    };
+    const resume = resumeDrum;
     return panel(
       "Pause",
       "<p>Sprint de Berte · " + drum.race.score + " anneaux sur 12</p>" + ringPreview(drum) + saveWarning(),
@@ -9350,12 +9352,9 @@ function pause() {
   }
   if (drum) {
     saveCheckpoint();
-    if (saveStatus.conflict) return saveConflict();
+    if (saveStatus.conflict) return saveConflict(resumeDrum);
     const warning = saveWarning();
-    const resume = () => {
-      drum.ready = 1.5;
-      play();
-    };
+    const resume = resumeDrum;
     return panel(
       "Pause",
       "<p>Essorage · " + s.spin.passed + " / 12</p>" + ringPreview(drum) + warning,
@@ -9853,7 +9852,7 @@ function repeatMenu(buttons, now) {
 function menuKey(i) {
   let list = [
       ...(mode === "home" ? $("home") : $("panel")).querySelectorAll(
-        "button,input",
+        "button:not([data-resume-lane]),input",
       ),
     ],
     j = list.indexOf(document.activeElement);
@@ -9882,6 +9881,8 @@ function menuKey(i) {
     if (el.value !== before) el.oninput();
     return;
   }
+  if ((i === 14 || i === 15) && flipNote && $("panel").classList.contains("spinPause"))
+    return flipNote(i === 14 ? -1 : 1);
   if(mode==="talk" && $("panel").classList.contains("launch") && i>=12 && i<=15){
     if(i>=14)flipNote(i===14?-1:1);
     else list[j===0 ? 4 : 0].focus();
@@ -10225,7 +10226,7 @@ function gamepad() {
           const grid = getComputedStyle(panel).display === "grid";
           if (
             panel.contains(document.activeElement) &&
-            panel.querySelectorAll("button,input").length >= 5 &&
+            panel.querySelectorAll("button:not([data-resume-lane]),input").length >= 5 &&
             (!grid || panel.matches(".casebook,.note"))
           ) {
             heldMenu = {
@@ -12859,12 +12860,53 @@ function ringPreview(state) {
     const aim = i === next + 1;
     const here = i === current + 1;
     const chosen = moving && i === target + 1;
-    return '<span class="' + (aim ? "goldLane " : "") + (here ? "here" : chosen ? "chosen" : "") +
-      '">' + name + '</span>';
+    return '<button data-resume-lane="'+(i-1)+'" aria-pressed="'+
+      (i===1+(target??current))+'" class="' + (aim ? "goldLane " : "") +
+      (here ? "here" : chosen ? "chosen" : "") + '">' + name + '</button>';
   });
-  return '<div class="ringPreview" role="img" aria-label="' + description +
+  return '<div class="ringPreview" role="group" aria-label="' + description +
     '"><small><i></i> ' + who + (moving ? " → " + direction : "") +
-    '　·　Anneau en or</small><div>' + cells.join("") + '</div></div>';
+    ' · Piste au choix</small><div>' + cells.join("") + '</div></div>';
+}
+// Le choix en pause ne fait avancer ni le saut ni le décompte.
+function spinTime(state) {
+  return state.motion?.t ?? (state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0);
+}
+function bindPausedLanes(card) {
+  const state = drum || s.spin;
+  const resume = card.querySelector(":scope > button");
+  const choose = lane => {
+    // Les anciennes sauvegardes n’ont que le dernier passage et la piste.
+    const motion = drum || (state.motion ??= {
+      t: spinTime(state),
+      x: state.x, y: 0, vy: 0, jumps: 0, target: null,
+    });
+    if (motion.target !== lane || (!state.race && !saveStatus.progress)) {
+      motion.target = lane;
+      if (!state.race) {
+        if (drum) saveCheckpoint();
+        else save();
+        if (saveStatus.conflict) return saveConflict(drum ? resumeDrum : resumeSpin);
+        card.querySelector("[data-save-warning]")?.remove();
+        const warning = saveWarning();
+        if (warning) resume.insertAdjacentHTML("beforebegin",warning);
+        else card.querySelector("[data-save-retry]")?.remove();
+      }
+      sound("tick", lane * .6, .46);
+      card.querySelector(".ringPreview").outerHTML = ringPreview(state);
+      connect();
+    }
+    resume.focus();
+  };
+  function connect() {
+    for (const button of card.querySelectorAll("[data-resume-lane]"))
+      button.onclick = () => choose(Number(button.dataset.resumeLane));
+  }
+  connect();
+  flipNote = dir => {
+    const motion = drum || state.motion || state;
+    choose(clamp((motion.target ?? Math.round(motion.x / 2)) + dir, -1, 1));
+  };
 }
 // La position dans le tambour et celle dans la maison sont indépendantes.
 // La pause a déjà mémorisé le saut, la piste visée et le temps de course.
@@ -13168,8 +13210,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
     obstacle.announced = obstacle.passed;
   }
   const motion = state.motion;
-  const t =
-    motion?.t ?? (state.passed ? (12 + (state.passed - 1) * 10) / 7 : 0);
+  const t = spinTime(state);
   if (!race) {
     delete s.program;
     delete s.startLane;
