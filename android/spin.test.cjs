@@ -316,7 +316,11 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     assert.equal(halfway.spin.miss, 2);
     assert.equal(halfway.spin.passed, 6);
     assert.ok(halfway.spin.motion.t*7>=61.76);
+    // inspectBurst avance la simulation de 40 ms après le sixième anneau.
+    // Vérifier la position exacte à la suspension, puis celle du rechargement.
+    const atSleep = await page.evaluate(() => inspectSpin());
     await page.evaluate(() => berteSleep());
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.berteSave).spin.motion.x),atSleep.x);
     assert.match(await page.innerText("#panel"), /6 \/ 12/);
     await page.reload();
     await page.tap("#start");
@@ -324,7 +328,7 @@ window.inspectSpin=()=>({scene:drum?.room===window.original,passed:drum?.obstacl
     const resumed = await page.evaluate(() => inspectSpin());
     assert.equal(resumed.passed, 6);
     assert.equal(resumed.miss, 2);
-    assert.equal(resumed.x, halfway.spin.x);
+    assert.equal(resumed.x, atSleep.x);
     const done = await page.evaluate(() => drive(13, true, 30, "dpad"));
     assert.equal(done.spin.passed, 12);
     assert.equal(done.spin.motion, undefined);

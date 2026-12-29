@@ -1537,3 +1537,7 @@ Vérifiés hors ligne sur cinq formats de 320 × 200 à 360 × 640 et 800 × 360
 Avant de lancer l’essorage, le joueur peut toucher une piste ou la choisir avec la croix et L1/R1. Un anneau signale la première cible. La coche et la position de départ sont enregistrées, puis la course prend le relais. Vérification des trois départs sur le parcours complet à 20, 30, 60 et 90 Hz. Fermeture et panne de stockage simulées, reprise au bon emplacement. Onze tailles vérifiées avec alerte, 570 dispositions de commandes et reprise de piste validées.
 
 Les tests de modules et du pont Android passent. Compilation DEX API 35 réussie. Les deux assemblages hors ligne sont identiques avec douze ressources, empreinte de l’APK 1.0 inchangée. Tests sous Chromium, sans téléphone physique. Aucune version stable publiée.
+
+## 29 décembre · Position exacte en veille
+
+Le test de reprise comparait la position au sixième anneau à celle enregistrée 40 ms plus tard, après animation de la gerbe. Il vérifie désormais l’égalité stricte entre position avant veille, sauvegarde et reprise. Essorage à 30 et 60 Hz, victoire, échec, mode histoire, caméra et commandes validés.
