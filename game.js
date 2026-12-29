@@ -950,7 +950,7 @@ function blocked(x, z) {
 // Sur les versions précédentes on pouvait sauvegarder dans une étagère.
 function safeSpawn() {
   if (!blocked(P.x, P.z)) return;
-  const limit = world.visible ? 28 : 23;
+  const limit = world.visible ? houseLimit : 23;
   for (let i = 1; i <= 24; i++) {
     for (const [dx, dz] of [
       [1, 0],
@@ -6952,7 +6952,26 @@ const completeTitle = "Tout trouvé ! Balade avec Berte";
 // Les revanches sont des essais temporaires. Seules les étoiles entrent dans la sauvegarde.
 let duel = null,
   arena = null;
-const arenaRadius = 5.65;
+const arenaRadius = 5.65, arenaSegments = 96, houseLimit = 28;
+// Limiter le tracé aux murs de la maison, comme le déplacement. Le plan
+// de l'anneau est tourné de -π/2, donc son axe Y pointe vers -Z.
+function fitArena(f) {
+  const vertices = arena.geometry.attributes.position;
+  for (let i = 0; i <= arenaSegments; i++) {
+    const t = (i % arenaSegments) * tau / arenaSegments;
+    const x = Math.cos(t), z = -Math.sin(t);
+    const distance = Math.min(
+      arenaRadius,
+      x ? (Math.sign(x) * houseLimit - f.x) / x : Infinity,
+      z ? (Math.sign(z) * houseLimit - f.z) / z : Infinity,
+    );
+    vertices.setXYZ(i, x * (distance - .09), -z * (distance - .09), 0);
+    vertices.setXYZ(i + arenaSegments + 1, x * distance, -z * distance, 0);
+  }
+  vertices.needsUpdate = true;
+  arena.geometry.computeBoundingSphere();
+  arena.position.set(f.x, .075, f.z);
+}
 function rematches() {
   const count = s.medals?.length || 0;
   panel(
@@ -7301,7 +7320,7 @@ function startDuel(f) {
   if (!arena) {
     arena = mesh(
       scene,
-      new T.RingGeometry(arenaRadius - 0.09, arenaRadius, 96),
+      new T.RingGeometry(arenaRadius - 0.09, arenaRadius, arenaSegments),
       new T.MeshBasicMaterial({ color: 0xffdb78, side: T.DoubleSide }),
       0,
       0,
@@ -7309,7 +7328,7 @@ function startDuel(f) {
     );
     arena.rotation.x = -pi / 2;
   }
-  arena.position.set(f.x, 0.075, f.z);
+  fitArena(f);
   arena.visible = true;
   combat(0);
   play();
@@ -10071,13 +10090,26 @@ function move(dt) {
   const {x: dx, z: dz, magnitude} = movementDirection(evading > 0);
   const travelDistance =
     dashSpeed * evading + (dt - evading) * speed * Math.min(1, magnitude);
-  const b = world.visible ? 28 : 23;
+  const b = world.visible ? houseLimit : 23;
   let nx = clamp(P.x + dx * travelDistance, -b, b),
     nz = clamp(P.z + dz * travelDistance, -b, b);
   const pull = suction(dt);
   if (pull) {
     nx += (stageBoss.x - P.x) * pull;
     nz += (stageBoss.z - P.z) * pull;
+  }
+  // Sur un bord circulaire, tester X puis Z peut bloquer le pas tangent
+  // avant que l’autre axe ne ramène Micheline vers le centre.
+  let zFirst = false;
+  if (duel) {
+    const {x,z} = arena.position;
+    const radius = Math.hypot(nx-x,nz-z);
+    if (radius > arenaRadius) {
+      const scale = (arenaRadius - 1e-8) / radius;
+      nx = x + (nx-x)*scale;
+      nz = z + (nz-z)*scale;
+    }
+    zFirst = Math.abs(nz-z) < Math.abs(P.z-z);
   }
   function free(x, z) {
     if (
@@ -10101,8 +10133,9 @@ function move(dt) {
     }
     return from;
   }
+  if (zFirst) P.z = slide(nz, false);
   P.x = slide(nx, true);
-  P.z = slide(nz, false);
+  if (!zFirst) P.z = slide(nz, false);
   const h = ground(P.x, P.z);
   P.y = advanceJump(P.y, h, dt);
   const walked = Math.hypot(P.x - beforeX, P.z - beforeZ);
@@ -10252,7 +10285,7 @@ function directions(x, z) {
       step: s.step,
       x: P.x,
       z: P.z,
-      path: planRoute(P, { x, z }, obstacles, world.visible ? 28 : 23),
+      path: planRoute(P, { x, z }, obstacles, world.visible ? houseLimit : 23),
     };
   }
   const path = guidance.path;

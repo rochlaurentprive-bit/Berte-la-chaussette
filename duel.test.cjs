@@ -71,6 +71,36 @@ window.checkDuel=()=>{
  backHome();click("Réessayer");check(duel.id===0,"Revanche");act("pause");click("Quitter le défi");
  for(const f of foes){
    startDuel(f);
+   const vertices=arena.geometry.attributes.position;
+   arena.updateMatrixWorld(true);
+   for(let i=arenaSegments+1;i<vertices.count;i++){
+     const pt=new V().fromBufferAttribute(vertices,i).applyMatrix4(arena.matrixWorld);
+     const radius=Math.hypot(pt.x-f.x,pt.z-f.z);
+     const edge=Math.max(Math.abs(pt.x),Math.abs(pt.z));
+     check(edge<=28.00001&&radius<=arenaRadius+.00001,"tracé hors de la maison");
+     check(edge>27.99999||radius>arenaRadius-.00001,"bord décalé "+f.id);
+   }
+   // Le cercle doit permettre une esquive tangentielle dans les deux sens.
+   const start=P.clone(),yaw=angle;
+   let trials=0;
+   for(const hz of [20,60,120])for(const sign of [-1,1])for(let j=0;j<8;j++){
+     const t=j*pi/4, x=Math.cos(t), z=Math.sin(t);
+     const a=f.x+arenaRadius*x,b=f.z+arenaRadius*z;
+     const step=walkSpeed/hz;
+     if(Math.max(Math.abs(a),Math.abs(b))>28)continue;
+     const clipped=Math.max(Math.abs(a-z*sign*step),Math.abs(b+x*sign*step))>28;
+     if([0,.5,1].some(k=>blocked(a-k*z*sign*step,b+k*x*sign*step)||ground(a-k*z*sign*step,b+k*x*sign*step)>.1))continue;
+     angle=0;axis=[-z*sign,x*sign];P.set(a,.05,b);
+     f.timer=10;
+     move(1/hz);
+     const progress=((P.z-b)*x-(P.x-a)*z)*sign;
+     check(Math.max(Math.abs(P.x),Math.abs(P.z))<=28&&dist(f.x,f.z)<=arenaRadius+1e-8&&!blocked(P.x,P.z),"sortie de piste "+f.id);
+     if(clipped)continue;
+     check(progress>.99*step,"glissement "+[f.id,hz,j,sign,progress,step]);
+     trials++;
+   }
+   check(trials>=12,"secteurs libres "+f.id);
+   angle=yaw;P.copy(start);axis=[0,0];
    act("pause");click("Conseil de Timi");
    if(f.id===3)check(lesson.result==="Esquivé !"&&!$("panel").textContent.includes("regagner"),"soin proposé en duel");
    menuBack();menuBack();

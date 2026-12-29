@@ -1321,3 +1321,7 @@ Après une défaite en duel, Timi montre la miniature du gardien et sa parade au
 Les victoires à un cœur débloquent une médaille réversible par gardien. Timi commente chaque étoile dans le carnet. Un seul cadre 3D et les modèles existants servent à toute la collection. La tenue Nuit étoilée reste la récompense des cinq victoires.
 
 Tests réussis sur les cinq duels et 75 bilans et vues de collection. Sur la page Android hors ligne, comparaison des captures recto et verso au toucher et via L1/R1 simulés, filtrage des doublons et des médailles invalides, veille, retour et sauvegarde inchangée. Accueil et réglages vérifiés sur treize formats.
+
+## 29 décembre · Au bord du cercle
+
+Le test initial au Kraken reproduisait un pas tangent bloqué à 20 Hz. Le déplacement se projette maintenant sur le cercle avant le contrôle des meubles. Le contour des trois arènes proches des murs suit la limite jouable. Les tests contrôlent les sommets des cinq tracés et le glissement dans les deux sens à 20, 60 et 120 Hz. Combats, caméra et parcours jusqu’à l’étape 12 à quatre cadences validés.
