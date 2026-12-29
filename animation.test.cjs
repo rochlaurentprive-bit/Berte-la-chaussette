@@ -442,6 +442,39 @@ window.checkAnimation=()=>{
    check(twinFrames===start+3,"rotation du plateau");
  };
  const storedTwins=JSON.stringify(s);
+ const originalState=s;
+ s={...s,step:12,side:true};
+ for(const gift of ["lunettes","chemise"]){
+   s.gift=gift;
+   for(let i=0;i<7;i++){
+     s.joseLine=i;
+     joseTalk(i,true);
+     quietLine();
+     check(joseScene.gifts[gift].visible && joseScene.flies.length===6,"Cadeau et mouches");
+   }
+   check(joseScene.pairs===1,"trois paires au réveil");
+ }
+ cfg.reduceMotion=false;
+ const ambientSound=sound;
+ for(const hz of [20,30,60,90]){
+   const cues=[];
+   sound=k=>cues.push(k);
+   s.joseLine=5;joseTalk(5,true);drawJoseVisit(.05);
+   s.joseLine=6;joseTalk(6,false);
+   for(let i=0;i<hz*2;i++)drawJoseVisit(1/hz);
+   check(cues.filter(k=>k==="wings").length===1,"battements "+hz);
+   const flies=joseScene.flies.map(f=>f.position.x).sort((a,b)=>a-b);
+   for(let i=0;i<3;i++){
+     const mid=(flies[2*i]+flies[2*i+1])/2;
+     check(Math.abs(mid-1.35*(i-1))<.01,"paires au-dessus du trio");
+   }
+   joseTalk(6,true);drawJoseVisit(.05);
+   check(cues.filter(k=>k==="wings").length===1,"répétition des ailes");
+ }
+ sound=ambientSound;
+ s=originalState;
+ play();
+ cfg.reduceMotion=true;
  const savedSound=sound,cartSounds=[];
  sound=k=>{if(k==="swish"||k==="bump")cartSounds.push(k)};
  cartMemory("cart",play);

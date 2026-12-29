@@ -380,6 +380,11 @@ export function restoreProgress(raw) {
     if (!state.beachTrip && state.shellLine == null && !state.pairs &&
         !state.stitchDraft && !state.teddyPart) restoreVisit(state, data.visit);
   }
+  if(step===12 && state.side && state.pos && bounded(data.joseLine,6) &&
+      !state.beachTrip && state.shellLine==null && !state.visit && !state.pairs &&
+      !state.stitchDraft && !state.fight && !state.ride && !state.teddyPart &&
+      Math.hypot(state.pos[0],state.pos[2])<2 && state.pos[1]<1.3)
+    state.joseLine=data.joseLine;
   // Une victoire de l’ancienne version laissait le Kraken vaincu à l’étape 4
   // jusqu’à la fermeture du dialogue de Bernadette.
   const win = data.step===4 && won.includes(0) && data.victory===undefined ? 0 : data.victory;

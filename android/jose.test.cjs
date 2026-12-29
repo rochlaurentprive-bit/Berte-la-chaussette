@@ -98,6 +98,36 @@ const { chromium } = require("playwright"),
     }
     await page.locator("#hud").waitFor({ state: "visible" });
     assert.deepEqual(await read(), before);
+    await page.tap("#prompt");
+    await tap("Faire la paire ?");
+    for(let i=0;i<4;i++)await key(5);
+    assert.equal((await read()).joseLine,4);
+    for(const [width,height] of [[320,200],[360,203],[360,640],[533,300]]){
+      await page.setViewportSize({width,height});
+      await layout();
+    }
+    await tap("Et tes mouches ?");
+    const question=await read();
+    assert.equal(question.joseLine,5);
+    await page.evaluate(()=>berteSleep());
+    await page.reload();
+    assert.match(await page.innerText("body"),/Les mouches de José/);
+    await page.tap("#start");
+    assert.deepEqual(await read(),question);
+    await key(4);
+    assert.match(await page.innerText("#panel"),/troisième pied/);
+    await key(5);await key(5);
+    assert.equal((await read()).joseLine,6);
+    await page.reload();await page.tap("#start");
+    assert.match(await page.innerText("#panel"),/Trois paires/);
+    await layout();
+    if(process.argv.includes("--galerie")){
+      await page.setViewportSize({width:900,height:506});
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      await page.screenshot({path:"/tmp/Berte-jose.jpg",quality:96});
+    }
+    await key(0);
+    assert.deepEqual(await read(),before);
     // Après le retour des jumelles, la messagerie ne doit pas relancer
     // la mission de l’appel ni modifier le souvenir de Tahiti.
     await page.evaluate(() => {

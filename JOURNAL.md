@@ -1549,3 +1549,7 @@ Retour lançait la course. « Plus tard », Retour Android et la croix suivie de
 ## 29 décembre · Faire un détour en pleine course
 
 Pause → Explorer la maison garde la position dans le tambour indépendamment des déplacements dans la maison. Bernadette permet de retrouver la course et le jeu demande confirmation avant de la remettre à zéro. Tests des données invalides, rechargement Android simulé, annulation du redémarrage, saut en cours et piste choisie réussis. Essorage à 30 et 60 Hz, victoire, défaite et mode histoire validés.
+
+## 29 décembre · Les six mouches de José
+
+« Faire la paire ? » réunit les jumelles et José sur un plateau 3D. Les costumes et le cadeau de Tahiti sont conservés. Deux répliques facultatives réunissent les six mouches en trois paires. Les sept positions de dialogue sont validées au chargement. Reprise après fermeture, navigation tactile et L1/R1, mode réduit, cadeau, ailes et absence de son répété vérifiés. Parcours à quatre fréquences, 570 dispositions et douze ressources hors ligne validés.

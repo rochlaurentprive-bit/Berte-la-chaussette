@@ -692,3 +692,11 @@ assert.equal(read({...parked,stitchDraft:"R"}).stitchDraft,"R");
 for(const patch of [{passed:12},{passed:5,miss:5},{passed:-1},{x:88}]){
   assert.equal(read({...parked,pausedSpin:{...parked.pausedSpin,...patch}}).pausedSpin,undefined);
 }
+
+for(let joseLine=0;joseLine<7;joseLine++){
+  const jose={step:12,side:true,pos:[0,.05,1.65],gift:"lunettes",joseLine};
+  assert.equal(read(jose).joseLine,joseLine);
+  for(const patch of [{side:false},{step:11},{pos:[0,.05,2.2]},{pos:[0,2,0]},
+    {joseLine:7},{joseLine:"1"},{stitchDraft:"R"},{beachTrip:{pos:[0,.05,1]}}])
+    assert.equal(read({...jose,...patch}).joseLine,undefined);
+}

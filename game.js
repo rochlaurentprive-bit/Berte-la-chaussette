@@ -167,6 +167,7 @@ function retryPendingSave() {
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
   if (notice && focus?.lines) dialogueSpace = 0;
+  if (notice && joseSpeaking) joseScene.width = 0;
   if (notice && cartPart) cartScene.width = 0;
   if (notice && onAir) studio.width = 0;
   if (notice && inspectingShell) shellGallery.width = 0;
@@ -403,7 +404,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: !!cartPart || inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
+    studio: joseSpeaking || !!cartPart || inspectingShell || advising || !!photoSession || !!alarmRound || (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || fitting || !!pairRound || !!teddyPart,
     bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher || washPanel,
@@ -496,6 +497,7 @@ function invalidateStillScenes() {
   if (interviewing && !portraitPart) morning.width = 0;
   if (reviewingTag) tagStudio.width = 0;
   if (cartPart) cartScene.width = 0;
+  if (joseSpeaking) joseScene.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -2964,6 +2966,7 @@ function resize() {
   if (interviewing && !portraitPart) morning.width = 0;
   if (reviewingTag) tagStudio.width = 0;
   if (cartPart) cartScene.width = 0;
+  if (joseSpeaking) joseScene.width = 0;
   if (reunionPart) reunionScene.width = 0;
   if (viewingCard) postcardSet.width = 0;
   if (watchingProof) proofScene.width = 0;
@@ -3128,6 +3131,7 @@ function resumeInfo() {
   if (s.ride) return "Sur le fil";
   if (s.stitchDraft) return "Atelier · Maille " + (s.stitchDraft.length + 1) +
     "/" + stitchPatterns[s.stitches || 0].length;
+  if (s.joseLine!=null) return s.joseLine>=5 ? "Les mouches de José" : "José · "+(s.joseLine+1)+"/5";
   if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
   if (s.beachTrip?.found != null) return "Tahiti · " + shellSpots[s.beachTrip.found][2];
   if (s.beachTrip) return "Tahiti · Coquillages " + (s.shells?.length || 0) + "/3";
@@ -3166,6 +3170,7 @@ function ui() {
   watchingFlight = false;
   reviewingTag = false;
   cartPart = null;
+  joseSpeaking=false;
   witnessPart = null;
   pairRound = null;
   studioPress = null;
@@ -3406,6 +3411,10 @@ function start() {
   if (s.pairs) {
     focus = "jose";
     return playPairs();
+  }
+  if(s.joseLine!=null){
+    focus="jose";
+    return joseTalk(s.joseLine,true);
   }
   if (s.stitchDraft) return openWorkshop(() => readNotes(2));
   if (s.visit) {
@@ -4988,7 +4997,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  if (!panelTouch && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
+  if (!panelTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
   noteGesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -6191,6 +6200,128 @@ function drawFitting(dt){
   });
   r.render(shot.room,shot.eye);
 }
+const joseLines=[
+  ["Micheline","José… Quand Berte a disparu, j’ai dit que je risquais de faire la paire avec toi."],
+  ["José","Je sais. J’étais juste derrière la pile de serviettes."],
+  ["Micheline","Pardon. J’avais peur de ne plus jamais revoir ma sœur."],
+  ["Berte","Et si on sortait tous les trois ?"],
+  ["José","D’accord. Mais qui se charge de trouver un troisième pied à Timéo ?"],
+  ["Micheline","Et tes six mouches, José ? Elles aussi, elles cherchent leur jumelle ?"],
+  ["José","Trois paires ! Et pas une seule à mettre dans la machine de Bernadette."],
+];
+let joseScene, joseSpeaking=false;
+function buildJoseVisit(){
+  const shot=morningRoom(), {room}=shot;
+  shot.host=jose(room,true);
+  shot.gifts=shot.host.userData.gifts;
+  shot.twins=[null,sock(room,"#ff88bb",true)];
+  shot.shadows=[-1,0,1].map(side=>{
+    const shade=shadow.clone();
+    shade.visible=true;
+    shade.position.set(side*1.76,.021,side?.18:.5);
+    room.add(shade);
+    return shade;
+  });
+  // Six mouches comme sur le revers de José, avec deux ailes articulées.
+  const model=group(room);
+  ball(model,ink,0,0,0,.106,.132,.083);
+  for(const side of [-1,1]){
+    ball(model,cream,side*.043,.04,.073,.042);
+    ball(model,ink,side*.039,.033,.108,.022);
+  }
+  batch(model);
+  for(const side of [-1,1]){
+    const wing=group(model,side*.071,.052,0);
+    ball(wing,0xb9f4ff,side*.084,.04,0,.123,.066,.028).rotation.z=side*.47;
+  }
+  shot.flies=Array.from({length:6},(_,i)=>{
+    const fly=i ? model.clone() : model;
+    if(i)room.add(fly);
+    return fly;
+  });
+  return shot;
+}
+function joseTalk(index=0,restored=false){
+  const [name,line]=joseLines[index];
+  const previous=joseSpeaking ? joseScene : null;
+  if(!restored){
+    const first=s.joseLine==null;
+    s.joseLine=index;
+    if(first)saveCheckpoint();
+    else save();
+  }
+  const finish=()=>{
+    delete s.joseLine;
+    save();
+    play();
+  };
+  const last=index===4 || index===joseLines.length-1;
+  const advance=last ? finish : ()=>joseTalk(index+1);
+  const buttons=[[last?"À bientôt":"Suite  ›",advance]];
+  if(index===4)buttons.push(["Et tes mouches ?",()=>joseTalk(5)]);
+  panel(name,"<p>"+line+"</p>"+pendingNotice("Dialogue non enregistré"),
+    buttons,advance,"talk");
+  $("panel").className="studio interview cart"+(index===4?"":" witness detail");
+  flipNote=dir=>{
+    const n=index+dir;
+    if(n>=0 && n<joseLines.length)joseTalk(n);
+  };
+  joseSpeaking=true;
+  joseScene??=buildJoseVisit();
+  prepareTwins(joseScene);
+  joseScene.width=0;
+  joseScene.t=restored?1.5:0;
+  joseScene.fromClose=previous?.close??0;
+  joseScene.fromPairs=previous?.pairs??0;
+  joseScene.foley=index===6 && !restored && !reducedMotion.matches;
+}
+function drawJoseVisit(dt){
+  const shot=joseScene;
+  if(holdStudioPose(shot))return;
+  frameSet(shot,3.35,5.86,1.49);
+  const line=s.joseLine, speaker=[0,1,0,2,1,0,1][line];
+  const t=shot.t+=dt, still=shot.still;
+  const ease=still?1:T.MathUtils.smootherstep(t,0,.86);
+  const close=shot.close=T.MathUtils.lerp(shot.fromClose,line>=3?1:0,ease);
+  const paired=shot.pairs=T.MathUtils.lerp(shot.fromPairs,line===6?1:0,ease);
+  if(shot.foley && t>=.18){
+    shot.foley=false;
+    if(!still)sound("wings",-.32,.29,.32);
+  }
+  const welcome=line===4 || line===6 ? T.MathUtils.smootherstep(still?1:t,0,.9) : 0;
+  const bounce=still?0:Math.sin(pi*Math.min(1,t/.56));
+  const cast=[shot.twins[0],shot.host,shot.twins[1]];
+  for(const [i,body] of cast.entries()){
+    const side=i-1, active=i===speaker;
+    const hop=active?bounce*(line===4?.26:.095):0;
+    const x=side*(1.76-.41*close);
+    body.position.set(x,.026+hop,side?0:.32);
+    body.rotation.y=-side*(.45-.23*close)+(side?0:(line===3?.29:-.23)*(1-welcome));
+    body.rotation.z=(i===0 && line===2?.19:0)+side*.1*close;
+    const {eyes,arms}=body.userData;
+    eyes.scale.y=still?1:1-.92*Math.max(0,1-Math.abs((t%3.7)-.9-i*.4)/.088);
+    for(const [j,arm] of arms.entries()){
+      const sign=j?1:-1;
+      arm.rotation.z=sign*(.22+(active?.52*bounce:0)+
+        (i===1?welcome*.97:sign===-side?close*.86:0));
+    }
+    shot.shadows[i].position.x=x;
+    shot.shadows[i].scale.set(1.66-hop,1,1.21-hop);
+  }
+  shot.flies.forEach((fly,i)=>{
+    const side=i%2?1:-1, rank=Math.floor(i/2);
+    const phase=still?0:t*3.4+i;
+    // Les mouches les plus proches du centre restent ensemble au-dessus de José.
+    const x=side*(rank===0?.25:rank===1?1.1:1.6);
+    fly.position.set(T.MathUtils.lerp(side*(.38+rank*.53),x,paired),
+      T.MathUtils.lerp(2.6-rank*.13,2.49,paired)+welcome*.13+
+      (still?0:.084*Math.sin(phase)+.29*Math.sin(pi*paired)),.08);
+    fly.rotation.z=side*.18;
+    for(let j=0;j<2;j++)
+      fly.children[fly.children.length-2+j].rotation.y=(j?1:-1)*(still?.35:.6+.55*Math.sin(phase*6));
+  });
+  r.render(shot.room,shot.eye);
+}
 function visitJose() {
   const glasses = s.gift === "lunettes";
   panel(
@@ -6199,26 +6330,7 @@ function visitJose() {
       ? "<p>Merci pour les lunettes, Berte ! Mes mouches font la queue pour les essayer.</p>"
       : "<p>Merci pour la chemise, Berte ! Mes mouches ont pris les fleurs pour un jardin.</p>",
     [
-      [
-        "Faire la paire ?",
-        () =>
-          interview([
-            [
-              "Micheline",
-              "José… Quand Berte a disparu, j’ai dit que je risquais de faire la paire avec toi.",
-            ],
-            ["José", "Je sais. J’étais juste derrière la pile de serviettes."],
-            [
-              "Micheline",
-              "Pardon. J’avais peur de ne plus jamais revoir ma sœur.",
-            ],
-            ["Berte", "Et si on sortait tous les trois ?"],
-            [
-              "José",
-              "D’accord. Mais qui se charge de trouver un troisième pied à Timéo ?",
-            ],
-          ]),
-      ],
+      ["Faire la paire ?",()=>joseTalk()],
       ["La carte de Tahiti", () => reviewCard(visitJose, "Retour chez José")],
       ["Les paires", playPairs],
       ["Essayage", tryOutfit],
@@ -11962,6 +12074,7 @@ function tagAngle(dt) {
   return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
 }
 function draw(dt) {
+  if (joseSpeaking) return drawJoseVisit(dt);
   if (cartPart) return drawCart(dt);
   if (advising) return drawAdvice(dt);
   if(photoSession)return drawPhoto(dt);
