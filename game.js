@@ -5175,7 +5175,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = $("panel").classList.contains("tagCard") || witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
@@ -7194,6 +7194,8 @@ function returnFlight(reviewDone = null) {
 }
 function inspectTag(face, turning = false, reviewDone = null) {
   const back = face === "drawing";
+  const keepFlip = turning && lastPad &&
+    document.activeElement === $("panel").querySelectorAll("button")[1];
   if (!reviewDone && s.tag !== face) {
     s.tag = face;
     saveCheckpoint();
@@ -7238,6 +7240,9 @@ function inspectTag(face, turning = false, reviewDone = null) {
     }
     tagStudio.width = 0;
   }
+  $("panel").classList.add("tagCard");
+  if (!reviewDone) dialogueNotice(true);
+  if (keepFlip) $("panel").querySelectorAll("button")[1].focus();
   tagBack = back;
   // Au rechargement, montrer la face sauvegardée dès la première image.
   if (!turning) tagTurn = Number(back);
@@ -10439,7 +10444,7 @@ function menuKey(i) {
     list[next].focus();
     return;
   }
-  if (choosingMotif() && (i === 14 || i === 15)) {
+  if ((i === 14 || i === 15) && (choosingMotif() || $("panel").classList.contains("tagCard"))) {
     list[i - 14].focus();
     return;
   }
@@ -12864,7 +12869,9 @@ function draw(dt) {
   if(photoSession)return drawPhoto(dt);
   if(alarmRound)return drawAlarm(dt);
   if (reviewingTag) {
-    if (holdStudioPose(tagStudio)) return;
+    // Le carnet ne redessine la valise que pendant le retournement.
+    if (tagTurn === Number(tagBack) && tagStudio.width === innerWidth &&
+        tagStudio.height === innerHeight) return;
     frameSet(tagStudio, 1.98, 3.65, 0.86);
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);

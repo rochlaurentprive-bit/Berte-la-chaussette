@@ -337,11 +337,16 @@ window.checkAnimation=()=>{
  draw(.02);
  check(reviewingTag && tagStudio.tag!==actors[7],"étiquette isolée");
  const renderTag=r.render;
- r.render=()=>{tagStudio.room.updateMatrixWorld();tagStudio.eye.updateMatrixWorld()};
+ let tagFrames=0;
+ r.render=()=>{tagFrames++;tagStudio.room.updateMatrixWorld();tagStudio.eye.updateMatrixWorld()};
  for(const hz of [20,60,120]){
    flipNote(1);
    for(let i=0;i<hz/2;i++)draw(1/hz);
    check(Math.abs(tagStudio.tag.rotation.y-Math.PI)<1e-6,"verso dans le carnet");
+   const atRest=tagFrames;
+   draw(.02);check(tagFrames===atRest,"Étiquette au repos");
+   invalidateStillScenes();draw(.02);
+   check(tagFrames===atRest+1,"Réveil après changement de format");
    menuBack();
    for(let i=0;i<hz/2;i++)draw(1/hz);
    check(tagStudio.tag.rotation.y===0,"recto dans le carnet");

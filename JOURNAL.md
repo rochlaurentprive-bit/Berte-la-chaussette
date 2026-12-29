@@ -1929,3 +1929,6 @@ Le menu indique la réplique de Gérard sur cinq et distingue la question, le no
 
 ## 29 décembre · La dispute et le fil rose
 Balayage ou L1/R1 permettent de revoir les quatre premières répliques de Jean-Patrique-Michel, Micheline et Albert. Le joueur choisit ensuite s’il veut examiner le fil. En cas de panne, un avertissement laisse les boutons accessibles. Huit rechargements, relecture du carnet, huit étapes sous quota à 360 × 203, restauration de l’écriture et ouverture dans une nouvelle page Chromium validés. Paquet reconstruit identique, six suites de logique réussies. Aucun essai sur téléphone physique.
+
+## 29 décembre · Retourner la valise sans quitter l’indice
+Droite sélectionne directement le verso après une commande tactile. A conserve cette sélection, le balayage fonctionne aussi sur le décor et le carnet arrête de redessiner la carte immobile. Le jeu signale les échecs d’écriture. Tests du fil et de la valise réussis dans Chromium sur quatre formats, dont une panne à 360 × 203, un geste annulé et la reprise du dessin. Rotation et arrêt du rendu validés à 20, 60 et 120 Hz.

@@ -59,6 +59,55 @@ const { chromium } = require("playwright"),
       }
     };
 
+    if(process.argv.includes("--valise")){
+      await page.setViewportSize({width:360,height:203});
+      await page.evaluate(()=>{
+        localStorage.berteSave=JSON.stringify({step:7,pos:[18,.05,-15.2],coins:[1,3]});
+      });
+      await page.reload();
+      await page.tap("#start");
+      const orig=await read();
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.full=true;
+        Storage.prototype.setItem=function(k,v){
+          if(k==="berteSave" && window.full) throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      await page.tap("#prompt");
+      const check=async pattern=>{
+        await layout();
+        assert.match(await page.innerText("#panel p"),pattern);
+        assert.match(await page.innerText("[role=alert]"),/non enregistré/);
+        assert.deepEqual(await read(),orig);
+      };
+      await check(/PPT/);
+      await key(15);
+      const selected=()=>page.evaluate(()=>document.activeElement.innerText);
+      assert.match(await selected(),/Retourner/);
+      await key(0);await check(/chatons/);
+      assert.match(await selected(),/Relire/);
+      await key(0);await check(/PPT/);
+      const session=await page.context().newCDPSession(page);
+      const swipe=async cancel=>{
+        for(const [type,touchPoints] of [
+          ["touchStart",[{x:230,y:30}]],["touchMove",[{x:100,y:30}]],
+          [cancel?"touchCancel":"touchEnd",[]]
+        ]) await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+      };
+      await swipe(true);await check(/PPT/);
+      await swipe(false);await check(/chatons/);
+      await page.evaluate(()=>{berteSleep();window.full=false;berteWake()});
+      assert.equal(await page.locator("[role=alert]").count(),0);
+      assert.equal((await read()).tag,"drawing");
+      await page.reload();await page.tap("#start");
+      assert.match(await page.innerText("#panel p"),/chatons/);
+      assert.deepEqual((await read()).coins,[1,3]);
+      assert.deepEqual(errors,[]);
+      console.log("Valise, sélection conservée, balayage 3D et reprise après quota validés");
+      return;
+    }
     await page.evaluate(() => {
       localStorage.berteSave = JSON.stringify({ step: 2, pos: [-4, 1.6, 4] });
     });

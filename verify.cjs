@@ -75,6 +75,7 @@ run("android/broadcast.test.cjs", html);
 run("android/broadcast.test.cjs", html, "--preuves");
 run("android/cart.test.cjs", html);
 run("android/clue.test.cjs", html);
+run("android/clue.test.cjs", html, "--valise");
 run("android/reunion.test.cjs", html);
 run("android/beach.test.cjs", html);
 run("android/shells.test.cjs", html);
