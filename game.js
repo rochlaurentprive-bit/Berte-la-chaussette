@@ -5916,7 +5916,7 @@ $("overlay").addEventListener("pointerdown", e => {
   }
   if (lesson && e.target === $("overlay") && !sleeping && !document.hidden) {
     if (e.clientX > lesson.span || e.clientY > lesson.depth) return;
-    studioPress = { id:e.pointerId, x:e.clientX, start:lesson.t, preview:true };
+    studioPress = { id:e.pointerId, x:e.clientX, y:e.clientY, start:lesson.t, preview:true };
     if (e.isTrusted) $("overlay").setPointerCapture(e.pointerId);
     return;
   }
@@ -5999,7 +5999,10 @@ $("overlay").addEventListener("pointerup", e => {
     return;
   }
   if (press.preview) {
-    if (lesson && press.scrub) seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
+    if (!lesson) return;
+    if (press.scrub || Math.abs(e.clientX-press.x)>4)
+      seekLesson(press.start+(e.clientX-press.x)*lesson.duration/lesson.span);
+    else if (Math.abs(e.clientY-press.y)<12) seekLesson(lesson.keyTime);
     return;
   }
   if (press.turn) {
@@ -9221,7 +9224,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
       tip +
       "</p>" +
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
-      "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
+      "<p class='scrubTip'>Touche la scène ou appuie sur Y pour figer le geste. Glisse ou utilise L1 et R1 pour avancer ou reculer.</p>",
     [
       [afterLoss || resumeSaved ? "Retour" : "Retour à la pause", back],
       rematch ? ["Réessayer", () => startDuel(f)]
@@ -9270,19 +9273,23 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
     studioPress = null;
     seekLesson(lesson.t + delta * 0.1);
   };
+  // Arrêt juste avant le contact, ou pendant le déplacement entre les mites.
+  const keyTime = .88 + (f.id === 2 ? .32 : motion.arrival - .15);
   lesson = {
     id: f.id,
     a: demo,
     result,
     sidestep,
     duration: motion.contact + 1.95,
-    t: still ? 0.88 + motion.arrival - 0.15 : 0,
+    keyTime,
+    t: still ? keyTime : 0,
     ...motion,
     shots,
     card,
     toggle,
     still,
   };
+  $("overlay").style.setProperty("--demo-key", (100 * keyTime / lesson.duration) + "%");
   lessonButton();
   drawLesson(0);
 }
@@ -10502,6 +10509,10 @@ function gamepad() {
         if (mode !== "play") break;
       } else if (i === 8 && mode === "menu" && $("panel").classList.contains("tripMap")) {
         menuBack();
+        break;
+      } else if (lesson && i === 3) {
+        studioPress = null;
+        seekLesson(lesson.keyTime);
         break;
       } else if (stitchButtons && (i === 4 || i === 5)) {
         if (now[4] !== now[5]) {

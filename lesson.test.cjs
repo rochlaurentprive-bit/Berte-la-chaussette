@@ -52,6 +52,9 @@ window.scrubLesson=()=>{
  const paused=l.t;
  finger("down",.2);finger("cancel",.2);finger("move",.5);
  if(l.t!==paused)throw Error("Glissement annulé");
+ finger("down",.4);finger("up",.4);
+ if(l.t!==l.keyTime||!l.still)throw Error("Geste clé au toucher");
+ seekLesson(paused);
  const device={index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
  Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>[device]});
  for(const index of [4,5]){
@@ -88,6 +91,8 @@ window.reviewSavedBattle=()=>{
    if(document.activeElement.textContent!=="Reprendre le combat")throw Error("Sélection initiale");
    menuKey(15);menuKey(0);
    if(!lesson)throw Error("Ouverture à la croix");
+   seekLesson(lesson.keyTime);drawLesson(0);
+   if(lesson.cue==="Observe…" || lesson.cue===lesson.result)throw Error("Repère mal placé "+id);
    if(id>=2){
      if(JSON.stringify(lesson.specs)!==JSON.stringify(volley(id,phase)))throw Error("Phase de la démo "+id);
      if(lesson.shots.children.length!==lesson.specs.length)throw Error("Éventail en cache");

@@ -78,6 +78,16 @@ const { chromium } = require("playwright"),
     );
     const moved = await cursor();
     assert.equal(Math.sign(moved - initial), side === 4 ? -1 : 1);
+    const target = await page.evaluate(()=>parseFloat(document.querySelector("#overlay").style.getPropertyValue("--demo-key"))/100);
+    assert.ok(target>0 && target<1);
+    await press(3);
+    await page.waitForFunction(value=>Math.abs(Number(document.querySelector("#overlay").style.getPropertyValue("--demo-time"))-value)<1e-6,target);
+    await press(4);
+    await page.waitForFunction(value=>Number(document.querySelector("#overlay").style.getPropertyValue("--demo-time"))<value,target-.01);
+    await page.touchscreen.tap(75,105);
+    await page.waitForFunction(value=>Math.abs(Number(document.querySelector("#overlay").style.getPropertyValue("--demo-time"))-value)<1e-6,target);
+    const frozen = await cursor();
+    assert.deepEqual(await read(),save);
     await page.evaluate(() => {
       berteSleep();
       berteKey(4, true, 14);
@@ -90,7 +100,7 @@ const { chromium } = require("playwright"),
           .querySelector("#overlay")
           .style.getPropertyValue("--board-h") === "360px",
     );
-    assert.equal(await cursor(), moved);
+    assert.equal(await cursor(), frozen);
     assert.deepEqual(await read(), save);
     await page.evaluate(() => berteBack());
     await page.getByRole("button", { name: "Conseil de Timi" }).waitFor();

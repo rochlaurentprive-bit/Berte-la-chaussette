@@ -1844,3 +1844,8 @@ Tests de stockage et progression, trajectoires à 60 Hz, relecture sur cinq form
 La démonstration reproduit les deux orientations des huit rayons. Micheline traverse le rayon pendant ses 210 ms de poussée. En duel ou à pleine vie, Timi annonce une esquive sans promettre de soin. Les tests à 60 Hz vérifient le croisement dans les deux phases.
 
 Le test de duel envoyait encore un score seul au bilan du sprint. Il fournit désormais le score et les trois anneaux manqués et vérifie leur conservation avant le conflit de sauvegarde. Suites leçons, combat et duel réussies.
+
+## 29 décembre · Arrêt sur le geste de défense
+Une touche sur le plateau ou Y à la manette fige la démonstration sur le geste indiqué par le repère jaune. Le glissement et L1/R1 restent disponibles. En mouvement réduit, la leçon s’ouvre directement sur le repère.
+
+Leçons et test Android hors ligne réussis, y compris retour au repère avec les deux commandes, veille et redimensionnement sans écriture dans la partie.
