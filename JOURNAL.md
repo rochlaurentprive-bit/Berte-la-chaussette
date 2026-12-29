@@ -1834,3 +1834,8 @@ Tests réussis des cinq répliques, veille puis reprise à 3/5, trajet au stick 
 À 360 × 640, un visage du trio sortait du cadre. La caméra inclut désormais Timi à sa hauteur et le tee-shirt se tourne vers l’objectif. Test de cadrage réussi pour les cinq répliques sur cinq formats, caméra et reprise du micro validées. Le stockage refuse aussi la réplique périmée d’une autre fenêtre après une panne de quota et conserve la copie de secours.
 
 Contrôles de cette reprise réussis en simulation, dont les entrées, les 16 boutons Android et la compilation DEX de test. Parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz avant le réglage du cadrage. Six suites MJS, paquet hors ligne reproductible et empreinte de la 1.0 vérifiés après le réglage.
+
+## 29 décembre · Conseils adaptés à la prochaine salve
+Timi montre le pas de côté entre trois mites ou le recul entre quatre selon le combat et sa sauvegarde. Les peluches du Mouton suivent leurs petites ou grandes boucles réelles. La revanche repart de la première salve.
+
+Tests de stockage et progression, trajectoires à 60 Hz, relecture sur cinq formats, interruption et retour au Kraken sous Chromium réussis. Les 12 ressources sont embarquées hors ligne.

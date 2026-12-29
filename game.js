@@ -9179,8 +9179,8 @@ function book() {
 }
 // Horloge indépendante du combat. Chaque démonstration reprend la trajectoire
 // du gardien et ralentit toute la scène, y compris le geste de Micheline.
-function lessonMotion(id) {
-  const specs = volley(id, id === 2 || id === 4 ? 1 : 0);
+function lessonMotion(id, phase) {
+  const specs = volley(id, phase);
   const first = specs[0];
   const loop = id === 4 ? (-2 * first.angle) / first.curve : 0;
   const distance = id === 4 ? trajectoryDistance(first, loop) : 4;
@@ -9202,6 +9202,14 @@ function guardianHelp(f) {
 function showLesson(f, afterLoss = null, resumeSaved = null) {
   const rematch = afterLoss === "duel";
   const singleHeart = rematch || !!duel;
+  // Après une défaite, la revanche repart de la première salve.
+  const turn = resumeSaved ? s.fight.phase : afterLoss ? 0 : f.turn;
+  const phase = (f.id === 2 || f.id === 4) && turn % 2 ? 1 : 0;
+  const sidestep = f.id === 2 && !phase;
+  let tip = singleHeart && f.id === 3 ? duelDodge : guardians[f.id].tip;
+  if (sidestep) tip = "Trois mites ! Dès le départ du tir, décale-toi entre la mite du milieu et celle de gauche.";
+  if (f.id === 2 && phase) tip = "Quatre mites ! Recule au centre. Si ton bouclier se recharge, attrape la bobine bleue pour le récupérer.";
+  if (f.id === 4) tip = (phase ? "Grandes boucles. " : "Petites boucles. ") + tip;
   // Une reprise doit réinstaller le combat avant de rendre la main.
   // play() seul laisserait les valeurs d’initialisation du gardien.
   const back = resumeSaved ? () => resumeEncounter(f, true)
@@ -9209,7 +9217,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
   panel(
     f.name,
     "<p>" +
-      (singleHeart && f.id === 3 ? duelDodge : guardians[f.id].tip) +
+      tip +
       "</p>" +
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
       "<p class='scrubTip'>Glisse sur la démo ou utilise L1 et R1 pour revoir le geste.</p>",
@@ -9237,11 +9245,13 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
   demo.visible = true;
   room.add(demo);
   lessonSet.demo = demo;
-  const motion = lessonMotion(f.id);
+  const motion = lessonMotion(f.id, phase);
   for (const target of targets) if (target) target.visible = false;
-  let shots = targets[f.id];
+  // Les deux éventails ont un nombre différent de modèles en cache.
+  const slot = sidestep ? guardians.length : f.id;
+  let shots = targets[slot];
   if (!shots) {
-    shots = targets[f.id] = group(room);
+    shots = targets[slot] = group(room);
     if (!f.id) ring(shots, 0x77ffff, 0, 0.18, 0, 1, 0.023).rotation.x = pi / 2;
     else
       for (const spec of motion.specs) shots.add(projectileShape(f.id).clone());
@@ -9251,7 +9261,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
   const result = [
     "Frappe +1",
     "Tuyau bouché",
-    "Bouclier prêt",
+    sidestep ? "Évitée !" : "Bouclier prêt",
     singleHeart ? "Esquivé !" : "Soin +1",
     "Double renvoi",
   ][f.id];
@@ -9263,6 +9273,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
     id: f.id,
     a: demo,
     result,
+    sidestep,
     duration: motion.contact + 1.95,
     t: still ? 0.88 + motion.arrival - 0.15 : 0,
     ...motion,
@@ -9396,7 +9407,7 @@ function drawLesson(dt) {
       : t > arrival + 0.18
         ? l.result
         : id === 2
-          ? "Au centre !"
+          ? l.sidestep ? "Décale-toi !" : "Au centre !"
           : id === 0
             ? lastPad
               ? "A · Saute !"
@@ -9426,8 +9437,9 @@ function drawLesson(dt) {
   const jump = clamp(t - contact + 0.4, 0, 0.8);
   // Traverser le rayon pendant les 210 ms de poussée, puis rester
   // hors de son axe quand la protection s’arrête.
-  const dodge = id === 3 ? clamp((t - contact) * 16, -1.68, 1.68) : 0;
-  const retreat = id === 2 ? 1.2 * (1 - T.MathUtils.smoothstep(t, 0, 0.52)) : 0;
+  const dodge = id === 3 ? clamp((t - contact) * 16, -1.68, 1.68)
+    : l.sidestep ? 1.1 * T.MathUtils.smoothstep(t, 0, .42) : 0;
+  const retreat = id === 2 && !l.sidestep ? 1.2 * (1 - T.MathUtils.smoothstep(t, 0, 0.52)) : 0;
   player.position.set(
     -x - dodge * dz - retreat * dx,
     id === 0 ? 10.5 * jump * (0.8 - jump) : 0,
@@ -9462,7 +9474,7 @@ function drawLesson(dt) {
       p.visible = Math.hypot(p.position.x, p.position.z) < 4.5;
     }
   }
-  spool.visible = id === 2 && t > 0 && t < contact;
+  spool.visible = id === 2 && !l.sidestep && t > 0 && t < contact;
   if (spool.visible) {
     trajectory(spool.position, a.position, heading, specs[0], t);
     spool.position.y = 0.84;

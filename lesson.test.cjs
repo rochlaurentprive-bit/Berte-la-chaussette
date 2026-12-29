@@ -73,11 +73,11 @@ window.reviewSavedBattle=()=>{
    if(!button)throw Error(name);
    button.click();
  };
- for(const f of foes){
+ for(const f of foes)for(const phase of (f.id>=2 ? [1,0] : [0])){
    const id=f.id;
    s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+(id===3?-3:3)],
       fight:{id,hearts:2,hp:3,spell:4.4,recharge:3,attack:.22,
-        phase:id>=2?1:0,foam:id===0}};
+        phase,foam:id===0}};
    takeController();
    place();resumeEncounter(f);
    const card=$("panel");
@@ -88,6 +88,27 @@ window.reviewSavedBattle=()=>{
    if(document.activeElement.textContent!=="Reprendre le combat")throw Error("Sélection initiale");
    menuKey(15);menuKey(0);
    if(!lesson)throw Error("Ouverture à la croix");
+   if(id===2 || id===4){
+     if(JSON.stringify(lesson.specs)!==JSON.stringify(volley(id,phase)))throw Error("Phase de la démo "+id);
+     if(lesson.shots.children.length!==lesson.specs.length)throw Error("Éventail en cache");
+     const player=lessonSet.player.position;
+     for(let frame=1;frame<=90;frame++){
+       const t=frame/60;
+       seekLesson(.88+t);drawLesson(0);
+       if(id===2){
+         if(lessonSet.spool.visible!==(phase===1&&t<lesson.contact))throw Error("Bobine "+phase);
+         for(const shot of lesson.shots.children){
+           if(lesson.shots.visible&&shot.visible&&Math.hypot(shot.position.x-player.x,shot.position.z-player.z)<.74)
+             throw Error("Mite sur Micheline "+[phase,t]);
+         }
+       }
+       if(id===4 && Math.abs(t-lesson.arrival)<.009){
+         if(!lessonSet.barrier.visible)throw Error("Bouclier absent");
+         for(const {position:p} of lesson.shots.children)
+           if(Math.hypot(p.x-player.x,p.z-player.z)>.8)throw Error("Renvoi trop loin");
+       }
+     }
+   }
    drawLesson(.3);menuKey(1);
    if(document.activeElement.textContent!=="Conseil de Timi")throw Error("Retour manette");
    if(!card.classList.contains("resumeFight")||JSON.stringify([s,...saved])!==snapshot)
