@@ -77,6 +77,26 @@ function restorePairs(round) {
   return { deck, found, open, turns, column };
 }
 // Même ordre des opérations dans le jeu et à la relecture du dernier passage.
+export const ringLanes = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1];
+// Un exercice appartient à un sprint terminé. Ne jamais remplacer le
+// record ou la position dans la maison par des données de répétition.
+function restoreMisses(entries, score) {
+  if (!(score > 0 && score < 12) || !Array.isArray(entries) ||
+      entries.length !== 12 - score) return;
+  const validX = x => Number.isFinite(x) && Math.abs(x) <= 2.36;
+  const result = [];
+  let last = -1, bumps = 0;
+  for (const gate of entries) {
+    if (!bounded(gate?.i, 11) || gate.i <= last) return;
+    const { i, x, startX, jumped } = gate;
+    if (!validX(x) || !validX(startX) || typeof jumped !== "boolean" ||
+        (i === 0 && startX !== 0) || Math.abs(-2 * ringLanes[i] - x) <= .95) return;
+    if (!jumped && ++bumps >= 5) return;
+    result.push({ i, startX, x, jumped });
+    last = i;
+  }
+  return result;
+}
 export const ringDistance = index => 12 + 10 * index - 0.24;
 function spinMotion(spin) {
   const m = spin.motion;
@@ -167,8 +187,11 @@ export function restoreProgress(raw) {
   }
   if (step === 12 && state.side && Number.isSafeInteger(data.bestPairs) && data.bestPairs >= 3)
     state.bestPairs = data.bestPairs;
-  if (step === 12 && bounded(data.bestRings, 12))
+  if (step === 12 && bounded(data.bestRings, 12)) {
     state.bestRings = data.bestRings;
+    const misses = restoreMisses(data.bestMisses, state.bestRings);
+    if (misses) state.bestMisses = misses;
+  }
   if (step >= 3 && bounded(data.stitches, 3) && data.stitches > 0) state.stitches = data.stitches;
   if (state.stitches === 3 && threadNames.includes(data.bowThread) &&
       data.bowThread !== threadNames[0]) state.bowThread = data.bowThread;

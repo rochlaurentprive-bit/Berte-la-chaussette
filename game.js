@@ -1721,7 +1721,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { guardianSpots, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { guardianSpots, meleeRange, albertSpot, threadSpot, visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringLanes, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     ...albertSpot,
@@ -12922,7 +12922,6 @@ function spinLoss() {
     leave,
   );
 }
-const ringLanes = [1, -1, 0, 1, 0, -1, 1, 1, 0, -1, 0, 1];
 const laneNames = ["Gauche", "Centre", "Droite"];
 function ringPreview(state) {
   const lane = ringLanes[state.passed];
@@ -13235,6 +13234,7 @@ function raceRules() {
     [
       ["Lancer le sprint", startRace],
       ...(s.bestRings===12 ? [["Remise des fleurs",()=>crownShow(raceRules)]] : []),
+      ...(s.bestMisses ? [["Revoir mes erreurs",()=>reviewSprint(s.bestMisses,0,raceRules)]] : []),
       ["Retour aux défis", rematches],
     ],
     rematches,
@@ -13294,7 +13294,7 @@ function reviewSprint(misses, index, back, result = null) {
     '"><small><i></i> Berte · Cercle doré à viser</small><div>'+lanes+'</div></div>',
     [["S’entraîner",practice],
       ...(misses.length>1 ? [["Suivant",()=>move(1)]] : []),
-      ["Bilan",back]],back);
+      [back===raceRules ? "Retour" : "Bilan",back]],back);
   if (misses.length>1) flipNote=move;
   // Après un balayage rapide, Chromium peut livrer les deux événements
   // pointeur sans produire le clic. Chaque action remplace cette carte.
@@ -13327,6 +13327,8 @@ function raceResult(race, finished) {
   const record = finished && score > (s.bestRings ?? 0);
   if (record) {
     s.bestRings = score;
+    if (misses.length) s.bestMisses = misses;
+    else delete s.bestMisses;
     dressBerte(buddy);
     save();
   }
@@ -13340,7 +13342,7 @@ function raceResult(race, finished) {
       (score === 12
         ? record
           ? "Micheline · « Douze sur douze ! J’ai tressé ces fleurs de Tahiti pour toi, championne ! »"
-          : "Bernadette · « Douze sur douze ! Et on m’accuse encore de faire disparaître les chaussettes… »"
+          : "Bernadette · « Douze sur douze ! Qui dit que je perds les chaussettes ? »"
         : finished
           ? "Berte · « Je crois que mes fleurs ont le mal de mer. »"
           : "Berte · « Même à Tahiti, les vagues étaient plus petites ! »") +

@@ -1605,3 +1605,9 @@ Sur cette reprise, 570 configurations d’interface, douze étapes et Tahiti à 
 ## 29 décembre · Geste interrompu en entraînement
 
 La veille entre l’appui et le relâchement déclenchait « Suivant » au réveil. Le jeu annule désormais le toucher et son rappel différé en quittant la fiche ou en passant en veille. Les deux interruptions, le toucher après balayage, le sprint et le pont manette passent sous Chromium et Node.
+
+## 29 décembre · Conserver les erreurs du meilleur sprint
+
+Un nouveau record incomplet mémorise les passages manqués pour « Revoir mes erreurs ». Leur validation écarte les données incohérentes sans perdre le score. Un sprint moins bon conserve les exercices et un sans-faute les retire. La réplique de Bernadette à la deuxième victoire tient désormais sur un écran de 320 × 200.
+
+Progression, 10/12 puis 9/12 et 12/12, rechargement hors ligne, navigation R1 et A, veille pendant l’essai et retour au départ validés. Aucune migration requise pour les anciens records.

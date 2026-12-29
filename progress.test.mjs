@@ -703,3 +703,22 @@ for(let joseLine=0;joseLine<7;joseLine++){
     {joseLine:7},{joseLine:"1"},{stitchDraft:"R"},{beachTrip:{pos:[0,.05,1]}}])
     assert.equal(read({...jose,...patch}).joseLine,undefined);
 }
+
+// Le meilleur sprint peut être relu après la restauration de la WebView.
+const mistakes = [
+  {i:0, startX:0, x:0, jumped:false},
+  {i:3, startX:0, x:2, jumped:true},
+];
+const sprintRecord = {step:12,bestRings:10,bestMisses:mistakes};
+assert.deepEqual(read(sprintRecord).bestMisses,mistakes);
+assert.deepEqual(read(read(sprintRecord)),read(sprintRecord));
+for(const patch of [{i:0},{i:12},{x:-2},{x:2.37},{startX:null},{jumped:1}]){
+  const save=read({...sprintRecord,bestMisses:[mistakes[0],{...mistakes[1],...patch}]});
+  assert.equal(save.bestRings,10);
+  assert.equal(save.bestMisses,undefined);
+}
+for(const patch of [{step:9},{bestRings:12},{bestRings:9},{bestMisses:{}},
+  {bestMisses:[null,null]},{bestMisses:[...mistakes].reverse()},
+  {bestRings:7,bestMisses:[0,1,3,5,6].map(i=>({...mistakes[0],i}))}]){
+  assert.equal(read({...sprintRecord,...patch}).bestMisses,undefined);
+}

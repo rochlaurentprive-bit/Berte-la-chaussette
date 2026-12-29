@@ -213,13 +213,13 @@ window.verifyRace=()=>{
  berteWake();choose("Quitter le sprint");
  check(vy===jump&&P.equals(start)&&jumps===1&&!drum&&!$("book").hidden,"saut perdu");
  check(JSON.stringify(saved())===JSON.stringify(snapshot),"sauvegarde modifiée");
- const run=(hz,touch,win)=>{
+ const run=(hz,touch,win,skip=[])=>{
    let frames=0,previous=-1,alertTime=0,announced=0;
    while(drum&&++frames<22*hz){
      if(drum.passed!==previous && drum.passed<12 && drum.obstacles[drum.passed].announced && drum.t-alertTime>=.25){
        previous=drum.passed;
        const safe=drum.obstacles[previous].safe;
-       steer(win?safe:safe===1?-1:1,touch);
+       steer(win&&!skip.includes(previous)?safe:safe===1?-1:1,touch);
      }
      const racing=drum, gate=drum.obstacles[drum.passed], was=gate?.announced;
      spinFrame(1/hz);
@@ -323,6 +323,19 @@ window.verifyRace=()=>{
    }
  }
  check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
+ play();startRace();run(60,true,true,[0,8]);
+ check(saved().bestRings===10,"record partiel");
+ s=loadGame(storage);
+ check(s.bestMisses.map(g=>g.i).join()==="0,8","erreurs du record non restaurées");
+ const retained=JSON.stringify(saved()), normalized=JSON.stringify(s);
+ raceRules();choose("Revoir mes erreurs");choose("Suivant");choose("S’entraîner");
+ check(drum.passed===8 && drum.x===s.bestMisses[1].startX,"mauvais point de départ restauré");
+ pause();choose("Quitter l’essai");choose("Retour");
+ check(JSON.stringify(saved())===retained,"exercice enregistré comme une course");
+ choose("Lancer le sprint");run(30,false,true,[1,4,6]);
+ check(JSON.stringify(loadGame(storage))===normalized,"record remplacé par une course moins bonne ");
+ choose("Réessayer");run(30,true,true);
+ check(saved().bestRings===12&&!saved().bestMisses,"exercices périmés après couronne");
  window.showResult=win=>{
    if(typeof win==="boolean")return raceResult({score:win?12:0,misses:win?[]:sample.slice(0,5)},win);
    lastPad=win==="pad";

@@ -108,6 +108,27 @@ const assert = require("node:assert/strict");
     await page.evaluate(() => berteBack());
     assert.match(await page.innerText("h2"), /Téléplacard/);
     assert.deepEqual(await read(), state);
+    const bestMisses=[{i:0,x:2,startX:0,jumped:false},{i:8,x:-2,startX:2,jumped:true}];
+    await page.evaluate(bestMisses=>{
+      const saved=JSON.parse(localStorage.berteSave);
+      localStorage.berteSave=JSON.stringify({...saved,bestRings:10,bestMisses});
+    },bestMisses);
+    await page.reload();
+    await page.tap("#start");
+    await page.tap("#book");
+    await tap("Défis de Téléplacard · 2/5");
+    await tap("Le sprint de Berte · 10/12");
+    await tap("Revoir mes erreurs");
+    await key(5);
+    assert.equal(await page.innerText("h2"),"Anneau 9 sur 12");
+    await shot("entrainement");
+    await key(0);
+    await page.evaluate(()=>{berteSleep();berteWake()});
+    assert.match(await page.innerText("#panel"),/Essai · Anneau 9/);
+    await tap("Quitter l’essai");
+    await tap("Retour");
+    assert.equal((await read()).bestRings,10);
+    assert.deepEqual((await read()).bestMisses,bestMisses);
     assert.deepEqual(errors, []);
     console.log(
       "Collection hors ligne, recto-verso, manette, veille et retour validés",
