@@ -30,7 +30,7 @@ export const assignable = (code) =>
   code !== "Unidentified";
 
 export function readOptions(storage) {
-  const cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, keys: {} };
+  const cfg = { theme: 62, fx: 85, ambient: 65, voice: 0, speed: 50, invertTouch: false, invertStick: false, reduceMotion: false, keys: {} };
   let saved;
   try {
     saved = JSON.parse(storage.getItem("berteOptions"));
@@ -42,6 +42,8 @@ export function readOptions(storage) {
     if (Number.isFinite(value))
       cfg[field] = Math.max(0, Math.min(100, Math.round(value)));
   }
+  for (const field of ["invertTouch", "invertStick", "reduceMotion"])
+    cfg[field] = saved?.[field] === true;
   // Un échange de touches est valide si la répartition finale reste unique.
   const codes = new Set();
   for (const [name, base] of Object.entries(defaults)) {

@@ -184,3 +184,7 @@ Après une défaite, « Retenter » te place à cinq mètres du même gardien. T
 Sur la bobine de Timi, fais pivoter la miniature du gardien en balayant horizontalement ou avec L1 et R1.
 
 Si « Progression non enregistrée » apparaît, garde le jeu ouvert, libère de la place puis choisis « Réessayer la sauvegarde ». Si seule la copie de secours est en attente, ta partie principale est déjà enregistrée.
+
+## Confort de jeu
+
+Ouvre **Réglages → Confort** depuis l’accueil ou la pause. Tu peux inverser séparément les mouvements verticaux au doigt et au stick droit. L’option « Animations réduites » démarre les démonstrations en pause, limite les clignotements et immobilise les portraits de la collection. « Selon le système » suit la préférence de ton appareil. Les réglages restent sur cet appareil.

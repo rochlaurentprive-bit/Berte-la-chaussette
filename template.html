@@ -319,6 +319,22 @@ article.fourChoices button{padding:5px 2px;margin:0;min-height:48px;font-size:cl
 }
 .printFrame{position:fixed;top:6px;left:50%;transform:translateX(-50%);pointer-events:none;border:clamp(4px,1.5vh,12px) solid #fff6de;border-radius:3px;box-shadow:0 0 0 120vmax #201832de,0 0 12px #11072166 inset;z-index:-1}
 #overlay.talk:has(.printFrame){isolation:isolate}
+.settingsActions{display:flex;align-items:center;justify-content:center;gap:6px}
+.settingsActions button{min-height:48px;margin:0}
+@media(orientation:landscape) and (max-height:299px),(orientation:landscape) and (max-width:470px){
+ .settingsActions button{flex:1;padding:2px;font-size:12px;min-width:0}
+}
+article.comfort{width:min(94vw,510px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.comfort h2,.comfort small{grid-column:1/-1;margin:0}
+.comfort button{margin:0;padding:8px;min-height:54px;line-height:1.15}
+.comfort strong{display:block;color:#ffe491}
+.comfort button[aria-pressed=true]{background:#12636b}
+@media(max-height:300px){
+ article.comfort{padding:10px;gap:4px;max-height:98vh}
+ .comfort h2{font-size:16px}
+ .comfort small{font-size:12px}
+ .comfort button{font-size:13px;padding:2px;min-height:48px}
+}
 </style>
 <body><canvas id="view"></canvas><div id="home"><div id="front"><h1><small><i>✦</i> L’Affaire <i>✦</i></small>Berte<span>la chaussette</span></h1><nav><button class="main" id="start">▶　Jouer</button><div><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h10q4 0 5 12q-1 5-6-1H8q-5 6-6 1Q3 5 7 5Z M5 11h6m-3-3v6m7-2h2m1-3h2"/></svg>Commandes</button><button id="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m5 0h9M2 17h11m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Réglages</button></div></nav></div></div>
 <div id="hud" hidden><canvas id="radar" width="180" height="180"></canvas><div id="quest"></div><div id="stats"><span class="badge" id="life"></span><button id="book">Carnet</button><button id="pause" aria-label="Pause">❚❚</button></div><span id="saveNotice" role="status" aria-atomic="true"></span><div class="badge" id="guide" title="Recentrer la caméra sur le trajet"></div><div class="badge" id="tip"></div><div class="badge" id="boss" title="Recentrer la caméra sur le gardien"></div><button id="prompt" hidden></button></div>

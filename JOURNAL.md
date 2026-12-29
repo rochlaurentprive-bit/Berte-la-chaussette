@@ -1337,3 +1337,7 @@ Vérifications complémentaires sur la page Android reconstruite après le régl
 ## 29 décembre · Quitter sans perdre la copie
 
 Le retour à l’accueil signale aussi une copie de secours en attente quand la partie principale est déjà enregistrée. Une réparation pendant la veille met à jour le message et laisse le joueur décider de quitter. Test sur la page Android hors ligne avec quota, nouvel essai, veille, reprise à la manette et modification concurrente de la partie.
+
+## 29 décembre · Confort tactile et manette
+
+Réglages → Confort mémorise indépendamment les axes Y du tactile et du stick droit, ainsi que la réduction des animations. Navigation à la croix avec retour au bouton Confort. Test des quatre combinaisons à cinq sensibilités et quatre cadences manette. Menus testés jusqu’à 360 × 203 et préférences relues après rechargement. Tests de stockage, commandes, caméra, animations et sortie vers l’accueil réussis sous Chromium. Le message dédié aux réglages perdus a retrouvé sa formulation initiale.

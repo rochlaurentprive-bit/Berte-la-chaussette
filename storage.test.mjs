@@ -718,3 +718,15 @@ for (const quota of [false, true]) {
   for (const name of ["shells", "gift", "coins", "won", "pos"])
     assert.deepEqual(restored[name], shot[name]);
 }
+
+// Une ancienne préférence mal typée ne doit pas inverser une commande.
+entries.set("berteOptions",JSON.stringify({invertTouch:"false",invertStick:true,reduceMotion:1,speed:20}));
+const comfortPrefs=readOptions(storage);
+assert.equal(comfortPrefs.invertTouch,false);
+assert.equal(comfortPrefs.invertStick,true);
+assert.equal(comfortPrefs.reduceMotion,false);
+comfortPrefs.reduceMotion=true;
+entries.set("berteOptions",JSON.stringify({invertStick:true,speed:40}));
+assert.ok(storeOptions(storage,comfortPrefs,new Set(["reduceMotion"])));
+assert.equal(readOptions(storage).speed,40);
+assert.equal(readOptions(storage).reduceMotion,true);

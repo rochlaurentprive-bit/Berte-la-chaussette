@@ -134,23 +134,26 @@ window.checkInputs=()=>{
  view.onpointerdown(finger(9));view.onpointermove(finger(9,3));view.onpointerup(finger(9,3));
  if(attack<=0)throw Error("Frappe sans glissement");
  const device=controller(17);
+ for(const invertTouch of [false,true])for(const invertStick of [false,true])
  for(const speed of [0,25,50,75,100]){
+   cfg.invertTouch=invertTouch;cfg.invertStick=invertStick;
    cfg.speed=speed;
    angle=0;pitch=.5;
-   view.onpointerdown(finger(28));
+   view.onpointerdown({...finger(28),pointerType:"touch"});
    view.onpointerup({...finger(28,30),clientY:finger(28).clientY+30});
    const scale=(speed+15)/65;
-   if(Math.abs(angle+.195*scale)>1e-7 || Math.abs(pitch-.5-.12*scale)>1e-7)
+   if(Math.abs(angle+.195*scale)>1e-7 || Math.abs(pitch-.5-(invertTouch?-1:1)*.12*scale)>1e-7)
      throw Error("Sensibilité de la diagonale tactile "+speed);
    for(const hz of [20,30,60,120]){
      angle=0;pitch=.5;
      device.axes[2]=device.axes[3]=.6;gamepad();
      for(let i=0;i<hz/10;i++)move(1/hz);
      const turn=.05*(1+speed*.04);
-     if(Math.abs(angle+turn)>1e-7 || Math.abs(pitch-.5-turn/3)>1e-7)
+     if(Math.abs(angle+turn)>1e-7 || Math.abs(pitch-.5-(invertStick?-1:1)*turn/3)>1e-7)
        throw Error("Sensibilité de la diagonale manette "+[hz,speed]);
    }
  }
+ cfg.invertTouch=cfg.invertStick=false;
  cfg.speed=50;angle=startAngle;pitch=startPitch;
  for(const sign of [-1,1])for(let n=0;n<=100;n++){
    const value=sign*(.2+.8*n/100);

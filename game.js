@@ -261,7 +261,7 @@ function homeSavePanel() {
   const detail = !saveStatus.progress
     ? "Revenir à l’accueil fera perdre les progrès non enregistrés. Libère de l’espace puis réessaie."
     : complete ? "La partie et les réglages sont enregistrés."
-    : "La partie principale est enregistrée." +
+    : (backup ? "La partie principale est enregistrée." : "La partie est enregistrée.") +
       (backup ? " La copie de secours n’a pas pu être actualisée." : "") +
       (saveStatus.settings ? "" : " Les derniers réglages seront perdus en quittant.");
   panel(
@@ -4414,7 +4414,10 @@ function showPeg(reporter, visible) {
   if (peg) peg.visible = visible;
 }
 let photoSet, photoSession;
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = {
+  get matches() { return cfg.reduceMotion || systemMotion.matches; },
+};
 const poses = ["Bien sages", "Les ailes du vol retour", "Fou rire", "Crépuscule à Tahiti"];
 function twinsPhoto(back, index = s.photo ?? 0, print = false) {
   const count = s.shellHeard ? poses.length : poses.length - 1;
@@ -8534,6 +8537,51 @@ function help() {
     back,
   );
 }
+function comfort() {
+  const close = () => {
+    if (!saveStatus.settings) persistSettings();
+    options();
+    if (lastPad) $("panel").querySelector(".settingsActions button:last-child").focus();
+  };
+  const controls = [
+    ["invertTouch", "Caméra tactile", "Axe Y normal", "Axe Y inversé"],
+    ["invertStick", "Stick droit", "Axe Y normal", "Axe Y inversé"],
+    ["reduceMotion", "Animations", "Selon le système", "Réduites"],
+  ];
+  const refresh = () => {
+    $("comfortNotice").textContent = !saveStatus.settings
+      ? "Réglages non enregistrés. Vérifie le stockage."
+      : reducedMotion.matches ? "Démos en pause et clignotements réduits."
+      : "L’axe Y règle les mouvements verticaux.";
+  };
+  panel(
+    "Confort",
+    '<small id="comfortNotice" role="status"></small>',
+    [
+      ...controls.map(([field, label]) => [label, () => {
+        cfg[field] = !cfg[field];
+        persistSettings(field);
+        update();
+      }]),
+      ["Retour", close],
+    ],
+    close,
+  );
+  const card = $("panel");
+  card.className = "comfort";
+  const buttons = card.querySelectorAll("button");
+  function update() {
+    controls.forEach(([field, label, off, on], i) => {
+      const button = buttons[i];
+      button.dataset.field = field;
+      button.setAttribute("aria-pressed", String(cfg[field]));
+      button.innerHTML = label + "<strong>" + (cfg[field] ? on : off) + "</strong>";
+    });
+    refresh();
+  }
+  voiceNotice = refresh;
+  update();
+}
 function options() {
   const closeSettings = () => {
     if (!saveStatus.settings) persistSettings();
@@ -8568,10 +8616,14 @@ function options() {
         )
         .join("") +
       '</div><small role="status" id="settingsNotice"></small><br>',
-    [["Retour", closeSettings]],
+    [["Retour", closeSettings], ["Confort", comfort]],
     closeSettings,
   );
   $("panel").className = "controls";
+  const actions = document.createElement("div");
+  actions.className = "settingsActions";
+  actions.append(...$("panel").querySelectorAll("button"));
+  $("panel").append(actions);
   const syncNotice = () => {
     const notice = $("settingsNotice");
     const message = !saveStatus.settings
@@ -8860,6 +8912,10 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  if ($("panel").classList.contains("comfort") && mode !== "home" && i >= 12 && i <= 15) {
+    list[j < 0 ? 0 : j ^ (i >= 14 ? 1 : 2)].focus();
     return;
   }
   if (portraitPart === "portrait" && (i === 14 || i === 15)) {
@@ -9266,7 +9322,8 @@ function dragCamera(e) {
   // Préserver le rapport entre rotation et inclinaison à toute sensibilité.
   const sensitivity = (cfg.speed + 15) / 65;
   angle -= dx * 0.0065 * sensitivity;
-  pitch = clamp(pitch + dy * 0.004 * sensitivity, 0.12, 1.15);
+  const vertical = drag.kind === "touch" && cfg.invertTouch ? -dy : dy;
+  pitch = clamp(pitch + vertical * 0.004 * sensitivity, 0.12, 1.15);
   drag.x = e.clientX;
   drag.y = e.clientY;
 }
@@ -10171,7 +10228,8 @@ function move(dt) {
   turnCamera(dt);
   const sensitivity = (1 + cfg.speed * 0.04) / 3;
   angle -= padAxis(2) * dt * 3 * sensitivity;
-  pitch = clamp(pitch + padAxis(3) * dt * sensitivity, 0.12, 1.15);
+  const vertical = padAxis(3) * (cfg.invertStick ? -1 : 1);
+  pitch = clamp(pitch + vertical * dt * sensitivity, 0.12, 1.15);
   if (travel(dt)) return;
   const speed =
     sprinting || keys.ShiftLeft || keys.ShiftRight || pad?.buttons[10]?.pressed

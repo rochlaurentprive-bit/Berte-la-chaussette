@@ -107,7 +107,10 @@ const fs = require("node:fs");
       assert.match(await p.innerText("#settingsNotice"), /voix française/);
       if (width === 533)
         await p.screenshot({ path: "/tmp/berte-reglages.png" });
-      await p.evaluate(() => berteBack());
+      await p.getByRole("button", {name:"Confort",exact:true}).tap();
+      assert.deepEqual(await measure(), [], "Confort " + width);
+      if(width===360) await p.screenshot({path:"/tmp/berte-confort-360.jpg",quality:95});
+      await p.evaluate(() => {berteBack();berteBack()});
     }
     await p.tap("#options");
     await p.evaluate(() => {
@@ -238,6 +241,27 @@ const fs = require("node:fs");
     });
     assert.equal(await p.evaluate(() => samples.length), 2);
     assert.equal(await p.evaluate(() => voiceListeners.size), 1);
+    await p.reload();
+    await p.setViewportSize({width:640,height:360});
+    await p.tap("#options");
+    const openComfort=()=>p.getByRole("button",{name:"Confort",exact:true}).tap();
+    await openComfort();
+    const field=name=>p.locator('[data-field="'+name+'"]');
+    const key=i=>p.evaluate(i=>{berteKey(i,true,8);berteKey(i,false,8)},i);
+    await field("invertTouch").tap();
+    await field("invertTouch").focus();
+    await key(13);
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.field),"reduceMotion");
+    await key(0);
+    await key(15);
+    assert.equal(await p.evaluate(()=>document.activeElement.textContent),"Retour");
+    await key(0);
+    assert.equal(await p.evaluate(()=>document.activeElement.textContent),"Confort");
+    await p.reload();
+    await p.tap("#options");await openComfort();
+    for(const name of ["invertTouch","invertStick","reduceMotion"])
+      assert.equal(await field(name).getAttribute("aria-pressed"),name==="invertStick"?"false":"true");
+    await p.screenshot({path:"/tmp/berte-confort.jpg",quality:95});
     assert.deepEqual(errors, []);
     console.log(
       "Accueil et réglages accessibles sur treize écrans, défilement manette validé",
