@@ -133,6 +133,31 @@ const { chromium } = require("playwright"),
     }
     await tap("Retourner l’étiquette");
     await resumeTag("Dessin de Timéo", /Deux chatons/);
+    const session = await page.context().newCDPSession(page);
+    const send = (type, x, y) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x == null ? [] : [{ x, y }],
+      });
+    const swipe = async (dx, dy = 0, abort = false) => {
+      const rect = await page.locator(".clue p").boundingBox();
+      const x = rect.x + rect.width / 2,
+        y = rect.y + rect.height / 2;
+      await send("touchStart", x, y);
+      for (let i = 1; i <= 4; i++)
+        await send("touchMove", x + (dx * i) / 4, y + (dy * i) / 4);
+      await send(abort ? "touchCancel" : "touchEnd");
+    };
+    await swipe(96, 0, true);
+    assert.equal((await read()).tag, "drawing");
+    await swipe(96);
+    assert.equal((await read()).tag, "code");
+    await swipe(-96);
+    assert.equal((await read()).tag, "drawing");
+    await key(4);
+    assert.equal((await read()).tag, "code");
+    await key(5);
+    assert.equal((await read()).tag, "drawing");
     await tap("Au téléphone !");
     assert.equal((await read()).tag, undefined);
     assert.equal((await read()).step, 8);

@@ -899,3 +899,7 @@ Sept suites Node, récupération dans la page Android et parcours simulé jusqu�
 ## 29 décembre · Le dessin de Timéo
 
 L’inspection de la valise reprend sur le code PPT ou le dessin de Timéo. Un marqueur périmé ou trop éloigné est ignoré. Quitter ou poursuivre vers le téléphone l’efface. Sept suites Node et test hors ligne du fil et de l’étiquette réussis avec les deux rechargements, quatre tailles et le passage à l’étape 8.
+
+## 29 décembre · Manipuler l’étiquette
+
+Glisser sur le texte, presser une tranche de la manette ou toucher le bouton retourne la pièce à conviction. Le pivot 3D de 360 ms peut être inversé à tout instant. Gestes dans les deux sens, annulation, manette simulée, reprise et inversion de 20 à 120 Hz validés dans Chromium.

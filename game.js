@@ -2449,6 +2449,7 @@ let keys = {},
 let voicemail = false,
   comparingThread = false,
   tagBack = false,
+  tagTurn = 0,
   watchingProof = false,
   dialogueSpace = 0;
 let flipNote = null,
@@ -3840,7 +3841,7 @@ function interact() {
   if (s.step === 11) return reunite("micheline");
   reply();
 }
-function inspectTag(face) {
+function inspectTag(face, turning = false) {
   const back = face === "drawing";
   if (s.tag !== face) {
     s.tag = face;
@@ -3848,7 +3849,7 @@ function inspectTag(face) {
   }
   const flip = () => {
     sound("turnTag", back ? -0.32 : 0.32, 0.36);
-    inspectTag(back ? "code" : "drawing");
+    inspectTag(back ? "code" : "drawing", true);
   };
   const leave = () => {
     delete s.tag;
@@ -3868,6 +3869,9 @@ function inspectTag(face) {
     "talk",
   );
   tagBack = back;
+  // Au rechargement, montrer la face sauvegardée dès la première image.
+  if (!turning) tagTurn = Number(back);
+  flipNote = flip;
 }
 function reunite(part, reviewDone = null) {
   if (!reviewDone && s.reunion !== part) {
@@ -7204,7 +7208,11 @@ function draw(dt) {
     let ob = actors[i];
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
-  if (tagBack) actors[7].rotation.y += pi;
+  if (inspecting && s.step === 7) {
+    // Inverser le mouvement en cours sans sauter à la face opposée.
+    tagTurn = clamp(tagTurn + (tagBack ? 1 : -1) * dt / 0.36, 0, 1);
+    actors[7].rotation.y += pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
+  }
   if (talk && buddy.visible && focus?.lines && focus.mission !== 3) {
     // Le témoin se tourne légèrement vers la caméra de Téléplacard.
     const witness = actors[focus.mission];

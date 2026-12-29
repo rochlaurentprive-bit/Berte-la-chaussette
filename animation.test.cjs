@@ -74,8 +74,28 @@ window.checkAnimation=()=>{
          check(Math.abs(point.x)<1 && y>0 && y<top && Math.abs(point.z)<1,"étiquette masquée "+[y,top]);
        }
        check(tag.worldToLocal(cam.position.clone()).z*side>0,"face de l’étiquette");
-       $("panel").querySelectorAll("button")[1].click();draw(.03);
+       $("panel").querySelectorAll("button")[1].click();
+       const initialAngle=tag.rotation.y;
+       draw(.03);
+       check((tag.rotation.y-initialAngle)*side>0 && Math.abs(tag.rotation.y-initialAngle)<.2,"départ du pivot");
+       const savedRender=r.render;
+       r.render=()=>{scene.updateMatrixWorld();cam.updateMatrixWorld()};
+       for(let n=0;n<12;n++)draw(.03);
+       r.render=savedRender;
      }
+     const savedRender=r.render;
+     r.render=()=>{scene.updateMatrixWorld();cam.updateMatrixWorld()};
+     for(const hz of [20,30,60,120]){
+       flipNote(1);
+       for(let n=0;n<hz/10;n++)draw(1/hz);
+       const angle=actors[7].rotation.y;
+       check(tagTurn>0 && tagTurn<.5,"pivot en cours");
+       flipNote(-1);
+       check(actors[7].rotation.y===angle,"inversion sans saut");
+       for(let n=0;n<hz/10+1;n++)draw(1/hz);
+       check(tagTurn===0&&!tagBack,"retour au code");
+     }
+     r.render=savedRender;
    }
    check(hero.visible && shadow.visible,"restauration après inspection");
    play();draw(.03);
