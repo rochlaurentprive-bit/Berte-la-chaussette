@@ -171,6 +171,7 @@ function retryPendingSave() {
   if (notice && joseSpeaking) joseScene.width = 0;
   if (notice && cartPart) cartScene.width = 0;
   if (notice && onAir) studio.width = 0;
+  if (notice && interviewing) (portraitPart ? portraitStudio : morning).width = 0;
   if (notice && inspectingShell) shellGallery.width = 0;
   if (notice && saveStatus.progress) {
     notice.remove();
@@ -3535,6 +3536,10 @@ function opening(reviewDone = null) {
     s.intro = part;
     save();
   }
+  function showAnswer() {
+    frameInterview(true);
+    if (!reviewDone) dialogueNotice(true);
+  }
   function done() {
     if (reviewDone) return reviewDone();
     delete s.intro;
@@ -3563,16 +3568,35 @@ function opening(reviewDone = null) {
       reply,
       "talk",
     );
-    frameInterview(true);
+    showAnswer();
   }
   function timiStory() {
     mark("timi");
-    say(
+    function compare() {
+      const shot = morning.measure;
+      shot.from = shot.size;
+      shot.to = shot.to === 1 ? .54 : 1;
+      shot.elapsed = 0;
+      morning.width = 0;
+      $("panel").querySelectorAll("button")[1].textContent =
+        shot.to === 1 ? "Après le lavage" : "Avant le lavage";
+      sound(shot.to === 1 ? "petal" : "pop", -.38, .32);
+    }
+    panel(
       "Micheline",
-      "Il y a trois ans, Monsieur le Bac à linge ! Timi est entré avec nous. À la sortie, on a dû le chercher dans la manche du pyjama de Timéo.",
-      reply,
+      "<p>Il y a trois ans, Monsieur le Bac à linge ! On a retrouvé Timi dans la manche du pyjama de Timéo.</p>",
+      [["Suite  ›", reply], ["Avant le lavage", compare, false]],
+      reply, "talk",
     );
-    frameInterview(true);
+    showAnswer();
+    morning.measure ??= buildMeasure(morning.room);
+    const shot = morning.measure;
+    shot.root.visible = true;
+    morning.reporter.visible = false;
+    shot.from = shot.size = 1;
+    shot.to = .54;
+    shot.elapsed = -.4;
+    flipNote = compare;
   }
   function reply() {
     mark("reply");
@@ -3583,7 +3607,7 @@ function opening(reviewDone = null) {
       done,
       "talk",
     );
-    frameInterview(true);
+    showAnswer();
   }
   function finishLabel() {
     return reviewDone ? "Retour aux indices" : "Mener l’enquête";
@@ -3609,6 +3633,7 @@ function opening(reviewDone = null) {
     portraitPart = part;
     interviewing = true;
     $("panel").className = "studio interview";
+    if (!reviewDone) dialogueNotice(true);
     if (part !== "portrait") sound(part === "fly" ? "wings" : "petal", part === "fly" ? -.46 : .46, .36);
   }
   if (!reviewDone) {
@@ -3713,6 +3738,7 @@ function phoneWaves(phone) {
 function frameInterview(answer, call = false, withAlbert = false) {
   morning ??= buildMorning();
   showPeg(morning.reporter,false);
+  if (morning.measure) morning.measure.root.visible = false;
   morning.reporter.visible = !call && !withAlbert;
   morning.albert.visible = withAlbert;
   morning.phone.visible = call;
@@ -3823,6 +3849,39 @@ function morningRoom() {
   batch(set);
   return {room, eye};
 }
+// La toise reste fixe pour que le changement de taille soit lisible.
+function buildMeasure(room) {
+  const root = group(room, -1.07, .025, 0);
+  const shirt = group(root);
+  const eyes = group(shirt);
+  const cloth = group(shirt);
+  makeTimi(cloth,eyes);
+  batch(cloth);
+  batch(eyes);
+  const ruler = group(root,-1.84,0,-.27);
+  box(ruler,0x72384a,0,1.21,0,.43,2.42,.15,.06);
+  box(ruler,0xffcb60,0,1.21,.08,.36,2.34,.025);
+  for (let i=1;i<=23;i++) {
+    const major = i%5===0;
+    box(ruler,0x613742,major?0:.073,i*.1,.1,major ? .32 : .155,major ? .043 : .024,.03);
+  }
+  batch(ruler);
+  const marker = group(root,-1.84,0,.53);
+  box(marker,cream,0,0,0,.55,.13,.11,.045);
+  ball(marker,0xd92755,.24,0,.02,.103);
+  batch(marker);
+  return {root,shirt,eyes,marker};
+}
+function drawMeasure(shot,dt,still) {
+  shot.elapsed = still ? .72 : Math.min(.72,shot.elapsed + dt);
+  const t = T.MathUtils.smootherstep(shot.elapsed,0,.72);
+  const bend = Math.sin(pi*t);
+  shot.size = T.MathUtils.lerp(shot.from,shot.to,t);
+  shot.shirt.scale.set(shot.size*(1+.12*bend),shot.size,shot.size);
+  shot.shirt.rotation.y = .23 + .42*bend;
+  shot.marker.position.y = shot.size*2.09;
+  shot.eyes.scale.y = 1-.9*bend**8;
+}
 function buildMorning() {
   const {room, eye} = morningRoom();
   const reporter = actors[6].clone();
@@ -3905,7 +3964,7 @@ function drawInterview(dt) {
   const { eye, room, reporter, guest, answer, phone, waves, albert } = morning;
   if (holdStudioPose(morning)) return;
   const t = morning.still ? 2.5 : (morning.t += dt);
-  frameSet(morning, 2.82, 5.9, 1.16);
+  frameSet(morning, 2.82, morning.measure?.root.visible ? 7.25 : 5.9, 1.16);
   const ease = T.MathUtils.smootherstep(t, 0, 2.5);
   eye.position.x = (answer ? 0.32 : -0.34) * ease;
   eye.lookAt(answer ? 0.23 * ease : -0.16 * ease, 1.16, 0);
@@ -3928,6 +3987,11 @@ function drawInterview(dt) {
     guest.rotation.y -= .48 * turn;
     guest.userData.arms[0].rotation.z -= .94 * turn;
     reporter.rotation.z += .14 * turn;
+  }
+  if (morning.measure?.root.visible) {
+    drawMeasure(morning.measure,dt,morning.still);
+    guest.userData.arms[0].rotation.z = -1.3 * morning.measure.size;
+    guest.userData.arms[1].rotation.z = .12;
   }
   if (albert.visible) {
     // Albert se penche vers Micheline, qui baisse doucement les bras.
@@ -5035,7 +5099,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && reunionPart !== "shell" && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
@@ -5757,10 +5821,13 @@ function finishVisit() {
   play();
 }
 function visitNotice() {
-  if (!s.visit || saveStatus.progress) return;
+  if (s.visit) dialogueNotice(s.visit.mission === 8);
+}
+function dialogueNotice(inHeader) {
+  if (saveStatus.progress) return;
   const panel = $("panel");
   panel.insertAdjacentHTML("beforeend",pendingNotice("Dialogue non enregistré"));
-  if (s.visit.mission === 8) {
+  if (inHeader) {
     const header = document.createElement("div");
     header.className = "messageHeader";
     header.append(panel.querySelector("h2"), panel.querySelector("[data-pending-progress]"));

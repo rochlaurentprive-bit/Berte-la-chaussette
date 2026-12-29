@@ -1906,3 +1906,8 @@ Un recul impossible contre le mur laissait les jumelles superposées. Berte cher
 Après un demi-tour de caméra, Berte changeait de côté à la reprise. Seul le côté relatif au gardien est conservé et le placement vérifie toujours les obstacles et les témoins. Les anciennes parties gardent le placement automatique.
 
 Reproduction avant correction puis validation sur les quatre gardiens après les retrouvailles et huit angles chacun. Sauvegarde principale endommagée et secours des deux côtés testés. Combat, Kraken, repli et riposte tactile simulés avec succès.
+
+## 29 décembre · Timi avant et après le lavage
+Dans le flash de 6 h 30, « Et Timi ? » montre le tee-shirt qui rétrécit devant une toise. Le bouton, le balayage et L1/R1 comparent les tailles sans relire la réplique ni changer la progression. Les animations réduites affichent directement la pose. Le flash et le portrait signalent désormais un enregistrement manqué.
+
+Contrôle visuel à 360 × 203 et 800 × 420. La règle a été déplacée pour dégager la manche. Après redimensionnement le test attend le rendu avant de toucher le bouton. Animation et inversion à 20, 30, 60 et 90 Hz, reprise du dialogue, relecture et sept pannes de stockage simulées validées. Test de conflit sur les six étapes du flash. Le scénario de panne rejoint la suite standard.

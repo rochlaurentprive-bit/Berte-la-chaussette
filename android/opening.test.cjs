@@ -59,6 +59,41 @@ const { chromium } = require("playwright"),
         berteKey(i, false, 3);
       }, i);
     const state = () => page.evaluate(() => localStorage.berteSave);
+    if (process.argv.includes("--panne")) {
+      await page.setViewportSize({width:360,height:203});
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.tap("#start");
+      await page.evaluate(()=>{
+        const write=Storage.prototype.setItem;
+        window.quota=true;
+        Storage.prototype.setItem=function(k,v){
+          if (k==="berteSave" && window.quota) throw Error("Quota");
+          return write.call(this,k,v);
+        };
+      });
+      for (const [choice,part] of [["Et hier soir ?","evening"],["Et Timi ?","timi"],
+          ["Suite ›","reply"],["Décrire Berte","portrait"],["Une mouche","fly"],
+          ["Rectifier le portrait","portrait"],["Fleurs et chaton","kitten"]]) {
+        const previous=await state();
+        await page.evaluate(()=>{window.quota=true});
+        await tap(choice);
+        assert.equal(await state(),previous);
+        const warning=page.locator("[data-pending-progress]");
+        assert.match(await warning.innerText(),/non enregistré/);
+        const bounds=await warning.boundingBox();
+        assert.ok(bounds.y>0&&bounds.y+bounds.height<=203);
+        for(const button of await page.locator("#panel button").all()){
+          const b=await button.boundingBox();
+          assert.ok(b.height>=48&&b.y+b.height<=203,JSON.stringify(b));
+        }
+        await page.evaluate(()=>{berteSleep();window.quota=false;berteWake()});
+        assert.equal(await warning.count(),0);
+        assert.equal(JSON.parse(await state()).intro,part);
+      }
+      assert.deepEqual(errors,[]);
+      console.log("Sept interruptions du flash et du portrait récupérées");
+      return;
+    }
     if (process.argv.includes("--motifs")) {
       await page.evaluate(() => {
         localStorage.berteSave = JSON.stringify({step:0,intro:"portrait"});
@@ -169,6 +204,41 @@ const { chromium } = require("playwright"),
     if (process.argv.includes("--galerie"))
       await page.screenshot({path:"/tmp/Berte-Flash-360.png"});
     await tap("Et Timi ?");
+    await compact();
+    const timiSave = await state();
+    const reading = await page.evaluate(()=>window.lines.length);
+    const pose = async name => {
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      if(process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-timi-"+name+".jpg",quality:95});
+      await compact();
+      assert.equal(await state(),timiSave);
+      assert.equal(await page.evaluate(()=>window.lines.length),reading);
+    };
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await pose("apres");
+    const rulerTouch = await page.context().newCDPSession(page);
+    for(const [type,touchPoints] of [
+      ["touchStart",[{x:192,y:28}]],["touchMove",[{x:86,y:28}]],["touchEnd",[]]
+    ]) await rulerTouch.send("Input.dispatchTouchEvent",{type,touchPoints});
+    assert.match(await page.innerText("#panel"),/Après le lavage/);
+    await pose("avant");
+    if(process.argv.includes("--galerie")){
+      await page.setViewportSize({width:800,height:420});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await page.screenshot({path:"/tmp/berte-timi-large.jpg",quality:95});
+      await page.setViewportSize({width:360,height:203});
+    }
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await tap("Après le lavage");
+    assert.match(await page.innerText("#panel"),/Avant le lavage/);
+    await tap("Avant le lavage");
+    await key(5);
+    assert.match(await page.innerText("#panel"),/Avant le lavage/);
+    await key(4);
+    assert.match(await page.innerText("#panel"),/Après le lavage/);
+    await tap("Après le lavage");
+    await page.emulateMedia({reducedMotion:"no-preference"});
     await resume("timi", /trois ans/);
     await key(0);
     await resume("reply", /José/);

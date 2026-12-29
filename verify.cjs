@@ -86,6 +86,7 @@ run("android/jump.test.cjs", html);
 run("android/wash.test.cjs", html);
 run("android/opening.test.cjs", html);
 run("android/opening.test.cjs", html, "--motifs");
+run("android/opening.test.cjs", html, "--panne");
 run("android/map.test.cjs", html);
 run("android/map.test.cjs", html, "--repere");
 run("android/gift.test.cjs", html);

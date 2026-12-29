@@ -1103,3 +1103,24 @@ for (const [id,[x,z]] of guardianSpots.entries()) {
     assert.deepEqual(restored.view,state.view);
   }
 }
+
+// Pendant le flash, la place peut revenir après qu’une autre fenêtre
+// a déjà avancé jusqu’au témoin. Le portrait ne doit pas effacer cet indice.
+for (const intro of ["evening","timi","reply","portrait","fly","kitten"]) {
+  entries.clear();
+  const viewer = {}, player = {};
+  const start = {step:0};
+  loadGame(storage, viewer);
+  assert.ok(storeGame(storage,start,undefined,viewer).progress);
+  loadGame(storage, player);
+  blocked.add("berteSave");
+  const line = {...start,intro};
+  assert.equal(storeGame(storage,line,undefined,viewer).progress,false);
+  blocked.clear();
+  const advanced = {step:1,pos:[0,.05,14],coins:[1]};
+  assert.ok(storeGame(storage,advanced,undefined,player).progress);
+  const snapshot = new Map(entries);
+  assert.equal(storeGame(storage,line,undefined,viewer).conflict,true);
+  assert.deepEqual(entries,snapshot);
+  assert.equal(loadGame(storage).step,1);
+}

@@ -31,7 +31,35 @@ window.checkAnimation=()=>{
  r.render=(room,eye)=>{portraitFrames++;room.updateMatrixWorld();eye.updateMatrixWorld()};
  opening(play);
  const answer=i=>$("panel").querySelectorAll("button")[i].click();
- answer(0);answer(1);
+ answer(1);answer(1);
+ const measure=morning.measure;
+ check(measure.root.visible&&!morning.reporter.visible,"Plateau du souvenir de Timi");
+ for(const hz of [20,30,60,90]){
+   for(const expected of [.54,1]) {
+     let previous=measure.size;
+     for(let i=0;i<hz*1.3;i++){
+       draw(1/hz);
+       check((measure.size-previous)*(expected-previous)>=-1e-8,"Sens du lavage");
+       check(Math.abs(measure.marker.position.y-2.09*measure.size)<1e-6,"Hauteur du repère");
+       previous=measure.size;
+     }
+     check(Math.abs(measure.size-expected)<1e-5,"Taille de Timi "+hz);
+     const top=$("panel").getBoundingClientRect().top;
+     for(const y of [0,2.42]){
+       const pt=measure.root.localToWorld(new V(-2.12,y,.53)).project(morning.eye);
+       const sy=(1-pt.y)*innerHeight/2;
+       check(Math.abs(pt.x)<1 && sy>0 && sy<top,"Toise hors champ "+sy+"/"+top);
+     }
+     flipNote(1);
+   }
+ }
+ for(let i=0;i<8;i++)draw(1/30);
+ const partial=measure.size;
+ flipNote(-1);draw(0);
+ check(partial>.54&&partial<1&&measure.size===partial,"Inversion sans saut");
+ answer(0);
+ check(!measure.root.visible&&morning.reporter.visible,"Retour au flash");
+ answer(1);
  for(const [part,choice] of [["portrait",0],["fly",0],["portrait",1],["kitten",0]]){
    check(portraitPart===part,"portrait "+part);
    for(let i=0;i<40;i++)draw(1/60);
