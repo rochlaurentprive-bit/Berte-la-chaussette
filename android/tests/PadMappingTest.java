@@ -76,8 +76,13 @@ public final class PadMappingTest {
   String rest = batch.command(7,0);
   check(batch.command(7,6).equals(rest));
   // Le stick seul ne rejoue pas les anciens déplacements.
-  samples[1][0] = .3f;
+  samples[0][0] = .3f;
   check(batch.command(7,6).equals(rest));
+  samples[0][0] = 0;
+  samples[1][0] = .3f;
+  String shortMove = batch.command(7,6);
+  check(shortMove.startsWith("window.berteMenuAxes") && shortMove.endsWith(rest));
+  check(shortMove.split(";").length == 2);
   samples[1][0] = 0;
   samples[0][4] = samples[1][4] = -1;
   samples[0][5] = samples[1][5] = 1;
@@ -107,6 +112,14 @@ public final class PadMappingTest {
    String turn = batch.command(7,6);
    check(turn.endsWith(rest));
    System.out.print(turn);
+   for(float[] sample : samples) Arrays.fill(sample,0);
+   // Chaque stick se recentre puis repart dans le même MOVE.
+   samples[0][0] = samples[0][2] = .8f;
+   samples[1][2] = .8f;
+   samples[2][0] = samples[3][0] = .29f;
+   samples[3][2] = -.72f;
+   System.out.println();
+   System.out.print(batch.command(7,3));
    return;
   }
   System.out.println("16 boutons, 4 diagonales, croix dédiée, 2 dispositions, bornes et zones mortes validés");

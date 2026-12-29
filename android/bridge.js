@@ -78,7 +78,17 @@ window.berteKey = (i, pressed, id = 0) => {
 // Android peut regrouper une impulsion du stick et son retour au centre.
 // Les menus suivent ces transitions, la marche utilise la dernière position.
 window.berteMenuAxes = (values, id) => {
-  if (mode !== "play") window.berteAxes(values, id);
+  if (mode !== "play") return window.berteAxes(values, id);
+  if (sleeping || document.hidden) return;
+  // Lever le verrou de veille sans rejouer la marche ni tourner la caméra.
+  const blocked = suspendedAxes.get(id);
+  if (!blocked) return;
+  for (let group = 0; group < 2; group++) {
+    const axis = group * 2;
+    if (Math.max(Math.abs(values[axis]), Math.abs(values[axis+1])) <= .2)
+      blocked[group] = false;
+  }
+  if (!blocked.some(Boolean)) suspendedAxes.delete(id);
 };
 window.berteAxes = (values, id = 0) => {
   if (sleeping || document.hidden) return;

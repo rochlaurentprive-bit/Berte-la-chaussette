@@ -24,7 +24,7 @@ vm.runInContext(fs.readFileSync(__dirname + "/../bridge.js", "utf8"), context);
 const game=fs.readFileSync(__dirname + "/../../game.js","utf8");
 context.menuDirection=null;
 vm.runInContext(game.slice(game.indexOf("function stickDirection("),game.indexOf("let waitForRelease")),context);
-const script=fs.readFileSync(0, "utf8");
+const [script,restart]=fs.readFileSync(0, "utf8").trim().split("\n");
 vm.runInContext(script, context);
 assert.deepEqual(changes, [[13, 14], [7], [7], [], [7], [], [], []]);
 assert.ok(tilts.every(x=>x===0));
@@ -38,3 +38,14 @@ for(const mode of ["home","menu","talk"]){
 }
 console.log("Impulsions et virage du stick en menu, aucune marche parasite");
 console.log("Diagonale et deux pressions de gâchette conservées dans un seul événement");
+
+context.mode="play";
+for (const mode of ["play","menu"]) {
+  context.mode=mode;
+  vm.runInContext("suspendedAxes.set(7,[true,true,false,false,false])",context);
+  const before=changes.length;
+  vm.runInContext(restart,context);
+  assert.deepEqual(Array.from(context.nativePad.axes),[.29,0,-.72,0]);
+  if(mode==="play")assert.equal(changes.length-before,1);
+}
+console.log("Recentrages décalés des deux sticks dans un seul MOVE");

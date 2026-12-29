@@ -139,6 +139,13 @@ public final class GameActivity extends Activity implements InputManager.InputDe
    int band = Math.abs(v) > .6f ? 2 : Math.abs(v) > .35f ? 1 : 0;
    return v < 0 ? -band : band;
   }
+  private boolean centered(int axis, int h) {
+   return Math.abs(PadMapping.value(read(axis,h))) <= .2f &&
+       Math.abs(PadMapping.value(read(axis+1,h))) <= .2f;
+  }
+  private boolean restarts(int axis, int h) {
+   return centered(axis,h) && !centered(axis,h+1);
+  }
   private boolean sameMenuDirection(int h) {
    int x = menuBand(0,h), y = menuBand(1,h);
    if (x != menuBand(0,h+1) || y != menuBand(1,h+1)) return false;
@@ -151,7 +158,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
    StringBuilder b = new StringBuilder();
    for (int h = 0; h <= count; h++) {
     boolean menuOnly = h < count && !changed(h);
-    if (menuOnly && sameMenuDirection(h)) continue;
+    if (menuOnly && sameMenuDirection(h) && !restarts(0,h) && !restarts(2,h)) continue;
     b.append(menuOnly ? "window.berteMenuAxes?.([" : "window.berteAxes?.([");
     for (int i = 0; i < PadMapping.STANDARD.length; i++)
      b.append(PadMapping.value(read(i,h))).append(",");

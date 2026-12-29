@@ -1729,3 +1729,9 @@ Un glissement droite-bas dans un seul événement Android perdait la première d
 ## 29 décembre · Collection tactile
 
 La commande de saut s’allume à proximité d’un bouton en hauteur et retrouve son libellé dès le décollage. Le compteur reste visible. Les 24 trajets depuis le placard ont réussi avec cette seule indication de saut dans Chromium tactile simulé. José et 936 configurations d’écran validés.
+
+## 29 décembre · Reprise des sticks
+
+Après la veille, les deux sticks restaient bloqués si le retour au centre et la nouvelle inclinaison arrivaient ensemble. Chaque stick se déverrouille désormais séparément sans rejouer les mouvements passés.
+
+Blocage reproduit puis corrigé sur le flux Java vers JavaScript. Tests réussis pour le DEX, les entrées, la veille, la page masquée, la seconde manette, les gâchettes, les modules dont la sauvegarde, les 12 ressources embarquées, la caméra et les parcours à 20, 30, 60 et 90 Hz. Empreinte de la 1.0 inchangée. Contrôles simulés sur ordinateur.

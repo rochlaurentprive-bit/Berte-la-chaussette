@@ -270,3 +270,23 @@ for (let i=0; i<512; i++) {
   assert.deepEqual([12,13,14,15,6,7].map(pressed),[y<0,y>0,x<0,x>0,!!(i&8),!!(i&4)]);
 }
 console.log("512 changements sans remplacement du tableau des sticks");
+
+// Une ancienne position neutre ne doit libérer que le stick concerné
+// sur la bonne manette, et seulement quand la page est visible.
+state.mode="play";
+axes([.8,0,.9,0,0,0,0,.8,0,0],88);
+state.window.berteSleep();
+state.window.berteMenuAxes(neutral,88);
+state.window.berteWake();
+state.document.hidden=true;
+state.window.berteMenuAxes(neutral,88);
+state.document.hidden=false;
+state.window.berteMenuAxes(neutral,89);
+const held=Object.freeze([.8,0,.9,0,0,0,0,.8,0,0]);
+axes(held,88);
+assert.deepEqual(Array.from(state.pad.axes),[0,0,0,0]);
+state.window.berteMenuAxes([.2,0,0,-.21,0,0,0,0,0,0],88);
+axes(held,88);
+assert.deepEqual(Array.from(state.pad.axes),[.8,0,0,0]);
+assert.equal(pressed(7),false);
+console.log("Veille, page masquée, autre appareil et gâchette isolés");
