@@ -1077,3 +1077,7 @@ La WebView réessaie les écritures en attente au réveil ou au retour à l’é
 ## 29 décembre · Choisir un bouton sur le plan
 
 Après les retrouvailles, toucher une pièce ou la parcourir avec L1/R1 propose un bouton restant. Seule la confirmation du trajet enregistre le repère. Il disparaît à la collecte ou sur demande dans le carnet. Les 24 trajets à pied depuis le placard ont abouti en simulation. Tests du plan hors ligne, du détour en tyrolienne, du redémarrage, de l’annulation et des sauvegardes invalides réussis. La campagne et Tahiti conservent leurs objectifs.
+
+## 29 décembre · Des boutons en relief
+
+Les 24 boutons dorés ont quatre trous traversants et un bord biseauté. Le bouton choisi pulse. Un seul appel dessine les exemplaires dans le champ de la caméra. Au départ, Chromium mesure 82 appels au lieu de 97, avec 323 620 triangles contre 321 828. Tests de rendu, caméra et collecte réussis.

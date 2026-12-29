@@ -25,6 +25,36 @@ window.sample=()=>{
  init();play();time=1;move(1/60);hud();draw(1/60)
  const frame=()=>({calls:r.info.render.calls,triangles:r.info.render.triangles})
  const calm=frame()
+ // Les quatre trous doivent être traversants et le centre plein.
+ const model=new T.Mesh(buttonBatch.geometry,buttonBatch.material);
+ const through=(x,y)=>new T.Raycaster(new V(x,y,1),new V(0,0,-1)).intersectObject(model).length===0;
+ if(through(0,0))throw Error("Centre du bouton absent");
+ for(const x of [-.104,.104])for(const y of [-.104,.104])
+   if(!through(x,y))throw Error("Trou de bouton bouché");
+ const inView=stars.filter(a=>a.visible && buttonView.containsPoint(a.position));
+ if(!inView.length||buttonBatch.count<inView.length||buttonBatch.count>=24)
+   throw Error("Filtrage des boutons");
+ const size=buttonBatch.count;
+ const pin=stars.indexOf(inView[0]);
+ s.pin=pin;
+ drawButtons();
+ const M=new T.Matrix4();
+ let scaled=0;
+ for(let i=0;i<size;i++){
+   buttonBatch.getMatrixAt(i,M);
+   if(M.getMaxScaleOnAxis()>1.04){
+     if(new V().setFromMatrixPosition(M).distanceTo(stars[pin].position)>.001)
+       throw Error("Position du bouton épinglé");
+     scaled++;
+   }
+ }
+ if(scaled!==1)throw Error("Le repère doit distinguer un seul bouton");
+ delete s.pin;
+ stars[pin].visible=false;
+ drawButtons();
+ if(buttonBatch.count!==size-1)throw Error("Bouton caché encore dessiné");
+ stars[pin].visible=true;
+ drawButtons();
  const patches=[];
  world.traverse(o=>{if(o.material===badges)patches.push(o)});
  if(patches.length!==1)throw Error("Regroupement des écussons");
@@ -92,7 +122,7 @@ window.sample=()=>{
     console.log(result);
     // Marges pour les décors sans revenir au coût initial des trois scènes.
     for (const [scene, draws, faces] of [
-      ["calm", 98, 350000],
+      ["calm", 89, 350000],
       ["lagoon", 52, 155000],
       ["battle", 45, 265000],
     ]) {

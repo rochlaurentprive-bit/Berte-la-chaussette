@@ -2344,6 +2344,69 @@ function showGift(actor = companion) {
     item.visible = s.step >= 12 && (s.gift || "chemise") === name;
 }
 
+// Les quatre trous traversent la pièce. Le revers reste lisible même pendant
+// un changement de caméra. Le liseré clair suit le biseau extérieur.
+let buttonBatch;
+const buttonPose = new T.Object3D(), buttonView = new T.Frustum(),
+  buttonProjection = new T.Matrix4(), buttonBounds = new T.Sphere(new V(), .55);
+function buildButtons() {
+  const disc = new T.Shape();
+  disc.absarc(0, 0, .372, 0, tau, false);
+  for (const x of [-.104,.104])
+    for (const y of [-.104,.104]) {
+      const hole = new T.Path();
+      hole.absarc(x, y, .063, 0, tau, true);
+      disc.holes.push(hole);
+    }
+  const geometry = new T.ExtrudeGeometry(disc, {
+    depth: .085, curveSegments: 10, bevelSegments: 1,
+    bevelSize: .018, bevelThickness: .02,
+  });
+  geometry.center();
+  const pos = geometry.attributes.position;
+  const tint = new Float32Array(pos.count * 3);
+  const edge = new T.Color(0xffeb9d), face = new T.Color(gold),
+    core = new T.Color(0x94431d), rim = new T.Color(0xffaf23);
+  for (let i = 0; i < pos.count; i++) {
+    const radius = Math.hypot(pos.getX(i), pos.getY(i));
+    const flat = Math.abs(pos.getZ(i)) > .06;
+    const color = radius > .3 ? (flat ? edge : rim) : (flat ? face : core);
+    color.toArray(tint, i * 3);
+  }
+  geometry.setAttribute("color", new T.BufferAttribute(tint, 3));
+  const metal = new T.MeshStandardMaterial({
+    vertexColors: true, metalness: .19, roughness: .37,
+  });
+  buttonBatch = new T.InstancedMesh(geometry, metal, 24);
+  buttonBatch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  buttonBatch.frustumCulled = false;
+  buttonBatch.receiveShadow = true;
+  world.add(buttonBatch);
+  for (let i = 0; i < 24; i++) {
+    const f = floor[i];
+    stars.push({position: new V(f.x, f.h + .54, f.z), visible: !s.coins.includes(i)});
+  }
+}
+function drawButtons() {
+  cam.updateMatrixWorld();
+  buttonView.setFromProjectionMatrix(buttonProjection.multiplyMatrices(
+    cam.projectionMatrix, cam.matrixWorldInverse));
+  let count = 0;
+  for (let i = 0; i < stars.length; i++) {
+    const star = stars[i];
+    if (!star.visible) continue;
+    buttonBounds.center.copy(star.position);
+    if (!buttonView.intersectsSphere(buttonBounds)) continue;
+    const t = 2.2 * time + i * 1.8;
+    buttonPose.position.copy(star.position);
+    buttonPose.rotation.set(-.28, angle + .55 * Math.sin(t), .12 * Math.cos(t), "YXZ");
+    buttonPose.scale.setScalar(i === s.pin ? 1.16 + .08 * Math.sin(2*t) : 1);
+    buttonPose.updateMatrix();
+    buttonBatch.setMatrixAt(count++, buttonPose.matrix);
+  }
+  buttonBatch.count = count;
+  if (count) buttonBatch.instanceMatrix.needsUpdate = true;
+}
 function init() {
   scene = new T.Scene();
   cam = new T.PerspectiveCamera(54, 1, 0.08, 130);
@@ -2386,14 +2449,7 @@ function init() {
   monster(8, -24, "Reine des mites", 0xc269aa, 2);
   monster(24, 18, "Seigneur des orphelines", 0x673771, 3);
   monster(-24, -12, "Mouton de poussière", 0x997d89, 4);
-  for (let i = 0; i < 24; i++) {
-    let f = floor[i],
-      a = group(world, f.x, f.h + 0.54, f.z);
-    ball(a, gold, 0, 0, 0, 0.38, 0.38, 0.11);
-    ring(a, cream, 0, 0, 0.09, 0.309, 0.026);
-    for (let k of [-1, 1]) ball(a, wood, k * 0.1, 0, 0.107, 0.041);
-    stars.push(batch(a));
-  }
+  buildButtons();
   P = new V();
   hero = group(scene);
   companion = jose();
@@ -7820,7 +7876,6 @@ function move(dt) {
     stars.forEach((a, i) => {
       a.visible = !s.coins.includes(i);
       if (!a.visible) return;
-      a.rotation.y = time * 2;
       if (
         dist(a.position.x, a.position.z) < 0.9 &&
         Math.abs(P.y + 0.54 - a.position.y) < 0.98
@@ -8534,6 +8589,7 @@ function draw(dt) {
   if (!marker.visible) thread.visible = false;
   const wasVisible = hero.visible;
   if (inspecting) hero.visible = shadow.visible = false;
+  if (world.visible) drawButtons();
   r.render(scene, cam);
   if (inspecting) {
     hero.visible = wasVisible;
