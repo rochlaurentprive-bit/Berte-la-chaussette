@@ -439,3 +439,21 @@ for (const bowThread of ["Lavande", "Lagon", "Soleil"]) {
 }
 for (const bowThread of [null, true, ["Lagon"], 1, "Rose", "Inconnu"])
   assert.equal(read({step:12, stitches:3, bowThread}).bowThread, undefined);
+
+// Une sauvegarde hybride ne doit jamais abandonner la scène principale.
+for (const [key,state] of [
+  ["fight",{step:4,pos:[-18,.05,19],fight:{id:0,hp:3,hearts:4}}],
+  ["spin",{step:5,spin:{passed:1,miss:0,x:1.2}}],
+  ["broadcast",{step:6,pos:[0,.05,-17],broadcast:"kitten"}],
+  ["tag",{step:7,pos:[18,.05,-16],tag:"drawing"}],
+  ["call",{step:8,pos:[18,.05,18],call:"reaction"}],
+  ["pendingGift",{step:9,pendingGift:"chemise"}],
+  ["boarding",{step:10,pos:[0,.05,15],boarding:true}],
+  ["reunion",{step:11,pos:[0,.05,14],reunion:"berte"}],
+  ["pairs",{step:12,side:true,pos:[0,.05,1.65],
+    pairs:{deck:[0,0,1,1,2,2],found:[],open:[0],turns:0,column:0}}],
+]) {
+  const loaded = read({...state,stitchDraft:"RR"});
+  assert.ok(loaded[key], key);
+  assert.deepEqual(loaded, read(state));
+}

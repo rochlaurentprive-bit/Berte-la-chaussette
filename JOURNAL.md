@@ -1063,3 +1063,7 @@ Nouvel échange facultatif avec le Bac à linge lors du flash de 6 h 30. Deux ta
 ## 29 décembre · Choisir la broderie à l’écran
 
 Les deux tambours répondent au toucher et à la croix directionnelle. Le centre vide ignore le geste. La sélection utilise la caméra 3D comme chez José. Tests Android sous Chromium réussis sur les deux motifs après passage de 800 × 420 à 360 × 203 et sur le parcours des paires. Le scénario des broderies est intégré à la suite de vérification.
+
+## 29 décembre · Veille Android et conflits de reprise
+
+Le passage en veille annule immédiatement le toucher en cours, même sans image intermédiaire. Vérifié sur les broderies, à la manette et au toucher dans Chromium. Tests de récupération depuis la copie pour le portrait, l’atelier et la couleur des nœuds, avec refus d’écriture. Neuf états hybrides conservent leur scène prioritaire. Passage de la sauvegarde de la page 1.0 à la page de développement, 12 ressources intégrées, 225 dispositions, adaptateur Java et DEX vérifiés. Aucun essai sur appareil physique.

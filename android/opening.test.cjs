@@ -77,6 +77,18 @@ const { chromium } = require("playwright"),
       assert.equal(await focus(), "Une mouche");
       await page.touchscreen.tap(400,130);
       assert.equal(await part(), "portrait");
+      // Une perte de focus Android peut survenir au milieu du même geste,
+      // sans image intermédiaire ni événement de visibilité du navigateur.
+      await page.evaluate(() => {
+        const press = type => document.getElementById("overlay").dispatchEvent(
+          new PointerEvent(type,{pointerId:17,pointerType:"touch",isPrimary:true,clientX:300,clientY:130}));
+        press("pointerdown");
+        berteSleep();
+        berteWake();
+        press("pointerup");
+      });
+      assert.equal(await part(), "portrait");
+      await nextFrame();
       await page.touchscreen.tap(300,130);
       assert.equal(await part(), "fly");
       await tap("Rectifier le portrait");

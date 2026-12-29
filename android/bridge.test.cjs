@@ -12,6 +12,8 @@ const state = {
   pad: null,
   lastPad: false,
   mode: "play",
+  invalidations: 0,
+  invalidateStillScenes() { state.invalidations++; },
   retries: 0,
   retryPendingSave() { state.retries++; },
   pauses: 0,
@@ -176,5 +178,6 @@ state.window.berteSleep();
 state.window.berteSleep();
 state.window.berteWake();
 assert.equal(state.retries, 2);
+assert.equal(state.invalidations, 3);
 assert.equal(state.pauses, 2);
 console.log("OK: simultaneous inputs, disconnect and reconnect");

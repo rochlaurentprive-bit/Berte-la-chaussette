@@ -392,6 +392,7 @@ function mix() {
   }
 }
 function invalidateStillScenes() {
+  noteGesture = null;
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
   if (pairRound) pairRound.still = false;
@@ -4483,7 +4484,7 @@ function drawPairs(dt) {
 let studioPress;
 function motifAt(e) {
   const shot = pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
-  if (!shot || e.target !== $("overlay") || !e.isPrimary) return -1;
+  if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   const ray = new T.Raycaster();
   ray.setFromCamera({

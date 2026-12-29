@@ -261,6 +261,11 @@ for (const primary of [null, "!"]) {
 // étapes fines, même si la réparation de la partie principale échoue une fois.
 for (const state of [
   { step: 0, intro: "timi" },
+  { step: 0, intro: "portrait" },
+  { step: 0, intro: "fly" },
+  { step: 0, intro: "kitten" },
+  { step: 3, stitches: 1, stitchDraft: "BRBR" },
+  { step: 9, stitches: 3, bowThread: "Lagon" },
   {
     step: 4,
     pos: [-18, 0.05, 19],
@@ -284,7 +289,9 @@ for (const state of [
   loadGame(storage, report);
   storeGame(storage, state, undefined, report);
   const expected = loadGame(storage);
-  const field = state.intro ? "intro" : state.fight ? "fight" : state.spin ? "spin" : "call";
+  const field = ["intro", "fight", "spin", "call", "stitchDraft", "bowThread"]
+    .find(name => Object.hasOwn(state, name));
+  assert.ok(field);
   assert.deepEqual(expected[field], state[field]);
   storeGame(storage, { step: state.step + 1 }, undefined, report);
   entries.set("berteSave", "{");

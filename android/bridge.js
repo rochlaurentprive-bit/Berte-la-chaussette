@@ -103,6 +103,8 @@ window.berteBack = () => {
 window.berteSleep = () => {
   if (sleeping) return;
   sleeping = true;
+  // La WebView peut suspendre les images avant le prochain rendu.
+  invalidateStillScenes();
   window.berteReset();
   if (mode === "play") pause();
   else retryPendingSave();
