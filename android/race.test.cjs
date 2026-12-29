@@ -93,10 +93,12 @@ window.verifyRace=()=>{
  const countdown=drum.ready;
  $("panel").querySelector(".goldLane").click();
  check(drum.target===-1 && drum.t===0,"viser le premier anneau en pause");
- menuKey(15);
- check(drum.target===0 && drum.ready===countdown,"croix pendant la pause du sprint");
+ berteKey(5,true,9);
+ check(drum.target===0 && drum.ready===countdown,"R1 pendant la pause du sprint");
  check(JSON.stringify(snapshot)===JSON.stringify(saved()),"la pause du sprint a écrasé la maison");
- choose("Reprendre");
+ berteKey(0,true,9);berteKey(0,false,9);
+ check(mode==="play" && drum.target===0,"R1 maintenu ne doit pas changer deux fois de piste");
+ berteKey(5,false,9);
  check(drum.ready===countdown,"compte à rebours modifié");
  check(drum.body===drum.berte && !spinSet.body.visible,"Berte absente");
  berteKey(5,true,9);berteKey(5,false,9);
@@ -104,7 +106,14 @@ window.verifyRace=()=>{
  check($("tip").textContent==="Direction choisie · Droite","direction choisie à la manette");
  pause();
  check($("panel").querySelector(".chosen")?.textContent==="Droite","direction en pause");
+ berteKey(4,true,9);
+ berteKey(14,true,9);
+ check(drum.target===0,"L1 et croix gauche cumulés");
+ berteKey(14,false,9);
  choose("Reprendre");
+ gamepad();
+ check(drum.target===0,"L1 maintenu lors de la reprise tactile");
+ berteKey(4,false,9);
  // La dernière image du décompte peut chevaucher le départ.
  for(const hz of [20,25,30,59,60,90,120]){
    cfg.reduceMotion=hz%2===1;

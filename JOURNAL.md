@@ -1569,3 +1569,7 @@ Une entrée active corrompue ne masque plus la course suspendue. La priorité re
 Les trois pistes sont sélectionnables au toucher, à la croix et avec L1/R1 sans faire avancer le temps. L’essorage conserve ce choix après fermeture. Le sprint laisse la sauvegarde de la maison intacte. En cas de conflit, continuer sans enregistrer conserve la course et le décompte.
 
 Tests sous Chromium sur cinq formats dès 360 × 203, stockage plein puis rétabli, ancienne sauvegarde, seconde fenêtre et reprise. Sprint à cinq fréquences, essorage à 30 et 60 Hz, commandes et caméra validés. DEX API 35 compilé, douze ressources hors ligne et deux assemblages identiques. Empreinte de l’APK 1.0 inchangée. Aucun appareil physique testé.
+
+## 29 décembre · Une pression, une piste
+
+Le test reproduisait un déplacement supplémentaire avec R1 maintenu pendant la validation par A. La sélection et la course partagent désormais le même état de direction. Sprint et pont Android validés, y compris L1 combiné à la croix puis reprise tactile.

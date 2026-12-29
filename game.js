@@ -10149,8 +10149,10 @@ function gamepad() {
   }
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) takeController();
   let now = pad.buttons.map((b) => b.pressed);
-  if (mode === "play" && drum) {
-    // Fusionner croix et boutons de tranche pour éviter une double commande.
+  // Garder la même direction logique de la sélection jusqu’à la course.
+  // Sinon R1 maintenu pendant A est lu comme un nouvel appui à droite.
+  const laneMenu = mode !== "play" && flipNote && $("panel").matches(".spinPause,.launch");
+  if ((mode === "play" && drum) || laneMenu) {
     now[14] ||= now[4];
     now[15] ||= now[5];
   }
@@ -10170,6 +10172,9 @@ function gamepad() {
   repeatMenu(now, performance.now());
   for (let i = 0; i < now.length; i++) {
     if (now[i] && !old[i]) {
+      // Garder la touche physique dans old pour ne pas tourner la caméra
+      // si le joueur retourne dans la maison sans relâcher L1 ou R1.
+      if (laneMenu && (i === 4 || i === 5)) continue;
       // Conserver les deux états dans old pour que relâcher une direction
       // opposée ne déclenche pas de sélection ni de réglage involontaire.
       if (mode !== "play" && i >= 12 && i <= 15 && now[i ^ 1]) continue;
