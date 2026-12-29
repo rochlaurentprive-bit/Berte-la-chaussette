@@ -12439,6 +12439,7 @@ function fitConversation(x,z) {
   const b = buddy.position;
   include(b.x,b.y+1.2,b.z,.67);
   if (x===washerSpot[0] && z===washerSpot[1]) include(x,6.83,-1.3,1.35);
+  else if (focus === timi) include(x,.8,z,.62);
   else include(x,1.35,z,.82);
   if (left < right && Math.max(-left,right)*cam.zoom > .96) {
     cam.zoom = Math.min(cam.zoom, 1.92/(right-left));
@@ -12609,7 +12610,8 @@ function draw(dt) {
     distance = buddy.visible ? 6.8 : 6.1;
   }
   const atJose = talk && focus === "jose";
-  const visiting = atJose || (talk && focus?.lines);
+  const atTimi = talk && focus === timi && buddy.visible;
+  const visiting = atJose || atTimi || (talk && focus?.lines);
   const speaking = visiting ? $("panel").firstElementChild?.textContent : null;
   animateHero(dt, talk && (!visiting || speaking === "Micheline"));
   twinShadow.visible = buddy.visible;
@@ -12711,9 +12713,10 @@ function draw(dt) {
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
   if (inspecting && s.step === 7) actors[7].rotation.y += tagAngle(dt);
-  if (talk && buddy.visible && focus?.lines && focus.mission !== 3) {
+  timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
+  if (atTimi || (talk && buddy.visible && focus?.lines && focus.mission !== 3)) {
     // Le témoin se tourne légèrement vers la caméra de Téléplacard.
-    const witness = actors[focus.mission];
+    const witness = atTimi ? timi.actor : actors[focus.mission];
     const toward = Math.atan2(
       cam.position.x - witness.position.x,
       cam.position.z - witness.position.z,
@@ -12730,7 +12733,6 @@ function draw(dt) {
   if (speaking === "Berte" && buddy.visible)
     buddy.userData.arms[1].rotation.z = 1.08 + 0.2 * Math.sin(time * 5);
   companion.rotation.z = speaking === "José" ? 0.075 * Math.sin(time * 5) : 0;
-  timi.actor.rotation.y = Math.atan2(P.x - timi.at[0], P.z - timi.at[1]);
   drawBubbles();
   if (inspecting) sparkleMesh.visible = false;
   else drawSparks();

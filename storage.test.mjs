@@ -987,3 +987,26 @@ for (const caller of [{timeo:true}, {}]) {
   assert.deepEqual(restored.visit,previous);
   assert.equal(restored.gift,base.gift);
 }
+
+// Au micro de Timi, une autre fenêtre peut terminer le reportage pendant
+// que la première est en veille avec une réplique encore en attente.
+{
+  entries.clear();
+  const first = {}, second = {};
+  const state = {step:12,timi:true,apology:"delivered",pos:[-13.6,.05,4.3],gift:"lunettes"};
+  const line = n => ({...state,visit:{mission:"timi",line:n}});
+  loadGame(storage,first);
+  assert.ok(storeGame(storage,line(2),undefined,first).progress);
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage,line(3),undefined,first).progress,false);
+  blocked.clear();
+  assert.deepEqual(loadGame(storage,second).visit,line(2).visit);
+  assert.ok(storeGame(storage,line(4),undefined,second).progress);
+  assert.ok(storeGame(storage,state,undefined,second).progress);
+  const finished = new Map(entries);
+  assert.equal(storeGame(storage,line(3),undefined,first).conflict,true);
+  assert.deepEqual(entries,finished);
+  assert.equal(loadGame(storage).visit,undefined);
+  entries.set("berteSave","{");
+  assert.deepEqual(loadGame(storage).visit,line(4).visit);
+}

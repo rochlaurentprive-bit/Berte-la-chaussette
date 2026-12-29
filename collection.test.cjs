@@ -303,9 +303,9 @@ window.checkCollection=()=>{
    s.bestRings=12;
    const render=r.render;
    r.render=()=>cam.updateMatrixWorld();
-   for(const visitor of neighbours){
+   for(const visitor of [...neighbours,timiMicro]){
      const [x,z]=visitor.at??missions[visitor.mission];
-     P.set(x,.05,z+1.6);focus=visitor;
+     P.set(x,.05,z+1.6);focus=visitor===timiMicro?timi:visitor;
      hero.position.copy(P);positionTwin();
      const lines=visitor.lines();
      for(let i=0;i<lines.length;i++){
@@ -313,7 +313,7 @@ window.checkCollection=()=>{
        if(!onAir){
          draw(dt);
          const top=$("panel").getBoundingClientRect().top;
-         const face=visitor.mission===3 ? new V(-18,6.83,-1.3) : new V(x,1.35,z);
+         const face=visitor.mission===3 ? new V(-18,6.83,-1.3) : new V(x,visitor === timiMicro ? .8 : 1.35,z);
          for(const v of [face,hero.position.clone().add(new V(0,1.2,0)),buddy.position.clone().add(new V(0,1.2,0))]){
            v.project(cam);
            const pixel=innerHeight*(1-v.y)/2;

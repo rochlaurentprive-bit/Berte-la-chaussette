@@ -1829,3 +1829,8 @@ Chez Albert, Bernadette et Téléplacard, ajout du bouton Précédent, de la pro
 Le reportage de Timi reprend à la réplique interrompue, avec accès à Précédent. La reprise vérifie les retrouvailles, la rencontre avec Timi, les excuses éventuelles et la portée exacte du bouton d’interaction. Le test de cadrage clôt désormais la visite d’Albert avant de déplacer les jumelles.
 
 Tests réussis des cinq répliques, veille puis reprise à 3/5, trajet au stick et excuses, collection, six suites MJS et pont Android. Après harmonisation de la portée en fin de saut, nouvelle vérification du micro sur le paquet final de cette reprise, reproductible avec ses 12 ressources hors ligne.
+
+## 29 décembre · Cadrage du micro et conflits de sauvegarde
+À 360 × 640, un visage du trio sortait du cadre. La caméra inclut désormais Timi à sa hauteur et le tee-shirt se tourne vers l’objectif. Test de cadrage réussi pour les cinq répliques sur cinq formats, caméra et reprise du micro validées. Le stockage refuse aussi la réplique périmée d’une autre fenêtre après une panne de quota et conserve la copie de secours.
+
+Contrôles de cette reprise réussis en simulation, dont les entrées, les 16 boutons Android et la compilation DEX de test. Parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz avant le réglage du cadrage. Six suites MJS, paquet hors ligne reproductible et empreinte de la 1.0 vérifiés après le réglage.
