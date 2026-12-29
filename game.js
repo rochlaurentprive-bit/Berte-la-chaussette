@@ -394,7 +394,7 @@ function mix() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (sewing) sewingRoom.still = false;
-    if (pairRound) pairRound.still = false;
+    if (pairRound) { pairRound.still = false; pairRound.press = null; }
     retryPendingSave();
     narrator.sleep();
   }
@@ -3496,11 +3496,13 @@ function drawStitches(dt) {
     if (!slot.pivot.visible) continue;
     const bounce = slot === shot.latest ? Math.max(0, 1 - shot.t / 0.32) : 0;
     slot.pivot.scale.setScalar(1 + 0.19 * Math.sin(pi * bounce));
-    slot.cursor.position.y = -0.74 + 0.045 * Math.sin(6 * shot.t);
+    const pulse = Math.min(1, shot.t / 0.72);
+    slot.cursor.position.y = -0.74 + 0.085 * Math.sin(tau * pulse) * (1 - pulse);
   }
   r.render(shot.room, shot.eye);
-  shot.still = !shot.slots.some(slot => slot.cursor.visible) &&
-    (!shot.latest || shot.t >= 0.32);
+  // Une fois le repère posé, conserver la dernière image jusqu’au prochain choix.
+  const cursor = shot.slots.some(slot => slot.cursor.visible);
+  shot.still = shot.t >= (cursor ? 0.72 : shot.latest ? 0.32 : 0);
 }
 let bowStudio;
 function showBow(back) {
@@ -4345,6 +4347,45 @@ function drawPairs(dt) {
   });
   r.render(shot.room, shot.eye);
 }
+// Projeter le toucher sur le présentoir, indépendamment de la rotation
+// de chaque carte et de la résolution choisie pour le rendu mobile.
+function cardAt(e) {
+  if (!pairRound || e.target !== $("overlay") || !e.isPrimary) return -1;
+  const shot = pairStudio;
+  if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
+  const ray = new T.Raycaster();
+  ray.setFromCamera({
+    x: 2 * e.clientX / innerWidth - 1,
+    y: 1 - 2 * e.clientY / innerHeight,
+  }, shot.eye);
+  const face = new T.Plane(new V(0, 0, 1), -0.24);
+  const hit = ray.ray.intersectPlane(face, new V());
+  if (!hit) return -1;
+  return shot.tiles.findIndex(({pivot}) =>
+    Math.abs(hit.x - pivot.position.x) < .755 &&
+    Math.abs(hit.y - pivot.position.y) < 1.08);
+}
+$("overlay").addEventListener("pointerdown", e => {
+  if (!pairRound || e.button !== 0 || !e.isPrimary) return;
+  const index = cardAt(e);
+  pairRound.press = index < 0 ? null : {
+    index, id: e.pointerId, x: e.clientX, y: e.clientY,
+  };
+});
+$("overlay").addEventListener("pointermove", e => {
+  const press = pairRound?.press;
+  if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14)
+    pairRound.press = null;
+});
+$("overlay").addEventListener("pointercancel", e => {
+  if (pairRound?.press?.id === e.pointerId) pairRound.press = null;
+});
+$("overlay").addEventListener("pointerup", e => {
+  const press = pairRound?.press;
+  if (press?.id !== e.pointerId) return;
+  pairRound.press = null;
+  if (cardAt(e) === press.index) pairRound.pick(press.index);
+});
 function playPairs() {
   const previous = s.pairs;
   const deck = previous?.deck ?? [0, 0, 1, 1, 2, 2];
@@ -4386,7 +4427,7 @@ function playPairs() {
       : turns + (turns === 1 ? " coup" : " coups");
     attempts.classList.toggle("warning", !saveStatus.progress);
   }
-  pairRound = { deck, found, open, column: 0, still: false, status };
+  pairRound = { deck, found, open, column: 0, still: false, status, pick: flip };
   pairStudio ??= makePairStudio();
   pairStudio.width = 0;
   for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
@@ -8309,7 +8350,7 @@ function frame(t) {
   last = t;
   if (sleeping || document.hidden) {
     if (sewing) sewingRoom.still = false;
-    if (pairRound) pairRound.still = false;
+    if (pairRound) { pairRound.still = false; pairRound.press = null; }
     quality.reset();
     requestAnimationFrame(frame);
     return;

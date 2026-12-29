@@ -289,6 +289,10 @@ window.checkAnimation=()=>{
    loomAction(0);
    draw(.02);draw(.02);
    check(loomFrames===initialFrames+3,"animation du curseur interrompue");
+   for(let i=0;i<60;i++)draw(1/60);
+   const rest=loomFrames;
+   for(let i=0;i<120;i++)draw(1/60);
+   check(loomFrames===rest&&slots[0].cursor.visible,"le curseur doit se stabiliser");
    check(slots.every(a=>!a.rose.visible&&!a.white.visible&&a.blank.visible),"réponses cachées");
    for(let n=0;n<model.length-1;n++){
      loomAction(model[n]==="R"?0:1);

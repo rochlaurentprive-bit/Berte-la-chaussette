@@ -1043,3 +1043,7 @@ Les 90 distributions de José passent les 3 240 tests de restauration après le 
 ## 29 décembre · L’atelier après une interruption
 
 Chaque maille correcte du modèle en cours est conservée. Le chargement vérifie la suite, écarte les brouillons impossibles et donne priorité aux scènes en cours. Revoir le modèle, se tromper ou quitter annule l’essai. Tests réussis de progression, stockage avec sauvegarde principale endommagée, animation, commandes et atelier Chromium hors ligne. Reprise à la troisième maille sur sept, refus d’écriture et nouvelle tentative vérifiés.
+
+## 29 décembre · Cartes tactiles et atelier au repos
+
+Le toucher sélectionne directement les cartes 3D de José. Un glissement ou une pression hors plateau ne retourne rien. Dans l’atelier, le curseur se stabilise en 720 ms et la scène cesse de se redessiner. Les tests d’animation, de commandes et des paires sur la page Android ont réussi, dont les deux cartes extrêmes et un glissement annulé.

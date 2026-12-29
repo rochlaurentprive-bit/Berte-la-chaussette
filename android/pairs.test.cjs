@@ -134,7 +134,19 @@ const { chromium } = require("playwright"),
       );
     }
     const deck = [0, 0, 1, 1, 2, 2];
-    await pick(1);
+    const tile = async (x) => {
+      const top = (await page.locator("#panel").boundingBox()).y;
+      await page.touchscreen.tap(x, top / 2);
+    };
+    await tile(2);
+    assert.equal((await read()).pairs, undefined);
+    await page.mouse.move(120,140);
+    await page.mouse.down();
+    await page.mouse.move(220,140);
+    await page.mouse.move(120,140);
+    await page.mouse.up();
+    assert.equal((await read()).pairs, undefined);
+    await tile(120);
     await resume({ deck, found: [], open: [0], turns: 0, column: 0 });
     await pick(1);
     assert.match(await page.innerText("h2"), /Fleur/);
@@ -178,7 +190,7 @@ const { chromium } = require("playwright"),
       );
       await page.screenshot({ path: "/tmp/berte-paires.jpg", quality: 96 });
     }
-    await pick(6);
+    await tile(680);
     assert.match(await page.innerText("#panel"), /4 coups/);
     assert.deepEqual(await read(), { ...before, bestPairs: 4 });
     await page.evaluate(() => {
