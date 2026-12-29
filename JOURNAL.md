@@ -957,3 +957,7 @@ Quatre parties sans atelier, des chapitres 3, 6, 11 et 12, ont reçu les trois m
 ## 29 décembre · Conflits pendant la copie
 
 La partie principale est vérifiée aussi après écriture de la copie. Si une autre fenêtre a effacé ou remplacé la partie pendant cette opération, le jeu signale le conflit et ne poursuit pas l’écriture des réglages. Tests Node réussis pour les deux conflits et pour le rétablissement après quota avec copie absente ou illisible.
+
+## 29 décembre · Réessayer depuis l’atelier
+
+Le résultat distingue la sauvegarde indisponible, la copie en attente et une partie modifiée ailleurs. Réessayer depuis le cadre réutilise le point de contrôle sans rejouer le modèle. Test Chromium hors ligne à 360 × 203 réussi avec deux pannes simulées persistantes puis levées, validation au toucher et à la manette simulée, rechargement et trois modèles terminés.

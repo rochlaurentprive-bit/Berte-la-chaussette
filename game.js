@@ -3406,17 +3406,27 @@ function stitchRound(level, back) {
       save();
     }
     sound("magic");
+    result();
+  }
+  function result() {
     const actions = [["Retour aux indices", back]];
     if (level < 2)
       actions.unshift(["Modèle suivant", () => stitchRound(level + 1, back)]);
-    screen(
-      !saveStatus.progress
-        ? "Modèle réussi. Sauvegarde indisponible."
-        : level === 2
-          ? "Bravo ! Même José veut apprendre à broder ses mouches !"
-          : "Bravo ! Pas une maille de travers.",
-      actions,
-    );
+    let message = level === 2
+      ? "Bravo ! Même José veut apprendre à broder ses mouches !"
+      : "Bravo ! Pas une maille de travers.";
+    if (saveStatus.conflict) {
+      message = "Partie modifiée ailleurs. Modèle non enregistré.";
+    } else if (!saveStatus.progress || loadReport.pendingBackup) {
+      message = saveStatus.progress
+        ? "Modèle enregistré. Copie de secours en attente."
+        : "Modèle réussi. Sauvegarde indisponible.";
+      actions.unshift(["Réessayer la sauvegarde", () => {
+        retryDialogueSave();
+        result();
+      }]);
+    }
+    screen(message, actions);
   }
   preview();
 }

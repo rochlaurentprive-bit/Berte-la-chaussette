@@ -84,6 +84,15 @@ const { chromium } = require("playwright"),
         });
       await tap("Cacher le modèle");
       await check();
+      await page.evaluate((i) => {
+        const write = Storage.prototype.setItem;
+        const blocked = ["berteSave", "berteBackup"][i];
+        Storage.prototype.setItem = function (key, value) {
+          if (key === blocked) throw Error("Quota");
+          write.call(this, key, value);
+        };
+        window.restoreWrites = () => { Storage.prototype.setItem = write; };
+      }, i);
       if (i === 0) {
         await key(0);
         await key(0);
@@ -93,6 +102,20 @@ const { chromium } = require("playwright"),
         for (const letter of pattern)
           await tap(letter === "R" ? "Rose" : "Blanc");
       await check();
+      if (i < 2) {
+        const retry = "Réessayer la sauvegarde";
+        const warning = i ? /Copie de secours en attente/ : /Sauvegarde indisponible/;
+        assert.match(await page.innerText("#panel"), warning);
+        await tap(retry);
+        assert.match(await page.innerText("#panel"), warning);
+        await page.evaluate(() => restoreWrites());
+        if (i) await tap(retry);
+        else await key(0);
+        assert.match(await page.innerText("#panel"), /Bravo/);
+        await check();
+        if (i) assert.equal(await page.evaluate(() =>
+          JSON.parse(localStorage.berteBackup).stitches), 1);
+      }
       const saved = await read();
       assert.equal(saved.stitches, i + 1);
       assert.equal(saved.step, 3);
