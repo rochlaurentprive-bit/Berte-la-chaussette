@@ -686,3 +686,35 @@ entries.set("berteSave",'{"step":5}');
 loadGame(storage,report);
 assert.equal(storeGame(silent,{step:6},undefined,report).conflict,undefined);
 assert.equal(storeGame(storage,{step:6},undefined,report).progress,true);
+
+// La photo ne doit pas disparaître si le checkpoint suivant est tronqué.
+// Le deuxième passage couvre une rotation interrompue par manque de place.
+for (const quota of [false, true]) {
+  entries.clear();
+  const tracking = {};
+  const shot = {
+    step: 12, alarm: 78, onTime: true, peg: true, photo: 3,
+    shells: [1, 0, 2], shellHeard: true, pos: [0, .05, 14],
+    gift: "lunettes", coins: [2, 5], won: [0, 1, 2],
+  };
+  entries.set("berteSave", JSON.stringify({...shot, photo: 0}));
+  loadGame(storage, tracking);
+  assert.ok(storeGame(storage, shot, undefined, tracking).progress);
+  const next = {...shot, pos: [0, .05, 18]};
+  if (quota) blocked.add("berteBackup");
+  assert.ok(storeGame(storage, next, undefined, tracking).progress);
+  blocked.clear();
+  if (quota) {
+    assert.equal(JSON.parse(tracking.pendingBackup).photo, 3);
+    assert.ok(storeGame(storage, next, undefined, tracking).progress);
+  }
+  assert.equal(tracking.pendingBackup, undefined);
+  entries.set("berteSave", '{"step":12,"photo":');
+  const restored = loadGame(storage, tracking);
+  assert.equal(tracking.source, "backup");
+  assert.equal(restored.photo, 3);
+  assert.equal(restored.peg, true);
+  assert.equal(restored.shellHeard, true);
+  for (const name of ["shells", "gift", "coins", "won", "pos"])
+    assert.deepEqual(restored[name], shot[name]);
+}

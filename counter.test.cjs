@@ -74,6 +74,19 @@ window.finishRoyal=()=>{
  hud();draw(1/60);
  return {health,stored:loadGame(storage).fight.hearts,notice:$("bossAction").innerText};
 };
+window.resumeRoyal=()=>{
+ // Simuler la fermeture dès la récupération du cœur. La poussée de
+ // l’élan ne doit pas se répéter en relisant ce point de contrôle.
+ s=loadGame(storage,loadReport);
+ const position=s.pos.slice();
+ place();
+ resumeEncounter(foes[3]);
+ menuBack();
+ for(let i=0;i<10;i++)move(1/60);
+ hud();
+ return {health,shots:shots.length,position:P.toArray(),checkpoint:position,
+   signal:touchActions.dash.hasAttribute("data-heal"),recharging:dash>0};
+};
 window.resumeCounter=()=>{
  saveCheckpoint();
  s=loadGame(storage,loadReport);place();
@@ -138,8 +151,14 @@ window.resumeCounter=()=>{
     await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
     assert.deepEqual(await page.evaluate(()=>finishRoyal()),{health:4,stored:4,notice:"Soin +1"});
     await snap("soin-recu");
+    const restored=await page.evaluate(()=>resumeRoyal());
+    assert.equal(restored.health,4);
+    assert.equal(restored.shots,0);
+    assert.equal(restored.signal,false);
+    assert.equal(restored.recharging,true);
+    assert.deepEqual(restored.position,restored.checkpoint);
     assert.deepEqual(errors, []);
-    console.log("Double renvoi, reprise sans tirs et dégâts uniques validés");
+    console.log("Double renvoi, soin royal et reprise sans tirs ni élan répété validés");
   } finally {
     await browser.close();
   }

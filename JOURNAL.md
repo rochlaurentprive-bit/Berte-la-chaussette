@@ -1271,3 +1271,9 @@ Tests hors ligne réussis pour la plage, la carte, José, la photo et les indice
 Quand une esquive dans la direction actuelle peut rendre un cœur, le bouton Élan devient vert et la consigne indique « Soin ». La manette affiche B ou Rond. Une seule alerte sonore par salve. Pas de conseil en duel, en saut, sous bouclier ou à pleine santé. Une transition CSS de 160 ms retardait le signal tactile. La couleur change désormais immédiatement.
 
 Essais de direction et de soin à 20, 30, 60 et 120 Hz. Appui tactile sur le bouton vert suivi du passage de trois à quatre cœurs dans la sauvegarde. Tests des gardiens, duels, caméra, jumelles, interface et commandes réussis. Le parcours au stick simulé termine les douze étapes à 20, 30, 60 et 90 Hz.
+
+## 29 décembre · Reprise après le soin et la photo
+
+Après rechargement du point enregistré pendant l’élan, les quatre cœurs restent acquis, la recharge se poursuit et ni les tirs ni la poussée ne se répètent. La copie de secours restitue la pose au crépuscule après troncature de la principale, y compris après échec puis reprise de la rotation faute de place.
+
+Tests de migration depuis la page extraite de l’APK 1.0, récupération Android après corruption, 285 dispositions et 12 ressources embarquées réussis. Les vérifications se font dans Chromium et Node. Empreinte de l’APK 1.0 inchangée.
