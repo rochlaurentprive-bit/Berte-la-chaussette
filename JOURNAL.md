@@ -1417,3 +1417,7 @@ Après « QUOI, ALBERT ?! », Micheline peut examiner trois mailles en 3D et ré
 ## 29 décembre · Les deux bords de la vague
 
 Un saut tardif à 20 Hz pouvait éviter un impact entre deux images. La vague tient désormais compte du déplacement et de la hauteur aux deux extrémités du contact. Le bonus exige de franchir le bord arrière sans choc. Échec reproduit, vingt sauts et dix esquives rapides vérifiés de 20 à 120 Hz. Les cinq duels, le double renvoi et le soin royal passent aussi les tests.
+
+## 29 décembre · Récupération après mise à jour
+
+Le test de migration crée une partie dans la page extraite de l’APK 1.0 et vérifie la copie de secours après passage à la page de développement. Dans le profil de test, une troncature de la principale déclenche la confirmation de restauration. L’étape, la position horizontale, les boutons et les victoires sont conservés au rechargement. Parcours à quatre cadences, caméra, entrées, douze ressources hors ligne et compilation DEX API 35 validés. Aucun appareil physique testé.

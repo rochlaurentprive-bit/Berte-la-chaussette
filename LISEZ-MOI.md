@@ -99,6 +99,8 @@ Le point de reprise conserve la caméra et les sauts déjà utilisés. Si une au
 
 La pause signale si le stockage local refuse l’écriture. Dans ce cas, garde la partie ouverte, libère de l’espace et réessaie depuis le menu. Si seule la sauvegarde des réglages échoue, la progression reste enregistrée. En cas de données illisibles, le jeu cherche une copie précédente sur le même appareil.
 
+Si « Copie de secours retrouvée » apparaît, vérifie le nombre de boutons et de victoires. « Réessayer » relit les données. « Reprendre la copie » restaure la partie à partir de ce point de contrôle. Les deux copies sont locales et peuvent disparaître si tu effaces les données de l’application.
+
 ## Défis de Téléplacard
 
 Après le retour de Tahiti et les retrouvailles, ouvre le carnet dans la maison, en dehors des combats. Chaque gardien déjà vaincu propose une revanche à un cœur. Le bouclier et les pouvoirs restent disponibles. Depuis la pause, « Quitter le défi » te ramène à ton point de départ avec tes cœurs. Remporte les cinq étoiles pour obtenir la tenue Nuit étoilée. Les tenues de José se débloquent séparément.

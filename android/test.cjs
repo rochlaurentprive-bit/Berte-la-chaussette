@@ -102,7 +102,28 @@ const assert = require("node:assert");
     assert.equal(after.pos[0], before.pos[0]);
     assert.equal(after.pos[2], before.pos[2]);
     assert.ok(after.view);
-    assert.ok(await p.evaluate(() => !!localStorage.berteBackup));
+    const backup = await p.evaluate(() => localStorage.berteBackup);
+    assert.ok(backup);
+    const copy = JSON.parse(backup);
+    for (const key of ["step","coins","won"]) assert.deepEqual(copy[key], before[key]);
+    assert.equal(copy.pos[0], before.pos[0]);
+    assert.equal(copy.pos[2], before.pos[2]);
+    // Interrompre la première lecture après migration dans ce profil isolé.
+    await p.evaluate(() => { localStorage.berteSave = '{"step":'; });
+    await p.reload();
+    await p.tap("#start");
+    assert.equal(await p.innerText("h2"), "Copie de secours retrouvée");
+    assert.equal(await p.evaluate(() => localStorage.berteBackup), backup);
+    await p.getByRole("button",{name:"Reprendre la copie",exact:true}).tap();
+    await p.evaluate(() => berteSleep());
+    assert.equal(await p.innerText("h2"), "Pause");
+    const repaired = await read();
+    for (const key of ["step","coins","won"]) assert.deepEqual(repaired[key], before[key]);
+    assert.equal(repaired.pos[0], before.pos[0]);
+    assert.equal(repaired.pos[2], before.pos[2]);
+    await p.reload();
+    assert.match(await p.innerText("#start"), /Continuer/);
+    console.log("Copie après migration et réparation de la partie validées");
     console.log(
       "Sauvegarde créée par la page 1.0 relue et enregistrée par la page de développement",
     );
