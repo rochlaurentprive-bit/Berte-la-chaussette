@@ -107,6 +107,32 @@ const { chromium } = require("playwright"),
     await page.evaluate(() => berteBack());
     await page.locator("#hud").waitFor({ state: "visible" });
     assert.match(await page.innerText("#boss"), /Kraken/);
+    // Vérifier les polices et les cibles tactiles avec le paquet Android réel.
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await press(9);
+    await page.evaluate(()=>{
+      localStorage.berteSave=JSON.stringify({step:12,pos:[-24,.05,-9],won:[0],
+        fight:{id:4,hp:4,hearts:2,phase:1}});
+    });
+    await start();
+    const beforeAdvice=await read();
+    await tap("Conseil de Timi");
+    assert.match(await page.innerText("#panel"),/Grandes boucles/);
+    await page.evaluate(()=>document.fonts.ready);
+    for (const [width,height] of [[320,200],[360,203],[320,480],[320,568],[360,640]]) {
+      await page.setViewportSize({width,height});
+      await page.waitForFunction(w=>innerWidth===w,width);
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const fits=await page.locator("#panel").evaluate(card=>
+        card.scrollWidth<=card.clientWidth+1 && card.scrollHeight<=card.clientHeight+1 &&
+        [...card.querySelectorAll("button")].every(button=>{
+          const b=button.getBoundingClientRect();
+          return b.height>=48&&b.width>=48&&b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight;
+        }));
+      assert.ok(fits,"Conseil hors écran à "+width+" × "+height);
+    }
+    await tap("Retour");
+    assert.deepEqual(await read(),beforeAdvice);
     assert.deepEqual(errors, []);
     console.log(
       "Démo Android hors ligne, tranche, veille, redimensionnement et retour au Kraken validés",

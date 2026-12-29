@@ -1854,3 +1854,6 @@ Leçons et test Android hors ligne réussis, y compris retour au repère avec le
 La première lecture de la démonstration joue un signal au repère. Les boucles suivantes et la recherche manuelle restent silencieuses. En combat, le mixage laisse de la place au signal de soin tant que la trajectoire de l’élan est favorable.
 
 Tests leçons, combat et Web Audio réussis. Neuf fichiers décodés, baisse puis retour des niveaux sans redémarrer la piste.
+
+## 29 décembre · Conseils sur petits écrans
+Texte du Mouton raccourci, marges et boutons ajustés en portrait. Le conseil débordait de 11 pixels à 320 × 200 et de 40 pixels à 320 × 480. Les deux formats tiennent maintenant sans défilement. Vérifié sur cinq formats avec les polices du paquet Android, des boutons d’au moins 48 pixels et le retour sans écriture au combat sauvegardé. Leçons et ressources embarquées validées.

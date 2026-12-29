@@ -9224,7 +9224,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
       tip +
       "</p>" +
       "<p>À portée, maintiens Frappe ou RT pour riposter.</p>" +
-      "<p class='scrubTip'>Touche la scène ou appuie sur Y pour figer le geste. Glisse ou utilise L1 et R1 pour avancer ou reculer.</p>",
+      "<p class='scrubTip'>Touche la scène ou presse Y pour figer le geste. Glisse ou utilise L1 et R1 pour le revoir.</p>",
     [
       [afterLoss || resumeSaved ? "Retour" : "Retour à la pause", back],
       rematch ? ["Réessayer", () => startDuel(f)]

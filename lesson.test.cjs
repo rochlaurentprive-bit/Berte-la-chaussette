@@ -105,6 +105,9 @@ window.reviewSavedBattle=()=>{
    }
    sound=playSound;
    if(lesson.cue==="Observe…" || lesson.cue===lesson.result)throw Error("Repère mal placé "+id);
+   if(card.scrollHeight>card.clientHeight+1 || card.scrollWidth>card.clientWidth+1 ||
+      [...card.querySelectorAll("button")].some(b=>b.offsetHeight<48))
+     throw Error("Conseil tronqué "+[id,phase,innerWidth,innerHeight,card.scrollHeight,card.clientHeight]);
    if(id>=2){
      if(JSON.stringify(lesson.specs)!==JSON.stringify(volley(id,phase)))throw Error("Phase de la démo "+id);
      if(lesson.shots.children.length!==lesson.specs.length)throw Error("Éventail en cache");
@@ -158,7 +161,7 @@ window.teach=id=>{
  lesson.t=.88+lesson.arrival-.15;
  drawLesson(0);
  return {shots:lesson.shots.children.length,
- clipped:lesson.card.scrollWidth>lesson.card.clientWidth+1,
+ clipped:lesson.card.scrollWidth>lesson.card.clientWidth+1||lesson.card.scrollHeight>lesson.card.clientHeight+1,
  width:lesson.card.clientWidth,
  visible:lesson.shots.visible,calls:r.info.render.calls};
 };
@@ -196,7 +199,8 @@ window.leaveLesson=()=>{
       [900, 506, [0, 1, 2, 3, 4]],
       [568, 320, [4]],
       [360, 240, [1]],
-      [320, 200, [3, 4]],
+      [320, 200, [0, 1, 2, 3, 4]],
+      [320, 480, [3, 4]],
       [360, 720, [2]],
     ]) {
       await page.setViewportSize({ width, height });
@@ -222,7 +226,7 @@ window.leaveLesson=()=>{
             quality: 93,
           });
         assert.equal(result.shots, [1, 1, 4, 8, 2][id]);
-        assert.ok(!result.clipped && result.visible && result.calls < 35);
+        assert.ok(!result.clipped && result.visible && result.calls < 35,JSON.stringify({width,height,id,result}));
         await page.evaluate(() => leaveLesson());
       }
     }
