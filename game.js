@@ -9838,7 +9838,9 @@ function move(dt) {
   hero.children[0].rotation.y =
     attack > 0.12 ? ((attack - 0.12) * tau) / 0.34 : 0;
   hero.rotation.z = gait * 0.096 * Math.sin(stride);
-  hero.visible = inv <= 0 || Math.sin(time * 31) > 0;
+  // L’invulnérabilité d’un élan réussi n’est pas un coup reçu.
+  // Garder Micheline visible durant les 320 ms de protection.
+  hero.visible = inv <= 0 || dash > .58 || reducedMotion.matches || Math.sin(time * 31) > 0;
   shadow.position.set(P.x, h + 0.019, P.z);
   const size = 1.85 + Math.min(P.y - h, 4) * 0.18;
   shadow.scale.set(size, 1, size);

@@ -72,7 +72,12 @@ window.beginRoyal=()=>{
 window.finishRoyal=()=>{
  for(let i=0;i<16;i++)move(1/60);
  hud();draw(1/60);
- return {health,stored:loadGame(storage).fight.hearts,notice:$("bossAction").innerText};
+ return {health,visible:hero.visible,stored:loadGame(storage).fight.hearts,notice:$("bossAction").innerText};
+};
+window.checkBlink=()=>{
+  dash=0;inv=.8;time=1.5*Math.PI/31;
+  move(1/60);
+  return hero.visible;
 };
 window.resumeRoyal=()=>{
  // Simuler la fermeture dès la récupération du cœur. La poussée de
@@ -149,7 +154,7 @@ window.resumeCounter=()=>{
     await snap("soin-royal");
     const pos = await dash.boundingBox();
     await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
-    assert.deepEqual(await page.evaluate(()=>finishRoyal()),{health:4,stored:4,notice:"Soin +1"});
+    assert.deepEqual(await page.evaluate(()=>finishRoyal()),{health:4,visible:true,stored:4,notice:"Soin +1"});
     await snap("soin-recu");
     const restored=await page.evaluate(()=>resumeRoyal());
     assert.equal(restored.health,4);
@@ -157,6 +162,10 @@ window.resumeCounter=()=>{
     assert.equal(restored.signal,false);
     assert.equal(restored.recharging,true);
     assert.deepEqual(restored.position,restored.checkpoint);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    assert.equal(await page.evaluate(()=>checkBlink()),false);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await page.evaluate(()=>checkBlink()),true);
     assert.deepEqual(errors, []);
     console.log("Double renvoi, soin royal et reprise sans tirs ni élan répété validés");
   } finally {

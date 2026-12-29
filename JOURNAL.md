@@ -1277,3 +1277,7 @@ Essais de direction et de soin à 20, 30, 60 et 120 Hz. Appui tactile sur le bou
 Après rechargement du point enregistré pendant l’élan, les quatre cœurs restent acquis, la recharge se poursuit et ni les tirs ni la poussée ne se répètent. La copie de secours restitue la pose au crépuscule après troncature de la principale, y compris après échec puis reprise de la rotation faute de place.
 
 Tests de migration depuis la page extraite de l’APK 1.0, récupération Android après corruption, 285 dispositions et 12 ressources embarquées réussis. Les vérifications se font dans Chromium et Node. Empreinte de l’APK 1.0 inchangée.
+
+## 29 décembre · Garder Micheline visible pendant l’élan
+
+La capture du soin montrait la poussière et le cœur gagné mais Micheline disparaissait comme après une blessure. Pendant la protection d’un élan elle reste maintenant visible. La réduction des animations désactive aussi le clignotement des blessures. Nouvelle capture et tests du contre, de la reprise du soin et des cinq gardiens réussis. Vérifications complémentaires du hublot, de l’essayage et des commandes de la page Android réussies.
