@@ -620,6 +620,12 @@ for (const [mission,x,z,count] of [[0,-3.8,14,6],[1,-18,-17,2],[3,-18,1,4],[6,0,
       {visit:{mission,line:-1}}, {visit:{mission,line:.5}},
       {beachTrip:{pos:[0,.05,18]}},{shells:[0,1,2],shellLine:0}])
     assert.equal(read({...base,...patch}).visit,undefined);
+  for (const timeo of [true,false,1,"true",null]) {
+    for (let line=0;line<count;line++) {
+      const restored=read({...base,visit:{mission,line,timeo}}).visit;
+      assert.deepEqual(restored,mission===8&&timeo===true?{mission,line,timeo}:{mission,line});
+    }
+  }
   const extra={mission,line:6};
   assert.deepEqual(read({...base,bestRings:12,visit:extra}).visit,mission===6?extra:undefined);
   for (const draft of ["choice","chaton","fleur","autre",42]) {

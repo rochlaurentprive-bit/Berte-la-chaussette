@@ -1803,3 +1803,8 @@ Cinq gardiens, contre, soin, reprise et affichage validés. Les 1 008 configurat
 Test ajouté pour un quota épuisé, une nouvelle tentative réussie puis une principale tronquée à mi-parcours. La copie restitue le départ, Berte et son cadeau sur les quatre trajets.
 
 Six suites de modules, pont manette, tyrolienne hors ligne et parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz réussis sur ordinateur. Deux pages Android identiques avec douze ressources embarquées et empreinte de la 1.0 inchangée.
+
+## 29 décembre · Le message de Timéo
+Après les retrouvailles, le répondeur propose aussi un dialogue inédit inspiré du manuscrit. Le choix du message et la réplique sont mémorisés. Trois pas accompagnent Timéo à cloche-pied, sans répétition au rechargement. Le ressac reste réservé à Gérard.
+
+Tests réussis de stockage, progression et collection (trois pas à 20, 60 et 90 Hz), puis parcours José et répondeur sur le paquet hors ligne dans Chromium, au tactile et à la manette simulés.

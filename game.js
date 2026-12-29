@@ -3123,6 +3123,7 @@ function resumeInfo() {
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.visit) {
     if (s.visit.draft) return "Écusson du témoin";
+    if (s.visit.timeo) return "Timéo · " + (s.visit.line + 1) + "/" + timeoMessage.length;
     const visitor = neighbours.find(n => n.mission === s.visit.mission);
     if (visitor) return visitor.label + " · " + (s.visit.line + 1) + "/" + visitLength(s.visit.mission, s.bestRings);
   }
@@ -3442,7 +3443,7 @@ function start() {
     if (visitor && world.visible && nearbyVisitor(visitor)) {
       focus = visitor;
       if (s.visit.draft) return signShirt(s.visit.draft === "choice" ? undefined : s.visit.draft, true);
-      return interview(visitor.lines(), s.visit.line, visitor, true);
+      return interview(s.visit.timeo ? timeoMessage : visitor.lines(), s.visit.line, visitor, true);
     }
     delete s.visit;
   }
@@ -5475,6 +5476,13 @@ function placeAlbert() {
   const [x, z] = s.step === 12 ? albertAtHome : missions[0];
   actors[0].position.set(x, 0, z);
 }
+// Message laissé pendant la disparition, accessible après les retrouvailles.
+const timeoMessage = [
+  ["Timéo", "Papa ? Regarde dans ta valise. Il me manque la rose avec les fleurs et le chaton."],
+  ["Timéo", "Dis-lui que je lui garde le pied droit. En attendant, je vais à cloche-pied."],
+  ["Micheline", "Alors, les boum… boum… boum… Ce n’était pas Bernadette qui essorait ?"],
+  ["Berte", "Non. C’était Timéo qui me gardait une place."],
+];
 const neighbours = [
   {
     mission: 0,
@@ -5695,6 +5703,7 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
   if (visitor && !restoring) {
     const entering = !s.visit;
     s.visit = {mission, line:index};
+    if (lines === timeoMessage) s.visit.timeo = true;
     if (entering) saveCheckpoint();
     else save();
   }
@@ -5722,6 +5731,11 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
   }
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
   const buttons = [[last ? "Raccrocher" : "Suite  ›", advance]];
+  if (index === 0) {
+    const fromTim = lines === timeoMessage;
+    buttons.push([fromTim ? "Écouter Gérard" : "Écouter Timéo",
+      () => interview(fromTim ? visitor.lines() : timeoMessage, 0, visitor), false]);
+  }
   if (last) buttons.push(["Réécouter", () => show(0), false]);
   livePanel(index < 2 ? 0 : index - 1, speaker, line, buttons, advance);
   $("panel").className = "studio interview";
@@ -5734,7 +5748,10 @@ function interview(lines, index = 0, visitor = null, restoring = false) {
   studio.reporter.visible = false;
   studio.guest = studio.phone;
   studio.phone.visible = true;
-  voicemail = index < 2;
+  // Le ressac appartient au message de Tahiti. Timéo appelle de la maison.
+  voicemail = index < 2 && lines !== timeoMessage;
+  studio.hops = lines === timeoMessage && index === 1 && !restoring
+    ? { elapsed: 0, count: 0 } : null;
   if (!restoring && index === 0) sound("beacon", 0, 0.4);
   navigate();
 }
@@ -7246,6 +7263,19 @@ function frameSet(set, minHeight, minWidth, center) {
 }
 function drawStudio(dt) {
   const { room, eye, twins, reporter, speaker } = studio;
+  // Le rythme suit le temps de jeu. Ni minuterie persistante, ni pas
+  // supplémentaires après un changement de réplique ou un rechargement.
+  const hops = studio.guest === studio.phone && studio.hops;
+  let pulse = false;
+  if (hops) {
+    hops.elapsed += dt;
+    const beat = hops.elapsed - .18 - .46 * hops.count;
+    if (beat >= 0 && hops.count < 3) {
+      sound("right", 0, narrator.speaking ? .16 : .31);
+      hops.count++;
+    }
+    pulse = hops.count > 0 && hops.elapsed - (.18 + .46 * (hops.count - 1)) < .16;
+  }
   if (holdStudioPose(studio)) return;
   const t = studio.still ? 0 : (studio.t += dt);
   studio.rim.position.x = speaker ? twins[speaker-1].position.x : 0;
@@ -7255,7 +7285,8 @@ function drawStudio(dt) {
   const host = studio.guest || reporter;
   if (host === studio.phone)
     studio.waves.forEach((wave, i) => {
-      wave.visible = voicemail && (i % 2 === 0 || Math.sin(t * 10) > 0);
+      wave.visible = speaker === 0 && (i % 2 === 0 ||
+        (hops ? pulse : Math.sin(t * 10) > 0));
     });
   if (host === studio.jose) {
     host.userData.arms[1].rotation.z = speaker === 0 ? 1.16 + 0.25 * Math.sin(t * 6) : 0.18;

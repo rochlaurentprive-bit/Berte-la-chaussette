@@ -147,7 +147,30 @@ const { chromium } = require("playwright"),
       if (process.argv.includes("--galerie"))
         await page.screenshot({ path: "/tmp/message-" + width + ".jpg", quality: 95 });
     }
-    await page.tap("#panel button");
+    await tap("Écouter Timéo");
+    await layout();
+    assert.match(await page.innerText("#panel"),/chaton/);
+    await key(5);
+    await layout();
+    assert.match(await page.innerText("#panel"),/cloche-pied/);
+    const savedTim = await read();
+    assert.deepEqual(savedTim.visit,{mission:8,line:1,timeo:true});
+    await page.evaluate(()=>berteSleep());
+    await page.reload();
+    assert.match(await page.innerText("body"),/Timéo · 2\/4/);
+    await page.tap("#start");
+    assert.deepEqual(await read(),savedTim);
+    await page.setViewportSize({width:360,height:203});
+    for(const line of [/cloche-pied/, /Bernadette/, /une place/]){
+      await layout();
+      assert.match(await page.innerText("#panel"),line);
+      await key(5);
+    }
+    await tap("Réécouter");
+    assert.equal(await page.innerText("h2"),"Timéo");
+    await tap("Écouter Gérard");
+    assert.deepEqual((await read()).visit,visit);
+    await page.locator("#panel button").first().tap();
     await key(4);
     assert.match(await page.innerText("#panel"),/Message de Tahiti/);
     await key(5);

@@ -141,6 +141,33 @@ window.checkCollection=()=>{
      if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
      menuBack();
    }
+   if(neighbour.mission===8){
+     const originalSound=sound,originalRender=r.render;
+     let steps=0;
+     sound=key=>{if(key==="right")steps++};
+     r.render=()=>{};
+     for(const hz of [20,60,90]){
+       interview(timeoMessage,1,neighbour);
+       if(voicemail)throw Error("Ressac dans la maison");
+       steps=0;
+       for(let i=0;i<2*hz;i++)drawStudio(1/hz);
+       if(steps!==3)throw Error("Pas de Timéo "+[hz,steps]);
+       finishVisit();
+     }
+     for(const [index,[name,line]] of timeoMessage.entries()){
+       interview(timeoMessage,index,neighbour);
+       const raw=entries.get("berteSave");
+       s=loadGame(storage,loadReport);play();place();start();
+       if(!s.visit?.timeo||s.visit.line!==index||entries.get("berteSave")!==raw||
+          !$("panel").textContent.includes(line)||$("panel").querySelector("h2").textContent!==name)
+         throw Error("Message perdu "+index);
+       steps=0;
+       for(let i=0;i<40;i++)drawStudio(.05);
+       if(steps||studio.waves.some(w=>w.visible)!==(index<2))throw Error("Reprise du combiné "+index);
+     }
+     finishVisit();
+     sound=originalSound;r.render=originalRender;
+   }
    if(loadGame(storage).visit)throw Error("Entretien terminé mais non effacé");
    if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée "+progress(s)+" "+before);
  }

@@ -51,6 +51,7 @@ function restoreVisit(state, visit) {
   const {mission, line, draft} = visit;
   if (!bounded(line, visitLength(mission,state.bestRings) - 1)) return;
   state.visit = {mission, line};
+  if (mission === 8 && visit.timeo === true) state.visit.timeo = true;
   if (mission === 1 && line === 1 && ["choice","chaton","fleur"].includes(draft))
     state.visit.draft = draft;
 }
