@@ -1009,3 +1009,9 @@ Après un double saut, un appui pendant les 120 dernières millisecondes de chut
 Après les retrouvailles et la rencontre avec José pour les six boutons, « Les paires » ouvre un jeu de mémoire sans chronomètre. Les six cartes 3D associent fleurs, mouches et étoiles, avec un bruitage placé à gauche ou à droite selon la carte. Le meilleur nombre de coups est conservé hors ligne.
 
 Tests Chromium réussis sur cinq formats de 320 × 200 à 800 × 420. Abandon, double sélection, erreur, victoire tactile en quatre coups, victoire manette simulée en trois coups, conservation du record après un résultat inférieur et rechargement. Quatre distributions contrôlées en 3D, sans rendu supplémentaire au repos. Restauration après corruption et visite de José, carte postale et répondeur validés.
+
+## 29 décembre · Impulsions de manette dans les menus
+
+Quand Android groupe une inclinaison rapide du stick et son relâchement, le pont transmet aussi les franchissements des seuils aux menus. La marche ne rejoue pas ces impulsions. Les tests Java et JavaScript vérifient deux directions opposées, la sélection dans l’atelier et le repos en jeu. DEX compilé, deux pages Android identiques et douze ressources embarquées. Tactile, manette simulée, pause et reprise validés dans Chromium.
+
+Après l’ajout des paires, les cinq duels, les combats, 225 dispositions et le parcours complet jusqu’au chapitre 12 à 20, 30, 60 et 90 Hz ont réussi. Tests ciblés sans appareil physique. APK 1.0 inchangé.

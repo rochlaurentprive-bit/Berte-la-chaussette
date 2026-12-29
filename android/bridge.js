@@ -52,6 +52,11 @@ window.berteKey = (i, pressed, id = 0) => {
   }
   gamepad();
 };
+// Android peut regrouper une impulsion du stick et son retour au centre.
+// Les menus suivent ces transitions, la marche utilise la dernière position.
+window.berteMenuAxes = (values, id) => {
+  if (mode !== "play") window.berteAxes(values, id);
+};
 window.berteAxes = (values, id = 0) => {
   if (sleeping || document.hidden) return;
   // Un axe au repos ou une fin de geste sur une autre manette ne prend pas la main.

@@ -134,11 +134,18 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     if (PadMapping.band(i, read(i,h)) != PadMapping.band(i, read(i,h+1))) return true;
    return false;
   }
+  private int menuBand(int index, int h) {
+   float v = PadMapping.value(read(index, h));
+   int band = Math.abs(v) > .6f ? 2 : Math.abs(v) > .35f ? 1 : 0;
+   return v < 0 ? -band : band;
+  }
   final String command(int id, int count) {
    StringBuilder b = new StringBuilder();
    for (int h = 0; h <= count; h++) {
-    if (h < count && !changed(h)) continue;
-    b.append("window.berteAxes?.([");
+    boolean menuOnly = h < count && !changed(h);
+    if (menuOnly && menuBand(0,h) == menuBand(0,h+1)
+        && menuBand(1,h) == menuBand(1,h+1)) continue;
+    b.append(menuOnly ? "window.berteMenuAxes?.([" : "window.berteAxes?.([");
     for (int i = 0; i < PadMapping.STANDARD.length; i++)
      b.append(PadMapping.value(read(i,h))).append(",");
     b.append("],").append(id).append(");");

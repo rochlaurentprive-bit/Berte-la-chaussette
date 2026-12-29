@@ -231,6 +231,11 @@ window.checkInputs=()=>{
  s.stitches=3;
  openWorkshop(play);
  const models=[...$("panel").querySelectorAll("button")];
+ const flick=x=>window.berteMenuAxes([x,0,0,0,0,0,0,0,0,0],17);
+ flick(.8);flick(.45);flick(0);send(0,0,0,0);
+ if(document.activeElement!==models[1])throw Error("Impulsion groupée manquée");
+ flick(-.8);send(0,0,0,0);
+ if(document.activeElement!==models[0])throw Error("Retour groupé manqué");
  for(const [key,expected] of [[15,1],[15,2],[15,0],[14,2],[13,4],[14,3],[12,0],[13,3],[15,4],[12,2]]){
    chord(key);chord();
    if(document.activeElement!==models[expected])throw Error("Navigation atelier "+key+" vers "+expected);
