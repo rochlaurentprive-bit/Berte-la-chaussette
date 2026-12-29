@@ -3444,7 +3444,7 @@ function start() {
   if (s.step || s.pos) return play();
   opening();
 }
-function resumeEncounter(f) {
+function resumeEncounter(f, fromLesson = false) {
   const {
     hearts,
     hp,
@@ -3509,6 +3509,7 @@ function resumeEncounter(f) {
     resume,
   );
   $("panel").className = "resumeFight";
+  if (fromLesson && lastPad) $("panel").querySelectorAll("button")[1].focus();
 }
 let morning = null,
   interviewing = false;
@@ -9087,7 +9088,7 @@ function showLesson(f, afterLoss = null, resumeSaved = null) {
   const singleHeart = rematch || !!duel;
   // Une reprise doit réinstaller le combat avant de rendre la main.
   // play() seul laisserait les valeurs d’initialisation du gardien.
-  const back = resumeSaved ? () => resumeEncounter(f)
+  const back = resumeSaved ? () => resumeEncounter(f, true)
     : afterLoss ? () => lossPanel(f, rematch) : pause;
   panel(
     f.name,

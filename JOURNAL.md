@@ -1653,3 +1653,7 @@ Réduction du joystick à 74 pixels et repositionnement des commandes Android so
 ## 29 décembre · Ambiance de la démonstration
 
 La piste de combat existante accompagne désormais le plateau de Timi même avant la restauration du gardien. Son niveau descend à 62 % de celui de la pause. La machine se tait et les réflexions diminuent. Vérification du silence en arrière-plan, des niveaux et de la continuité de la source Web Audio pour la transition pause, leçon, pause. Les neuf fichiers sont décodés. Tests des cinq combats et des 792 configurations d’affichage réussis.
+
+## 29 décembre · Retour à la manette
+
+Après la démonstration, B revient sur « Conseil de Timi » et A permet de la revoir. La première ouverture sélectionne toujours « Reprendre le combat ». Croix, A, B, état du combat et sauvegarde vérifiés pour les cinq gardiens sur cinq formats. Commandes, audio et 792 configurations revérifiés. Deux assemblages hors ligne identiques.

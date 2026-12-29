@@ -78,16 +78,21 @@ window.reviewSavedBattle=()=>{
    s={step:4,coins:[],won:[],pos:[f.x,.05,f.z+(id===3?-3:3)],
       fight:{id,hearts:2,hp:3,spell:4.4,recharge:3,attack:.22,
         phase:id>=2?1:0,foam:id===0}};
+   takeController();
    place();resumeEncounter(f);
    const card=$("panel");
    if(card.scrollWidth>card.clientWidth+1 || card.scrollHeight>card.clientHeight+1 ||
      [...card.querySelectorAll("button")].some(b=>b.offsetHeight<48))
      throw Error("Fiche de reprise "+[id,innerWidth,card.clientHeight,card.scrollHeight]);
    const snapshot=JSON.stringify([s,...saved]);
-   click("Conseil de Timi");drawLesson(.3);menuBack();
+   if(document.activeElement.textContent!=="Reprendre le combat")throw Error("Sélection initiale");
+   menuKey(15);menuKey(0);
+   if(!lesson)throw Error("Ouverture à la croix");
+   drawLesson(.3);menuKey(1);
+   if(document.activeElement.textContent!=="Conseil de Timi")throw Error("Retour manette");
    if(!card.classList.contains("resumeFight")||JSON.stringify([s,...saved])!==snapshot)
      throw Error("Fiche modifiée "+id);
-   click("Conseil de Timi");click("Reprendre");
+   menuKey(0);click("Reprendre");
    if(stageBoss!==f||f.hp!==3||health!==2||spell!==4.4||attack!==.22||
       f.turn!==s.fight.phase||foamStrike!==(id===0)||mode!=="play"||lesson)
      throw Error("Combat après leçon "+id);
