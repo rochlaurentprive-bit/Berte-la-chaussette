@@ -169,6 +169,8 @@ export const cues = {
   // Des extraits courts des effets existants laissent entendre la piste suivante.
   beacon: ["pop", 0, 0.21, 1.22],
   ring: ["magic", 0, 0.47, 1.05],
+  // La dernière trouvaille laisse le tintement s’éteindre plus longtemps.
+  treasure: ["magic", 0, .92, 1],
   bump: ["foley", 0.492, 0.48, 0.7],
   // Un seul départ sonore par salve, même pour huit rayons simultanés.
   foam: ["pop", 0, 0.36, 0.74],
@@ -218,6 +220,12 @@ export function stereoPan(from, to, yaw) {
     Math.max(1.6, Math.hypot(dx, dz))
   );
 }
+// Au ramassage, ramener le son du coquillage vers le centre de l’écran.
+// Laisser le temps au ressac de réapparaître entre les trois trouvailles.
+export function shellCue(player, shell, yaw, complete) {
+  const side = stereoPan(player, shell, yaw);
+  return [complete ? "treasure" : "ring", side, complete ? .57 : .48, 0];
+}
 export function playCue(
   context,
   buffers,
@@ -243,7 +251,7 @@ export function playCue(
   source.playbackRate.value = rate;
   // Le tintement est déjà asymétrique dans le fichier stéréo. Pour un trajet
   // entre cartes, le centrer avant de le déplacer dans le champ sonore.
-  if (name === "ring" && endPan !== pan) {
+  if ((name === "ring" || name === "treasure") && endPan !== pan) {
     stereo.channelCountMode = "explicit";
     stereo.channelCount = 1;
   }

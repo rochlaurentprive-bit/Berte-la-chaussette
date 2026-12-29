@@ -24,6 +24,12 @@ const assert = require("node:assert/strict");
 import {restoreProgress} from "./progress.mjs";
 window.walkBeach=()=>{
  const entries=new Map();
+ const soundsAtPickup=[];
+ const emit=sound;
+ sound=(...args)=>{
+   if(args[0]==="ring"||args[0]==="treasure")soundsAtPickup.push(args);
+   emit(...args);
+ };
  storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
  loadGame(storage,loadReport);
  init();
@@ -74,6 +80,8 @@ window.walkBeach=()=>{
      for(let frame=0;frame<hz/2;frame++)turnCamera(1/hz);
      const side = Math.abs(Math.sin(angle - Math.atan2(P.x-goal[0],P.z-goal[1])));
      check(side>.85,"Cadrage latéral");
+     soundsAtPickup.length=0;
+     const pan=id>=0?stereoPan(P,shellModels[id].position,angle):0;
      if (id>=0 && hz===30) {
        draw(.016);
        const aim=shellModels[id].position.clone();
@@ -107,6 +115,9 @@ window.walkBeach=()=>{
      } else act("use");
      if(id===-1)break;
      check(!shellModels[id].visible && s.shells.length===++count,"Collecte "+id);
+     const [cue]=soundsAtPickup;
+     check(soundsAtPickup.length===1 && cue[0]===(count===3?"treasure":"ring") &&
+       cue[1]===pan && cue[3]===0,"panoramique de collecte "+[id,hz,cue,pan]);
      const point=P.clone();
      s=loadGame(storage,loadReport);
      check(s.beachTrip&&s.beachTrip.pin===undefined&&s.pos[2]===20&&s.pin===23&&s.gift==="chemise","Sauvegarde distincte");

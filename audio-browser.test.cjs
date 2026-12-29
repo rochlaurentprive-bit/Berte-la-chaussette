@@ -17,6 +17,21 @@ const assert = require("node:assert/strict");
           fs.readFileSync("game.js", "utf8") +
           `
 import {cues} from "./audio-mix.mjs";
+window.pickupAudio=async(side,complete)=>{
+ const ctx=new OfflineAudioContext(2,48000,48000);
+ const [name,pan,level,endPan]=shellCue({x:0,z:0},{x:side*2,z:0},0,complete);
+ playCue(ctx,buf,ctx.destination,null,name,pan,level*100/65,1,endPan);
+ const audio=await ctx.startRendering();
+ const [l,r]=[0,1].map(c=>audio.getChannelData(c));
+ const end=Math.floor(48000*cues[name][2]/cues[name][3]);
+ const balance=(a,b)=>{
+   let left=0,right=0;
+   for(let j=a;j<b;j++){left+=l[j]**2;right+=r[j]**2}
+   return (right-left)/(right+left);
+ };
+ return [balance(0,end*.25),balance(Math.floor(end*.75),end),
+   Math.max(...[l,r].map(ch=>ch.reduce((max,x)=>Math.max(max,Math.abs(x)),0)))];
+};
 window.matchedCards=async(cards)=>{
  const ctx=new OfflineAudioContext(2,24000,48000);
  const [name,pan,volume,endPan]=pairCue([0,1,2,2,1,0],cards);
@@ -136,6 +151,11 @@ window.audioCheck=()=>{
     await p.evaluate(() => window.audioCheck());
     await p.waitForFunction(() => window.ready());
     for (const direction of [-1, 1]) {
+      for(const done of [false,true]){
+        const [a,b,peak]=await p.evaluate(([side,last])=>window.pickupAudio(side,last),[direction,done]);
+        assert.ok(a*direction>.65 && Math.abs(b)<.34 && peak>.01 && peak<1,
+          "Retour du coquillage vers le centre "+[direction,done,a,b,peak]);
+      }
       const [impact,balance]=await p.evaluate(d=>window.renderDash(d),direction);
       console.log("Élan et impact à 48 kHz",impact,balance);
       assert.ok(impact>.01 && impact<1 && balance*direction>0,"Impact saturé ou inversé");

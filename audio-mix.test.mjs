@@ -314,3 +314,18 @@ for (const step of [5, 6, 9, 10, 11, 12]) {
   assert.ok(mix({ ...replay, speaking: true }).targets.wash < wideProof.targets.wash);
   assert.equal(mix({ ...replay, hidden: true }).targets.wash, 0);
 }
+
+import { shellCue } from "./audio-mix.mjs";
+for (const done of [false,true]) {
+  for (const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]) {
+    const from={x:2,z:4};
+    for (const sign of [-1,1]) {
+      const to={x:2+sign*Math.cos(yaw),z:4-sign*Math.sin(yaw)};
+      const [name,start,level,end]=shellCue(from,to,yaw,done);
+      assert.equal(name,done?"treasure":"ring");
+      assert.ok(Math.abs(start-sign*.5)<1e-9 && end===0 && level>0);
+    }
+    assert.ok(Math.abs(shellCue(from,from,yaw,done)[1])<1e-9);
+  }
+}
+assert.ok(cues.treasure[2]>cues.ring[2]);

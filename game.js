@@ -282,7 +282,7 @@ function homeSavePanel() {
     play,
   );
 }
-import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, arenaImpact } from "./audio-mix.mjs";
+import { levels, blendSeam, playCue, stereoPan, stitchCue, pairCue, shellCue, arenaImpact } from "./audio-mix.mjs";
 import { narration } from "./narration.mjs";
 const narrator = narration(window, mix);
 let ac,
@@ -7173,11 +7173,11 @@ function collectShell() {
   if (s.shells?.includes(i)) return;
   (s.shells ??= []).push(i);
   refreshShells();
+  const done = s.shells.length === 3;
   burst(shellModels[i].position);
-  sound("ring",0,.62);
+  sound(...shellCue(P, shellModels[i].position, angle, done));
   saveCheckpoint();
   focus = null;
-  const done = s.shells.length === 3;
   panel("Berte · " + shellSpots[i][2],
     "<p>" + (done ? "Trois ! Micheline, prépare tes oreilles. J’ai mis tout le Pacifique dans ma poche !"
       : ["J’entends les vagues… et un peu la fermeture de la valise.",

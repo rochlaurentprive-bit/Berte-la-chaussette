@@ -1441,3 +1441,7 @@ Tests hors ligne sur cinq formats, collection partielle et complète, tactile, m
 ## 29 décembre · Retrouvailles en mode réduit
 
 Les jumelles se retrouvent sans bonds. Le coquillage passe de Berte à Micheline entre deux répliques et reste du bon côté au réveil. Le test a reproduit le rendu continu, puis vérifié un rendu par plan sur les six répliques, avec actualisation après veille et redimensionnement. Les animations normales et l’exploration de Tahiti passent aussi les tests.
+
+## 29 décembre · Son des coquillages
+
+Le tintement rejoint le centre depuis la position du coquillage dans le champ stéréo. La troisième trouvaille utilise une fin plus longue du même effet. Deux ordres de collecte et quatre cadences validés. Rendu Web Audio à 48 kHz dans les deux directions, retour au centre et absence de saturation vérifiés sur les effets seuls au volume maximal.
