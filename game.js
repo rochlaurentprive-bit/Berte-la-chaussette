@@ -2497,6 +2497,7 @@ let voicemail = false,
   tagTurn = 0,
   watchingProof = false,
   watchingFlight = false,
+  reviewingTag = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2533,6 +2534,7 @@ function ui() {
   tagBack = false;
   watchingProof = false;
   watchingFlight = false;
+  reviewingTag = false;
   interviewing = false;
   viewingCard = false;
   onAir = false;
@@ -3252,6 +3254,11 @@ function readNotes(index = s.step - 1, back = book) {
       "Revoir le chaton",
       () => showProof(() => readNotes(index, back), true),
     ]);
+  if (index === 7)
+    buttons.push([
+      "Revoir l’étiquette",
+      () => inspectTag("code", false, () => readNotes(index, back)),
+    ]);
   if (index === 8)
     buttons.push([
       "Revoir l’appel",
@@ -3914,15 +3921,15 @@ function returnFlight(reviewDone = null) {
   watchingFlight = true;
   $("panel").className = "clue boarding";
 }
-function inspectTag(face, turning = false) {
+function inspectTag(face, turning = false, reviewDone = null) {
   const back = face === "drawing";
-  if (s.tag !== face) {
+  if (!reviewDone && s.tag !== face) {
     s.tag = face;
     saveCheckpoint();
   }
   const flip = () => {
     sound("turnTag", back ? -0.32 : 0.32, 0.36);
-    inspectTag(back ? "code" : "drawing", true);
+    inspectTag(back ? "code" : "drawing", true, reviewDone);
   };
   const leave = () => {
     delete s.tag;
@@ -3931,16 +3938,35 @@ function inspectTag(face, turning = false) {
   };
   panel(
     missions[7][3],
-    back
+    reviewDone && !back
+      ? "<p>PPT, c’est Papeete ! Et moi qui croyais que ça voulait dire « Petite Paire de Timéo »…</p>"
+      : back
       ? "<p>Deux chatons et des fleurs ! Timéo nous a dessinées sur la valise de son papa.</p>"
       : "<p>" + missions[7][4] + "</p>",
     [
-      ["Au téléphone !", next],
+      reviewDone ? ["Retour aux indices", reviewDone] : ["Au téléphone !", next],
       [back ? "Relire le code" : "Retourner l’étiquette", flip],
     ],
-    back ? flip : leave,
+    back ? flip : (reviewDone || leave),
     "talk",
   );
+  if (reviewDone) {
+    reviewingTag = true;
+    $("panel").className = "clue";
+    if (!tagStudio) {
+      const {room, eye} = morningRoom();
+      const tag = actors[7].clone();
+      tag.visible = true;
+      tag.position.set(0, 0.025, 0);
+      room.add(tag);
+      const luggage = travelCase(room);
+      luggage.position.set(-1.85, 0.02, -0.55);
+      luggage.rotation.y = 0.42;
+      batch(luggage);
+      tagStudio = {room, eye, tag};
+    }
+    tagStudio.width = 0;
+  }
   tagBack = back;
   // Au rechargement, montrer la face sauvegardée dès la première image.
   if (!turning) tagTurn = Number(back);
@@ -7176,7 +7202,18 @@ function drawFlight() {
     ocean.visible = atSea;
   }
 }
+let tagStudio;
+function tagAngle(dt) {
+  // Inverser le mouvement en cours sans sauter à la face opposée.
+  tagTurn = clamp(tagTurn + (tagBack ? 1 : -1) * dt / 0.36, 0, 1);
+  return pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
+}
 function draw(dt) {
+  if (reviewingTag) {
+    frameSet(tagStudio, 1.98, 3.65, 0.86);
+    tagStudio.tag.rotation.y = tagAngle(dt);
+    return r.render(tagStudio.room, tagStudio.eye);
+  }
   if (watchingFlight) return drawFlight();
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
@@ -7319,11 +7356,7 @@ function draw(dt) {
     let ob = actors[i];
     ob.rotation.y = Math.atan2(P.x - ob.position.x, P.z - ob.position.z);
   }
-  if (inspecting && s.step === 7) {
-    // Inverser le mouvement en cours sans sauter à la face opposée.
-    tagTurn = clamp(tagTurn + (tagBack ? 1 : -1) * dt / 0.36, 0, 1);
-    actors[7].rotation.y += pi * T.MathUtils.smootherstep(tagTurn, 0, 1);
-  }
+  if (inspecting && s.step === 7) actors[7].rotation.y += tagAngle(dt);
   if (talk && buddy.visible && focus?.lines && focus.mission !== 3) {
     // Le témoin se tourne légèrement vers la caméra de Téléplacard.
     const witness = actors[focus.mission];

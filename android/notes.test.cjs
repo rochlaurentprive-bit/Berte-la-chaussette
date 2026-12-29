@@ -62,6 +62,37 @@ const assert = require("node:assert/strict");
           "Indice " + i + " / 12",
         ),
       );
+    const turn = (key) =>
+      page.evaluate((k) => {
+        berteKey(k, true, 8);
+        berteKey(k, false, 8);
+      }, key);
+    for(let i=0;i<4;i++) await turn(4);
+    await check(8);
+    const tap = name => page.getByRole("button",{name,exact:true}).tap();
+    await tap("Revoir l’étiquette");
+    assert.match(await page.innerText("#panel"), /Petite Paire/);
+    await tap("Retourner l’étiquette");
+    assert.match(await page.innerText("#panel"), /Deux chatons/);
+    if(process.argv.includes("--galerie")){
+      // Le moteur plafonne chaque pas de simulation à 50 ms.
+      await page.evaluate(() => new Promise(done => {
+        let previous, elapsed = 0;
+        function sample(t) {
+          if (previous !== undefined) elapsed += Math.min(50, t-previous);
+          previous = t;
+          if (elapsed > 370) done();
+          else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      }));
+      await page.screenshot({path:"/tmp/berte-tag-replay.jpg",quality:96});
+    }
+    await tap("Retour aux indices");
+    await check(8);
+    assert.equal(await read(),before);
+    for(let i=0;i<4;i++) await turn(5);
+    await check(12);
     await swipe(-96);
     await check(12);
     await swipe(20);
@@ -74,11 +105,6 @@ const assert = require("node:assert/strict");
     await check(11);
     await swipe(-100);
     await check(12);
-    const turn = (key) =>
-      page.evaluate((k) => {
-        berteKey(k, true, 8);
-        berteKey(k, false, 8);
-      }, key);
     for (let i = 11; i >= 1; i--) {
       await turn(4);
       await check(i);

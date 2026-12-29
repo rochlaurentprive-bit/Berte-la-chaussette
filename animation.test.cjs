@@ -210,6 +210,23 @@ window.checkAnimation=()=>{
  check(scene.children.every((o,i)=>o.visible===visibleBefore[i]),"décor restauré");
  menuBack();draw(.02);
  check(!watchingFlight && !cam.view?.enabled && P.equals(locationBefore) && JSON.stringify(s)===stored,"aucune téléportation");
+ const tagPos=actors[7].position.clone(),tagYaw=actors[7].rotation.y;
+ inspectTag("code",false,play);
+ draw(.02);
+ check(reviewingTag && tagStudio.tag!==actors[7],"étiquette isolée");
+ const renderTag=r.render;
+ r.render=()=>{tagStudio.room.updateMatrixWorld();tagStudio.eye.updateMatrixWorld()};
+ for(const hz of [20,60,120]){
+   flipNote(1);
+   for(let i=0;i<hz/2;i++)draw(1/hz);
+   check(Math.abs(tagStudio.tag.rotation.y-Math.PI)<1e-6,"verso dans le carnet");
+   menuBack();
+   for(let i=0;i<hz/2;i++)draw(1/hz);
+   check(tagStudio.tag.rotation.y===0,"recto dans le carnet");
+ }
+ r.render=renderTag;
+ menuBack();draw(.02);
+ check(!reviewingTag && !flipNote && actors[7].position.equals(tagPos) && actors[7].rotation.y===tagYaw && JSON.stringify(s)===stored,"retour du dessin");
  const gifts=companion.userData.gifts
  check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
  s.gift="chemise";showGift()

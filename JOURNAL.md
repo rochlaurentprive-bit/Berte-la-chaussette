@@ -915,3 +915,7 @@ Les deux flotteurs laissent des remous à leurs positions passées, regroupés d
 ## 29 décembre · Le billet retour
 
 Le onzième indice permet de relancer le vol depuis le placard. La scène réutilise le lagon et masque temporairement les autres éléments. Vérifications sur les chapitres 11 et 12, sauvegarde et copie inchangées, retour au même indice, conservation de la position et des objets visibles. Douze pages sur cinq formats sans défilement, animation et caméra validées.
+
+## 29 décembre · L’étiquette dans le carnet
+
+Au huitième indice, Micheline peut ressortir la valise et relire le dessin de Timéo. Nouvelle réplique autour du code PPT. Retour à la même page sans modifier la sauvegarde ni l’objet du jardin. Les deux faces, la navigation à la manette et au toucher et cinq formats du carnet sont vérifiés. Parcours de campagne jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz réussi.
