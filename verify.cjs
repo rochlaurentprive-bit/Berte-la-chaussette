@@ -11,6 +11,18 @@ const run = (file, ...args) => {
     stdio: "inherit",
   });
 };
+// Refaire le parcours complet de l’atelier sur une page nouvellement compilée.
+if (process.argv[2] === "--atelier") {
+  for (const test of ["progress.test.mjs", "storage.test.mjs", "audio-mix.test.mjs", "android/bridge.test.cjs"])
+    run(test);
+  run("build.cjs");
+  run("android/package.cjs", html);
+  run("android/stitches.test.cjs", html);
+  run("input.test.cjs");
+  run("animation.test.cjs");
+  console.log("Atelier vérifié sur", html);
+  return;
+}
 for (const test of [
   "progress.test.mjs",
   "storage.test.mjs",
@@ -48,6 +60,11 @@ run("android/test.cjs", "--upgrade", html);
 run("android/recovery.test.cjs", html);
 run("android/call.test.cjs", html);
 run("android/notes.test.cjs", html);
+run("android/broadcast.test.cjs", html);
+run("android/clue.test.cjs", html);
+run("android/reunion.test.cjs", html);
+run("android/witness.test.cjs", html);
+run("android/stitches.test.cjs", html);
 run("android/boarding.test.cjs", html);
 run("android/proof.test.cjs", html);
 run("android/studio.test.cjs", html);

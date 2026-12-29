@@ -977,3 +977,7 @@ Les trois modèles terminés débloquent un nœud brodé sur les deux sacoches. 
 ## 29 décembre · Rejouer les trois modèles
 
 Une fois les trois modèles terminés, le troisième indice donne accès à chacun et à la présentation du nœud. La croix suit les deux rangées du menu. Test Chromium réussi après rechargement à 360 × 203, sans modification de la partie. Le test des commandes vérifie dix déplacements et l’ouverture du modèle à sept mailles. Guide mis à jour.
+
+## 29 décembre · Vérification ciblée
+
+La commande `npm test -- --atelier` recompile la page Android et valide sauvegarde, progression, mixage des mailles, pont manette, tactile, navigation et animation. Exécution réussie. La liste générale intègre aussi les tests du direct, de l’indice, des retrouvailles, du témoin et de l’atelier. La suite générale lancée avant les derniers ajouts a été interrompue après la migration 1.0 pour éviter de tester les nouvelles scènes sur une page périmée. Neuf pistes décodées, 225 configurations et treize formats de menus validés. Contrôle Java et DEX réussi séparément.
