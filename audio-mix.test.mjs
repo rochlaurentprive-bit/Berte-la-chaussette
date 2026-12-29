@@ -389,3 +389,17 @@ for (const scene of [report,answer]) {
        {menu:true},{talk:false},{step:0},{combat:true},{spin:true},{laundryReport:null}])
     assert.equal(mix({...scene,...override}).targets.wash,0);
 }
+
+// La carte ne colore ni la musique ni les scènes suivantes.
+for (const speaking of [true, false]) {
+  const card = { step: 9, talk: true, position: null, speaking };
+  const front = mix(card);
+  const back = mix({...card, readingCard: true});
+  assert.ok(back.targets.wave > 0 && back.targets.wave < front.targets.wave);
+  assert.equal(back.waveTreble, -6);
+  assert.equal(back.targets.island, front.targets.island);
+  assert.equal(back.wavePan, 0);
+  assert.equal(mix({...card, readingCard: true, hidden: true}).targets.wave, 0);
+}
+assert.deepEqual(mix({readingCard: true, talk: true}), mix({talk: true}));
+assert.deepEqual(mix({readingCard: true, step: 9}), mix({step: 9}));

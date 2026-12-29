@@ -107,6 +107,17 @@ window.audioCheck=()=>{
    onAir=live;
    s.step=step;P=new V(-14,0,-3.3);mode=talk?"talk":"menu";drum=spin;stageBoss=combat;mix()
  }
+ let cardMusic,cardWaves;
+ window.turnCard=back=>{
+   if(back) {
+     cardMusic=tracks.island.source;
+     cardWaves=tracks.wave.source;
+   }
+   postcardSet=back?{sheet:{visible:true}}:null;
+   mix();
+ };
+ window.cardContinuous=()=>!!cardMusic && !!cardWaves &&
+   tracks.island.source===cardMusic && tracks.wave.source===cardWaves;
  window.proofShot=(active,index)=>{
    watchingProof=active;
    proofScene=active?{manual:true,index}:null;
@@ -372,6 +383,12 @@ window.audioCheck=()=>{
         t.island.level > 0.1
       );
     });
+    await p.evaluate(()=>turnCard(true));
+    await p.waitForFunction(()=>seaColour()[1]<.55 && seaColour()[0]>.94);
+    assert.ok(await p.evaluate(()=>cardContinuous()));
+    await p.evaluate(()=>turnCard(false));
+    await p.waitForFunction(()=>seaColour().every(gain=>Math.abs(gain-1)<.01));
+    assert.ok(await p.evaluate(()=>cardContinuous()));
     await p.evaluate(() => setScene(12, false, false, false));
     await p.waitForFunction(() => {
       const t = inspectAudio();

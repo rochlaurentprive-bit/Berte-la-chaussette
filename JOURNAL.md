@@ -1872,3 +1872,6 @@ Sauvegarde, progression, collection, cadeaux et José validés dans les tests lo
 Un balayage ou L1/R1 fait essayer l’autre cadeau sans confirmer le départ. L’accueil nomme le choix provisoire et une copie de secours restaurée reste à Tahiti. Sur très petit écran, priorité au geste ou à l’alerte de sauvegarde.
 
 Tests des cadeaux à 360 × 203 et 533 × 300, quota, relance, annulation, comparaison et confirmation. Six suites MJS, parcours simulé de 20 à 90 Hz, collection complète, pont et DEX des commandes Android validés. Empreinte de la 1.0 intacte.
+
+## 29 décembre · Le ressac derrière la lettre
+Au verso, le niveau des vagues passe à 62 % du recto et les aigus baissent de 6 dB. Le thème de Tahiti conserve son niveau. Les tests du mixage et de Web Audio dans Chromium vérifient le filtre, son retour au recto et la continuité des deux sources. Neuf fichiers décodés, sans écoute sur téléphone.

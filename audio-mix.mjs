@@ -19,6 +19,7 @@ export function levels({
   closeUp = false,
   proofZoom = null,
   voicemail = false,
+  readingCard = false,
   reunion = null,
   shellPan = null,
   shellYaw = null,
@@ -125,6 +126,12 @@ export function levels({
   if (recorded) targets.wave = volume / 135;
   // Assourdir uniquement la mer derrière le combiné ou la coquille.
   let waveTreble = recorded ? -12 : 0;
+  // Au verso, rapprocher le papier et laisser le lagon en retrait.
+  // La piste musicale continue sans changer de niveau.
+  if (readingCard && beach && talk && !action && !sunset) {
+    targets.wave *= .62;
+    waveTreble = -6;
+  }
   // Le souvenir de Tahiti revient doucement avec la voix de Berte.
   if (twins && reunion === "berte") targets.wave = volume / 160;
   // Le ressac accompagne le coquillage quand Berte le tend à sa sœur.

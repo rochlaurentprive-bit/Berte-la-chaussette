@@ -393,6 +393,7 @@ function mix() {
   } = levels({
     // La relecture doit retrouver le même décor sonore depuis tout le placard.
     reunion: reunionPart,
+    readingCard: viewingCard && !!postcardSet?.sheet?.visible,
     proofZoom: watchingProof ? proofFocus(proofScene) : null,
     sunsetPhoto: photoSession?.index === 3,
     shellYaw: inspectingShell ? shellGallery.yaw : null,
