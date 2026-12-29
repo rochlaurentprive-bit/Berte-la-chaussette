@@ -167,7 +167,7 @@ function retryPendingSave() {
   pairRound?.status();
   stitchStatus?.();
   const notice = $("panel").querySelector("[data-pending-progress]");
-  if (notice && (focus?.lines || s.visit)) dialogueSpace = 0;
+  if (notice && (focus?.lines || s.visit || watchingFlight || s.tag || s.enquiry)) dialogueSpace = 0;
   if (notice && joseSpeaking) joseScene.width = 0;
   if (notice && cartPart) cartScene.width = 0;
   if (notice && onAir) studio.width = 0;
@@ -1065,7 +1065,7 @@ function washer() {
   box(a, cream, -2.62, 6.84, 2, 1.52, 0.68, 0.39);
   registerFurniture(a);
 }
-let floatplane, propeller, wake, departureTime = 0;
+let floatplane, propeller, planeShade, wake, departureTime = 0;
 const runDistance = t => t < 3 ? 1.2 * t * t : 7.2 * (t - 1.5);
 const climbRatio = t => T.MathUtils.smootherstep(t, 1.5, 8.5);
 function buildFloatplane() {
@@ -1082,6 +1082,12 @@ function buildFloatplane() {
   box(hull, cream, -2.95, 2.49, 0, 0.92, 0.2, 0.19, 0.05);
   box(hull, red, -2.57, 1.59, 0, 1.12, 0.14, 3.4, 0.07);
   for (const k of [-1, 1]) {
+    // La fleur des jumelles sur les deux flancs de la dérive.
+    for (let i=0;i<6;i++) {
+      const a=i*pi/3;
+      pebble(hull,cream,-2.81+.16*Math.cos(a),2.16+.16*Math.sin(a),k*.098,.098,.098,.03);
+    }
+    pebble(hull,gold,-2.81,2.16,k*.118,.103,.103,.045);
     box(hull, red, 0.6, 2.49, k * 4.57, 1.745, 0.24, 0.48, 0.095);
     box(hull, cream, 0.6, 2.49, k * 4.02, 1.744, 0.232, 0.12, 0.04);
     ball(hull, k === 1 ? 0x58b676 : 0xff635a, 0.53, 2.49, k * 4.82, 0.105);
@@ -1109,6 +1115,18 @@ function buildFloatplane() {
   }
   ball(propeller, gold, 0, 0, 0, 0.24);
   batch(propeller);
+  // Une silhouette plane au niveau du lagon, indépendante du roulis.
+  const side = [[3.5,0],[3.1,.53],[1.45,.8],[1.36,4.8],[-.2,4.8],[-.29,.78],
+    [-2.03,.47],[-2.12,1.7],[-3.11,1.7],[-3.11,.35],[-3.35,0]];
+  const outline = new T.Shape();
+  outline.moveTo(3.5,0);
+  for (const [x,y] of side.slice(1)) outline.lineTo(x,y);
+  for (const [x,y] of side.slice(1,-1).reverse()) outline.lineTo(x,-y);
+  outline.closePath();
+  planeShade = new T.Mesh(new T.ShapeGeometry(outline).rotateX(-pi/2),
+    new T.MeshBasicMaterial({color:0x12586a,transparent:true,depthWrite:false}));
+  planeShade.visible = false;
+  ocean.add(planeShade);
   wake = effectBatch(96, new T.SphereGeometry(1, 7, 4), new T.MeshBasicMaterial({color:0xd3fff5}));
   ocean.add(wake);
   wake.visible = false;
@@ -1414,6 +1432,13 @@ function animateLagoon(boarding = false) {
     0.028 * Math.cos(time * 1.67) + 0.28 * lift * (1 - climb),
     "YXZ",
   );
+  planeShade.visible = boarding && climb < 1;
+  if (planeShade.visible) {
+    planeShade.position.set(floatplane.position.x + .42 + climb * 2.4, -.24,
+      floatplane.position.z - .21 - climb * 1.2);
+    planeShade.rotation.y = heading;
+    planeShade.material.opacity = .30 * (1 - climb);
+  }
   propeller.rotation.x = time * 9 + distance * 1.9;
   sailboat.position.y = 0.12 * swell;
   sailboat.rotation.z = 0.048 * Math.cos(time * 1.67);
@@ -5175,7 +5200,7 @@ $("overlay").addEventListener("pointerdown", (e) => {
   if (!flipNote || e.pointerType !== "touch" || sleeping || document.hidden) return;
   // Dans le studio on peut également balayer les personnages eux-mêmes.
   const panelTouch = $("panel").contains(e.target);
-  const visitTouch = $("panel").classList.contains("tagCard") || witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
+  const visitTouch = watchingFlight || $("panel").classList.contains("tagCard") || witnessPart || $("panel").classList.contains("phoneCall") || (interviewing && !portraitPart && morning?.measure?.root.visible) || (viewingCard && $("panel").classList.contains("postcard")) || s.visit && (s.visit.mission === 8 || $("panel").classList.contains("conversation"));
   if (!panelTouch && !visitTouch && !joseSpeaking && !cartPart && !reunionPart && !advising && !watchingProof && (!photoSession || photoSession.print)) return;
   noteGesture = null;
   if (!e.isPrimary || e.target.closest("button")) return;
@@ -7181,6 +7206,7 @@ function interact() {
   reply();
 }
 const boardingSound = { x: boardingSpot[0], z: boardingSpot[1] };
+let flightView = 0, flightOrbit = 0;
 function returnFlight(reviewDone = null) {
   if (!reviewDone && !s.boarding) {
     s.boarding = true;
@@ -7191,6 +7217,13 @@ function returnFlight(reviewDone = null) {
     reviewDone ? "Retour aux indices" : "Retour à la maison");
   watchingFlight = true;
   $("panel").className = "clue boarding";
+  if (!reviewDone) dialogueNotice(true);
+  flightView = flightOrbit = 0;
+  flipNote = delta => {
+    flightView = clamp(flightView + Math.sign(delta), -1, 1);
+  };
+  $("panel").querySelector("p").setAttribute("aria-description",
+    "Balayer la scène ou utiliser L1 et R1 pour changer la vue de l’hydravion.");
 }
 function inspectTag(face, turning = false, reviewDone = null) {
   const back = face === "drawing";
@@ -12827,7 +12860,7 @@ function lightWorld(center) {
 // Réutiliser les décors de la plage sans téléporter les jumelles ni lancer
 // les interactions de Tahiti pendant la consultation du carnet.
 const offCamera = [];
-function drawFlight() {
+function drawFlight(dt) {
   animateLagoon(true);
   if (!dialogueSpace) {
     dialogueSpace = Math.max(60, $("panel").getBoundingClientRect().top);
@@ -12836,13 +12869,18 @@ function drawFlight() {
   }
   const aim = frameAim;
   // Suivre l’avion dans l’espace disponible au-dessus du texte.
-  const azimuth = floatplane.rotation.y - 0.55 + (reducedMotion.matches ? 0 : 0.065 * Math.sin(time * 0.37));
-  const range = Math.max(10, 5.15 * innerHeight / dialogueSpace);
+  // Interpolation indépendante de la cadence, réversible en plein mouvement.
+  const still = reducedMotion.matches;
+  flightOrbit = still ? flightView : T.MathUtils.damp(flightOrbit, flightView, 6, dt);
+  const azimuth = floatplane.rotation.y - .55 + flightOrbit * 1.02 +
+    (still ? 0 : .065 * Math.sin(time * .37));
+  const wide = Math.abs(flightOrbit);
+  const range = Math.max(10, 5.15 * innerHeight / dialogueSpace) * (1 + .28 * wide);
   aim.copy(floatplane.position);
   aim.y += 1.53;
   cam.position.set(
     aim.x - range * Math.sin(azimuth),
-    aim.y + range * 0.13,
+    aim.y + range * (.13 + .075 * wide),
     aim.z - range * Math.cos(azimuth),
   );
   cam.lookAt(aim);
@@ -12891,7 +12929,7 @@ function draw(dt) {
   if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
   if (witnessPart) return drawWitness(dt);
-  if (watchingFlight) return drawFlight();
+  if (watchingFlight) return drawFlight(dt);
   if (viewingCard) return drawCard(dt);
   if (interviewing) return drawInterview(dt);
   if (onAir) return drawStudio(dt);

@@ -85,6 +85,7 @@ run("android/witness.test.cjs", html, "--panne");
 run("android/signature.test.cjs", html);
 run("android/stitches.test.cjs", html);
 run("android/boarding.test.cjs", html);
+run("android/boarding.test.cjs", html, "--camera");
 run("android/proof.test.cjs", html);
 run("android/studio.test.cjs", html);
 run("android/jump.test.cjs", html);

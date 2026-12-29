@@ -1938,3 +1938,6 @@ Balayage et L1/R1 alternent les deux répliques sans recommencer le saut ni term
 
 ## 29 décembre · Contrôler la compatibilité de signature
 Le mode de mise à jour exige la clé existante et protège les fichiers déjà présents. Le mode local utilise des noms séparés. Le certificat disponible correspond à celui de la 1.0 signée, dont l’empreinte reste intacte. Syntaxe Bash et contrôles de refus testés (clé absente, certificat différent, identifiant ou version incorrects). Aucun nouvel APK construit ou signé à ce stade. La validation du binaire reste à faire lors de la dernière reprise.
+
+## 29 décembre · Trois vues du vol de retour
+Balayage et L1/R1 déplacent la caméra autour de l’hydravion. L’ombre suit les flotteurs et disparaît en altitude. Une fleur rappelle les chaussettes sur la dérive. Cadrage contrôlé à 20, 60 et 90 Hz et sur cinq tailles dans Chromium, reprise après quota, vol et carnet validés. Rendu du lagon dans le budget du test (44 appels, 139 466 triangles). Les captures de l’étiquette attendent désormais la fin de la rotation.

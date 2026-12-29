@@ -254,6 +254,8 @@ window.checkAnimation=()=>{
    time=departureTime+seconds;
    draw(.02);
    const {x,y,z}=floatplane.position;
+   check(planeShade.visible===(seconds<8.5),"Ombre au décollage");
+   if(planeShade.visible)check(planeShade.position.y===-.24&&Math.abs(planeShade.rotation.y-floatplane.rotation.y)<1e-6,"Ombre sur l’eau");
    check(wake.visible===(seconds>0&&seconds<4.2),"sillage "+seconds);
    check(wake.count%2===0&&wake.count<=96,"deux flotteurs");
    for(let n=0;n<wake.count;n+=2){
@@ -270,9 +272,26 @@ window.checkAnimation=()=>{
      check(Math.abs(point.x)<.96&&screenY<top-1&&screenY>1,"hydravion dans le cadre "+[seconds,screenY,top]);
    }
  }
+ const flightSave=JSON.stringify(s);
+ for(const hz of [20,60,90]){
+   time=departureTime+1;
+   for(const direction of [-1,1,1,-1]){
+     flipNote(direction);
+     for(let i=0;i<hz;i++){
+       time+=1/hz;draw(1/hz);
+       for(const point of [new V(3.6,1.4,0),new V(-3,3,0),new V(.25,-.2,-1.21),new V(.6,2.49,4.82),new V(.6,2.49,-4.82)]){
+         point.applyMatrix4(floatplane.matrixWorld).project(cam);
+         const y=innerHeight*(1-point.y)/2;
+         check(Math.abs(point.x)<.96&&y<top-1&&y>1,"Changement de vue "+[hz,flightOrbit,y,top]);
+       }
+     }
+     check(Math.abs(flightView-flightOrbit)<.004,"Stabilisation caméra");
+   }
+ }
+ check(JSON.stringify(s)===flightSave&&watchingFlight,"Caméra sans progression");
  r.render=originalRender;
  play();draw(.02);
- check(!cam.view?.enabled && floatplane.position.x===0,"sortie de la vue de vol");
+ check(!planeShade.visible && !cam.view?.enabled && floatplane.position.x===0,"sortie de la vue de vol");
  s.gift="lunettes";s.step=11;place();check(actors[11].visible&&!buddy.visible,"waiting twin")
  next();check(!actors[11].visible&&buddy.visible,"single following twin")
  check(dist(buddy.position.x,buddy.position.z)>1.4,"separate twins")

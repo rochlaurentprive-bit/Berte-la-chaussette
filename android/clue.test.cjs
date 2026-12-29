@@ -34,6 +34,19 @@ const { chromium } = require("playwright"),
         berteKey(i, false, 6);
       }, i);
     const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    // Un changement de texte précède la fin du demi-tour de 360 ms.
+    // Utiliser le même plafond par image que la boucle 3D.
+    const captureFace = async path => {
+      await page.evaluate(async () => {
+        let last = await new Promise(requestAnimationFrame), elapsed=0;
+        while(elapsed < 400){
+          const now=await new Promise(requestAnimationFrame);
+          elapsed+=Math.min(50,now-last);
+          last=now;
+        }
+      });
+      await page.screenshot({path, quality:95});
+    };
     const layout = async () => {
       const box = await page.locator("#panel").boundingBox();
       const { width, height } = page.viewportSize();
@@ -178,12 +191,12 @@ const { chromium } = require("playwright"),
       await layout();
       assert.match(await page.innerText("#panel"), /PPT/);
       if (process.argv.includes("--galerie"))
-        await page.screenshot({ path: "/tmp/ppt-" + width + ".jpg", quality: 95 });
+        await captureFace("/tmp/ppt-" + width + ".jpg");
       await tap("Retourner l’étiquette");
       await layout();
       assert.match(await page.innerText("#panel"), /Deux chatons/);
       if (process.argv.includes("--galerie"))
-        await page.screenshot({ path: "/tmp/tag-" + width + ".jpg", quality: 95 });
+        await captureFace("/tmp/tag-" + width + ".jpg");
       await key(1);
       assert.deepEqual(await read(), tag);
     }
