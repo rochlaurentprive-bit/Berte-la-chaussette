@@ -306,6 +306,32 @@ window.checkAnimation=()=>{
    menuBack();
    check(!sewing&&mode==="play"&&JSON.stringify(s)===stored,"sortie sans gain indu");
  }
+ check(!hero.children[0].userData.bow && !buddy.userData.bow,"nœud prématuré");
+ stitchRound(2,play);
+ loomAction(0);
+ for(const c of stitchPatterns[2])loomAction(c==="R"?0:1);
+ check(s.stitches===3 && $("panel").textContent.includes("Modèle réussi"),"récompense annoncée");
+ for(const body of [hero.children[0],buddy]){
+   const bow=body.userData.bow;
+   check(bow.visible && bow.children.length===1 && bow.parent===body,"broderie fusionnée");
+   dressSatchel(body);
+   check(body.userData.bow===bow,"pas de doublon");
+ }
+ [...$("panel").querySelectorAll("button")].find(b=>b.innerText==="Voir le nœud").click();
+ check(showingBow && !sewing && !stitchButtons,"présentation du nœud");
+ r.render=(room,eye)=>{room.updateMatrixWorld();eye.updateMatrixWorld()};
+ const model=bowStudio.model;
+ for(let i=0;i<120;i++){
+   draw(1/30);
+   const point=model.userData.bow.getWorldPosition(new V()).project(bowStudio.eye);
+   const y=innerHeight*(1-point.y)/2;
+   check(Math.abs(point.x)<.95 && y>0 && y<$("panel").getBoundingClientRect().top,"nœud hors champ");
+ }
+ menuBack();
+ check(!showingBow && mode==="play","retour du nœud");
+ showBow(play);
+ check(bowStudio.model===model,"réemploi du modèle");
+ menuBack();
  r.render=renderLoom;
  const gifts=companion.userData.gifts
  check(gifts.lunettes.visible&&!gifts.chemise.visible,"glasses")
@@ -314,11 +340,14 @@ window.checkAnimation=()=>{
  const realRender=r.render;
  r.render=(scene,camera)=>{scene.updateMatrixWorld();camera.updateMatrixWorld()};
  for(const [hz,gift,color] of [[20,"chemise",0],[30,"lunettes",1],[60,"chemise",1],[120,"lunettes",2]]){
+   s.stitches=hz===60?2:3;
    s.gift=gift;s.costume=color;s.bestRings=gift==="lunettes"?12:0;costume();
    const saved=JSON.stringify(s);
    reunite("micheline",play);
    const shot=reunionScene;
    check(shot.color===hero.userData.color&&shot.gifts[gift].visible,"tenue et cadeau");
+   for(const body of [hero.children[0],...shot.twins])
+     check(!!body.userData.bow?.visible===(s.stitches===3),"nœud assorti");
    check(!!shot.twins[1].userData.tiare?.visible===(s.bestRings===12),"couronne");
    for(let n=0;n<2*hz;n++){
      if(n===hz){const t=shot.t;menuBack();check(shot.t===t,"raccord du bond")}

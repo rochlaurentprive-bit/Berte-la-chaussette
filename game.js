@@ -2315,19 +2315,46 @@ function costume() {
   const color = [9, 10].includes(s.step)
     ? "#ff88bb"
     : ["#ff5287", "#48bcbc", "#af76e9", "#ffad35", "#313268"][s.costume];
-  if (hero.userData.color === color) return;
+  if (hero.userData.color === color) {
+    dressSatchel(hero.children[0]);
+    return;
+  }
   // Seules les géométries fusionnées de ce costume lui appartiennent.
   hero.traverse((part) => {
     if (part.isMesh) part.geometry.dispose();
   });
   hero.clear();
-  sock(hero, color, true);
+  dressSatchel(sock(hero, color, true));
   hero.userData.color = color;
+}
+// Le nœud du dernier modèle reprend les boucles et la fleur de l’atelier.
+// Chaque costume possède sa géométrie, libérée avec lui au changement de tenue.
+function dressSatchel(body) {
+  const enabled = s.stitches === 3;
+  let bow = body.userData.bow;
+  if (enabled && !bow) {
+    bow = group(body, 0.26, 0.59, -0.61);
+    bow.rotation.y = pi;
+    for (const side of [-1, 1]) {
+      const loop = group(bow, side * 0.132, 0.046, 0);
+      loop.rotation.z = side * 0.36;
+      ring(loop, 0xc52b63, 0, 0, 0, 0.088, 0.034).scale.x = 1.43;
+      ring(loop, 0xff91bc, 0, 0, 0.024, 0.088, 0.017).scale.x = 1.43;
+      const ribbon = group(bow, side * 0.078, -0.098, 0);
+      ribbon.rotation.z = side * 0.46;
+      box(ribbon, pink, 0, 0, 0, 0.091, 0.233, 0.03, 0.012);
+      box(ribbon, cream, 0, -0.081, 0.018, 0.085, 0.017, 0.008, 0.003);
+    }
+    flower(bow, 0, 0, 0.048, 0.062);
+    body.userData.bow = batch(bow);
+  }
+  if (bow) bow.visible = enabled;
 }
 // Un seul maillage partagé par les deux représentations de Berte.
 let tiareModel;
 function dressBerte(body) {
   if (!body) return;
+  dressSatchel(body);
   if (s.bestRings !== 12) {
     if (body.userData.tiare) body.userData.tiare.visible = false;
     return;
@@ -2521,6 +2548,7 @@ let voicemail = false,
   watchingFlight = false,
   reviewingTag = false,
   witnessPart = null,
+  showingBow = false,
   sewing = false,
   stitchButtons = null,
   dialogueSpace = 0;
@@ -2563,6 +2591,7 @@ function ui() {
   watchingFlight = false;
   reviewingTag = false;
   witnessPart = null;
+  showingBow = false;
   sewing = false;
   stitchButtons = null;
   interviewing = false;
@@ -3334,6 +3363,45 @@ function drawStitches(dt) {
   shot.still = !shot.slots.some(slot => slot.cursor.visible) &&
     (!shot.latest || shot.t >= 0.32);
 }
+let bowStudio;
+function showBow(back) {
+  panel("Le nœud des jumelles",
+    "<p>Un pour moi, un pour Berte. Comme ça, même de dos, on fait la paire !</p>",
+    [["Retour aux indices", back]], back, "talk");
+  $("panel").className = "studio interview sewing";
+  showingBow = true;
+  if (!bowStudio) {
+    bowStudio = morningRoom();
+    const shade = shadow.clone();
+    shade.visible = true;
+    shade.position.set(0, 0.018, 0);
+    shade.scale.set(1.76, 1, 1.52);
+    bowStudio.room.add(shade);
+  }
+  const shot = bowStudio;
+  shot.t = shot.width = 0;
+  if (shot.color !== hero.userData.color) {
+    if (shot.model) {
+      shot.room.remove(shot.model);
+      shot.model.traverse(part => { if (part.isMesh) part.geometry.dispose(); });
+    }
+    shot.color = hero.userData.color;
+    shot.model = sock(shot.room, shot.color, true);
+    dressSatchel(shot.model);
+  }
+}
+function drawBow(dt) {
+  const shot = bowStudio;
+  frameSet(shot, 2.18, 2.48, 1);
+  const t = shot.t += dt;
+  const body = shot.model;
+  body.position.y = 0.025;
+  body.rotation.y = pi + 0.42 * Math.sin(1.6 * t);
+  body.userData.arms.forEach((arm, i) => {
+    arm.rotation.z = (i ? 1 : -1) * (0.48 + 0.12 * Math.cos(3.2 * t));
+  });
+  r.render(shot.room, shot.eye);
+}
 function stitchRound(level, back) {
   sewingRoom ??= buildSewingRoom();
   const shot = sewingRoom,
@@ -3427,6 +3495,10 @@ function stitchRound(level, back) {
     }
     if ((s.stitches || 0) < level + 1) {
       s.stitches = level + 1;
+      if (s.stitches === 3) {
+        dressSatchel(hero.children[0]);
+        dressSatchel(buddy);
+      }
       save();
     }
     sound("magic");
@@ -3436,8 +3508,9 @@ function stitchRound(level, back) {
     const actions = [["Retour aux indices", back]];
     if (level < 2)
       actions.unshift(["Modèle suivant", () => stitchRound(level + 1, back)]);
+    else actions.unshift(["Voir le nœud", () => showBow(back)]);
     let message = level === 2
-      ? "Bravo ! Même José veut apprendre à broder ses mouches !"
+      ? "Bravo ! Un nœud fleuri pour chaque sacoche !"
       : "Bravo ! Pas une maille de travers.";
     if (saveStatus.conflict) {
       message = "Partie modifiée ailleurs. Modèle non enregistré.";
@@ -4303,6 +4376,7 @@ function reunite(part, reviewDone = null) {
     shot.color = hero.userData.color;
     shot.twins[0] = sock(shot.room, shot.color, true);
   }
+  dressSatchel(shot.twins[0]);
   dressBerte(shot.twins[1]);
   for (const [name, gift] of Object.entries(shot.gifts))
     gift.visible = name === (s.gift || "chemise");
@@ -7548,6 +7622,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (showingBow) return drawBow(dt);
   if (sewing) return drawStitches(dt);
   if (witnessPart) return drawWitness(dt);
   if (watchingFlight) return drawFlight();
@@ -8499,6 +8574,7 @@ function beginSpin(state = { passed: 0, x: 0, miss: 0 }, race = null) {
   if (spinSet.berte) spinSet.berte.visible = !!race;
   const body = race ? spinSet.berte : spinSet.body;
   if (race) dressBerte(body);
+  else dressSatchel(body);
   body.rotation.y = pi;
   for (const [i, obstacle] of spinSet.obstacles.entries()) {
     obstacle.normal ??= obstacle.safe;

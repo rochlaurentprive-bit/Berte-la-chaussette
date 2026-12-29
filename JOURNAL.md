@@ -969,3 +969,7 @@ Les boutons montrent la boucle et la fleur. L1 et R1 les posent directement pend
 ## 29 décembre · Cadre au repos
 
 Pendant la mémorisation, la boucle continue à traiter les commandes sans redessiner le modèle fixe. Le test d’animation vérifie, pour chaque modèle, zéro rendu supplémentaire sur 120 images au repos, un rendu après redimensionnement puis la reprise du curseur animé. Aucun gain de batterie mesuré sur appareil.
+
+## 29 décembre · Le nœud des jumelles
+
+Les trois modèles terminés débloquent un nœud brodé sur les deux sacoches. Le bouton « Voir le nœud » montre la récompense sur la tenue en cours. Le test 3D contrôle le maillage unique par sacoche, les changements de tenue, les retrouvailles avec ou sans couronne et le cadrage sur 120 images. Parcours de l’atelier validé hors ligne dans Chromium à 360 × 203 puis 800 × 420. Campagne automatisée au chapitre 12 à 20, 30, 60 et 90 Hz sans recourir à l’atelier.

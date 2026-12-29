@@ -137,6 +137,14 @@ const { chromium } = require("playwright"),
       if (i === 0) await play();
       else if (i === 1) await tap("Modèle suivant");
     }
+    assert.match(await page.innerText("#panel"), /nœud fleuri/);
+    await tap("Voir le nœud");
+    await check();
+    assert.match(await page.innerText("#panel"), /on fait la paire/);
+    await page.setViewportSize({ width: 800, height: 420 });
+    await check();
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/berte-noeud.jpg", quality:95});
     await tap("Retour aux indices");
     assert.match(await page.innerText("#panel"), /3 ?\/ ?3/);
     assert.deepEqual(errors, []);
