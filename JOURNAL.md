@@ -1947,3 +1947,5 @@ Le sillage se centre en vue de face et perd ses aigus avec l’altitude. Tests W
 
 ## 29 décembre · Préparation du contrôle final
 Le script vérifie le contenu de l’archive, l’absence de permission Internet et la présence unique de la page, du DEX, du manifeste et des ressources. Contrôle réussi sur la 1.0, tests de refus sur listes incomplètes et inattendues. Compilation isolée des ressources, de GameActivity et du DEX de production réussie sans APK. Deux pages Android identiques octet pour octet, 12 ressources, 1 008 configurations, pause et reprise, migration et réparation depuis la page 1.0 validées dans Chromium. Aucun test physique ni publication. À la dernière reprise, vérifier le manifeste puis utiliser le mode `--update` après validation.
+
+Dernier contrôle avant la reprise finale · Combats, double renvoi, soin royal et reprise sans doublon de tirs ni d’élan validés. Empreinte de l’APK 1.0 inchangée.
