@@ -25,6 +25,19 @@ window.sample=()=>{
  init();play();time=1;move(1/60);hud();draw(1/60)
  const frame=()=>({calls:r.info.render.calls,triangles:r.info.render.triangles})
  const calm=frame()
+ const patches=[];
+ world.traverse(o=>{if(o.material===badges)patches.push(o)});
+ if(patches.length!==1)throw Error("Regroupement des écussons");
+ const {position,uv}=patches[0].geometry.attributes;
+ const perZone=zones.map(()=>0);
+ for(let i=0;i<position.count;i+=4){
+   const zone=zoneIndex(position.getX(i),position.getZ(i));
+   const col=Math.round((uv.getX(i)+uv.getX(i+3))*1.5-.5);
+   const row=Math.round((2-uv.getY(i)-uv.getY(i+3))*1.5-.5);
+   if(col+row*3!==zone)throw Error("Écusson de "+zones[zone]);
+   perZone[zone]++;
+ }
+ if(perZone.some(n=>n!==2))throw Error("Tapis incomplet");
  const initial=P.clone();
  const render=r.render;
  r.render=()=>{};

@@ -1304,7 +1304,79 @@ function stockShelf(shelf, x) {
     box(bin, ink, 0, 0.79, 0.56, 0.65, 0.145, 0.042, 0.02);
   }
 }
+const rugColors = [
+  "#6282ad", "#ba698d", "#6bac74",
+  "#53bcb3", "#ebac57", "#8265ab",
+  "#c26d52", "#68b8bb", "#ba93ca",
+];
+// Même ordre que les zones du plan. Les neuf écussons partagent une texture.
+function rugBadges() {
+  const atlas = document.createElement("canvas");
+  atlas.width = atlas.height = 384;
+  const ctx = atlas.getContext("2d");
+  const icons = [
+    // Lune, fauteuil, pousse
+    "M12 -30 A32 32 0 1 0 32 13 Q-13 16 12 -30Z",
+    "M-23 4 V-17 Q-23 -28 -12 -28 H12 Q23 -28 23 -17 V4 M-17 6 H17 C17 -12 32 -12 32 1 V20 H-32 V1 C-32 -12 -17 -12 -17 6 M-23 21 V28 M23 21 V28",
+    "M0 30 V4 Q-3 -28 31 -27 Q31 4 0 4 M0 16 Q-32 16 -31 -13 Q0 -13 0 16",
+    // Hublot, bobine, mite
+    "M-25 -31 H25 V31 H-25Z M-25 -15 H25 M-14 -23 H-9 M17 8 A17 17 0 1 1 -17 8 A17 17 0 1 1 17 8",
+    "M-28 -26 H28 M-28 26 H28 M-20 -26 V26 M20 -26 V26 M-20 -5 L20 -15 M-20 6 L20 -4 M-20 17 L20 7",
+    "M-9 -27 L0 -13 L9 -27 M0 -13 V26 M0 -4 C-41 -48 -43 7 -21 6 C-38 25 -12 38 0 9 C12 38 38 25 21 6 C43 7 41 -48 0 -4Z",
+    // Bulles, couronne, valise
+    "M7 10 a18 18 0 1 1 -36 0 a18 18 0 1 1 36 0 M30 -16 a12 12 0 1 1 -24 0 a12 12 0 1 1 24 0 M21 17 h2",
+    "M-25 15 L-32 -18 L-13 -5 L0 -28 L13 -5 L32 -18 L25 15Z M-23 26 H23",
+    "M-32 -16 H32 V24 H-32Z M-11 -16 V-27 H11 V-16 M-19 -16 V24 M19 -16 V24",
+  ];
+  icons.forEach((d, i) => {
+    ctx.save();
+    ctx.translate(64 + 128 * (i % 3), 64 + 128 * Math.floor(i / 3));
+    ctx.beginPath();
+    ctx.arc(0, 0, 49, 0, tau);
+    ctx.fillStyle = "#412243";
+    ctx.fill();
+    ctx.strokeStyle = "#fff1ca";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([6, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.lineWidth = 6;
+    ctx.stroke(new Path2D(d));
+    ctx.restore();
+  });
+  const map = new T.CanvasTexture(atlas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return new T.MeshStandardMaterial({
+    map,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+}
+let badges;
+function stitchRug(base, x, z) {
+  const index = zoneIndex(x, z);
+  const patch = new T.PlaneGeometry(2.9, 2.9);
+  const uv = patch.attributes.uv;
+  for (let k = 0; k < uv.count; k++)
+    uv.setXY(
+      k,
+      (uv.getX(k) + (index % 3)) / 3,
+      (uv.getY(k) + 2 - Math.floor(index / 3)) / 3,
+    );
+  patch.rotateX(-pi / 2);
+  for (const side of [-1, 1]) {
+    mesh(base, patch, badges, x, 0.045, z + side * 4.96).rotation.y =
+      side === 1 ? 0 : pi;
+  }
+}
 function scenery() {
+  badges = rugBadges();
   world = group(scene);
   ocean = group(scene);
   let base = group(world);
@@ -1324,17 +1396,8 @@ function scenery() {
     for (let j = -1; j <= 1; j++) {
       let x = i * 18,
         z = j * 18,
-        c = [
-          "#6282ad",
-          "#ba698d",
-          "#6bac74",
-          "#53bcb3",
-          "#ebac57",
-          "#8265ab",
-          "#c26d52",
-          "#68b8bb",
-          "#ba93ca",
-        ][i + 1 + (j + 1) * 3];
+        c = rugColors[zoneIndex(x, z)];
+      stitchRug(base, x, z);
       box(base, c, x, 0.003, z, 15, 0.07, 14, 0.04);
       for (let k of [-1, 1])
         box(base, cream, x, 0.04, z + k * 6.43, 14.4, 0.02, 0.08);
@@ -5438,6 +5501,12 @@ function drawPlan(home, target, path, option, via) {
   }
   rect(-32, -32, 64, 64, home ? "#463254" : "#248a9b", 3);
   if (home) {
+    // Éviter canapés, piles de linge et stations de tyrolienne sur le plan.
+    const offsets = [
+      [-5, -5], [0, 5], [5, -2],
+      [5, 4], [-5, -5], [5, -5],
+      [-4, -5], [0, 5], [-1, -5],
+    ];
     for (let i = 0; i < 9; i++) {
       const x = ((i % 3) - 1) * 18,
         z = (Math.floor(i / 3) - 1) * 18;
@@ -5448,6 +5517,19 @@ function drawPlan(home, target, path, option, via) {
         17.6,
         i === zoneIndex(P.x, P.z) ? "#ffdea1" : "#f1dfc8",
         1.5,
+      );
+      rect(x - 8.5, z - 8.5, 17, 17, rugColors[i] + "52", 1.3);
+      const [dx, dz] = offsets[i];
+      ctx.drawImage(
+        badges.map.image,
+        128 * (i % 3),
+        128 * Math.floor(i / 3),
+        128,
+        128,
+        x + dx - 3,
+        z + dz - 3,
+        6,
+        6,
       );
     }
     for (const w of twinWalls)

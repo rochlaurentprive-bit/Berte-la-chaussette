@@ -1023,3 +1023,7 @@ Le plateau, les cartes ouvertes, les paires trouvées et le nombre de coups sont
 ## 29 décembre · Commandes des paires
 
 Le compteur affiche les coups et signale les écritures refusées. À la manette, gauche et droite sautent les paires trouvées. Test de la page Android hors ligne sous Chromium réussi, y compris le quota simulé, la nouvelle tentative au réveil et la navigation dans les deux sens.
+
+## 29 décembre · Neuf tapis pour se repérer
+
+Deux écussons par tapis, avec les mêmes motifs et couleurs sur le plan. Après inspection des captures, déplacement des symboles masqués par les meubles. Rendu vérifié pour les 18 écussons regroupés en un lot, 95 appels dans la scène initiale. Caméra validée sur 1 944 orientations. Tests du plan Android hors ligne réussis pour la maison, Tahiti et la collection complète.
