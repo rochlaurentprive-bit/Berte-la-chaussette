@@ -145,8 +145,10 @@ const { chromium } = require("playwright"),
     await key(4);
     assert.match(await page.innerText("h2"), /Soleil/);
     await tap("Suivant");
-    const pose = () =>
-      page.screenshot({ clip: { x: 342, y: 68, width: 216, height: 235 } });
+    const pose = async () => {
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      return page.screenshot({ clip: { x: 342, y: 68, width: 216, height: 235 } });
+    };
     const initial = await pose();
     await tap("Tourner");
     const other = await pose();
@@ -163,6 +165,18 @@ const { chromium } = require("playwright"),
     await touch("touchMove", [{ x: 532, y: 150 }]);
     await touch("touchEnd", []);
     assert.ok(!other.equals(await pose()), "rotation tactile");
+    await key(5);
+    const lavender = await pose();
+    await key(4);
+    await touch("touchStart", [{ x: 410, y: 150 }]);
+    await touch("touchMove", [{ x: 532, y: 150 }]);
+    await key(5);
+    await touch("touchEnd", []);
+    assert.ok(lavender.equals(await pose()), "rotation transmise au coquillage suivant");
+    await touch("touchStart", [{ x: 410, y: 150 }]);
+    await touch("touchMove", [{ x: 532, y: 150 }]);
+    await touch("touchCancel", []);
+    assert.ok(lavender.equals(await pose()), "rotation annulée");
     await key(1);
     assert.match(await page.innerText("h2"), /trésors/);
     assert.deepEqual(await read(), before);

@@ -488,6 +488,7 @@ function invalidateStillScenes() {
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
   if (pairRound) pairRound.still = false;
+  if (studioPress?.turn) cancelDisplayTurn(studioPress.turn);
   studioPress = null;
 }
 document.addEventListener("visibilitychange", () => {
@@ -2952,7 +2953,8 @@ function resize() {
   if (advising) adviceRoom.width = 0;
   // Un geste commencé dans l’ancienne orientation ne change pas de page.
   noteGesture = null;
-  if (insideWasher || teddyPart || fitting || inspectingShell) studioPress = null;
+  if (studioPress?.turn) cancelDisplayTurn(studioPress.turn);
+  if (insideWasher || teddyPart) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   if(photoSession)photoSet.width=0;
@@ -5780,7 +5782,7 @@ $("overlay").addEventListener("pointermove", e => {
     return;
   }
   if (press.turn) {
-    if(Math.abs(e.clientX-press.x)>5) press.turn.yaw = dragDisplay(press,e);
+    press.turn.yaw = Math.abs(e.clientX-press.x)>5 ? dragDisplay(press,e) : press.yaw;
     return;
   }
   if (press.radius) return dragWasher(press,e);
@@ -5815,7 +5817,7 @@ $("overlay").addEventListener("pointerup", e => {
     if (Math.abs(e.clientX-press.x)>5) {
       press.turn.target=dragDisplay(press,e)%tau;
       press.turn.yaw=press.turn.target;
-    }
+    } else press.turn.yaw=press.yaw;
     return;
   }
   if (press.radius) {
@@ -6001,6 +6003,7 @@ function tryOutfit() {
     shot.width=0;
   }
   function change(delta){
+    cancelDisplayTurn(shot);
     if (shot.model) shot.model.visible=false;
     index=(index+count+delta)%count;
     const body=shot.models[index] ??= sock(shot.room,outfitColors[index],true);
@@ -6030,6 +6033,13 @@ function tryOutfit() {
   flipNote=change;
   stitchStatus=describe;
   change(0);
+}
+// Une rotation au doigt reste provisoire jusqu’au relâchement.
+// Une commande manette peut sélectionner un autre modèle entre-temps.
+function cancelDisplayTurn(shot) {
+  if (studioPress?.turn !== shot) return;
+  shot.yaw = studioPress.yaw;
+  studioPress = null;
 }
 function dragDisplay(press,e) {
   return press.yaw + (e.clientX-press.x)*pi/Math.min(260,innerWidth*.4);
@@ -7109,7 +7119,7 @@ function makeShellGallery() {
   return {room,eye,models:[]};
 }
 function displayShell(shot,id) {
-  if(studioPress?.turn===shot) studioPress=null;
+  cancelDisplayTurn(shot);
   if(shot.model) shot.model.visible=false;
   const color=shellSpots[id][3];
   const model=shot.models[id]??=makeShell(color);

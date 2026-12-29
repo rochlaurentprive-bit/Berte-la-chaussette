@@ -1455,3 +1455,7 @@ Contrôle de la page embarquée après intégration. Parcours jusqu’à l’ét
 ## 29 décembre · Reprise des trouvailles du lagon
 
 La collecte et la réplique de Berte sont enregistrées ensemble. La reprise affiche le coquillage manipulable en 3D sans répéter le son de récompense. Un identifiant incohérent ou une position hors de portée annule seulement la réplique. Validation de la progression, des deux ordres de collecte à 20, 30, 60 et 90 Hz et du retour hors ligne. Contrôle des boutons de 48 px et du texte sur quatre formats dès 320 × 200 dans Chromium.
+
+## 29 décembre · Du tactile à la manette
+
+Défaut reproduit sur l’essayage avec R1 avant de lever le doigt. Un changement de modèle, la veille et la rotation d’écran annulent le geste en cours. Les tests Chromium hors ligne comparent les poses avant et après la sélection, le demi-tour, l’annulation et le retour. Essayage et collection validés.

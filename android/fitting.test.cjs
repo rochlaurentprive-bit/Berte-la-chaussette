@@ -93,8 +93,17 @@ const { chromium } = require("playwright"),
     if (process.argv.includes("--galerie"))
       await page.screenshot({ path: "/tmp/Berte-noeud.jpg", quality: 95 });
     assert.deepEqual(await read(), before);
-    const pose = () => page.screenshot({clip:{x:185,y:10,width:120,height:108}});
+    const pose = async () => {
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      return page.screenshot({clip:{x:185,y:10,width:120,height:108}});
+    };
     const side = await pose();
+    await touch("touchStart", [{ x: 166, y: 72 }]);
+    await touch("touchMove", [{ x: 296, y: 72 }]);
+    await key(5);
+    await touch("touchEnd", []);
+    await key(4);
+    assert.ok(side.equals(await pose()),"Un geste sur la tenue précédente a tourné la suivante");
     await tap("Tourner");
     const other = await pose();
     assert.ok(!side.equals(other),"La rotation reste disponible");
