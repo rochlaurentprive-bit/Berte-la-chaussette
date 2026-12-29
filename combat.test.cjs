@@ -84,6 +84,13 @@ window.checkCombat=(gallery)=>{
    check(rise>.56 && dist(aim.x,aim.z)>.5 && angle===yaw && pitch===tilt,"cadrage combat");
    hud()
    check($('quest').hidden && !$('guide').textContent,'combat priority')
+   check(!$('quest').hasAttribute("role"),"Raccourci actif pendant le duel");
+   const timerBefore=f.timer;
+   act("map");
+   check(mode==="menu" && !$("panel").classList.contains("tripMap"),"Plan en pleine arène");
+   menuBack();
+   check(mode==="play" && stageBoss===f && f.timer===timerBefore,"Combat perdu à la fermeture");
+   hud();
    check($('boss').textContent.includes("À portée"),'reach')
    P.z=f.z+Math.sign(dz)*5;hud()
    check($('boss').textContent.includes("Approche-toi"),'far')
@@ -128,7 +135,7 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01)
    for(let i=0;i<60;i++)updateCombatView(1/60,P.clone());
    check(combatView<.002&&combatOffset.length()<.003,"retour caméra")
-   check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent,'quest restored')
+   check(!stageBoss && shots.length===0,'exit');hud();check(!$('quest').hidden && !$('boss').textContent && $("quest").getAttribute("role")==="button",'quest restored')
  }
  check(projectiles.size===4,"silhouettes des tirs");
  // Les huit rayons simultanés ne doivent pas saturer le son du bouclier.

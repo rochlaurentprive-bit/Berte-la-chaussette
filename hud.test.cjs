@@ -32,6 +32,22 @@ window.checkHud=()=>{
  for(let i=0;i<120;i++){time+=1/60;hud()}
  const writes=watch.takeRecords().length, idleDraws=draws
  watch.disconnect()
+ const quest=$("quest");
+ for(const code of ["Enter","Space"]){
+   quest.focus();
+   quest.dispatchEvent(new KeyboardEvent("keydown",{code,bubbles:true,cancelable:true}));
+   if(mode!=="menu" || !$("panel").classList.contains("tripMap"))throw Error("Plan au clavier "+code);
+   menuBack();
+   if(mode!=="play" || jumps || document.activeElement===quest)throw Error("Retour du plan "+code);
+ }
+ const pointer={pointerId:7,clientX:20,clientY:25,pointerType:"touch",button:0};
+ const capture=quest.setPointerCapture;
+ quest.setPointerCapture=()=>{};
+ quest.dispatchEvent(new PointerEvent("pointerdown",pointer));
+ quest.dispatchEvent(new PointerEvent("pointercancel",pointer));
+ quest.dispatchEvent(new PointerEvent("pointerup",pointer));
+ quest.setPointerCapture=capture;
+ if(drag || mode!=="play" || attack>0)throw Error("Annulation tactile du plan");
  P.z=15;hud()
  const near=!$('prompt').hidden && $('guide').textContent===''
  lastPad=true;hud();

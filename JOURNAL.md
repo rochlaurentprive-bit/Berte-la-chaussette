@@ -1373,3 +1373,7 @@ La relecture de la preuve restitue la buanderie même depuis Tahiti. Le bruit de
 Deux détails en 3D rejoignent la preuve de Bernadette. Sa pince retient le fil rose trouvé par Jean-Patrique-Michel et le flacon rappelle la lessive du manuscrit. Cinq vues avec dialogue, relecture hors ligne sur quatre formats et contour de sélection intérieur pour dégager le texte. Les extrémités du fil et du flacon restent visibles avec au plus 32 appels de rendu par vue testée.
 
 Essorage à 30 et 60 Hz, parcours jusqu’au retour de Tahiti à 20, 30, 60 et 90 Hz, commandes Android simulées et douze ressources embarquées vérifiés. Empreinte de l’APK 1.0 inchangée. Ces tests sous Chromium ne mesurent pas les performances sur téléphone.
+
+## 29 décembre · Vérification des commandes en combat
+
+Les cinq gardiens gardent leur chronomètre après consultation du carnet. Le raccourci du plan se réactive en sortie d’arène. Tests ajoutés pour Entrée, Espace et l’annulation tactile. Aucune écriture dans l’interface ni dessin du radar masqué sur 120 mises à jour immobiles. Duels, double renvoi, soin royal et 285 configurations d’affichage vérifiés.
