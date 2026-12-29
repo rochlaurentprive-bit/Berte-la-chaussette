@@ -91,6 +91,11 @@ function restoreMisses(entries, score) {
     const { i, x, startX, jumped } = gate;
     if (!validX(x) || !validX(startX) || typeof jumped !== "boolean" ||
         (i === 0 && startX !== 0) || Math.abs(-2 * ringLanes[i] - x) <= .95) return;
+    // Le départ est le contact précédent, soit une erreur enregistrée,
+    // soit un passage réussi dans le rayon du cercle.
+    if (i > 0 && (last === i - 1
+      ? startX !== result[result.length - 1].x
+      : Math.abs(-2 * ringLanes[i - 1] - startX) > .95)) return;
     if (!jumped && ++bumps >= 5) return;
     result.push({ i, startX, x, jumped });
     last = i;

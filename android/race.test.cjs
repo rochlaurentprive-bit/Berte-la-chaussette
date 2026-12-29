@@ -344,6 +344,23 @@ window.verifyRace=()=>{
      check(!drum && $("panel").textContent.includes("Bravo"),"essai "+[gate.i,hz]);
    }
  }
+ lastPad=true;
+ reviewSprint(sample,0,play);
+ menuKey(13);
+ check(document.activeElement.textContent==="Ralenti","choisir le ralenti à la croix");
+ menuKey(15);
+ check(document.activeElement.textContent==="Ralenti","vitesse en changeant de fiche");
+ menuKey(0);
+ check(drum.race.drill.slow && drum.passed===1,"départ manette au ralenti");
+ pause();choose("Quitter l’essai");
+ check(document.activeElement.textContent==="Ralenti","ralenti après pause");
+ menuKey(0);
+ for(let frame=0;drum && frame<300;frame++)spinFrame(1/60);
+ check(!drum && document.activeElement.textContent==="Ralenti","ralenti après essai");
+ menuKey(12);menuKey(0);
+ check(!drum.race.drill.slow,"retour vitesse normale");
+ pause();choose("Quitter l’essai");
+ check(document.activeElement.textContent==="S’entraîner","vitesse normale après pause");
  check(!spinSet.stitches.visible,"fil après les exercices");
  check(JSON.stringify(saved())===beforeDrills,"record après les exercices");
  play();startRace();run(60,true,true,[0,8]);

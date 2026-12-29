@@ -722,3 +722,12 @@ for(const patch of [{step:9},{bestRings:12},{bestRings:9},{bestMisses:{}},
   {bestRings:7,bestMisses:[0,1,3,5,6].map(i=>({...mistakes[0],i}))}]){
   assert.equal(read({...sprintRecord,...patch}).bestMisses,undefined);
 }
+
+// Deux anneaux manqués de suite partagent la même position au passage.
+// Après une réussite, le départ de l’exercice doit provenir du cercle précédent.
+for (const [i,startX,valid] of [[1,0,true],[1,.4,false],[3,.95,true],[3,.951,false]]) {
+  const bestMisses=[mistakes[0],{i,startX,x:0,jumped:true}];
+  const state=read({...sprintRecord,bestMisses});
+  assert.equal(state.bestRings,10);
+  assert.deepEqual(state.bestMisses,valid ? bestMisses : undefined);
+}

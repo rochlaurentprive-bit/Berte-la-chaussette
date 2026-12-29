@@ -1625,3 +1625,9 @@ Un fil turquoise suit les déplacements de Berte jusqu’au seul anneau de l’e
 Après un choc ou un saut manqué, le bilan indique le sens de la correction, un dépassement du centre ou la possibilité de rester sur place. L’exercice à vitesse normale affiche « Normal » à la place des vies. Une égalité complète un ancien record sans historique une seule fois.
 
 Quatorze cas de conseil, deux égalités successives, départ et retour en maison, essorage, commandes, 570 configurations d’affichage et parcours jusqu’à Tahiti à quatre fréquences validés dans Chromium.
+
+## 29 décembre · Répéter à la manette
+
+Le bouton « Ralenti » reste sélectionné à la manette après un essai, une sortie par la pause ou un changement de fiche. Après veille, le premier appui sélectionne « Reprendre » et le deuxième « Quitter l’essai ».
+
+Une sauvegarde avec deux positions incompatibles pour le même passage conserve son score sans proposer d’exercice incohérent. Anomalie reproduite puis corrigée. Seuils 0,95 et 0,951 vérifiés. Tests de progression, stockage, récupération après corruption, caméra, neuf fichiers audio, combats et renvois validés. Deux assemblages hors ligne identiques avec douze ressources. Tests sous Chromium et sur le pont Android, sans téléphone physique.

@@ -13308,12 +13308,15 @@ function sprintHint(gate, outcome, lane) {
   if (Math.abs(to) < 1.15) return event + " Un peu plus " + direction + ".";
   return event + " Vise plus " + direction + ".";
 }
-function reviewSprint(misses, index, back, result = null) {
+function reviewSprint(misses, index, back, result = null, slowFocus = false) {
   const gate = misses[index];
   const lane = -ringLanes[gate.i];
-  const move = delta => reviewSprint(misses, (index + delta + misses.length) % misses.length, back);
-  const again = outcome => reviewSprint(misses, index, back, outcome);
+  const move = delta => {
+    const slowSelected = document.activeElement === $("panel").querySelectorAll("button")[1];
+    reviewSprint(misses, (index + delta + misses.length) % misses.length, back, null, slowSelected);
+  };
   const practice = (slow=false) => {
+    const again = outcome => reviewSprint(misses, index, back, outcome, slow);
     const t = gate.i ? sprintTime(ringDistance(gate.i - 1)) : 0;
     const motion = { t, x: gate.startX, y: 0, vy: 0, jumps: 0, target: null };
     beginSpin({ passed: gate.i, miss: 0, x: motion.x, motion },
@@ -13333,6 +13336,7 @@ function reviewSprint(misses, index, back, result = null) {
     [["S’entraîner",practice], ["Ralenti",()=>practice(true)],
       ...(misses.length>1 ? [["Suivant",()=>move(1)]] : []),
       [back===raceRules ? "Retour" : "Bilan",back]],back);
+  if (lastPad && slowFocus) $("panel").querySelectorAll("button")[1].focus();
   if (misses.length>1) {
     $("panel").classList.add("several");
     flipNote=move;
