@@ -18,6 +18,8 @@ export const timiSpot = [-13.6, 2.8];
 export function nearTimi(x, y, z) {
   return y < 1.3 && Math.hypot(x - timiSpot[0], z - timiSpot[1]) < 2.2;
 }
+export const albertAtHome = [-3.8, 14];
+export const washerSpot = [-18, 1];
 export const witnessSpot = [-18, -17];
 export const broadcastSpot = [0, -17];
 export const tagSpot = [18, -16];
@@ -28,6 +30,25 @@ function canResumeDialogue(state, [x,z]) {
   const p = state.pos;
   return p && !state.fight && !state.ride &&
     Math.hypot(p[0]-x,p[2]-z) < 2.55 && Math.abs(p[1]-0.05) < 1.15;
+}
+// Entretiens facultatifs après le retour de Berte. Les quatre répliques
+// du sprint de Téléplacard n’existent que pour un parcours parfait.
+const visits = new Map([
+  [0, [albertAtHome, 6]], [1, [witnessSpot, 2]], [3, [washerSpot, 4]],
+  [6, [broadcastSpot, 3]], [8, [phoneSpot, 4]],
+]);
+export function visitLength(mission, bestRings) {
+  const base = visits.get(mission)?.[1] ?? 0;
+  return mission === 6 && bestRings === 12 ? base + 4 : base;
+}
+function restoreVisit(state, visit) {
+  const info = visits.get(visit?.mission);
+  if (!info || !canResumeDialogue(state, info[0])) return;
+  const {mission, line, draft} = visit;
+  if (!bounded(line, visitLength(mission,state.bestRings) - 1)) return;
+  state.visit = {mission, line};
+  if (mission === 1 && line === 1 && ["choice","chaton","fleur"].includes(draft))
+    state.visit.draft = draft;
 }
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
@@ -328,6 +349,8 @@ export function restoreProgress(raw) {
         bounded(data.shellLine, 3)) state.shellLine = data.shellLine;
     if ((state.shellLine != null || state.shellHeard) && bounded(data.shellGift, 2))
       state.shellGift = data.shellGift;
+    if (!state.beachTrip && state.shellLine == null && !state.pairs &&
+        !state.stitchDraft && !state.teddyPart) restoreVisit(state, data.visit);
   }
   return state;
 }

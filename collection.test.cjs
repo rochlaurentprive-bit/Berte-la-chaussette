@@ -101,6 +101,9 @@ window.checkCollection=()=>{
  // Les conversations actualisent la position et le regard, sans attribuer de récompense.
  const progress=({pos,view,flight,...rest})=>JSON.stringify(rest);
  const before=progress(s);
+ const entries=new Map();
+ storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
+ loadGame(storage,loadReport);
  for(const neighbour of neighbours){
    const [x,z]=neighbour.at??missions[neighbour.mission];
    const actor=actors[neighbour.mission];
@@ -117,7 +120,15 @@ window.checkCollection=()=>{
      if(Math.cos(buddy.rotation.y-Math.atan2(x-buddy.position.x,z-buddy.position.z))<.99)throw Error("Regard de Berte");
      pitch=.38;
    }
-   for(const [speaker,line] of neighbour.lines()){
+   const lines=neighbour.lines();
+   if(lines.length!==visitLength(neighbour.mission,s.bestRings))throw Error("Nombre de répliques");
+   for(const [index,[speaker,line]] of lines.entries()){
+     const raw=entries.get("berteSave");
+     s=loadGame(storage,loadReport);
+     if(s.visit?.line!==index || s.visit.mission!==neighbour.mission)throw Error("Reprise "+neighbour.label+" "+index+" "+raw);
+     focus=null;play();place();start();
+     if(focus!==neighbour || entries.get("berteSave")!==raw)throw Error("Relecture destructive "+neighbour.label);
+     if(!resumeInfo().includes(neighbour.label))throw Error("Accueil "+neighbour.label);
      if(neighbour.mission===8){
        draw(dt);
        const recorded=speaker==="Gérard"||line.includes("vagues");
@@ -126,7 +137,8 @@ window.checkCollection=()=>{
      if(mode!=="talk"||$("panel").querySelector("h2").textContent!==speaker||!$("panel").textContent.includes(line))throw Error("Entretien "+speaker);
      menuBack();
    }
-   if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée");
+   if(loadGame(storage).visit)throw Error("Entretien terminé mais non effacé");
+   if(mode!=="play"||progress(s)!==before)throw Error("Progression modifiée "+progress(s)+" "+before);
  }
  // Un aperçu est propre au plateau. L’écusson cousu doit aussi apparaître
  // dans la chambre et le quiz, mais jamais dans le souvenir de l’enquête.

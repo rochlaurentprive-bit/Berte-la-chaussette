@@ -1475,3 +1475,7 @@ Le joueur choisit Corail, Lavande ou Soleil au bouton, par balayage ou avec L1/R
 Tests du lagon et du trajet principal jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Animations, commandes, interface, six modules et page Android hors ligne validés dans les tests locaux. Six cas de copie de secours couvrent la panne de stockage suivie d’une sauvegarde tronquée. DEX des commandes vérifié avec l’API 35, douze ressources embarquées, empreinte de l’APK 1.0 inchangée. Aucun essai sur appareil physique.
 
 Contrôles complémentaires sur la même version. Les cinq duels, les renvois, le soin et la reprise de combat passent, ainsi que 15 traversées, 12 trajets et 52 départs des jumelles. Les 570 configurations tactiles et manette passent sans chevauchement. Neuf fichiers audio décodés et deux assemblages identiques de la page hors ligne.
+
+## 29 décembre · Reprendre les visites du placard
+
+Les cinq conversations de fin de jeu retrouvent leur réplique, y compris le répondeur de Gérard. L’aperçu de l’écusson reste distinct du motif cousu. La restauration vérifie le lieu, la hauteur, les défis en cours et le nombre de répliques débloquées. Tests de progression, des 19 répliques ordinaires et de la collecte des 24 boutons réussis. Fermeture, rechargement et annulation de l’écusson validés dans Chromium hors ligne.

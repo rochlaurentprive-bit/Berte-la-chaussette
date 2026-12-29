@@ -59,6 +59,14 @@ const { chromium } = require("playwright"),
     await tap("Un chaton");
     await checkPanel();
     assert.equal((await read()).signature,undefined);
+    const preview=await read();
+    assert.deepEqual(preview.visit,{mission:1,line:1,draft:"chaton"});
+    await page.evaluate(()=>berteSleep());
+    await page.reload();
+    assert.match(await page.innerText("body"),/Écusson du témoin/);
+    await page.tap("#start");
+    assert.match(await page.innerText("#panel"),/orteils/);
+    assert.deepEqual(await read(),preview);
     if(process.argv.includes("--galerie")) {
       await page.setViewportSize({width:960,height:540});
       await page.screenshot({path:"/tmp/berte-ecusson.jpg",quality:96});
@@ -66,6 +74,7 @@ const { chromium } = require("playwright"),
     await key(0);
     assert.equal((await read()).signature,"chaton");
     assert.match(await page.innerText("#panel"), /ronronne/);
+    assert.equal((await read()).visit,undefined);
     await meet();
     assert.match(await page.innerText("#panel"), /Miaou/);
     await tap("Changer l’écusson");
@@ -73,6 +82,7 @@ const { chromium } = require("playwright"),
     await key(1);
     await key(1);
     assert.equal((await read()).signature,"chaton");
+    assert.equal((await read()).visit,undefined);
     await page.tap("#prompt");
     assert.match(await page.innerText("#panel"), /témoin|chaton/);
     await key(0);

@@ -1696,7 +1696,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { visitLength, albertAtHome, washerSpot, shellSpots, nearShell, ringDistance, threadNames, stitchPatterns, timiSpot, nearTimi, witnessSpot, broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1719,8 +1719,7 @@ const missions = [
     "Rose bonbon, comme le fil de Berte… Et cette odeur de lavande !",
   ],
   [
-    -18,
-    1,
+    ...washerSpot,
     "Questionne Bernadette",
     "Bernadette",
     "J’ai fait mon travail, moi ! Le linge sale, c’est la mer à boire. Chasse le Kraken de mousse et je te montrerai le dernier lavage.",
@@ -1733,8 +1732,7 @@ const missions = [
     "Merci ! Regarde ma mémoire de lavage. Les fleurs sont passées au savon, puis à l’eau claire, puis à l’essorage.",
   ],
   [
-    -18,
-    1,
+    ...washerSpot,
     "Reconstitue le lavage",
     "Bernadette",
     "Sur l’image, Berte sort du tambour avec le linge propre ! Demande au Bac à linge ce qu’il a vu au salon.",
@@ -3082,6 +3080,11 @@ window.speechSynthesis?.addEventListener?.("voiceschanged", () =>
 function resumeInfo() {
   if (loadReport.source === "unreadable") return "Lecture impossible";
   if (loadReport.source === "backup") return "Copie de secours";
+  if (s.visit) {
+    if (s.visit.draft) return "Écusson du témoin";
+    const visitor = neighbours.find(n => n.mission === s.visit.mission);
+    if (visitor) return visitor.label + " · " + (s.visit.line + 1) + "/" + visitLength(s.visit.mission, s.bestRings);
+  }
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
   if (s.shellLine != null) return "Écouter la mer · " + (s.shellLine + 1) + "/4";
@@ -3367,6 +3370,15 @@ function start() {
     return playPairs();
   }
   if (s.stitchDraft) return openWorkshop(() => readNotes(2));
+  if (s.visit) {
+    const visitor = neighbours.find(n => n.mission === s.visit.mission);
+    if (visitor && world.visible && nearbyVisitor(visitor)) {
+      focus = visitor;
+      if (s.visit.draft) return signShirt(s.visit.draft === "choice" ? undefined : s.visit.draft, true);
+      return interview(visitor.lines(), s.visit.line, true);
+    }
+    delete s.visit;
+  }
   if (s.beachTrip?.found != null) return showFoundShell(s.beachTrip.found);
   if (s.shellLine != null) return listenToShell(s.shellLine);
   if (s.step || s.pos) return play();
@@ -5367,7 +5379,6 @@ function drawWitness(dt) {
 }
 
 // Témoins encore présents dans la maison une fois les jumelles réunies.
-const albertAtHome = [-3.8, 14];
 function placeAlbert() {
   actors[0].visible = s.step !== 11;
   const [x, z] = s.step === 12 ? albertAtHome : missions[0];
@@ -5543,11 +5554,34 @@ function shirtPanel(speaker, name, line, actions, back) {
   $("panel").className = "studio interview";
   studioGuest(2, actors[1], .83);
 }
-function signShirt(motif) {
-  if (!motif) return shirtPanel(2, "Berte",
-    "Si on lui laissait un petit bout de notre paire ?",
-    [["Un chaton", () => signShirt("chaton")], ["Une fleur", () => signShirt("fleur")]], play);
+function nearbyVisitor({mission, at}) {
+  const [x,z] = at ?? missions[mission];
+  return dist(x,z) < 2.55 && Math.abs(P.y - ground(x,z)) < 1.15;
+}
+function finishVisit() {
+  if (s.visit) {
+    delete s.visit;
+    save();
+  }
+  play();
+}
+function visitNotice() {
+  if (s.visit && !saveStatus.progress)
+    $("panel").insertAdjacentHTML("beforeend",pendingNotice("Dialogue non enregistré"));
+}
+function signShirt(motif, restoring = false) {
+  if (s.visit && !restoring) {
+    s.visit.draft = motif ?? "choice";
+    save();
+  }
+  if (!motif) {
+    shirtPanel(2, "Berte",
+      "Si on lui laissait un petit bout de notre paire ?",
+      [["Un chaton", () => signShirt("chaton")], ["Une fleur", () => signShirt("fleur")]], finishVisit);
+    return visitNotice();
+  }
   const confirm = () => {
+    delete s.visit;
     s.signature = motif;
     showSignature(actors[1], motif);
     saveCheckpoint();
@@ -5562,15 +5596,29 @@ function signShirt(motif) {
     : "Une fleur pour chaque sœur. Ça te va ?",
     [["Coudre", confirm], ["Changer", () => signShirt()]], () => signShirt());
   showSignature(studio.guest, motif);
+  visitNotice();
 }
-function interview(lines, index = 0) {
+function interview(lines, index = 0, restoring = false) {
   const [speaker, line] = lines[index];
-  const advance = index + 1 === lines.length ? play : () => interview(lines, index + 1);
-  if (focus?.mission === 1)
-    return shirtPanel(index, speaker, line, index === 0
+  const visiting = !!focus?.lines;
+  if (visiting && !restoring) {
+    s.visit = {mission:focus.mission, line:index};
+    if (index) save();
+    else saveCheckpoint();
+  }
+  const advance = index + 1 === lines.length
+    ? (visiting ? finishVisit : play)
+    : () => interview(lines, index + 1);
+  if (focus?.mission === 1) {
+    shirtPanel(index, speaker, line, index === 0
       ? [["Suite  ›", advance]]
-      : [[s.signature ? "Changer l’écusson" : "Signer", () => signShirt()], ["Retour", play]], advance);
-  if (focus?.mission !== 8) return say(speaker, line, advance);
+      : [[s.signature ? "Changer l’écusson" : "Signer", () => signShirt()], ["Retour", finishVisit]], advance);
+    return visitNotice();
+  }
+  if (focus?.mission !== 8) {
+    say(speaker, line, advance);
+    return visitNotice();
+  }
   // Rejouer le message sur le plateau, hors de portée du gardien voisin.
   livePanel(index < 2 ? 0 : index - 1, speaker, line,
     [[index === 3 ? "Raccrocher" : "Suite  ›", advance]], advance);
@@ -5585,7 +5633,8 @@ function interview(lines, index = 0) {
   studio.guest = studio.phone;
   studio.phone.visible = true;
   voicemail = index < 2;
-  if (index === 0) sound("beacon", 0, 0.4);
+  if (!restoring && index === 0) sound("beacon", 0, 0.4);
+  visitNotice();
 }
 // Six écussons de tissu sur le présentoir de José.
 let pairStudio, pairRound;
@@ -6259,10 +6308,10 @@ function inspectPorthole(index=0, turning=false, examined=false) {
 function interact() {
   if (s.beachTrip) return focus?.shell != null ? collectShell() : undefined;
   if (stageBoss) return act("hit");
+  if (focus?.lines) return interview(focus.lines());
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
   if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && [1, 6, 7, 10].includes(s.step))) saveCheckpoint();
   if (focus === timi) return askTimi();
-  if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
     return boardRail(rails.find((a) => dist(a.x, a.z) < 1.9));
   }
@@ -11115,10 +11164,7 @@ function hud() {
     focus = timi;
   if (!focus && s.step === 12 && world.visible && !stageBoss)
     focus =
-      neighbours.find(({ mission, at }) => {
-        const [x, z] = at ?? missions[mission];
-        return dist(x, z) < 2.55 && Math.abs(P.y - ground(x, z)) < 1.15;
-      }) ?? null;
+      neighbours.find(nearbyVisitor) ?? null;
   const station =
     !focus && world.visible && rails.find((a) => dist(a.x, a.z) < 1.9);
   if (station) focus = "rail";

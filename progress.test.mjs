@@ -606,3 +606,19 @@ const sunsetPhoto = {...memoryPhoto, photo:3, shells:[1,0,2], shellHeard:true};
 assert.equal(read(sunsetPhoto).photo,3);
 for (const patch of [{shells:[0,0,1]}, {shellHeard:1}, {photo:4}, {peg:false}, {step:10}])
   assert.equal(read({...sunsetPhoto,...patch}).photo, undefined);
+
+for (const [mission,x,z,count] of [[0,-3.8,14,6],[1,-18,-17,2],[3,-18,1,4],[6,0,-17,3],[8,18,18,4]]) {
+  const base = {step:12,pos:[x,.05,z],visit:{mission,line:count-1}};
+  assert.deepEqual(read(base).visit,base.visit);
+  for (const patch of [{step:11},{pos:[x+3,0,z]},{pos:[x,2,z]},
+      {visit:{mission,line:count}}, {visit:{mission:String(mission),line:0}},
+      {visit:{mission,line:-1}}, {visit:{mission,line:.5}},
+      {beachTrip:{pos:[0,.05,18]}},{shells:[0,1,2],shellLine:0}])
+    assert.equal(read({...base,...patch}).visit,undefined);
+  const extra={mission,line:6};
+  assert.deepEqual(read({...base,bestRings:12,visit:extra}).visit,mission===6?extra:undefined);
+  for (const draft of ["choice","chaton","fleur","autre",42]) {
+    const visit={mission,line:1,draft};
+    assert.equal(read({...base,visit}).visit.draft,mission===1&&["choice","chaton","fleur"].includes(draft)?draft:undefined);
+  }
+}
