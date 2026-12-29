@@ -730,3 +730,78 @@ entries.set("berteOptions",JSON.stringify({invertStick:true,speed:40}));
 assert.ok(storeOptions(storage,comfortPrefs,new Set(["reduceMotion"])));
 assert.equal(readOptions(storage).speed,40);
 assert.equal(readOptions(storage).reduceMotion,true);
+
+// Si deux fenêtres ont enregistré la même principale, un nouvel essai
+// après quota ne doit pas détruire la copie distincte de l'autre fenêtre.
+for (const incident of ["quota", "ignore", "read", "replace"]) {
+  for (const initial of [null, '{"step":1}']) {
+    entries.clear();
+    if (initial) entries.set("berteBackup", initial);
+    entries.set("berteSave", '{"step":3}');
+    const tracking = {};
+    loadGame(storage, tracking);
+    const foreign = '{"step":12,"gift":"lunettes"}';
+    let attempted = false;
+    const faulty = {
+      ...storage,
+      setItem(key, value) {
+        if (key === "berteBackup") {
+          attempted = true;
+          if (incident === "quota") throw Error("Quota");
+          if (incident === "ignore") return;
+          if (incident === "replace") value = foreign;
+        }
+        storage.setItem(key, value);
+      },
+      getItem(key) {
+        if (incident === "read" && attempted && key === "berteBackup")
+          throw Error("Lecture interrompue");
+        return storage.getItem(key);
+      },
+    };
+    const result = storeGame(faulty, {step:4}, undefined, tracking);
+    assert.ok(attempted);
+    if (incident === "replace") assert.ok(result.conflict);
+    else {
+      assert.ok(result.progress && tracking.pendingBackup);
+      entries.set("berteBackup", foreign);
+    }
+    const retry = storeGame(storage, {step:5}, cfg, tracking);
+    assert.equal(retry.conflict, true, incident);
+    assert.equal(entries.get("berteBackup"), foreign);
+    assert.equal(entries.get("berteSave"), '{"step":4}');
+    assert.equal(entries.has("berteOptions"), false);
+  }
+}
+
+// La copie est bien sur le disque, seul le contrôle a échoué. Une nouvelle
+// tentative doit l’accepter sans la réécrire ni déclencher un faux conflit.
+for (const primary of [null, '{"step":3}']) {
+  entries.clear();
+  if (primary) entries.set("berteSave", primary);
+  const tracking = {};
+  loadGame(storage, tracking);
+  let writes = 0, interrupted = false;
+  const flakyBackup = {
+    setItem(key, value) {
+      if (key === "berteBackup") writes++;
+      storage.setItem(key, value);
+    },
+    getItem(key) {
+      if (key === "berteBackup" && writes && !interrupted) {
+        interrupted = true;
+        throw Error("Contrôle interrompu");
+      }
+      return storage.getItem(key);
+    },
+  };
+  const next = { step: 4 };
+  assert.ok(storeGame(flakyBackup, next, undefined, tracking).progress);
+  assert.ok(tracking.pendingBackup);
+  assert.ok(storeGame(flakyBackup, next, undefined, tracking).progress);
+  assert.equal(tracking.conflict, false);
+  assert.equal(tracking.pendingBackup, undefined);
+  assert.equal(tracking.unverifiedBackup, undefined);
+  assert.equal(writes, 1);
+  assert.equal(entries.get("berteBackup"), primary ?? JSON.stringify(next));
+}

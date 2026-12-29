@@ -1359,3 +1359,7 @@ La mini-carte suit l’angle affiché sur les tyroliennes. Les animations rédui
 ## 29 décembre · Plan direct
 
 Le nom du lieu ouvre le plan au toucher et Sélection l’ouvre ou le ferme en exploration. Un glissement oriente toujours la caméra. Les aperçus de pièces et de boutons conservent le bon écran de retour. Tests hors ligne sur la maison et Tahiti, passage manette puis tactile, sélection et annulation d’un détour, collecte des 24 boutons et 285 configurations d’affichage.
+
+## 29 décembre · Copie de secours concurrente
+
+Reproduit puis corrigé le remplacement d’une copie modifiée dans une autre fenêtre après un refus de quota, même si la partie principale est identique. Dix scénarios supplémentaires couvrent les écritures ignorées, la relecture interrompue et les conflits. Les tests de stockage, de progression, du retour à l’accueil et de migration depuis la page de l’APK 1.0 passent sous Chromium.

@@ -65,6 +65,7 @@ export function readOptions(storage) {
 export function loadGame(storage, report = {}) {
   report.source = "empty";
   delete report.unverified;
+  delete report.unverifiedBackup;
   delete report.removal;
   delete report.pendingBackup;
   report.primary = null;
@@ -106,12 +107,17 @@ export function currentSave(
   delete report.unverified;
   // En mode récupération, les deux lectures ne sont pas atomiques.
   // Vérifier la principale une dernière fois après lecture du secours.
-  report.conflict =
-    (previous ?? null) !== report.primary ||
-    ("backup" in report &&
-      ((storage.getItem("berteBackup") ?? null) !== report.backup ||
-       (storage.getItem("berteSave") ?? null) !== report.primary));
-  return !report.conflict;
+  let changed = (previous ?? null) !== report.primary;
+  if (!changed && "backup" in report) {
+    const copy = storage.getItem("berteBackup") ?? null;
+    // La vérification a pu être interrompue après l’écriture de la copie.
+    if (copy === report.unverifiedBackup) report.backup = copy;
+    delete report.unverifiedBackup;
+    changed = copy !== report.backup ||
+      (storage.getItem("berteSave") ?? null) !== report.primary;
+  }
+  report.conflict = changed;
+  return !changed;
 }
 
 function validSave(raw) {
@@ -170,8 +176,15 @@ export function storeGame(storage, state, options, report) {
     // de la copie, même quand celle-ci contient déjà le bon point de reprise.
     if (storage.getItem("berteSave") !== updated) return conflict();
     if (target && backup !== target) {
+      // Conserver le contenu attendu si la rotation échoue. Une autre
+      // fenêtre peut modifier la copie sans changer la principale.
+      if (report) report.backup = backup ?? null;
       storage.setItem("berteBackup", target);
-      const confirmed = storage.getItem("berteBackup");
+      if (report) report.unverifiedBackup = target;
+      const confirmed = storage.getItem("berteBackup") ?? null;
+      if (report) delete report.unverifiedBackup;
+      if (confirmed !== target && confirmed !== (backup ?? null)) return conflict();
+      if (report && confirmed === target) delete report.backup;
       if (storage.getItem("berteSave") !== updated) return conflict();
       if (confirmed !== target)
         throw new Error("Copie non confirmée");
