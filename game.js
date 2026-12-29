@@ -352,6 +352,7 @@ function mix() {
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
     studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing || showingBow || !!pairRound || !!teddyPart,
+    bedtime: teddyPart === "thanks",
     speaking: narrator.speaking,
     closeUp: comparingThread || insideWasher,
     drumPan: insideWasher ? Math.sin(s.pocket*tau/3 - portholeScene.wheel.rotation.z)*.54 : null,
@@ -1866,11 +1867,15 @@ function drawTeddy(dt) {
   shot.bear.scale.y=1+.013*Math.sin(t*3.5);
   shot.arms[0].rotation.z=-.23-.98*close;
   shot.arms[0].rotation.x=-.37-.76*close;
-  shot.arms[1].rotation.z=.24+.07*Math.cos(t*3);
-  const bounce=.095*Math.abs(Math.sin(7*t))*(1-close);
+  const wave = teddyPart === "little" || teddyPart === "forgive" || shot.hint === 1;
+  const greeting = wave ? T.MathUtils.smootherstep(t,0,.46)*(1-T.MathUtils.smootherstep(t,1.55,2.2)) : 0;
+  shot.arms[1].rotation.z=.24+.07*Math.cos(t*3)+greeting*(1.8+.28*Math.sin(12*t));
+  shot.arms[1].rotation.x=-.6*greeting;
+  const accent = shot.hint === 0 ? .27*Math.max(0,1-t/1.2) : 0;
+  const bounce=(.095+accent)*Math.abs(Math.sin(7*t))*(1-close);
   shot.shirt.position.set(-1.18+.46*close,.018+bounce,.31*close);
   shot.shirt.rotation.set(0,.18-.14*close,-.04-.14*close+.035*Math.sin(4*t));
-  shot.badge.visible=teddyPart==="cold"||teddyPart==="thanks";
+  shot.badge.visible=!!s.teddy||teddyPart==="cold"||teddyPart==="thanks";
   shot.badge.scale.setScalar(teddyPart==="cold"?1+.36*Math.exp(-4*t)*Math.sin(15*t):1);
   shot.shades[0].position.x=shot.shirt.position.x;
   shot.shades[1].position.x=shot.bear.position.x;
@@ -1878,7 +1883,9 @@ function drawTeddy(dt) {
 }
 function teddyVisit(part="question",reviewDone=null) {
   const lines={
-    question:["Timi","J’ai déjà perdu deux tailles. Pour le pyjama de Nounours, quel programme indique mon étiquette ?"],
+    little:["Timi","Deux tailles d’un coup ! Maintenant, j’habille le nounours de Timéo. Tiens, je te laisse un petit mot pour ton carnet."],
+    forgive:["Timi","Trois ans que j’attendais ces mots… Bon, je lui pardonne. Mais si elle veut laver Nounours, je surveille le bouton !"],
+    question:["Timi","Quel programme pour le pyjama de Nounours ? Touche-nous pour un indice ou utilise L1 / R1."],
     hot:["Timi","À chaud ? Je vais finir en nœud papillon pour sa souris ! Regarde le flocon."],
     dry:["Nounours","Le sèche-linge ? Je suis déjà assez ébouriffé, merci. Et si on suivait le flocon ?"],
     cold:["Timi","À froid, bien vu ! Avec cette étiquette recousue, même Bernadette ne pourra plus se tromper."],
@@ -1891,6 +1898,11 @@ function teddyVisit(part="question",reviewDone=null) {
   const leave=()=>{
     if(reviewDone)return reviewDone();
     delete s.teddyPart;
+    if (part === "little") s.timi = true;
+    if (part === "forgive") {
+      s.apology = "delivered";
+      if (!s.coldWash || s.teddy) delete s.followTimi;
+    }
     if(part==="thanks"){
       s.teddy=true;
       timi.badge.visible=true;
@@ -1910,7 +1922,7 @@ function teddyVisit(part="question",reviewDone=null) {
   const actions=choice ? [
     ["À chaud",next("hot")],["À froid",next("cold")],["Sèche-linge",next("dry")],
     ["Plus tard",leave],
-  ] : part==="thanks" ? [[reviewDone?"Retour":"Ajouter au carnet",leave]]
+  ] : ["little","forgive","thanks"].includes(part) ? [[reviewDone?"Retour":"Ajouter au carnet",leave]]
     : part==="cold" ? [["Bonne nuit",next("thanks"),false]]
     : [["Réessayer",next("question")],["Plus tard",leave]];
   panel(who,"<p>"+text+"</p>"+(reviewDone?"":pendingNotice("Dialogue non enregistré")),
@@ -1919,6 +1931,28 @@ function teddyVisit(part="question",reviewDone=null) {
   teddyPart=part;
   const shot=teddyStudio??=buildTeddy();
   shot.width=shot.t=0;
+  shot.hint = null;
+  if (choice) {
+    $("panel").querySelector("p").setAttribute("aria-live","polite");
+    flipNote = delta => askLaundryHint(delta < 0 ? 0 : 1);
+  }
+}
+
+// Une demande d’indice garde le choix actif et le point de reprise.
+function askLaundryHint(index) {
+  const shot = teddyStudio;
+  const who = index ? "Nounours" : "Timi";
+  const line = index
+    ? "Si on chauffe, mon pyjama va devenir un mouchoir. Et je n’ai même pas le nez qui coule !"
+    : "Sur mon étiquette, le flocon de neige doit rester entier. Dans quelle eau ne fondra-t-il pas ?";
+  const p = $("panel");
+  p.querySelector("h2").textContent = who;
+  p.querySelector("p").textContent = line;
+  shot.hint = index;
+  shot.t = shot.width = 0;
+  studioPress = null;
+  sound("turnTag",index ? .38 : -.38,.32);
+  narrator.read(who,line,cfg.voice);
 }
 
 const labelRoute = [...timi.at, "Rapporte l’étiquette à Timi", "Timi"];
@@ -1926,6 +1960,8 @@ const timiRoute = [...timi.at, "Transmets les excuses à Timi", "Timi"];
 function timiNote() {
   const pending = s.apology === "message" || (s.coldWash && !s.teddy);
   const buttons = [["Retour au carnet", book]];
+  if (s.apology === "delivered")
+    buttons.push(["Revoir le pardon", () => teddyVisit("forgive", timiNote)]);
   if(s.teddy) buttons.push(["Bonne nuit, Nounours",()=>teddyVisit("cold",timiNote)]);
   if (pending && world.visible && !stageBoss && !riding)
     buttons.push([
@@ -1954,33 +1990,25 @@ function timiNote() {
   );
 }
 function askTimi(showTag=true) {
-  if(showTag && s.coldWash && !s.teddy)
-    return panel("Timi le tee-shirt","<p>Mon étiquette ! Juste à temps pour la lessive de Nounours.</p>",
-      [["Montrer le flocon",()=>teddyVisit()],["Autre chose…",()=>askTimi(false)],["À bientôt",play]],play,"talk");
+  const deliver = ["Elle est désolée.", () => teddyVisit("forgive")];
+  if (showTag && s.coldWash && !s.teddy) {
+    const apology = s.apology === "message";
+    return panel(
+      "Timi le tee-shirt",
+      "<p>Mon étiquette ! Juste à temps pour la lessive de Nounours." +
+        (apology ? " Et Bernadette, qu’est-ce qu’elle a dit ?" : "") + "</p>",
+      [["Montrer le flocon", () => teddyVisit()],
+        apology ? deliver : ["Autre chose…", () => askTimi(false)],
+        ["À bientôt", play]],
+      play, "talk",
+    );
+  }
   if (s.apology === "message")
     return panel(
       "Timi le tee-shirt",
       "<p>Alors, elle a dit quoi, la grande essoreuse ?</p>",
-      [
-        [
-          "Elle est désolée.",
-          () =>
-            say(
-              "Timi",
-              "Trois ans que j’attendais ces mots… Bon, je lui pardonne. Mais si elle veut laver Nounours, je surveille le bouton !",
-              () => {
-                s.apology = "delivered";
-                if (!s.coldWash || s.teddy) delete s.followTimi;
-                saveCheckpoint();
-                play();
-              },
-              "Ajouter au carnet",
-            ),
-        ],
-        ["Plus tard", play],
-      ],
-      play,
-      "talk",
+      [deliver, ["Plus tard", play]],
+      play, "talk",
     );
   if (s.step === 12 && s.timi) {
     const guardian = foes.find((f) => !s.won.includes(f.id));
@@ -2030,19 +2058,7 @@ function askTimi(showTag=true) {
     "Timi le tee-shirt",
     "<p>Hé ! Plus bas ! Voilà. J’étais à ta hauteur, il y a trois ans…</p>",
     [
-      [
-        "Tu as rétréci ?",
-        () =>
-          say(
-            "Timi",
-            "Deux tailles d’un coup ! Maintenant, j’habille le nounours de Timéo. Tiens, je te laisse un petit mot pour ton carnet.",
-            () => {
-              s.timi = true;
-              saveCheckpoint();
-              play();
-            },
-          ),
-      ],
+      ["Tu as rétréci ?", () => teddyVisit("little", s.timi ? play : null)],
       [
         "Un conseil pour le Kraken ?",
         () =>
@@ -2868,7 +2884,7 @@ function resize() {
   if (sewingRoom) sewingRoom.width = 0;
   if (portholeScene) portholeScene.width = 0;
   if (teddyStudio) teddyStudio.width = 0;
-  if (insideWasher) studioPress = null;
+  if (insideWasher || teddyPart) studioPress = null;
   if (pairStudio) pairStudio.width = 0;
   if (portraitStudio) portraitStudio.width = 0;
   dialogueSpace = 0;
@@ -2990,6 +3006,8 @@ function resumeInfo() {
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
   if (s.shellLine != null) return "Écouter la mer · " + (s.shellLine + 1) + "/4";
+  if (s.teddyPart === "little") return "Le petit mot de Timi";
+  if (s.teddyPart === "forgive") return "Les excuses de Bernadette";
   if (s.teddyPart) return "Le pyjama de Nounours";
   if (s.pocket != null) return "Le hublot · " + (s.pocket+1) + "/3";
   if (s.witness) return "Le témoin";
@@ -4864,7 +4882,7 @@ function drawPairs(dt) {
 // de chaque carte et de la résolution choisie pour le rendu mobile.
 let studioPress;
 function motifAt(e) {
-  const shot = insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  const shot = teddyPart === "question" ? teddyStudio : insideWasher ? portholeScene : pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
   if (!shot || sleeping || document.hidden || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   const ray = new T.Raycaster();
@@ -4872,6 +4890,16 @@ function motifAt(e) {
     x: 2 * e.clientX / innerWidth - 1,
     y: 1 - 2 * e.clientY / innerHeight,
   }, shot.eye);
+  if (shot === teddyStudio) {
+    // Les silhouettes se touchent. Choisir la surface la plus proche du doigt.
+    const hit = ray.intersectObjects([shot.shirt, shot.bear], true)[0];
+    if (!hit) return -1;
+    for (let node=hit.object; node; node=node.parent) {
+      if (node === shot.shirt) return 0;
+      if (node === shot.bear) return 1;
+    }
+    return -1;
+  }
   const face = new T.Plane(new V(0, 0, 1), -0.24);
   const hit = ray.ray.intersectPlane(face, new V());
   if (!hit) return -1;
@@ -4949,6 +4977,7 @@ $("overlay").addEventListener("pointerup", e => {
     }
   }
   if (press.index < 0 || motifAt(e) !== press.index) return;
+  if (teddyPart === "question") return askLaundryHint(press.index);
   if (insideWasher && s.examinedPocket && press.index === s.pocket) return;
   if (insideWasher && press.index !== s.pocket)
     return flipNote((press.index-s.pocket+3)%3===1 ? 1 : -1);

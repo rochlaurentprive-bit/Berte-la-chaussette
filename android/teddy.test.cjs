@@ -101,6 +101,18 @@ const { chromium } = require("playwright"),
           ),
       );
     assert.ok(fit, "Lisibilité du choix");
+    const picking = await read();
+    const ask = async (x, title) => {
+      await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      const top = await page.locator("#panel").evaluate(p=>p.getBoundingClientRect().top);
+      await page.touchscreen.tap(x, Math.round(top / 2));
+      assert.equal(await page.innerText("#panel h2"), title);
+    };
+    await ask(321, "Nounours");
+    assert.match(await page.innerText("#panel"), /mouchoir/);
+    await ask(210, "Timi");
+    assert.match(await page.innerText("#panel"), /neige/);
     await page.setViewportSize({ width: 360, height: 640 });
     const active = () =>
       page.evaluate(() => document.activeElement.textContent);
@@ -111,6 +123,12 @@ const { chromium } = require("playwright"),
     assert.equal(await active(), "Plus tard");
     await key(12);
     assert.equal(await active(), "À froid");
+    await key(5);
+    assert.equal(await page.innerText("#panel h2"), "Nounours");
+    await key(4);
+    assert.equal(await page.innerText("#panel h2"), "Timi");
+    assert.equal(await active(), "À froid");
+    assert.deepEqual(await read(), picking);
     await page.setViewportSize({ width: 533, height: 300 });
     await picture("pyjama");
     await tap("À chaud");

@@ -254,11 +254,15 @@ export function restoreProgress(raw) {
     if (pairs) state.pairs = pairs;
   }
   // Accepter également une conversation ouverte pendant la descente d’un saut.
-  if (state.coldWash && !state.teddy && step !== 9 && step !== 10 &&
-      state.pos && nearTimi(...state.pos) && !state.fight && !state.ride &&
-      !state.spin && !state.program && state.pocket == null &&
-      ["question","hot","dry","cold","thanks"].includes(data.teddyPart))
-    state.teddyPart = data.teddyPart;
+  if (step !== 9 && step !== 10 && state.pos && nearTimi(...state.pos) &&
+      !state.fight && !state.ride && !state.spin && !state.program && state.pocket == null) {
+    const part = data.teddyPart;
+    const washing = state.coldWash && !state.teddy &&
+      ["question", "hot", "dry", "cold", "thanks"].includes(part);
+    if (washing || (part === "forgive" && state.apology === "message") ||
+        (part === "little" && !state.timi))
+      state.teddyPart = part;
+  }
   // Une maille en cours ne doit pas remplacer un autre point de reprise.
   const model = stitchPatterns[state.stitches || 0];
   const draft = data.stitchDraft;

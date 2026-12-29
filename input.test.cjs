@@ -515,7 +515,12 @@ window.checkInputs=()=>{
  // Les deux commissions de Timi restent indépendantes, même en cas de panne.
  play();s.step=4;s.timi=s.coldWash=s.followTimi=true;s.apology="message";
  P.set(-13.6,.05,4.3);hud();
- askTimi(false);$("panel").querySelector("button").click();menuBack();
+ askTimi();
+ const sorry=$("panel").querySelectorAll("button")[1];
+ if(sorry.innerText!=="Elle est désolée.")throw Error("Excuses masquées");
+ sorry.click();
+ if(loadGame(storage).teddyPart!=="forgive")throw Error("Excuses non mémorisées");
+ menuBack();
  if(!s.followTimi||s.apology!=="delivered")throw Error("Guidage de l’étiquette perdu");
  storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
  teddyVisit("cold");menuBack();
@@ -527,6 +532,14 @@ window.checkInputs=()=>{
    throw Error("Dernière réplique de Nounours perdue");
  menuBack();
  if(!loadGame(storage).teddy||!timi.badge.visible||s.followTimi)throw Error("Flocon perdu");
+ // Inverser les deux commissions ne doit pas faire disparaître les excuses.
+ s.apology="message";s.followTimi=true;delete s.teddy;
+ askTimi();menuKey(0);
+ $("panel").querySelectorAll("button")[1].click();
+ menuBack();menuBack();
+ if(!s.teddy||!s.followTimi||objective()!==timiRoute)throw Error("Guidage des excuses perdu");
+ askTimi();menuKey(0);menuBack();
+ if(s.apology!=="delivered"||s.followTimi)throw Error("Excuses après flocon");
  // Une réplique sauvegardée pendant une panne ne doit pas être perdue
  // si Android ferme ensuite la WebView pendant la conversation.
  play();s.step=6;P.set(0,.05,-15.5);hud();

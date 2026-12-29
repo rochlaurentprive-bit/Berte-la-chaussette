@@ -1163,3 +1163,9 @@ Quarante cas de récupération supplémentaires dans storage.test.mjs. Pour chac
 ## 29 décembre · Écriture concurrente pendant la récupération
 
 Une autre fenêtre pouvait faire avancer la partie pendant la lecture de la copie de secours. La réparation ou l’effacement pouvait alors toucher cette partie plus récente. Reproduction avant correction, puis vérification de la principale après lecture du secours. Cinq scénarios de concurrence sans écriture ni suppression après détection du conflit. Tests storage et progress réussis.
+
+## 29 décembre · La réponse de Timi
+
+Le premier récit de Timi et sa réponse à Bernadette se déroulent auprès de Nounours et reprennent après fermeture. Les deux commissions sont accessibles dans les deux ordres. Le carnet permet de revoir le pardon. Pendant le choix du lavage, toucher chaque personnage ou presser L1/R1 donne un indice sans changer la sélection. Nounours prend un registre plus grave si la synthèse française locale est disponible. Sa dernière réplique atténue la piste en cours.
+
+Tests de progression, entrées et rendu réussis. Sous Chromium, trajet à la manette, indices tactiles, reprise des excuses et relecture vérifiés. Neuf fichiers sonores décodés, transitions, veille, profils de voix et niveaux du mixage testés. Écoute sur appareil physique à faire.

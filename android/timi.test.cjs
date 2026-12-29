@@ -31,8 +31,7 @@ const { chromium } = require("playwright"),
       () =>
         (localStorage.berteSave = JSON.stringify({
           step: 3,
-          pos: [-18, 0.05, 2.6],
-          timi: true,
+          pos: [-13.6, 0.05, 4.3],
         })),
     );
     const start = async () => {
@@ -46,6 +45,21 @@ const { chromium } = require("playwright"),
         berteKey(i, true, 8);
         berteKey(i, false, 8);
       }, i);
+    await start();
+    await page.tap("#prompt");
+    await tap("Tu as rétréci ?");
+    assert.equal((await read()).teddyPart, "little");
+    await start();
+    assert.match(await page.innerText("#panel"), /Deux tailles/);
+    await key(0);
+    assert.equal((await read()).timi, true);
+    assert.equal((await read()).teddyPart, undefined);
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({
+        ...JSON.parse(localStorage.berteSave),
+        pos: [-18, 0.05, 2.6],
+      });
+    });
     await start();
     await page.tap("#prompt");
     await tap("Et Timi le tee-shirt ?");
@@ -85,6 +99,12 @@ const { chromium } = require("playwright"),
     assert.equal((await read()).apology, "message");
     await page.tap("#prompt");
     await tap("Elle est désolée.");
+    assert.equal((await read()).teddyPart, "forgive");
+    await page.evaluate(() => berteSleep());
+    await start();
+    assert.match(await page.innerText("#panel"), /je lui pardonne/);
+    if (process.argv.includes("--galerie"))
+      await page.screenshot({path:"/tmp/Berte-pardon.jpg",quality:95});
     await tap("Ajouter au carnet");
     assert.equal((await read()).apology, "delivered");
     assert.equal((await read()).followTimi, undefined);
@@ -93,6 +113,10 @@ const { chromium } = require("playwright"),
     await tap("Le petit mot de Timi");
     assert.match(await page.innerText("#panel"), /fait la paix/);
     assert.equal((await read()).step, 4);
+    const reconciled = await read();
+    await tap("Revoir le pardon");
+    await key(0);
+    assert.deepEqual(await read(), reconciled);
     await page.evaluate(() => {
       localStorage.berteSave = JSON.stringify({
         ...JSON.parse(localStorage.berteSave),

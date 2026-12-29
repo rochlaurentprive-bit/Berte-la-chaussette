@@ -11,6 +11,7 @@ export function levels({
   cue = false,
   incoming = false,
   studio = false,
+  bedtime = false,
   speaking = false,
   closeUp = false,
   voicemail = false,
@@ -100,6 +101,8 @@ export function levels({
   if (listening) targets.wave = volume / 84;
   if (detail) targets.wash *= 0.32;
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
+  // Le dernier murmure de Nounours laisse la piste en cours se poursuivre.
+  if (studio && talk && bedtime) targets[music] *= 0.68;
   if (alert) targets.battle *= drumCue ? 0.68 : 0.74;
   return {
     alert,

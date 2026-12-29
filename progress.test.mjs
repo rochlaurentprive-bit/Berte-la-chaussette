@@ -534,3 +534,17 @@ assert.ok(read({...thanked,apology:"message",followTimi:true}).followTimi);
 // Même zone que l’invite du jeu, y compris juste avant l’atterrissage.
 assert.equal(read({...bearVisit,pos:[-14,1.29,4]}).teddyPart,"question");
 assert.equal(read({...bearVisit,pos:[-14,1.3,4]}).teddyPart,undefined);
+
+// Un premier récit n’exige pas l’étiquette. Une excuse exige le message.
+for (const step of [0,1,2,3,4,5,6,7,8,11,12]) {
+  const visit = {step, pos:[-13.6,.05,4], teddyPart:"little"};
+  assert.equal(read(visit).teddyPart, "little");
+  assert.equal(read({...visit,timi:true}).teddyPart, undefined);
+  const reply = {...visit, timi:true, teddyPart:"forgive"};
+  for (const apology of [undefined, "delivered", "message"]) {
+    for (const gift of [{},{coldWash:true},{coldWash:true,teddy:true}]) {
+      assert.equal(read({...reply,apology,...gift}).teddyPart,
+        step >= 3 && apology === "message" ? "forgive" : undefined);
+    }
+  }
+}

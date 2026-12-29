@@ -17,6 +17,7 @@ const cast = [
   ["José", 1.04, 1.07],
   ["Albert", 0.89, 0.94],
   ["Timi", 1.31, 1.07],
+  ["Nounours", 0.93, 0.90],
   ["Jean-Patrique-Michel", 1.08, 1.1],
   ["Bernadette", 0.82, 0.91],
   ["Gérard", 0.86, 1.01],

@@ -260,3 +260,15 @@ for(const drumPan of [-.54,0,.54]) {
   assert.ok(mix({...scene,speaking:true}).targets.wash < shot.targets.wash);
   assert.equal(mix({...scene,hidden:true}).targets.wash,0);
 }
+
+// Le câlin atténue la piste en cours sans réintroduire la machine ni le ressac.
+for (const step of [3, 11, 12]) {
+  const room = { step, talk: true, studio: true };
+  const bedtime = { ...room, bedtime: true };
+  const track = step === 11 ? "island" : "theme";
+  const quiet = mix(bedtime).targets;
+  assert.equal(quiet[track], mix(room).targets[track] * .68);
+  assert.equal(quiet.wash + quiet.wave + quiet.battle, 0);
+  assert.ok(mix({...bedtime, speaking:true}).targets[track] < quiet[track]);
+  assert.equal(mix({...bedtime, hidden:true}).targets[track], 0);
+}
