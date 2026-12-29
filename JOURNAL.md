@@ -1911,3 +1911,6 @@ Reproduction avant correction puis validation sur les quatre gardiens après les
 Dans le flash de 6 h 30, « Et Timi ? » montre le tee-shirt qui rétrécit devant une toise. Le bouton, le balayage et L1/R1 comparent les tailles sans relire la réplique ni changer la progression. Les animations réduites affichent directement la pose. Le flash et le portrait signalent désormais un enregistrement manqué.
 
 Contrôle visuel à 360 × 203 et 800 × 420. La règle a été déplacée pour dégager la manche. Après redimensionnement le test attend le rendu avant de toucher le bouton. Animation et inversion à 20, 30, 60 et 90 Hz, reprise du dialogue, relecture et sept pannes de stockage simulées validées. Test de conflit sur les six étapes du flash. Le scénario de panne rejoint la suite standard.
+
+### Contrôles de la reprise de 14 h 30 UTC
+Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Flash, motifs, animation, entrées et six suites MJS réussis. Pont et DEX de test des commandes Android vérifiés. Le paquet WebView reconstruit contient 12 ressources et correspond octet pour octet au paquet testé. Captures du souvenir de Timi contrôlées sur 360 × 203 et 800 × 420. Empreinte de la 1.0 intacte. Aucune installation sur téléphone ni signature de version.
