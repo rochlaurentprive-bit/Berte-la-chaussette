@@ -337,3 +337,11 @@ for(const change of [{step:11},{boarding:1},{pos:[0,.05,20]},{pos:[0,3,15]}]){
   assert.equal(result.boarding,undefined);
   assert.equal(result.gift,"chemise");
 }
+
+for (const broadcast of ["question","lavender","kitten","suitcase"]) {
+  const saved = {step:6,pos:[0,.05,-15.5],broadcast};
+  assert.equal(read(saved).broadcast,broadcast);
+  for(const change of [{step:7},{pos:null},{pos:[0,.05,0]},{pos:[0,4,-17]},{broadcast:true}]){
+    assert.equal(read({...saved,...change}).broadcast,undefined);
+  }
+}

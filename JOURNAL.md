@@ -929,3 +929,7 @@ Le test a reproduit le blocage de la seconde manette par la première au repos. 
 Tests ajoutés pour une écriture refusée, puis une sauvegarde principale tronquée après le dessin ou le vol avec chaque cadeau. La copie permet de retrouver la scène, les victoires, Timi et les boutons, puis de terminer le chapitre.
 
 Sept suites Node, migration de la page 1.0, parcours à quatre fréquences, combats des cinq gardiens et reprise hors arène validés. Deux assemblages identiques avec douze ressources embarquées. Empreinte de l’APK 1.0 inchangée. Contrôles sur téléphone et manettes physiques encore à faire.
+
+## 29 décembre · Preuve en direct
+
+Micheline et le Bac à linge confrontent les indices sur le plateau de Téléplacard. Les quatre répliques reprennent après fermeture, y compris la fausse piste de la lavande. Le septième indice rejoue l’émission sans progression. Rechargements, abandon et retour, consultation de la preuve, relecture, quatre formats et campagne jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz validés.

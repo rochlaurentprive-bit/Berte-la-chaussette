@@ -1,0 +1,97 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant le direct.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({ step:6, pos:[0,.05,-15.5], coins:[1,3] });
+    });
+    const tap = name => page.getByRole("button",{name,exact:true}).tap();
+    const key = i => page.evaluate(i=>{berteKey(i,true,6);berteKey(i,false,6)},i);
+    const read = () => page.evaluate(()=>JSON.parse(localStorage.berteSave));
+    const start = async () => {
+      await page.reload();
+      await page.tap("#start");
+    };
+    const resume = async (part, text) => {
+      const saved=await read();
+      assert.equal(saved.broadcast,part);
+      await page.reload();
+      assert.match(await page.innerText("#start small"),/Téléplacard/);
+      await page.tap("#start");
+      assert.match(await page.innerText("#panel"),text);
+      assert.deepEqual(await read(),saved);
+    };
+    await start();
+    await page.tap("#prompt");
+    await resume("question",/innocente/);
+    for(const [width,height] of [[360,203],[432,243],[533,300],[800,380]]){
+      await page.setViewportSize({width,height});
+      assert.ok(await page.locator("#panel").evaluate(panel=>{
+        const box=panel.getBoundingClientRect();
+        return box.top>=60 && panel.scrollHeight<=panel.clientHeight+1 &&
+          [...panel.querySelectorAll("button")].every(button=>{
+            const b=button.getBoundingClientRect();
+            return b.height>=48 && b.left>=0 && b.right<=innerWidth && b.bottom<=innerHeight;
+          });
+      }),"Cadrage "+width);
+      if(process.argv.includes("--galerie"))
+        await page.screenshot({path:"/tmp/berte-direct-"+width+".jpg",quality:96});
+    }
+    await key(1);
+    assert.equal((await read()).broadcast,undefined);
+    await page.tap("#prompt");
+    await tap("L’odeur de lavande");
+    await resume("lavender",/lavande/);
+    await key(0);
+    await tap("Relire mes indices");
+    await tap("Revoir le chaton");
+    await tap("Retour aux indices");
+    await key(1);
+    await tap("Le chaton à la sortie");
+    await resume("kitten",/brodé/);
+    await key(0);
+    await resume("suitcase",/valise jaune/);
+    await tap("Au jardin !");
+    const saved=await read();
+    assert.equal(saved.step,7);
+    assert.equal(saved.broadcast,undefined);
+    assert.deepEqual(saved.coins,[1,3]);
+    await page.tap("#book");
+    await tap("Mes indices · 7");
+    await tap("Revoir le direct");
+    await tap("Le chaton à la sortie");
+    await key(0);
+    await tap("Retour aux indices");
+    assert.match(await page.innerText("h2"),/Le départ/);
+    assert.deepEqual(await read(),saved);
+    assert.deepEqual(errors,[]);
+    console.log("Direct, quatre reprises, carnet et relecture validés");
+  } finally {
+    await browser.close();
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});

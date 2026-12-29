@@ -1440,7 +1440,7 @@ function drawSparks() {
   sparkleMesh.count = count;
   if (count) sparkleMesh.instanceMatrix.needsUpdate = true;
 }
-import { tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
+import { broadcastSpot, tagSpot, phoneSpot, boardingSpot, reunionSpot } from "./progress.mjs";
 const missions = [
   [
     0,
@@ -1485,8 +1485,7 @@ const missions = [
     "Sur l’image, Berte sort du tambour avec le linge propre ! Demande au Bac à linge ce qu’il a vu au salon.",
   ],
   [
-    0,
-    -17,
+    ...broadcastSpot,
     "Retrouve Téléplacard",
     "Monsieur le Bac à linge",
     "Flash info ! Une chaussette aurait été emportée par une valise jaune. Notre envoyé spécial a retrouvé une étiquette au jardin.",
@@ -2511,6 +2510,7 @@ function resumeInfo() {
   if (loadReport.source === "backup") return "Copie de secours";
   if (s.boarding) return "Vol de retour";
   if (s.reunion) return "Retrouvailles";
+  if (s.broadcast) return "En direct · Téléplacard";
   if (s.tag) return s.tag === "drawing" ? "Dessin de Timéo" : "Étiquette PPT";
   if (s.call) return "Appel à Gérard";
   if (s.intro) return "Flash info · 6 h 30";
@@ -2692,6 +2692,13 @@ function start() {
   }
   if (s.step === 5 && s.spin) return resumeSpin();
   if (s.step === 5 && s.program) return puzzle();
+  if (s.step === 6 && s.broadcast) {
+    if (dist(...broadcastSpot) < 2.55 && Math.abs(P.y - ground(...broadcastSpot)) < 1.15) {
+      focus = "main";
+      return broadcast(s.broadcast);
+    }
+    delete s.broadcast;
+  }
   if (s.step === 7 && s.tag) {
     if (dist(...tagSpot) < 2.55 && Math.abs(P.y - ground(...tagSpot)) < 1.15) {
       focus = "main";
@@ -3117,6 +3124,7 @@ function next() {
   burst(P);
   delete s.spin;
   delete s.program;
+  delete s.broadcast;
   delete s.call;
   delete s.tag;
   delete s.boarding;
@@ -3254,6 +3262,11 @@ function readNotes(index = s.step - 1, back = book) {
       "Revoir le chaton",
       () => showProof(() => readNotes(index, back), true),
     ]);
+  if (index === 6 && back === book)
+    buttons.push([
+      "Revoir le direct",
+      () => broadcast("question", () => readNotes(index, back)),
+    ]);
   if (index === 7)
     buttons.push([
       "Revoir l’étiquette",
@@ -3331,34 +3344,43 @@ for (const type of ["pointercancel", "lostpointercapture"])
   $("panel").addEventListener(type, (e) => {
     if (noteGesture?.id === e.pointerId) noteGesture = null;
   });
-function broadcast() {
-  panel(
-    "Téléplacard en direct",
-    "<p>Le Bac à linge tend son micro. Quel détail prouve que Bernadette est innocente ?</p>",
-    [
+function broadcast(part = "question", reviewDone = null) {
+  if (!reviewDone && s.broadcast !== part) {
+    s.broadcast = part;
+    saveCheckpoint();
+  }
+  const again = () => broadcast("question", reviewDone);
+  const leave = reviewDone || (() => {
+    delete s.broadcast;
+    saveCheckpoint();
+    play();
+  });
+  if (part === "lavender") {
+    say("Le Bac à linge",
+      "Toutes les chaussettes sentent la lavande en sortant d’ici. Il nous faut une preuve !",
+      again, "Réessayer");
+  } else if (part === "kitten") {
+    say("Micheline",
+      "Sur l’image, on voit son chaton brodé sortir du tambour. Berte était dans le linge propre !",
+      () => broadcast("suitcase", reviewDone));
+  } else if (part === "suitcase") {
+    say(missions[6][3], missions[6][4], reviewDone || next,
+      reviewDone ? "Retour aux indices" : "Au jardin !");
+  } else {
+    panel(
+      "Téléplacard en direct",
+      "<p>Quel détail prouve que Bernadette est innocente ?</p>",
       [
-        "L’odeur de lavande",
-        () =>
-          say(
-            "Le Bac à linge",
-            "Toutes les chaussettes sentent la lavande en sortant d’ici. Il nous faut une preuve !",
-            broadcast,
-          ),
+        ["L’odeur de lavande", () => broadcast("lavender", reviewDone)],
+        ["Le chaton à la sortie", () => broadcast("kitten", reviewDone)],
+        ["Relire mes indices", () => readNotes(5, again)],
       ],
-      [
-        "Le chaton à la sortie",
-        () =>
-          say(
-            "Micheline",
-            "Sur l’image, on voit son chaton brodé sortir du tambour. Berte était dans le linge propre !",
-            () => say(missions[6][3], missions[6][4], next),
-          ),
-      ],
-      ["Relire mes indices", () => readNotes(s.step - 1, broadcast)],
-    ],
-    play,
-    "talk",
-  );
+      leave,
+      "talk",
+    );
+  }
+  frameInterview(part === "kitten");
+  if (part === "question") $("panel").classList.add("broadcast");
 }
 let postcardSet = null,
   viewingCard = false;
@@ -3770,7 +3792,7 @@ function visitJose() {
 function interact() {
   if (stageBoss) return act("hit");
   // En dialogue, la boucle ne déclenche plus les sauvegardes périodiques.
-  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && (s.step === 7 || s.step === 10))) saveCheckpoint();
+  if (mode === "play" && focus && focus !== "rail" && !(focus === "main" && (s.step === 6 || s.step === 7 || s.step === 10))) saveCheckpoint();
   if (focus === timi) return askTimi();
   if (focus?.lines) return interview(focus.lines());
   if (focus === "rail") {
