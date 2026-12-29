@@ -86,6 +86,39 @@ window.checkTwins=()=>{
  }
  s=exploration;place();play();
  angle=0;
+ // Lorsque Micheline marche vers Berte contre un bord, sa sœur doit
+ // pouvoir se décaler au lieu de rester à l’intérieur de sa silhouette.
+ let escapes=0;
+ for(const hz of [20,30,60,90]){
+   const dt=1/hz;
+   const escape=(x,z,dx,dz)=>{
+     if(blocked(x,z)||blocked(x+dx,z+dz))return;
+     P.set(x+dx,ground(x+dx,z+dz),z+dz);
+     positionTwin();
+     const p=buddy.position;
+     p.set(x,ground(x,z),z);
+     for(let i=0;i<hz*2;i++){
+       const prev=p.clone();
+       followTwin(dt);
+       check(!blocked(p.x,p.z)&&Math.max(Math.abs(p.x),Math.abs(p.z))<=28,"Sortie du décor");
+       check(Math.hypot(prev.x-p.x,prev.z-p.z)<=8*dt+.0001,"Glissade trop rapide");
+       check(!twinWalls.some(w=>crosses(prev,p,w)),"Coin traversé");
+     }
+     check(dist(p.x,p.z)>1.55&&dist(p.x,p.z)<1.75,"Jumelles coincées "+[hz,x,z,dx,dz,p.x,p.z]);
+     escapes++;
+   };
+   for(const sign of [-1,1]){
+     escape(28*sign,12,-.4*sign,0);
+     escape(28*sign,12,0,0);
+     escape(4,28*sign,0,-.4*sign);
+     escape(28*sign,28,-.4*sign,-.4);
+   }
+   for(const wall of twinWalls){
+     const z=(wall.top+wall.bottom)/2;
+     if(Math.abs(wall.right)<27)escape(wall.right+.001,z,.4,0);
+   }
+ }
+ check(escapes>=32,"Nombre de dégagements "+escapes);
  for(const hz of [20,30,60]){
    const dt=1/hz;
    for(const {box:{min,max}} of furniture){
@@ -325,6 +358,7 @@ window.checkTwins=()=>{
  act("center");
  for(let n=0;n<12;n++)move(1/30);
  check(Math.cos(angle-Math.atan2(riding.x-riding.u,riding.z-riding.v))>.999,"R3 en solo");
+ console.log("Dégagements vérifiés",escapes);
  return {crossings,rides,starts};
 
 }`,

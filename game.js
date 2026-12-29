@@ -13187,7 +13187,7 @@ function witnessAt(x, z) {
   });
 }
 function positionTwin() {
-  twinPath = null;
+  twinPath = twinAside = null;
   twinVy = twinStride = twinGait = 0;
   let fallback = null;
   for (let turn = 0; turn < 8; turn++) {
@@ -13222,6 +13222,29 @@ function combatFlank(p, preferred = p) {
   }
   return P;
 }
+// Si Berte ne peut plus reculer, suivre le bord disponible jusqu’à
+// retrouver l’écart habituel. Garder le côté choisi dans les coins.
+let twinAside = null;
+const escapePoint = new V();
+function sideSpace(p) {
+  let best = Infinity, result = null;
+  for (const alongX of [true,false]) {
+    const offset = alongX ? p.z - P.z : p.x - P.x;
+    const reach = Math.sqrt(1.7 ** 2 - offset ** 2);
+    for (const sign of [-1,1]) {
+      const x = alongX ? P.x + sign * reach : p.x;
+      const z = alongX ? p.z : P.z + sign * reach;
+      if (Math.max(Math.abs(x),Math.abs(z)) > houseLimit) continue;
+      escapePoint.set(x,0,z);
+      if (twinWalls.some(w => crosses(p,escapePoint,w) || crosses(P,escapePoint,w))) continue;
+      const cost = Math.hypot(x-p.x,z-p.z) + (witnessAt(x,z) ? 4 : 0);
+      if (cost >= best) continue;
+      best = cost;
+      result = {x,z, originX:P.x, originZ:P.z};
+    }
+  }
+  return result;
+}
 // Le trajet est recalculé seulement si un meuble coupe la ligne entre les sœurs.
 function followTwin(dt) {
   const p = buddy.position;
@@ -13247,10 +13270,19 @@ function followTwin(dt) {
     twinPath = null;
     if (stageBoss && gap < 4) target = combatFlank(p);
   }
+  if (twinAside && (target !== P || gap >= 1.65 ||
+      dist(twinAside.originX,twinAside.originZ) > .35)) twinAside = null;
+  if (!twinAside && target === P && gap < 1.55) {
+    const scale = 1.7 / (gap || 1);
+    escapePoint.set(P.x + (p.x-P.x)*scale,0,P.z + (p.z-P.z)*scale);
+    if (gap < .001 || Math.max(Math.abs(escapePoint.x),Math.abs(escapePoint.z)) > houseLimit ||
+        twinWalls.some(w => crosses(p,escapePoint,w))) twinAside = sideSpace(p);
+  }
+  if (twinAside) target = twinAside;
   const dx = target.x - p.x,
     dz = target.z - p.z;
   const distance = Math.hypot(dx, dz);
-  const step = target === flank
+  const step = target === flank || target === twinAside
     ? Math.min(distance * (1 - Math.exp(-9 * dt)), 7 * dt)
     : detour
     ? Math.min(distance, 10 * dt)
@@ -13265,7 +13297,7 @@ function followTwin(dt) {
   const level = ground(p.x, p.z);
   const next = ground(x, z);
   if (!twinVy && step && dt > 0) {
-    const remaining = detour || target === flank ? distance : Math.abs(gap - 1.7);
+    const remaining = detour || target === twinAside || target === flank ? distance : Math.abs(gap - 1.7);
     const ahead = Math.sign(step) * Math.min(remaining, Math.abs(step) * 0.27 / dt);
     const rise = Math.max(next, ground(p.x + ahead * Math.sin(direction),
       p.z + ahead * Math.cos(direction))) - level;
@@ -13342,7 +13374,7 @@ function boardRail(rail, savedTime) {
   hero.visible = true;
   hero.rotation.z = hero.children[0].rotation.y = 0;
   shield.visible = halo.visible = false;
-  twinPath = null;
+  twinPath = twinAside = null;
   if (starting) {
     saveCheckpoint();
     // Le déclic vient du mât puis la poulie suit le sens du câble.
