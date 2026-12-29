@@ -153,6 +153,8 @@ function retryPendingSave() {
   if (notice && saveStatus.progress) {
     notice.remove();
     if (viewingCard) postcardSet.width = 0;
+    if (insideWasher) portholeScene.width = 0;
+    if (reunionPart === "shell") reunionScene.width = 0;
   } else if (notice && saveStatus.conflict) {
     notice.textContent = "Partie modifiée ailleurs.";
   }
@@ -5309,7 +5311,9 @@ function listenToShell(index = 0, reviewDone = null) {
     play();
   };
   const continued = reunionPart === "shell";
-  say(speaker, line, next, index === lines.length - 1 ? "Retour" : "Suite  ›");
+  panel(speaker, "<p>" + line + "</p>" +
+    (reviewDone ? "" : pendingNotice("Écoute non enregistrée")),
+    [[index === lines.length - 1 ? "Retour" : "Suite  ›", next]], next, "talk");
   $("panel").className = "studio interview";
   reunionPart = "shell";
   const shot = reunionScene ??= makeReunion();

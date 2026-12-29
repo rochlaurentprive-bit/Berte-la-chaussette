@@ -484,6 +484,34 @@ window.checkInputs=()=>{
  if(loadGame(storage).pos[2]!==18 || retryPause.isConnected || $("panel").querySelector("[role=alert]"))
    throw Error("Sauvegarde de pause non récupérée");
  if(document.activeElement.innerText!=="Reprendre")throw Error("Focus de reprise perdu");
+ // Réparer deux gros plans sans quitter la scène ni réinitialiser la sélection.
+ for(const hublot of [true,false]){
+   play();s.step=hublot?3:12;
+   P.set(hublot?-18:0,.05,hublot?2.6:20);hud();
+   storage.setItem=(k,v)=>{if(k==="berteSave")throw Error("Quota");write(k,v)};
+   if(hublot)inspectPorthole(2,false,true);
+   else {
+     s.shells=[0,1,2];s.shellLine=0;
+     listenToShell();menuBack();
+   }
+   const scene=hublot?portholeScene:reunionScene;
+   const alert=$("panel").querySelector("[data-pending-progress]");
+   if(!alert||saveStatus.progress)throw Error("Alerte absente "+hublot);
+   const selected=$("panel").querySelector("button");selected.focus();
+   scene.width=innerWidth;
+   storage.setItem=write;
+   window.berteSleep();window.berteWake();
+   const restored=loadGame(storage);
+   if(!saveStatus.progress||alert.isConnected||scene.width!==0||document.activeElement!==selected)
+     throw Error("Réparation et recadrage du gros plan "+hublot);
+   if(hublot){
+     if(!restored.coldWash||!restored.examinedPocket||restored.pocket!==2)throw Error("Étiquette perdue");
+     menuBack();
+   }else{
+     if(restored.shellLine!==1)throw Error("Écoute perdue");
+     menuBack();menuBack();menuBack();
+   }
+ }
  // Une réplique sauvegardée pendant une panne ne doit pas être perdue
  // si Android ferme ensuite la WebView pendant la conversation.
  play();s.step=6;P.set(0,.05,-15.5);hud();

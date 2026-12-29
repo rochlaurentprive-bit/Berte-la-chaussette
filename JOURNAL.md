@@ -1139,3 +1139,7 @@ Inspection 3D facultative de trois objets. Le tambour suit le toucher et les bou
 ## 29 décembre · Renvoi contre Aspirator
 
 Le signal de parade suit l’aspiration et le trajet réel du bouton. Un seul son directionnel par salve, un bouton doré ou une consigne LT, et une invitation à esquiver pendant la recharge. Le décompte conserve son élément pendant les changements de texte. Vingt combinaisons de distance et de cadence avec réaction après 200 ms, sorties latérales, combats, duels, interface au repos et 285 configurations d’affichage validés. Les tests de Timi, des paires et du choix des motifs passent également.
+
+## 29 décembre · Reprise après un refus d’écriture
+
+L’écoute indique si la réplique n’a pas pu être enregistrée. Après récupération, les deux gros plans se recadrent quand l’alerte disparaît. Test de quota simulé sur le hublot et les jumelles, mise en veille, sauvegarde réparée et sélection conservée. Tests des commandes, du rendu, du parcours de plage et des 285 dispositions réussis. Les quatre combats facultatifs, les rechargements et la sortie du duel interrompu passent également en simulation.
