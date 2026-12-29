@@ -179,7 +179,11 @@ export function storeGame(storage, state, options, report) {
       // Conserver le contenu attendu si la rotation échoue. Une autre
       // fenêtre peut modifier la copie sans changer la principale.
       if (report) report.backup = backup ?? null;
-      storage.setItem("berteBackup", target);
+      // La principale peut rester identique pendant qu’une autre fenêtre
+      // répare ou remplace uniquement la copie. Vérifier avant de la toucher.
+      const latest = storage.getItem("berteBackup") ?? null;
+      if (latest !== (backup ?? null) && latest !== target) return conflict();
+      if (latest !== target) storage.setItem("berteBackup", target);
       if (report) report.unverifiedBackup = target;
       const confirmed = storage.getItem("berteBackup") ?? null;
       if (report) delete report.unverifiedBackup;

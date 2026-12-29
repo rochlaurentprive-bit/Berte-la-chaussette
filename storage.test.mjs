@@ -845,3 +845,44 @@ for (const hasBackup of [true,false]) for (const scene of [
   for (const [field, value] of Object.entries(hasBackup ? previous : next))
     assert.deepEqual(restored[field],value);
 }
+
+// Une autre WebView peut changer uniquement la copie entre la lecture
+// du secours et la dernière vérification de la principale.
+for (const initial of [null, '{"step":1}']) {
+  for (const replacement of ['{"step":12,"gift":"chemise"}', null, '{"step":3}']) {
+    if (initial === replacement) continue;
+    entries.clear();
+    if (initial) entries.set("berteBackup", initial);
+    entries.set("berteSave", '{"step":3}');
+    const tracking = {};
+    loadGame(storage, tracking);
+    let readBackup = false, replaced = false, writes = 0;
+    const shared = {
+      getItem(key) {
+        if (key === "berteBackup") readBackup = true;
+        if (key === "berteSave" && readBackup && !replaced) {
+          replaced = true;
+          if (replacement === null) entries.delete("berteBackup");
+          else entries.set("berteBackup", replacement);
+        }
+        return storage.getItem(key);
+      },
+      setItem(key, value) {
+        if (key === "berteBackup") writes++;
+        storage.setItem(key, value);
+      },
+    };
+    const result = storeGame(shared, {step:4}, cfg, tracking);
+    assert.ok(replaced);
+    assert.equal(writes, 0, "La copie concurrente doit rester intacte");
+    assert.equal(storage.getItem("berteBackup"), replacement);
+    assert.equal(storage.getItem("berteSave"), '{"step":4}');
+    if (replacement === '{"step":3}') {
+      assert.ok(result.progress && !result.conflict);
+      assert.equal(tracking.pendingBackup, undefined);
+    } else {
+      assert.ok(result.conflict && tracking.conflict);
+      assert.equal(entries.has("berteOptions"), false);
+    }
+  }
+}

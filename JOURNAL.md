@@ -1657,3 +1657,7 @@ La piste de combat existante accompagne désormais le plateau de Timi même avan
 ## 29 décembre · Retour à la manette
 
 Après la démonstration, B revient sur « Conseil de Timi » et A permet de la revoir. La première ouverture sélectionne toujours « Reprendre le combat ». Croix, A, B, état du combat et sauvegarde vérifiés pour les cinq gardiens sur cinq formats. Commandes, audio et 792 configurations revérifiés. Deux assemblages hors ligne identiques.
+
+## 29 décembre · Copie de secours en concurrence
+
+Conflit reproduit lorsque la copie seule change pendant le contrôle de la principale. Nouvelle lecture avant rotation pour préserver une copie concurrente et éviter de réécrire la même valeur. Cinq scénarios de remplacement, suppression et réparation contrôlés. Tests de progression, stockage, retour à l’accueil et récupération hors ligne après corruption validés. Le stockage Web ne garantit pas de transaction entre fenêtres.
