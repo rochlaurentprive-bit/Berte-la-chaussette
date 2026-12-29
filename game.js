@@ -9278,9 +9278,12 @@ function padAxis(i) {
     const start = 0.2 * radius / strength;
     return ((i ? y : x) / radius) * Math.min(1, (radius - start) / (1 - start));
   }
-  const value = pad.axes[i] || 0;
+  return singleAxis(pad.axes[i] || 0);
+}
+// Dans le tambour, seule la composante horizontale compte. Comme pour
+// la caméra, partir de zéro sans à-coup au bord de la zone morte.
+function singleAxis(value) {
   if (Math.abs(value) <= 0.2) return 0;
-  // Faire démarrer la rotation à zéro dès la sortie de la zone morte.
   return Math.sign(value) * (Math.min(1, Math.abs(value)) - 0.2) / 0.8;
 }
 let menuDirection = null;
@@ -12416,7 +12419,7 @@ function spinFrame(dt) {
     (keys.ArrowRight || keys.KeyD ? 1 : 0) -
     (keys.ArrowLeft || keys.KeyA ? 1 : 0) +
     axis[0] +
-    (!d.ignoreStick && Math.abs(stickX) > 0.2 ? stickX : 0);
+    (d.ignoreStick ? 0 : singleAxis(stickX));
   // Pendant le décompte, un axe encore incliné ne doit pas annuler la
   // piste mémorisée avant que la joueuse puisse réellement se déplacer.
   if (steer && dt > 0) d.target = null;

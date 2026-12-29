@@ -1427,3 +1427,7 @@ Contrôles complémentaires sur la page embarquée de cette reprise. Récupérat
 ## 29 décembre · Sortir du mobilier à la reprise
 
 Une sauvegarde prise au croisement de deux obstacles pouvait retrouver Micheline encore bloquée après correction. La reprise compare les bords des obstacles, y compris en diagonale, et replace Micheline au sol. Blocage reproduit avant correction. Tests sur les bords et les centres des obstacles de la maison et de Tahiti, stabilité au second chargement, caméra, jumelles, collecte et retour de plage validés.
+
+## 29 décembre · Stick dans le tambour
+
+Le stick à 20,1 % donnait immédiatement 20,1 % de vitesse latérale. La vitesse part désormais de zéro au seuil de 20 % et atteint toujours le maximum en butée. Dix positions des deux côtés, douze anneaux, croix, tranches, relais de manettes et entrées du jeu validés.

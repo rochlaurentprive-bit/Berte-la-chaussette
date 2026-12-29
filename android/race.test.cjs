@@ -160,6 +160,14 @@ window.verifyRace=()=>{
  check(!laneButtons[0].classList.contains("aim")&&laneButtons[0].getAttribute("aria-pressed")==="true","arrivée sur piste");
  drum.x=-2;drum.target=null;
  const send=(x,hat)=>berteAxes([x,0,0,0,hat,0,0,0,0,0],9);
+ for(const side of [-1,1])for(const [raw,amount] of [[.19,0],[.2,0],[.201,.00125],[.6,.5],[1,1]]){
+   drum.x=0;
+   send(side*raw,0);
+   spinFrame(.01);
+   check(Math.abs(drum.x-side*amount*.067)<1e-8,"précision du stick "+[raw,drum.x]);
+ }
+ send(0,0);
+ drum.x=-2;
  berteKey(4,true,9);berteKey(5,true,9);
  check(drum.target===-1,"tranches opposées");
  berteKey(4,false,9);berteKey(5,false,9);
