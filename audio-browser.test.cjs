@@ -109,6 +109,15 @@ window.audioCheck=()=>{
  window.twinShot=part=>{reunionPart=part;mix()};
  window.playMessage=active=>{voicemail=active;mix()};
  window.detailMix=active=>{comparingThread=active;mix()};
+ let liveMotor;
+ window.reportMix=part=>{
+   if(part==="signoff")liveMotor=tracks.wash.source;
+   interviewing=!!part;
+   s.enquiry=part;
+   mix();
+ };
+ window.motorHeld=()=>!!liveMotor && tracks.wash.source===liveMotor;
+ window.motorPan=()=>washerPan.pan.value;
  window.gardenAt=(x,z)=>{P.set(x,0,z);mix()};
  window.roomLevel=()=>wet.gain.value;
  window.treble=()=>washerFilter.gain.value;
@@ -229,6 +238,15 @@ window.audioCheck=()=>{
     assert.ok(await p.evaluate(() => inspectAudio().theme.level > 0.22));
     await p.evaluate(() => detailMix(false));
     await p.waitForFunction(() => treble() > -0.5 && inspectAudio().wash.level > 0.3);
+    await p.evaluate(() => {setScene(3,false,false,true);reportMix("signoff")});
+    await p.waitForFunction(() => treble() < -7.8 && Math.abs(motorPan()+.14)<.01 &&
+      inspectAudio().wash.level < .18 && roomLevel()<.1);
+    assert.ok(await p.evaluate(() => motorHeld()));
+    await p.evaluate(() => reportMix("retort"));
+    await p.waitForFunction(() => treble() < -11.8 && Math.abs(motorPan()+.28)<.01 &&
+      inspectAudio().wash.level < .12);
+    assert.ok(await p.evaluate(() => motorHeld() && inspectAudio().theme.running));
+    await p.evaluate(() => reportMix(null));
     await p.evaluate(() => setScene(4, false, true, false));
     await p.waitForFunction(
       () => !inspectAudio().theme.running && inspectAudio().battle.level > 0.15,

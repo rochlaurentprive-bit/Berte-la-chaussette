@@ -13,6 +13,7 @@ export function levels({
   studio = false,
   lesson = false,
   sunsetPhoto = false,
+  laundryReport = null,
   bedtime = false,
   speaking = false,
   closeUp = false,
@@ -137,6 +138,12 @@ export function levels({
     targets.wave *= .8 + .2 * facing;
     waveTreble = 4 * (facing - 1);
   }
+  // Le micro est encore dans la buanderie. Garder la boucle en cours,
+  // puis la repousser à gauche quand Micheline répond à droite du cadre.
+  const reply = laundryReport === "retort";
+  const liveWash = studio && step === 3 && talk && !menu && !combat && !spin &&
+    (reply || laundryReport === "signoff");
+  if (liveWash) targets.wash = settings.ambient * gain / (reply ? 275 : 190);
   if (detail) targets.wash *= 0.32;
   if (proof) targets.wash = (volume / 145) * (1 - 0.65 * focus);
   targets[music] = (gain * settings.theme) / (action ? 180 : 125);
@@ -147,11 +154,11 @@ export function levels({
   return {
     alert,
     targets,
-    washPan: proof ? -0.16 * (1 - focus) : detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
-    washTreble: proof ? -5 - 9 * focus : detail ? -14 : shade ? -shade : 0,
+    washPan: liveWash ? (reply ? -.28 : -.14) : proof ? -0.16 * (1 - focus) : detail && Number.isFinite(drumPan) ? Math.min(.55,Math.max(-.55,drumPan)) : washPan,
+    washTreble: liveWash ? (reply ? -12 : -8) : proof ? -5 - 9 * focus : detail ? -14 : shade ? -shade : 0,
     waveTreble,
     wavePan: listening ? Math.max(-.55, Math.min(.55, shellPan)) : wavePan,
-    wet: studio || demo ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
+    wet: liveWash ? .095 : studio || demo ? 0.045 : spin ? 0.34 : beach ? 0.065 : 0.145 - 0.075 * garden,
   };
 }
 // Fondre la fin des ambiances dans leur début, sans créer de nouveau son.

@@ -1709,3 +1709,7 @@ Le jeu lit la manette Android directement, sans remplacer du code au moment de l
 ## 29 décembre · Commandes sans contact direct
 
 Les boutons d’action et de piste reconnaissent les clics sans contact. Le clic physique qui suit un toucher ne déclenche pas un deuxième saut. Tab, Maj + Tab et Entrée donnent accès au plan, au carnet, à la pause et au recentrage. Tests hors ligne du parcours clavier, touche V, reprise en vol, essorage et 864 configurations réussis. Aucun essai avec un lecteur d’écran physique.
+
+## 29 décembre · Ambiance du flash
+
+Le bruit du tambour reste continu entre l’interrogatoire et le flash. Il recule à gauche et ses aigus diminuent quand Micheline répond. Vérification Web Audio de la continuité de la source, de la position stéréo, du filtrage et des transitions sur les neuf fichiers décodés. Tests du volume de narration et de la coupure des ambiances réussis.

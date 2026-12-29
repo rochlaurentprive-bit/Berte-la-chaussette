@@ -372,3 +372,20 @@ for (const combat of [false,true]) {
   assert.equal(mix({...options,settings:{theme:0,ambient:100,fx:100}}).targets.battle,0);
   assert.ok(mix({...options,speaking:true}).targets.battle < tutorial.targets.battle);
 }
+
+// Le flash reste dans la buanderie, indépendamment de l’angle du joueur.
+const report = {step:3,talk:true,studio:true,laundryReport:"signoff"};
+const answer = {...report,laundryReport:"retort"};
+const introWash=mix(report), replyWash=mix(answer);
+assert.ok(introWash.targets.wash > replyWash.targets.wash && replyWash.targets.wash > 0);
+assert.equal(introWash.targets.theme,replyWash.targets.theme);
+assert.ok(replyWash.washPan < introWash.washPan && introWash.washPan < 0);
+assert.ok(replyWash.washTreble < introWash.washTreble);
+assert.equal(replyWash.wet,.095);
+for (const scene of [report,answer]) {
+  assert.equal(mix({...scene, yaw:2,position:null}).washPan,mix(scene).washPan);
+  assert.ok(mix({...scene,speaking:true}).targets.wash < mix(scene).targets.wash);
+  for (const override of [{hidden:true},{settings:{ambient:0,theme:90,fx:80}},
+       {menu:true},{talk:false},{step:0},{combat:true},{spin:true},{laundryReport:null}])
+    assert.equal(mix({...scene,...override}).targets.wash,0);
+}
