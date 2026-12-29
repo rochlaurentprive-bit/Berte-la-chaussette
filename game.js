@@ -9743,33 +9743,38 @@ function advanceJump(y, floorY, dt) {
   }
   return floorY;
 }
+const dashSpeed = 16;
+const motionInput = {x:0, z:0, magnitude:0};
+// Le stick indique la direction de l’esquive, même à faible pression.
+// La prévision de soin doit lire exactement la même direction que la marche.
+function movementDirection(evading) {
+  const x = Number(!!(keys.KeyD || keys.ArrowRight)) -
+    Number(!!(keys.KeyA || keys.ArrowLeft)) + axis[0] + padAxis(0);
+  let z = Number(!!(keys.KeyS || keys.ArrowDown)) -
+    Number(!!(keys.KeyW || keys.ArrowUp)) + axis[1] + padAxis(1);
+  const magnitude = Math.hypot(x, z);
+  if (evading && !magnitude) z = -1;
+  const sin = Math.sin(angle), cos = Math.cos(angle);
+  motionInput.x = (cos*x + sin*z)/(magnitude || 1);
+  motionInput.z = (cos*z - sin*x)/(magnitude || 1);
+  motionInput.magnitude = magnitude;
+  return motionInput;
+}
 function move(dt) {
   turnCamera(dt);
   const sensitivity = (1 + cfg.speed * 0.04) / 3;
   angle -= padAxis(2) * dt * 3 * sensitivity;
   pitch = clamp(pitch + padAxis(3) * dt * sensitivity, 0.12, 1.15);
   if (travel(dt)) return;
-  const key = (...codes) => +codes.some((c) => keys[c]),
-    stick = padAxis;
-  let x =
-      key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + axis[0] + stick(0),
-    z = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + axis[1] + stick(1);
-
   const speed =
-    sprinting || key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed
+    sprinting || keys.ShiftLeft || keys.ShiftRight || pad?.buttons[10]?.pressed
       ? 9
       : walkSpeed;
   const evading = dashSlice(dt);
-  // Le stick indique la direction de l’esquive, pas sa portée. Seule la
-  // marche qui suit l’impulsion dépend de la pression du pouce.
-  const magnitude = Math.hypot(x, z);
+  const {x: dx, z: dz, magnitude} = movementDirection(evading > 0);
   const travelDistance =
-    16 * evading + (dt - evading) * speed * Math.min(1, magnitude);
-  if (evading && !magnitude) z = -1;
-  const l = magnitude || 1,
-    dx = (Math.cos(angle) * x + Math.sin(angle) * z) / l,
-    dz = (-Math.sin(angle) * x + Math.cos(angle) * z) / l,
-    b = world.visible ? 28 : 23;
+    dashSpeed * evading + (dt - evading) * speed * Math.min(1, magnitude);
+  const b = world.visible ? 28 : 23;
   let nx = clamp(P.x + dx * travelDistance, -b, b),
     nz = clamp(P.z + dz * travelDistance, -b, b);
   const pull = suction(dt);
@@ -9807,7 +9812,7 @@ function move(dt) {
   // Une distance fixe par image faisait glisser les petits pas à 120 Hz.
   // La vitesse réelle tient aussi compte des glissades contre les meubles.
   const pace = dt > 0 ? walked / dt : 0;
-  const moving = pace > 0.02 && P.y === h && (!pull || !!x || !!z);
+  const moving = pace > 0.02 && P.y === h && (!pull || magnitude > 0 || evading > 0);
   const weight = moving ? Math.min(1, pace / 1.5) : 0;
   const previousStep = Math.floor(stride / pi);
   if (moving) stride += walked * 1.78;
@@ -9821,7 +9826,7 @@ function move(dt) {
       (pace > 6 ? 0.15 : 0.105) * (h > 0.1 ? 0.65 : 1) * weight,
     );
   }
-  if (x || z) hero.rotation.y = Math.atan2(dx, dz);
+  if (magnitude || evading) hero.rotation.y = Math.atan2(dx, dz);
   else if (stageBoss && dist(stageBoss.x, stageBoss.z) > 0.15) {
     // À l’arrêt, suivre le gardien par le plus court chemin sans tourner la caméra.
     const delta = Math.atan2(stageBoss.x - P.x, stageBoss.z - P.z) - hero.rotation.y;
@@ -9965,6 +9970,31 @@ function pathLength(path, previous = P) {
 }
 const waveStart = 0.7, waveMargin = 0.46;
 let waveCueActive = false, parryCueActive = false;
+function royalDashCue() {
+  if (stageBoss?.id !== 3 || duel || health >= 5 || dash > 0 ||
+      shieldTime() > 0 || jumps || P.y >= 1.22 || !shots.length) return false;
+  const dir = movementDirection(true);
+  for (const shot of shots) {
+    if (shot.volley.healed) continue;
+    // Distance minimale entre le rayon et la trajectoire de l’élan.
+    // Garder une marge pour l’échantillonnage à 20 images par seconde.
+    const x = shot.position.x - P.x, z = shot.position.z - P.z;
+    const vx = Math.sin(shot.heading)*shot.spec.speed - dir.x*dashSpeed;
+    const vz = Math.cos(shot.heading)*shot.spec.speed - dir.z*dashSpeed;
+    const t = Math.min(.2, shot.life, -(x*vx + z*vz)/(vx*vx + vz*vz));
+    if (t < .035 || Math.hypot(x+t*vx, z+t*vz) > .54) continue;
+    const px = P.x + t*dir.x*dashSpeed, pz = P.z + t*dir.z*dashSpeed;
+    if (Math.hypot(px-stageBoss.x,pz-stageBoss.z) > 5.8 ||
+        Math.max(Math.abs(px),Math.abs(pz)) > 28 || blocked(px,pz) ||
+        ground(px,pz) > P.y+.12) continue;
+    if (!shot.volley.dashHeard) {
+      shot.volley.dashHeard = true;
+      sound("beacon", stereoPan(P,shot.position,angle), .43);
+    }
+    return true;
+  }
+  return false;
+}
 function suctionParryCue() {
   const f = stageBoss;
   if (f?.id !== 1 || spell > 0 || jumps || P.y >= 1.22) return false;
@@ -10139,6 +10169,9 @@ function hud() {
   const parryNow = parryCueActive = suctionParryCue() || crossingCue();
   if (touchActions.spell.hasAttribute("data-parry") !== parryNow)
     touchActions.spell.toggleAttribute("data-parry",parryNow);
+  const healNow = royalDashCue();
+  if (touchActions.dash.hasAttribute("data-heal") !== healNow)
+    touchActions.dash.toggleAttribute("data-heal", healNow);
   const leapNow = waveCueActive = waveJumpCue();
   if (touchActions.jump.hasAttribute("data-wave") !== leapNow)
     touchActions.jump.toggleAttribute("data-wave", leapNow);
@@ -10171,7 +10204,8 @@ function hud() {
       "innerHTML",
     );
     // Le repère de temps reste en place pendant les changements de consigne.
-    const instruction = leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
+    const instruction = healNow ? (lastPad ? "B / ○ · Soin" : "Élan · Soin") :
+      leapNow ? (lastPad ? "A / ✕ · Saute !" : "Saute !") :
       parryNow ? (lastPad ? "LT · Renvoie !" : "Bouclier !") :
       id === 1 && warning && spell > 0 && !shieldTime() ? "Décale-toi !" :
       id === 4 && warning && counterTime <= 0 && !doubleReturnInFlight() && !crossing?.visible ? "Décale-toi !" :

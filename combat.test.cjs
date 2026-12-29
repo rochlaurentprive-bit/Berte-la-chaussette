@@ -262,6 +262,42 @@ window.checkCombat=(gallery)=>{
    P.set(0,.05,19);combat(.01);
  }
  spell=0;
+ // Le conseil de soin dépend de la trajectoire réelle, même avec un stick faible.
+ for(const hz of [20,30,60,120])for(const strength of [0,.13,1]){
+   const dt=1/hz;
+   P.set(royal.x,.05,royal.z-4);
+   combat(dt);
+   royal.turn=0;royal.timer=dt;combat(dt);
+   health=3;dash=inv=spell=jumps=0;axis=[0,0];angle=0;
+   check(!royalDashCue(),"Élan en sens inverse");
+   angle=Math.PI;
+   for (const blocked of ["duel","plein","charge","bouclier","saut"]) {
+     duel=blocked==="duel"?{id:3}:null;
+     health=blocked==="plein"?5:3;
+     dash=blocked==="charge"?.5:0;
+     spell=blocked==="bouclier"?5:0;
+     jumps=blocked==="saut"?1:0;
+     check(!royalDashCue(),"Soin impossible "+blocked);
+   }
+   jumps=0;axis=[0,-strength];cues.length=0;
+   hud();hud();
+   check(touchActions.dash.hasAttribute("data-heal"),"Élan sans signal "+hz);
+   check($("bossAction").textContent.includes("Soin"),"Consigne de soin");
+   const wasPad=lastPad;
+   lastPad=true;hud();
+   check($("bossAction").textContent==="B / ○ · Soin","Consigne manette");
+   lastPad=wasPad;
+   axis=[1,0];hud();
+   check(!touchActions.dash.hasAttribute("data-heal"),"Signal en quittant la trajectoire");
+   axis=[0,-strength];hud();
+   check(cues.filter(c=>c.name==="beacon").length===1,"Signal de soin répété");
+   act("dash");hud();
+   check(!touchActions.dash.hasAttribute("data-heal"),"Signal maintenu pendant la recharge");
+   for(let i=0;i<hz*.24;i++)move(dt);
+   check(health===4,"Soin annoncé manqué "+[hz,strength]);
+   axis=[0,0];angle=0;health=5;dash=inv=0;
+   P.set(0,.05,19);combat(.01);
+ }
  // Traverser la salve pendant la poussée soigne une seule fois.
  for(const hz of [20,30,60,120])for(const kind of ["dash","limite","plein","inv","reprise","bouclier","duel","immobile"]){
    const dt=1/hz;

@@ -58,6 +58,22 @@ window.traceCounter=()=>{
  }
  return {colors,visible:batch.visible};
 };
+window.beginRoyal=()=>{
+ const king=foes[3];
+ s={step:12,won:[0,1,2],coins:[],costume:0,gift:"chemise",pos:[king.x,.05,king.z-4.9]};
+ place();play();
+ angle=Math.PI;pitch=.49;
+ health=3;spell=inv=dash=jumps=0;
+ combat(0);king.turn=0;king.timer=.01;
+ for(let n=0;n<22;n++)move(1/60);
+ hud();draw(1/60);
+ return $("bossAction").innerText;
+};
+window.finishRoyal=()=>{
+ for(let i=0;i<16;i++)move(1/60);
+ hud();draw(1/60);
+ return {health,stored:loadGame(storage).fight.hearts,notice:$("bossAction").innerText};
+};
 window.resumeCounter=()=>{
  saveCheckpoint();
  s=loadGame(storage,loadReport);place();
@@ -114,6 +130,14 @@ window.resumeCounter=()=>{
       marker: false,
       trail: false,
     });
+    assert.match(await page.evaluate(()=>beginRoyal()),/Élan · Soin/);
+    const dash = page.locator("[data-a=dash]");
+    assert.equal(await dash.evaluate(b=>getComputedStyle(b).backgroundColor),"rgb(121, 255, 210)");
+    await snap("soin-royal");
+    const pos = await dash.boundingBox();
+    await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
+    assert.deepEqual(await page.evaluate(()=>finishRoyal()),{health:4,stored:4,notice:"Soin +1"});
+    await snap("soin-recu");
     assert.deepEqual(errors, []);
     console.log("Double renvoi, reprise sans tirs et dégâts uniques validés");
   } finally {

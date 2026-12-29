@@ -164,3 +164,7 @@ Sur le réveil, tu peux aussi toucher directement un chiffre pour choisir les mi
 ## Crépuscule à Tahiti
 
 Si le Bac porte la pince, rapporte les trois coquillages du lagon et écoute la mer jusqu’à la dernière réplique. « Photo à Tahiti » te propose de poser sur le sable. Si tu as déjà écouté les coquillages, la quatrième pose t’attend aussi dans « Photo du Bac ». Balaye les personnages vers la gauche ou la droite, ou utilise L1 et R1. Seul « Clic ! » remplace le souvenir du carnet.
+
+## Retrouver un cœur contre le Seigneur des orphelines
+
+Hors duel, oriente ton élan vers un rayon violet. Quand le bouton « Élan » devient vert et que « Soin » s’affiche, garde cette direction et appuie sur Élan, B ou Rond. Sans direction, Micheline part droit devant la caméra. Traverse le rayon pendant la poussée pour regagner un cœur. Chaque salve peut te soigner une fois. Le bouclier intercepte les rayons et empêche ce soin.

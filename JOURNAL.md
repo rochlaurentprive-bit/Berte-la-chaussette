@@ -1265,3 +1265,9 @@ Un maillage masqué pouvait encore intercepter le toucher. Le test du lagon repr
 La pince et l’écoute des trois coquillages débloquent une quatrième pose. Le décor reprend les îlots de la carte postale, avec voilier, reflets et coquillages. Le thème insulaire et le ressac reviennent dans ce décor. Le balayage des personnages change de pose avant le tirage.
 
 Tests hors ligne réussis pour la plage, la carte, José, la photo et les indices. Retour au même emplacement, déblocage après écoute, sauvegarde de la pose, annulation et rechargement vérifiés. Le mixage tient compte du volume ambiant, de la parole et de la veille. Neuf fichiers décodés. Raccord du sable et de l’eau corrigé après inspection des captures.
+
+## 29 décembre · L’élan face aux huit rayons
+
+Quand une esquive dans la direction actuelle peut rendre un cœur, le bouton Élan devient vert et la consigne indique « Soin ». La manette affiche B ou Rond. Une seule alerte sonore par salve. Pas de conseil en duel, en saut, sous bouclier ou à pleine santé. Une transition CSS de 160 ms retardait le signal tactile. La couleur change désormais immédiatement.
+
+Essais de direction et de soin à 20, 30, 60 et 120 Hz. Appui tactile sur le bouton vert suivi du passage de trois à quatre cœurs dans la sauvegarde. Tests des gardiens, duels, caméra, jumelles, interface et commandes réussis. Le parcours au stick simulé termine les douze étapes à 20, 30, 60 et 90 Hz.
