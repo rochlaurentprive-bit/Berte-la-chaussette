@@ -526,3 +526,26 @@ for (const replacement of [null, '{"step":9}']) {
   assert.equal(report.source, "backup");
   assert.deepEqual(rescued, { ...player, bestPairs: 5 });
 }
+
+// La dernière carte et la paire précédente restent deux reprises indépendantes.
+{
+  entries.clear();
+  const start = { step:12, side:true, pos:[0,.05,1.65], bestPairs:5, gift:"chemise" };
+  const deck = [2,1,0,2,1,0];
+  const matched = { deck, found:[0,3], open:[], turns:1, column:3 };
+  const next = { ...matched, open:[5], column:5 };
+  loadGame(storage,report);
+  assert.ok(storeGame(storage,{...start,pairs:matched},undefined,report).progress);
+  blocked.add("berteSave");
+  assert.equal(storeGame(storage,{...start,pairs:next},undefined,report).progress,false);
+  assert.deepEqual(loadGame(storage).pairs,matched);
+  blocked.clear();
+  assert.ok(storeGame(storage,{...start,pairs:next},undefined,report).progress);
+  assert.deepEqual(loadGame(storage).pairs,next);
+  entries.set("berteSave","!");
+  const state = loadGame(storage,report);
+  assert.equal(report.source,"backup");
+  assert.deepEqual(state.pairs,matched);
+  assert.equal(state.bestPairs,5);
+  assert.equal(state.gift,"chemise");
+}

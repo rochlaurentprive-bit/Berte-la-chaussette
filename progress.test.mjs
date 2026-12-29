@@ -369,3 +369,21 @@ for (const bestPairs of [3,4,29]) {
 }
 for (const bestPairs of [null,-1,0,2,3.2,"3",1e19])
   assert.equal(read({step:12,side:true,bestPairs}).bestPairs,undefined);
+
+// Une partie de mémoire interrompue ne peut pas ajouter des récompenses.
+{
+  const base = {step:12, side:true, gift:"chemise", bestPairs:4, pos:[0,.05,1.65]};
+  const round = {deck:[1,2,1,2,0,0], found:[2,0], open:[3,4], turns:2, column:4};
+  const restored = read({...base,pairs:round});
+  assert.deepEqual(restored.pairs,round);
+  assert.deepEqual(read(restored),restored);
+  for (const bad of [
+    {deck:[0,1,2]}, {deck:[0,1,2,0,1,1]}, {deck:null},
+    {found:[3,4]}, {found:[0]}, {found:[0,0]}, {found:[2,0,1,3,4,5]},
+    {open:[1,3]}, {open:[1,2]}, {open:[1,1]}, {open:[-1]}, {open:[6]},
+    {open:[1,3,5]}, {open:["1"]}, {found:[],open:[]}, {found:null},
+    {turns:1}, {turns:2.5}, {turns:"2"}, {column:6}, {column:-1}
+  ]) assert.deepEqual(read({...base,pairs:{...round,...bad}}),read(base));
+  for(const changes of [{step:11},{side:false},{pos:[0,.05,2]},{pos:null},{pos:[0,2,0]}])
+    assert.equal(read({...base,...changes,pairs:round}).pairs,undefined);
+}

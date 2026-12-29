@@ -1015,3 +1015,7 @@ Tests Chromium réussis sur cinq formats de 320 × 200 à 800 × 420. Abandon, d
 Quand Android groupe une inclinaison rapide du stick et son relâchement, le pont transmet aussi les franchissements des seuils aux menus. La marche ne rejoue pas ces impulsions. Les tests Java et JavaScript vérifient deux directions opposées, la sélection dans l’atelier et le repos en jeu. DEX compilé, deux pages Android identiques et douze ressources embarquées. Tactile, manette simulée, pause et reprise validés dans Chromium.
 
 Après l’ajout des paires, les cinq duels, les combats, 225 dispositions et le parcours complet jusqu’au chapitre 12 à 20, 30, 60 et 90 Hz ont réussi. Tests ciblés sans appareil physique. APK 1.0 inchangé.
+
+## 29 décembre · Reprendre une manche chez José
+
+Le plateau, les cartes ouvertes, les paires trouvées et le nombre de coups sont enregistrés après chaque choix. Un retour volontaire ferme la manche. Trois reprises Chromium validées après une carte, une erreur et deux paires trouvées. Les tests de stockage et de progression couvrent les cartes incohérentes, le quota et la copie de secours. Les tests d’animation et de commandes passent aussi.

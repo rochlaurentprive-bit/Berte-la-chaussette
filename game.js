@@ -2591,6 +2591,7 @@ function resumeInfo() {
   if (s.spin) return "Essorage · " + s.spin.passed + "/12";
   if (s.fight) return "Combat · " + s.fight.hearts + " ♥";
   if (s.ride) return "Sur le fil";
+  if (s.pairs) return "Les paires de José · " + s.pairs.found.length / 2 + "/3";
   if (s.step === 12) return "Boutons · " + s.coins.length + "/24";
   if (s.step === 9 || s.step === 10) return "Tahiti · " + (s.step + 1) + "/12";
   if (s.step || s.pos) return "Enquête · " + (s.step + 1) + "/12";
@@ -2817,6 +2818,10 @@ function start() {
       return reunite(s.reunion);
     }
     delete s.reunion;
+  }
+  if (s.pairs) {
+    focus = "jose";
+    return playPairs();
   }
   if (s.step || s.pos) return play();
   opening();
@@ -4210,22 +4215,30 @@ function drawPairs(dt) {
   r.render(shot.room, shot.eye);
 }
 function playPairs() {
-  const deck = [0, 0, 1, 1, 2, 2];
-  for (let i = deck.length - 1; i > 0; i--) {
+  const previous = s.pairs;
+  const deck = previous?.deck ?? [0, 0, 1, 1, 2, 2];
+  for (let i = previous ? 0 : deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
-  const found = new Set(),
-    open = [];
-  let turns = 0;
+  const found = new Set(previous?.found);
+  const open = previous ? [...previous.open] : [];
+  let turns = previous?.turns ?? 0;
+  function leave() {
+    if (s.pairs) {
+      delete s.pairs;
+      save();
+    }
+    visitJose();
+  }
   panel(
     "Trouve les trois paires",
     "",
     [
       ...deck.map((_, i) => [String(i + 1), () => flip(i), false]),
-      ["Retour", visitJose],
+      ["Retour", leave],
     ],
-    visitJose,
+    leave,
     "talk",
   );
   const panelEl = $("panel");
@@ -4238,6 +4251,11 @@ function playPairs() {
   pairStudio ??= makePairStudio();
   pairStudio.width = 0;
   for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
+  if (previous) {
+    pairRound.column = previous.column;
+    refresh();
+    if (lastPad) buttons[previous.column].focus();
+  }
   function flip(i) {
     if (found.has(i)) return;
     if (open.length === 2) open.length = 0;
@@ -4251,6 +4269,18 @@ function playPairs() {
       open.length = 0;
     }
     sound(match ? "ring" : "pop", (i - 2.5) * 0.29, 0.58);
+    refresh();
+    if (found.size < 6) {
+      s.pairs = { deck, found: [...found], open: [...open], turns, column: i };
+      save();
+      return;
+    }
+    delete s.pairs;
+    if (!s.bestPairs || turns < s.bestPairs) s.bestPairs = turns;
+    save();
+    finish();
+  }
+  function refresh() {
     deck.forEach((id, n) => {
       const revealed = open.includes(n) || found.has(n);
       buttons[n].dataset.face = found.has(n) ? "found" : revealed ? "open" : "";
@@ -4265,16 +4295,13 @@ function playPairs() {
     title.textContent =
       found.size / 2 +
       "/3 · " +
-      (match
+      (!open.length
         ? "Bravo !"
         : open.length === 2
           ? "Essaie encore"
-          : emblems[deck[i]]);
-    if (found.size < 6) return;
-    if (!s.bestPairs || turns < s.bestPairs) {
-      s.bestPairs = turns;
-      save();
-    }
+          : emblems[deck[open[0]]]);
+  }
+  function finish() {
     challengeResult(
       "José",
       "<p>Trois paires en " +

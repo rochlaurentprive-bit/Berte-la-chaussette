@@ -16,6 +16,25 @@ function canResumeDialogue(state, [x,z]) {
 function bounded(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
+// Reprendre seulement un plateau réalisable. Une donnée facultative abîmée
+// ne doit jamais faire perdre la campagne ou le meilleur score.
+function restorePairs(round) {
+  if (!round) return;
+  const { deck, found, open, turns, column } = round;
+  if (!Array.isArray(deck) || deck.length !== 6 ||
+      ![0, 1, 2].every(id => deck.filter(card => card === id).length === 2) ||
+      !Array.isArray(found) || ![0, 2, 4].includes(found.length) ||
+      !Array.isArray(open) || open.length > 2 ||
+      !bounded(column, 5) || !Number.isSafeInteger(turns) ||
+      turns < found.length / 2 + Number(open.length === 2)) return;
+  const indices = [...found, ...open];
+  if (!indices.length || !indices.every(i => bounded(i, 5)) ||
+      new Set(indices).size !== indices.length) return;
+  for (let i = 0; i < found.length; i += 2)
+    if (deck[found[i]] !== deck[found[i + 1]]) return;
+  if (open.length === 2 && deck[open[0]] === deck[open[1]]) return;
+  return { deck, found, open, turns, column };
+}
 function spinMotion(spin) {
   const m = spin.motion;
   if (!m || spin.miss === 5 || spin.passed === 12) return;
@@ -223,6 +242,11 @@ export function restoreProgress(raw) {
     step === 11 && canResumeDialogue(state, reunionSpot) &&
     ["micheline", "berte"].includes(data.reunion)
   ) state.reunion = data.reunion;
+  if (step === 12 && state.side && !state.fight && !state.ride &&
+      state.pos && Math.hypot(state.pos[0], state.pos[2]) < 2 && state.pos[1] < 1.3) {
+    const pairs = restorePairs(data.pairs);
+    if (pairs) state.pairs = pairs;
+  }
   const route = data.detour;
   if (
     state.pos &&
