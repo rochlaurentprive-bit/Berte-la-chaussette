@@ -352,3 +352,9 @@ for (const witness of ["intro","tease","albert","reply","clue"]) {
   for(const change of [{step:2},{pos:null},{pos:[0,.05,0]},{pos:[-18,3,-17]},{witness:"other"}])
     assert.equal(read({...saved,...change}).witness,undefined);
 }
+
+for(const stitches of [1,2,3]){
+  assert.equal(read({step:3,stitches}).stitches,stitches);
+  assert.equal(read({step:2,stitches}).stitches,undefined);
+}
+for(const stitches of [0,4,1.5,"3",null])assert.equal(read({step:12,stitches}).stitches,undefined);

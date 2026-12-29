@@ -1,0 +1,113 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: [
+      "--no-sandbox",
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader",
+    ],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 533, height: 300 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = "https://appassets.androidplatform.net/index.html",
+      body = require("fs").readFileSync(process.argv[2]);
+    // Seule la page locale de la WebView est disponible pendant le direct.
+    await page.route("**/*", (route) => {
+      if (route.request().url() === url)
+        return route.fulfill({ contentType: "text/html", body });
+      errors.push("Requête externe inattendue");
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.evaluate(() => {
+      localStorage.berteSave = JSON.stringify({
+        step: 3,
+        pos: [0, 0.05, 15],
+        coins: [2, 4],
+      });
+    });
+    const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+    const key = (i) =>
+      page.evaluate((i) => {
+        berteKey(i, true, 6);
+        berteKey(i, false, 6);
+      }, i);
+    const read = () => page.evaluate(() => JSON.parse(localStorage.berteSave));
+    const play = async () => {
+      await page.reload();
+      await page.tap("#start");
+      await page.tap("#book");
+      await tap("Mes indices · 3");
+      await page.locator("#panel button").filter({ hasText: "Atelier" }).tap();
+    };
+    const check = async () => {
+      assert.ok(
+        await page.locator("#panel").evaluate(
+          (panel) =>
+            panel.getBoundingClientRect().top >= 60 &&
+            panel.scrollHeight <= panel.clientHeight + 1 &&
+            [...panel.querySelectorAll("button")].every((button) => {
+              const b = button.getBoundingClientRect();
+              return (
+                b.height >= 48 &&
+                b.left >= 0 &&
+                b.right <= innerWidth &&
+                b.bottom <= innerHeight
+              );
+            }),
+        ),
+        await page.innerText("#panel"),
+      );
+    };
+    await play();
+    await page.setViewportSize({ width: 360, height: 203 });
+    await check();
+    await tap("Cacher le modèle");
+    await tap("Blanc");
+    assert.match(await page.innerText("#panel"), /Recommence/);
+    assert.equal((await read()).stitches, undefined);
+    await tap("Réessayer");
+    for (const [i, pattern] of ["RRB", "BRBRR", "RBBRRBR"].entries()) {
+      await check();
+      if (process.argv.includes("--galerie"))
+        await page.screenshot({
+          path: "/tmp/berte-mailles-" + i + ".jpg",
+          quality: 96,
+        });
+      await tap("Cacher le modèle");
+      await check();
+      if (i === 0) {
+        await key(0);
+        await key(0);
+        await key(13);
+        await key(0);
+      } else
+        for (const letter of pattern)
+          await tap(letter === "R" ? "Rose" : "Blanc");
+      await check();
+      const saved = await read();
+      assert.equal(saved.stitches, i + 1);
+      assert.equal(saved.step, 3);
+      assert.deepEqual(saved.coins, [2, 4]);
+      if (i === 0) await play();
+      else if (i === 1) await tap("Modèle suivant");
+    }
+    await tap("Retour aux indices");
+    assert.match(await page.innerText("#panel"), /3 ?\/ ?3/);
+    assert.deepEqual(errors, []);
+    console.log("Atelier tactile, manette, erreur et reprise validés");
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -204,6 +204,14 @@ article.note{
 @media (orientation:landscape) and (max-height:270px){
  article.broadcast p,article.broadcast button{font-size:13px}
 }
+@media (orientation:landscape) and (max-height:480px){
+ article.studio.sewing{display:grid;width:min(97vw,660px);grid-template-columns:repeat(2,1fr);gap:4px;padding:10px 12px}
+ article.sewing h2,article.sewing p{margin:0;grid-column:1/-1;line-height:1.15}
+ article.sewing h2{font-size:16px}
+ article.sewing p{font-size:13px}
+ article.sewing button{margin:0;padding:3px;min-height:48px;font-size:14px;line-height:1.1}
+ article.sewing.three{grid-template-columns:repeat(3,1fr)}
+}
 article.ending p:nth-of-type(2){font-weight:800;color:#923459}
 article.ending p:last-of-type{font-style:italic}
 @media(orientation:landscape) and (max-height:420px){

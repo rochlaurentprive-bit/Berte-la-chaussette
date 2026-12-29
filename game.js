@@ -296,7 +296,7 @@ function mix() {
     flight: riding ? railBlend() : 0,
     airborne: watchingFlight ? climbRatio(time - departureTime) : 0,
     cue: drum && drum.quietFor > 0,
-    studio: (onAir && !voicemail) || interviewing || !!witnessPart,
+    studio: (onAir && !voicemail) || interviewing || !!witnessPart || sewing,
     speaking: narrator.speaking,
     closeUp: comparingThread,
     voicemail,
@@ -2518,6 +2518,7 @@ let voicemail = false,
   watchingFlight = false,
   reviewingTag = false,
   witnessPart = null,
+  sewing = false,
   dialogueSpace = 0;
 let flipNote = null,
   noteGesture = null;
@@ -2558,6 +2559,7 @@ function ui() {
   watchingFlight = false;
   reviewingTag = false;
   witnessPart = null;
+  sewing = false;
   interviewing = false;
   viewingCard = false;
   onAir = false;
@@ -3272,6 +3274,152 @@ function drawProof(dt) {
   );
   r.render(p.room, eye);
 }
+// Le premier motif reprend les trois mailles observées sur la pince.
+const stitchPatterns = ["RRB", "BRBRR", "RBBRRBR"];
+let sewingRoom;
+function buildSewingRoom() {
+  const { room, eye } = morningRoom();
+  const frame = group(room);
+  box(frame, wood, 0, 1.32, -0.26, 8.15, 2.6, 0.38, 0.16);
+  box(frame, 0x333057, 0, 1.32, -0.08, 7.91, 2.37, 0.13, 0.06);
+  for (const side of [-1, 1]) {
+    for (let i = -12; i <= 12; i++)
+      box(frame, cream, i * 0.3, 1.32 + side * 0.98, 0.01, 0.16, 0.036, 0.035);
+    box(frame, gold, 0, 1.7 * side * 0.3 + 1.32, 0.035, 7.64, 0.065, 0.065);
+    for (const end of [-1, 1])
+      ball(frame, gold, end * 3.77, 1.7 * side * 0.3 + 1.32, 0.035, 0.112);
+  }
+  batch(frame);
+  const slots = [];
+  for (let i = 0; i < 7; i++) {
+    const pivot = group(room, 0, 1.32, 0.17);
+    const rose = group(pivot);
+    // Une boucle et une fleur restent distinctes sans perception des couleurs.
+    ring(rose, 0xff4286, 0, 0, 0, 0.32, 0.11).scale.y = 1.43;
+    ring(rose, 0xffbaca, 0, 0, 0.1, 0.32, 0.021).scale.y = 1.43;
+    const white = group(pivot);
+    flower(white, 0, 0, 0, 0.275);
+    const blank = ring(pivot, 0x8b81a9, 0, 0, 0, 0.18, 0.04);
+    const cursor = box(pivot, gold, 0, -0.74, 0, 0.53, 0.084, 0.074, 0.03);
+    slots.push({
+      pivot,
+      rose: batch(rose),
+      white: batch(white),
+      blank,
+      cursor,
+    });
+  }
+  return { room, eye, slots };
+}
+function drawStitches(dt) {
+  const shot = sewingRoom;
+  frameSet(shot, 2.92, 8.85, 1.32);
+  shot.t += dt;
+  for (const slot of shot.slots) {
+    if (!slot.pivot.visible) continue;
+    const bounce = slot === shot.latest ? Math.max(0, 1 - shot.t / 0.32) : 0;
+    slot.pivot.scale.setScalar(1 + 0.19 * Math.sin(pi * bounce));
+    slot.cursor.position.y = -0.74 + 0.045 * Math.sin(6 * shot.t);
+  }
+  r.render(shot.room, shot.eye);
+}
+function stitchRound(level, back) {
+  sewingRoom ??= buildSewingRoom();
+  const shot = sewingRoom,
+    pattern = stitchPatterns[level];
+  let count = 0;
+  function display(preview) {
+    sewing = true;
+    shot.t = 0;
+    if (preview || !count || count === pattern.length) shot.width = 0;
+    shot.latest = preview ? null : shot.slots[count - 1];
+    for (let i = 0; i < shot.slots.length; i++) {
+      const slot = shot.slots[i];
+      slot.pivot.visible = i < pattern.length;
+      slot.pivot.position.x = i - (pattern.length - 1) / 2;
+      const known = preview || i < count;
+      slot.rose.visible = known && pattern[i] === "R";
+      slot.white.visible = known && pattern[i] === "B";
+      slot.blank.visible = !known;
+      slot.cursor.visible = !preview && i === count;
+    }
+  }
+  function screen(text, actions, preview = false) {
+    panel(
+      "Atelier de Berte · " + (level + 1) + "/3",
+      "<p>" + text + "</p>",
+      actions,
+      back,
+      "talk",
+    );
+    $("panel").className =
+      "studio interview sewing" + (actions.length === 3 ? " three" : "");
+    display(preview);
+  }
+  function preview() {
+    count = 0;
+    const words = Array.from(pattern, (c) =>
+      c === "R" ? "rose" : "blanc",
+    ).join(", ");
+    screen(
+      "De gauche à droite, retiens " + words + ".",
+      [
+        ["Cacher le modèle", start],
+        ["Retour aux indices", back],
+      ],
+      true,
+    );
+  }
+  function start() {
+    screen("Boucle rose ou fleur blanche ?", [
+      ["Rose", () => placeStitch("R")],
+      ["Blanc", () => placeStitch("B")],
+      ["Revoir", preview],
+    ]);
+  }
+  function placeStitch(choice) {
+    if (choice !== pattern[count]) {
+      screen(
+        "Recommence à gauche. Observe la maille " + (count + 1) + ".",
+        [
+          ["Réessayer", preview],
+          ["Retour aux indices", back],
+        ],
+        true,
+      );
+      return;
+    }
+    count++;
+    sound("swish", (count - (pattern.length + 1) / 2) * 0.18, 0.28);
+    if (count < pattern.length) {
+      display(false);
+      $("panel").querySelector("p").textContent =
+        "Maille " +
+        (count + 1) +
+        " sur " +
+        pattern.length +
+        " · Boucle ou fleur ?";
+      return;
+    }
+    if ((s.stitches || 0) < level + 1) {
+      s.stitches = level + 1;
+      save();
+    }
+    sound("magic");
+    const actions = [["Retour aux indices", back]];
+    if (level < 2)
+      actions.unshift(["Modèle suivant", () => stitchRound(level + 1, back)]);
+    screen(
+      !saveStatus.progress
+        ? "Modèle réussi. Sauvegarde indisponible."
+        : level === 2
+          ? "Bravo ! Même José veut apprendre à broder ses mouches !"
+          : "Bravo ! Pas une maille de travers.",
+      actions,
+    );
+  }
+  preview();
+}
 function readNotes(index = s.step - 1, back = book) {
   const pages = availableNotes(s.step);
   if (!pages.length)
@@ -3292,6 +3440,11 @@ function readNotes(index = s.step - 1, back = book) {
     buttons.push([
       "Revoir le témoin",
       () => witness("intro", () => readNotes(index, back)),
+    ]);
+  if (index === 2 && back === book)
+    buttons.push([
+      "Atelier · " + (s.stitches || 0) + "/3",
+      () => stitchRound((s.stitches || 0) % 3, () => readNotes(index, back)),
     ]);
   if (index === 5)
     buttons.push([
@@ -5649,7 +5802,11 @@ function menuKey(i) {
     return;
   }
   if (i === 0 || i === 2) {
-    (list[j] || list[0])?.click();
+    // Après un passage du tactile à la manette, une action peut conserver
+    // le même panneau. Garder alors un point de départ pour la croix.
+    const selected = list[j] || list[0];
+    if (j < 0 && selected?.tagName === "BUTTON") selected.focus();
+    selected?.click();
     return;
   }
   if ((i === 14 || i === 15) && list[j]?.type === "range") {
@@ -7350,6 +7507,7 @@ function draw(dt) {
     tagStudio.tag.rotation.y = tagAngle(dt);
     return r.render(tagStudio.room, tagStudio.eye);
   }
+  if (sewing) return drawStitches(dt);
   if (witnessPart) return drawWitness(dt);
   if (watchingFlight) return drawFlight();
   if (viewingCard) return drawCard(dt);

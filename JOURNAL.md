@@ -941,3 +941,7 @@ Une panne simulée reproduisait la perte du direct à la mise en veille. Une éc
 ## 29 décembre · Le témoin et la répartie de Micheline
 
 Le tee-shirt, Micheline et Albert rejouent ensemble la dispute du manuscrit, avec réactions animées et deux chemins de dialogue. Cinq reprises et relecture depuis le deuxième indice. Correction de la rotation héritée par Albert et du dernier texte à 360 × 203. Tests du trio de 20 à 120 Hz, rechargements hors ligne, deux chemins, récupération Android et campagne complète réussis.
+
+## 29 décembre · Atelier de Berte
+
+Le troisième indice ouvre un défi de mémoire facultatif. Reproduire les motifs de trois, cinq et sept mailles sur un cadre 3D, sans limite de temps. Boucles et fleurs distinguent aussi les deux couleurs. Chaque modèle terminé est conservé. Une validation manette après un toucher pouvait perdre le focus, désormais conservé. Échec, nouvel essai, trois modèles, reprise, navigation mixte, cinq formats du carnet et campagne à quatre fréquences validés.

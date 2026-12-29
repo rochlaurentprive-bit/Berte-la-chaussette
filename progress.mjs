@@ -87,6 +87,7 @@ export function restoreProgress(raw) {
   }
   if (step === 12 && bounded(data.bestRings, 12))
     state.bestRings = data.bestRings;
+  if (step >= 3 && bounded(data.stitches, 3) && data.stitches > 0) state.stitches = data.stitches;
   if (data.timi === true) state.timi = true;
   if (
     step >= 3 &&
