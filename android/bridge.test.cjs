@@ -213,4 +213,19 @@ reset(5);
 axes(heldAxes, 5);
 assert.equal(state.pad.id, 5);
 assert.equal(state.pad.axes[0], .81);
+
+// Deux mises en veille successives avec des manettes différentes.
+// La première reste inclinée pendant que la seconde reprend la partie.
+state.window.berteSleep();
+state.window.berteWake();
+axes(heldAxes, 8);
+state.window.berteSleep();
+state.window.berteWake();
+axes(neutral, 8);
+axes(heldAxes, 8);
+axes(heldAxes, 5);
+assert.equal(state.pad.id, 8, "La manette 5 n’a pas encore été recentrée");
+axes(neutral, 5);
+axes(heldAxes, 5);
+assert.equal(state.pad.id, 5);
 console.log("Commandes simultanées, déconnexion et recentrage après veille validés");

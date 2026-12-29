@@ -1251,3 +1251,7 @@ Contrôle complémentaire de 067e9fd. Tests caméra, animation et jumelles réus
 ## 29 décembre · Cadran et commandes mixtes
 
 Le relâchement du doigt annulait le pas de cinq minutes demandé à la manette. Échec reproduit puis corrigé. Un appui sur un chiffre sélectionne les minutes dans l’heure courante. Un geste annulé ou un retour au réglage initial ne provoque plus de sauvegarde inutile. Test Android hors ligne dans Chromium réussi avec toucher, annulation, changement de commande, veille et rechargement.
+
+## 29 décembre · Deux manettes en veille
+
+Après deux veilles successives, un ancien stick encore incliné pouvait reprendre le contrôle. Chaque manette attend maintenant son propre recentrage. Défaut reproduit puis corrigé dans le pont Android. Tests du pont, des ressources, des 285 configurations tactiles et des menus sur treize écrans réussis.
