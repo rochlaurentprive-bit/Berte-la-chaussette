@@ -1,5 +1,5 @@
 // Android peut transmettre une gâchette ou la croix à la fois comme touche et comme axe.
-let nativePad = null;
+
 // Une manette peut rester inclinée pendant plusieurs veilles, même si une
 // autre a pris la main. Garder les groupes à recentrer par appareil.
 const suspendedAxes = new Map();

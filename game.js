@@ -3088,6 +3088,8 @@ function burst(pos) {
 let keys = {},
   held = {},
   axis = [0, 0],
+  nativePad = null, // Renseigné par le pont Android.
+  spareButtons = [],
   old = [],
   menuBack,
   remap = null;
@@ -10305,11 +10307,17 @@ function gamepad() {
   // La WebView peut retirer la manette de la liste avant l’événement
   // de déconnexion. Une seconde manette au repos ne doit pas masquer la perte.
   let present = previous?.index == null;
-  pad = Array.from(navigator.getGamepads?.() || []).reduce((selected, device) => {
-    if (device && device.connected !== false && device.index === previous?.index)
-      present = true;
-    return choosePad(selected, device);
-  }, null);
+  let selected = nativePad;
+  if (!selected) {
+    const devices = navigator.getGamepads?.();
+    for (let i = 0; i < (devices?.length ?? 0); i++) {
+      const device = devices[i];
+      if (device && device.connected !== false && device.index === previous?.index)
+        present = true;
+      selected = choosePad(selected, device);
+    }
+  }
+  pad = selected;
   if (!present && lastPad && (!pad || pad.index != null)) {
     releaseWebPad();
     return;
@@ -10328,12 +10336,16 @@ function gamepad() {
     heldMenu = null;
     menuDirection = null;
     held.trigger = false;
-    old = [];
+    old.length = 0;
     lastPad = false;
     return;
   }
   if (pad.axes.some((v) => Math.abs(v) > 0.2)) takeController();
-  let now = pad.buttons.map((b) => b.pressed);
+  // Deux instantanés réutilisables. Les directions virtuelles du menu
+  // ne doivent jamais modifier les boutons physiques de la manette.
+  const now = spareButtons;
+  now.length = pad.buttons.length;
+  for (let i = 0; i < now.length; i++) now[i] = pad.buttons[i].pressed;
   // Garder la même direction logique de la sélection jusqu’à la course.
   // Sinon R1 maintenu pendant A est lu comme un nouvel appui à droite.
   const laneMenu = mode !== "play" && flipNote && $("panel").matches(".spinPause,.launch");
@@ -10435,6 +10447,7 @@ function gamepad() {
   }
   // Ouvrir le carnet en marchant ne doit pas déplacer le premier choix.
   if (direction !== null && mode !== "play") now[direction] = true;
+  spareButtons = old;
   old = now;
 }
 function vibrate() {

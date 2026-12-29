@@ -20,11 +20,7 @@ const assert = require("node:assert/strict");
       stdin: {
         contents:
           fs
-            .readFileSync("game.js", "utf8")
-            .replace(
-              "pad = Array.from(navigator.getGamepads",
-              "pad = nativePad || Array.from(navigator.getGamepads",
-            ) +
+            .readFileSync("game.js", "utf8") +
           "\n" +
           fs.readFileSync("android/bridge.js", "utf8") +
           `
@@ -133,7 +129,17 @@ window.checkInputs=()=>{
  pitch=startPitch;
  view.onpointerdown(finger(9));view.onpointermove(finger(9,3));view.onpointerup(finger(9,3));
  if(attack<=0)throw Error("Frappe sans glissement");
+ const standby=old;
+ for(let i=0;i<120;i++)gamepad();
+ if(old!==standby || old.length)throw Error("Tampon recréé sans manette");
  const device=controller(17);
+ const snapshots=new Set();
+ for(let i=0;i<240;i++){
+   gamepad();
+   snapshots.add(old);
+   if(old===spareButtons || old===device.buttons)throw Error("Tampons partagés");
+ }
+ if(snapshots.size!==2)throw Error("Nombre de tampons manette "+snapshots.size);
  for(const invertTouch of [false,true])for(const invertStick of [false,true])
  for(const speed of [0,25,50,75,100]){
    cfg.invertTouch=invertTouch;cfg.invertStick=invertStick;

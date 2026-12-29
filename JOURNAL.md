@@ -1701,3 +1701,7 @@ Après la présentation du fil rose, « Pourquoi la mer à boire ? » donne la p
 ## 29 décembre · Réglages modifiés dans deux fenêtres
 
 Conflit reproduit sur le réglage des effets pendant une modification du volume musical. Une relecture et au plus une nouvelle fusion protègent les autres réglages. Une suppression concurrente ou des changements répétés suspendent cette tentative. Le stockage local reste non transactionnel. Cinq cas simulés, progression, commandes et retour à l’accueil hors ligne validés.
+
+## 29 décembre · Lecture des manettes
+
+Le jeu lit la manette Android directement, sans remplacer du code au moment de l’assemblage. Deux tableaux alternent pour mémoriser les boutons. Au repos sans manette, le tableau reste en place. Identité des tableaux contrôlée sur 120 et 240 lectures. Tests des entrées, adaptateurs Java et JavaScript, gardiens, sprint et essorage validés. Le gain de fréquence sur téléphone reste à mesurer.

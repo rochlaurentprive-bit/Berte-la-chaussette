@@ -3,6 +3,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const state = {
   window: {},
+  nativePad: null,
   document: { hidden: false },
   sleeping: false,
   waitForRelease: false,

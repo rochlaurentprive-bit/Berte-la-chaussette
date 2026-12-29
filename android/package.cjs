@@ -1,6 +1,6 @@
 const fs=require('fs'),esbuild=require('esbuild')
-const js=fs.readFileSync("game.js","utf8").replace("pad = Array.from(navigator.getGamepads","pad = nativePad || Array.from(navigator.getGamepads")+'\n'+fs.readFileSync('android/bridge.js','utf8')
-if(!js.includes('pad = nativePad ||'))throw Error("Adaptateur manette non intégré")
+const js=fs.readFileSync("game.js","utf8")+'\n'+fs.readFileSync('android/bridge.js','utf8')
+if(!js.includes('window.berteKey ='))throw Error("Adaptateur manette non intégré")
 const bundle=esbuild.buildSync({stdin:{contents:js,resolveDir:process.cwd()},bundle:true,write:false,minify:true,legalComments:"inline"}).outputFiles[0].text
 const web=fs.readFileSync('Berte.html','utf8')
 const head=web.slice(0,web.indexOf('};',web.indexOf('const sounds='))+2)

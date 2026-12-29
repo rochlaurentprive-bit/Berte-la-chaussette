@@ -21,10 +21,6 @@ const assert = require("node:assert/strict");
     const source =
       fs
         .readFileSync("game.js", "utf8")
-        .replace(
-          "pad = Array.from(navigator.getGamepads",
-          "pad = nativePad || Array.from(navigator.getGamepads",
-        )
         .replaceAll("requestAnimationFrame(frame);", "") +
       "\n" +
       fs.readFileSync("android/bridge.js", "utf8") +

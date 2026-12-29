@@ -5,6 +5,7 @@ const vm = require("node:vm");
 const changes = [], tilts = [];
 const context = vm.createContext({
   window: {},
+  nativePad: null,
   sleeping: false,
   mode: "play",
   document: { hidden: false },

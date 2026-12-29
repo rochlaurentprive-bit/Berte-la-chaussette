@@ -21,11 +21,7 @@ const fs = require("node:fs"),
     const src =
       fs
         .readFileSync("game.js", "utf8")
-        .replaceAll("requestAnimationFrame(frame);", "")
-        .replace(
-          "pad = Array.from(navigator.getGamepads",
-          "pad = nativePad || Array.from(navigator.getGamepads",
-        ) +
+        .replaceAll("requestAnimationFrame(frame);", "") +
       "\n" +
       fs.readFileSync("android/bridge.js", "utf8") +
       `
