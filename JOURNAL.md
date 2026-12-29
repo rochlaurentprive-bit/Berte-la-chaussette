@@ -1917,3 +1917,6 @@ Parcours simulé jusqu’à l’étape 12 à 20, 30, 60 et 90 Hz. Flash, motifs,
 
 ## 29 décembre · Parcourir l’appel de Gérard
 Balayage et L1/R1 parcourent les cinq répliques dans les deux sens sans lancer le départ. L’appel indique les échecs de sauvegarde et recadre la scène au rétablissement. Contrôles hors ligne dans Chromium à 360 × 203, six pannes, annulation du geste, limites de navigation, quatre relances, passage à Tahiti et relecture sans écriture validés.
+
+## 29 décembre · Du combiné au lagon
+Le ressac filtré suit le téléphone à gauche puis s’ouvre au centre sur le plan de Gérard. Le retour à Micheline conserve la boucle puis Albert ramène le calme. Le carnet retrouve ce mixage même depuis Tahiti. Tests du mixage, des changements de plan et du filtre Web Audio réussis. Neuf fichiers décodés et continuité de la source vérifiée dans Chromium.

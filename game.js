@@ -418,6 +418,7 @@ function mix() {
     closeUp: comparingThread || insideWasher || washPanel,
     drumPan: insideWasher ? Math.sin(s.pocket*tau/3 - portholeScene.wheel.rotation.z)*.54 : null,
     voicemail,
+    phoneScene,
     talk: mode === "talk",
     menu: mode === "menu",
     hidden: document.hidden,
@@ -3102,7 +3103,8 @@ let keys = {},
   old = [],
   menuBack,
   remap = null;
-let voicemail = false,
+let phoneScene = null,
+  voicemail = false,
   comparingThread = false,
   tagBack = false,
   tagTurn = 0,
@@ -3187,6 +3189,7 @@ function ui() {
   heldMenu = null;
   dialogueSpace = 0;
   voicemail = false;
+  phoneScene = null;
   comparingThread = false;
   insideWasher = false;
   washPanel = false;
@@ -3654,6 +3657,8 @@ function callGerard(resume, reviewDone = null) {
   // Le défilement ne valide jamais le départ, même à la dernière réplique.
   const sequence = [question, describe, reveal, reaction, albert];
   function navigate(current) {
+    phoneScene = current === reveal ? "lagoon" : current === albert ? "closet" :
+      current === reaction ? "reply" : "receiver";
     $("panel").classList.add("interview","phoneCall");
     if (!reviewDone) dialogueNotice(true);
     flipNote = delta => {

@@ -403,3 +403,25 @@ for (const speaking of [true, false]) {
 }
 assert.deepEqual(mix({readingCard: true, talk: true}), mix({talk: true}));
 assert.deepEqual(mix({readingCard: true, step: 9}), mix({step: 9}));
+
+// Même mise en scène en campagne, en relecture et pendant une pause.
+for (const step of [8,9,10,12]) {
+  const call = {step,talk:true,combat:step===12};
+  const scene = phoneScene => mix({...call,phoneScene});
+  const receiver=scene("receiver"), lagoon=scene("lagoon");
+  const reply=scene("reply"), closet=scene("closet");
+  assert.ok(receiver.targets.wave>0 && receiver.targets.wave<reply.targets.wave);
+  assert.ok(reply.targets.wave<lagoon.targets.wave);
+  assert.equal(closet.targets.wave,0);
+  assert.equal(lagoon.waveTreble,0);
+  assert.equal(lagoon.wavePan,0);
+  assert.ok(lagoon.targets.island>0);
+  for (const shot of [receiver,reply]) {
+    assert.ok(shot.wavePan<0 && shot.waveTreble<0 && shot.targets.theme>0);
+    assert.equal(shot.targets.island,0);
+  }
+  for (const shot of [receiver,lagoon,reply,closet])
+    assert.equal(shot.targets.wash+shot.targets.battle,0);
+  assert.equal(mix({...call,phoneScene:"reply",hidden:true}).targets.wave,0);
+  assert.equal(mix({...call,phoneScene:"receiver",settings:{theme:60,ambient:0,fx:65}}).targets.wave,0);
+}

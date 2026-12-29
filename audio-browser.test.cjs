@@ -124,6 +124,13 @@ window.audioCheck=()=>{
    mix();
  };
  window.twinShot=part=>{reunionPart=part;mix()};
+ let callLoop;
+ window.callShot=part=>{
+   if(part==="lagoon") callLoop=tracks.wave.source;
+   phoneScene=part;
+   mix();
+ };
+ window.sameSea=()=>!!callLoop && tracks.wave.source===callLoop;
  window.playMessage=active=>{voicemail=active;mix()};
  window.detailMix=active=>{comparingThread=active;mix()};
  let liveMotor;
@@ -344,9 +351,21 @@ window.audioCheck=()=>{
       const [low,high]=seaColour();
       return t.wave.level>.2 && t.theme.level>.15 && !t.island.running && low>.94 && high<.32;
     });
-    await p.evaluate(() => playMessage(false));
+    await p.evaluate(() => {
+      playMessage(false);
+      setScene(9,false,false,true);
+      callShot("receiver");
+    });
+    await p.waitForFunction(()=>shorePosition()<-.3 && seaColour()[1]<.32 && inspectAudio().wave.level>.1);
+    await p.evaluate(()=>callShot("lagoon"));
+    await p.waitForFunction(()=>Math.abs(shorePosition())<.03 && seaColour()[1]>.98 && inspectAudio().island.level>.15);
+    await p.evaluate(()=>callShot("reply"));
+    await p.waitForFunction(()=>shorePosition()<-.3 && seaColour()[1]<.32 && inspectAudio().theme.level>.15);
+    assert.ok(await p.evaluate(()=>sameSea()));
+    await p.evaluate(()=>callShot("closet"));
     await p.waitForFunction(() => !inspectAudio().wave.running);
     await p.evaluate(() => {
+      callShot(null);
       setScene(9,false,false,true);
       proofShot(true,0);
     });

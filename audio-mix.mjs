@@ -19,6 +19,7 @@ export function levels({
   closeUp = false,
   proofZoom = null,
   voicemail = false,
+  phoneScene = null,
   readingCard = false,
   reunion = null,
   shellPan = null,
@@ -58,6 +59,15 @@ export function levels({
   if (demo) {
     position = null;
     combat = true;
+  }
+  // Le carnet peut rejouer l’appel depuis Tahiti ou un combat en pause.
+  // Seul le plan de Gérard ouvre sur le lagon.
+  const calling = talk && !menu && !!phoneScene;
+  if (calling) {
+    studio = phoneScene !== "lagoon";
+    step = studio ? 8 : 9;
+    position = null;
+    combat = spin = false;
   }
   const beach = step === 9 || step === 10;
   const action = !studio && (combat || spin);
@@ -126,6 +136,13 @@ export function levels({
   if (recorded) targets.wave = volume / 135;
   // Assourdir uniquement la mer derrière le combiné ou la coquille.
   let waveTreble = recorded ? -12 : 0;
+  // Le combiné est à gauche de Micheline. Le ressac se rapproche
+  // lorsque la caméra rejoint Gérard et se referme au retour au placard.
+  if (calling && (phoneScene === "receiver" || phoneScene === "reply")) {
+    targets.wave = settings.ambient * gain / (phoneScene === "reply" ? 142 : 206);
+    wavePan = -.34;
+    waveTreble = -12;
+  }
   // Au verso, rapprocher le papier et laisser le lagon en retrait.
   // La piste musicale continue sans changer de niveau.
   if (readingCard && beach && talk && !action && !sunset) {

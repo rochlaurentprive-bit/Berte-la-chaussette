@@ -544,6 +544,14 @@ window.checkAnimation=()=>{
  quietLine();
  check(interviewing && !morning.answer && morning.guest.userData.arms[0].rotation.z > -.2,"Retour au journaliste");
  s=originalState;
+ callGerard("question",play);
+ for(const shot of ["receiver","receiver","lagoon","reply","closet"]){
+   check(phoneScene===shot,"Plan sonore "+shot);
+   quietLine();
+   flipNote(1);
+ }
+ menuBack();
+ check(phoneScene===null&&mode==="play","Sortie du combiné");
  for(const [answer,call,albert] of [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[false,false,true]]){
    say("Micheline","Essai");
    frameInterview(answer,call,albert);
