@@ -1059,3 +1059,7 @@ Fleur, mouche et étoile ont des bruitages distincts parmi les effets existants.
 ## 29 décembre · L’avis de recherche
 
 Nouvel échange facultatif avec le Bac à linge lors du flash de 6 h 30. Deux tambours à broder reprennent les motifs de José et de Berte. Le choix, la rectification et la réponse se mémorisent pendant l’introduction. Le carnet rejoue la scène sans toucher à la partie. Tests du flash hors ligne, des sauvegardes, du cadrage et du retour de veille réussis. Capture vérifiée à 800 × 420 et commandes testées à 360 × 203.
+
+## 29 décembre · Choisir la broderie à l’écran
+
+Les deux tambours répondent au toucher et à la croix directionnelle. Le centre vide ignore le geste. La sélection utilise la caméra 3D comme chez José. Tests Android sous Chromium réussis sur les deux motifs après passage de 800 × 420 à 360 × 203 et sur le parcours des paires. Le scénario des broderies est intégré à la suite de vérification.

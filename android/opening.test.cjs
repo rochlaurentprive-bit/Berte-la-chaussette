@@ -59,6 +59,38 @@ const { chromium } = require("playwright"),
         berteKey(i, false, 3);
       }, i);
     const state = () => page.evaluate(() => localStorage.berteSave);
+    if (process.argv.includes("--motifs")) {
+      await page.evaluate(() => {
+        localStorage.berteSave = JSON.stringify({step:0,intro:"portrait"});
+      });
+      await page.setViewportSize({width:800,height:420});
+      await page.reload();
+      await page.tap("#start");
+      const nextFrame = () => page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      await nextFrame();
+      const part = async () => JSON.parse(await state()).intro;
+      const focus = () => page.evaluate(() => document.activeElement.innerText);
+      await key(15);
+      assert.equal(await focus(), "Fleurs et chaton");
+      await key(14);
+      assert.equal(await focus(), "Une mouche");
+      await page.touchscreen.tap(400,130);
+      assert.equal(await part(), "portrait");
+      await page.touchscreen.tap(300,130);
+      assert.equal(await part(), "fly");
+      await tap("Rectifier le portrait");
+      await page.setViewportSize({width:360,height:203});
+      await nextFrame();
+      const top = (await page.locator("#panel").boundingBox()).y;
+      await page.touchscreen.tap(180 + top * .4, top / 2);
+      assert.equal(await part(), "kitten");
+      await key(0);
+      assert.ok(await page.isVisible("#hud"));
+      assert.deepEqual(errors, []);
+      console.log("Deux motifs, toucher, croix et changement de format validés");
+      return;
+    }
     await page.tap("#start");
     const lines = await page.evaluate(() => {
       berteSleep();

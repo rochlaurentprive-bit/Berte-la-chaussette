@@ -72,6 +72,7 @@ run("android/studio.test.cjs", html);
 run("android/jump.test.cjs", html);
 run("android/wash.test.cjs", html);
 run("android/opening.test.cjs", html);
+run("android/opening.test.cjs", html, "--motifs");
 run("android/map.test.cjs", html);
 run("android/gift.test.cjs", html);
 run("android/jose.test.cjs", html);

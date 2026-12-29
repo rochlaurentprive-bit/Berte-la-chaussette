@@ -394,10 +394,8 @@ function mix() {
 function invalidateStillScenes() {
   if (sewing) sewingRoom.still = false;
   if (portraitPart) portraitStudio.width = 0;
-  if (pairRound) {
-    pairRound.still = false;
-    pairRound.press = null;
-  }
+  if (pairRound) pairRound.still = false;
+  studioPress = null;
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -2754,6 +2752,7 @@ function ui() {
   reviewingTag = false;
   witnessPart = null;
   pairRound = null;
+  studioPress = null;
   showingBow = false;
   sewing = false;
   stitchStatus = null;
@@ -4481,9 +4480,10 @@ function drawPairs(dt) {
 }
 // Projeter le toucher sur le présentoir, indépendamment de la rotation
 // de chaque carte et de la résolution choisie pour le rendu mobile.
-function cardAt(e) {
-  if (!pairRound || e.target !== $("overlay") || !e.isPrimary) return -1;
-  const shot = pairStudio;
+let studioPress;
+function motifAt(e) {
+  const shot = pairRound ? pairStudio : portraitPart === "portrait" ? portraitStudio : null;
+  if (!shot || e.target !== $("overlay") || !e.isPrimary) return -1;
   if (shot.width !== innerWidth || shot.height !== innerHeight) return -1;
   const ray = new T.Raycaster();
   ray.setFromCamera({
@@ -4493,30 +4493,34 @@ function cardAt(e) {
   const face = new T.Plane(new V(0, 0, 1), -0.24);
   const hit = ray.ray.intersectPlane(face, new V());
   if (!hit) return -1;
+  if (shot === portraitStudio)
+    return shot.hoops.findIndex(({position}) =>
+      Math.hypot(hit.x - position.x, hit.y - position.y) <= 1.11);
   return shot.tiles.findIndex(({pivot}) =>
     Math.abs(hit.x - pivot.position.x) < .755 &&
     Math.abs(hit.y - pivot.position.y) < 1.08);
 }
 $("overlay").addEventListener("pointerdown", e => {
-  if (!pairRound || e.button !== 0 || !e.isPrimary) return;
-  const index = cardAt(e);
-  pairRound.press = index < 0 ? null : {
+  if (e.button !== 0 || !e.isPrimary) return;
+  const index = motifAt(e);
+  studioPress = index < 0 ? null : {
     index, id: e.pointerId, x: e.clientX, y: e.clientY,
   };
 });
 $("overlay").addEventListener("pointermove", e => {
-  const press = pairRound?.press;
+  const press = studioPress;
   if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14)
-    pairRound.press = null;
+    studioPress = null;
 });
 $("overlay").addEventListener("pointercancel", e => {
-  if (pairRound?.press?.id === e.pointerId) pairRound.press = null;
+  if (studioPress?.id === e.pointerId) studioPress = null;
 });
 $("overlay").addEventListener("pointerup", e => {
-  const press = pairRound?.press;
+  const press = studioPress;
   if (press?.id !== e.pointerId) return;
-  pairRound.press = null;
-  if (cardAt(e) === press.index) pairRound.pick(press.index);
+  studioPress = null;
+  if (motifAt(e) === press.index)
+    $("panel").querySelectorAll("button")[press.index].click();
 });
 function playPairs() {
   const previous = s.pairs;
@@ -4559,7 +4563,7 @@ function playPairs() {
       : turns + (turns === 1 ? " coup" : " coups");
     attempts.classList.toggle("warning", !saveStatus.progress);
   }
-  pairRound = { deck, found, open, column: 0, still: false, status, pick: flip };
+  pairRound = { deck, found, open, column: 0, still: false, status };
   pairStudio ??= makePairStudio();
   pairStudio.width = 0;
   for (const { pivot } of pairStudio.tiles) pivot.rotation.y = 0;
@@ -6516,6 +6520,10 @@ function menuKey(i) {
     const before = el.value;
     el.value = +el.value + (i === 14 ? -5 : 5);
     if (el.value !== before) el.oninput();
+    return;
+  }
+  if (portraitPart === "portrait" && (i === 14 || i === 15)) {
+    list[i - 14].focus();
     return;
   }
   if (pairRound && i >= 12 && i <= 15) {
