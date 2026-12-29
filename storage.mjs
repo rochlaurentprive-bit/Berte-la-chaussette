@@ -183,7 +183,12 @@ export function storeGame(storage, state, options, report) {
       // répare ou remplace uniquement la copie. Vérifier avant de la toucher.
       const latest = storage.getItem("berteBackup") ?? null;
       if (latest !== (backup ?? null) && latest !== target) return conflict();
-      if (latest !== target) storage.setItem("berteBackup", target);
+      if (latest !== target) {
+        // Un effacement pendant la relecture du secours peut laisser deux
+        // emplacements vides. Ne pas recréer la partie depuis notre mémoire.
+        if (storage.getItem("berteSave") !== updated) return conflict();
+        storage.setItem("berteBackup", target);
+      }
       if (report) report.unverifiedBackup = target;
       const confirmed = storage.getItem("berteBackup") ?? null;
       if (report) delete report.unverifiedBackup;

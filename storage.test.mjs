@@ -918,3 +918,31 @@ for (const mode of ["replace", "create", "delete", "busy", "same"]) {
     assert.equal(writes,mode === "same" ? 0 : 1);
   }
 }
+
+// Une autre fenêtre efface ou remplace la partie durant la dernière
+// lecture de la copie. Ne pas ressusciter une partie effacée.
+for (const replacement of [null, '{"step":12}']) {
+  entries.clear();
+  entries.set("berteSave", '{"step":3}');
+  const tracking = {};
+  loadGame(storage, tracking);
+  let reads = 0, writes = 0;
+  const shared = {
+    getItem(key) {
+      if (key === "berteBackup" && ++reads === 2) {
+        if (replacement === null) entries.delete("berteSave");
+        else entries.set("berteSave", replacement);
+      }
+      return storage.getItem(key);
+    },
+    setItem(key, value) {
+      if (key === "berteBackup") writes++;
+      storage.setItem(key, value);
+    },
+  };
+  assert.equal(storeGame(shared, {step:4}, undefined, tracking).conflict, true);
+  assert.equal(writes, 0);
+  assert.equal(storage.getItem("berteSave"), replacement);
+  assert.equal(storage.getItem("berteBackup"), null);
+  assert.equal(tracking.pendingBackup, undefined);
+}

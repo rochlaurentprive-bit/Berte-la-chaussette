@@ -1735,3 +1735,7 @@ La commande de saut s’allume à proximité d’un bouton en hauteur et retrouv
 Après la veille, les deux sticks restaient bloqués si le retour au centre et la nouvelle inclinaison arrivaient ensemble. Chaque stick se déverrouille désormais séparément sans rejouer les mouvements passés.
 
 Blocage reproduit puis corrigé sur le flux Java vers JavaScript. Tests réussis pour le DEX, les entrées, la veille, la page masquée, la seconde manette, les gâchettes, les modules dont la sauvegarde, les 12 ressources embarquées, la caméra et les parcours à 20, 30, 60 et 90 Hz. Empreinte de la 1.0 inchangée. Contrôles simulés sur ordinateur.
+
+## 29 décembre · Effacement concurrent
+
+Une suppression pendant la dernière lecture du secours recréait une copie après l’effacement. Le jeu revérifie maintenant la partie principale juste avant d’écrire le secours. Deux simulations de suppression et de remplacement confirment zéro écriture résiduelle. Tests de stockage, progression, récupération et retour à l’accueil réussis sous Node et Chromium.
